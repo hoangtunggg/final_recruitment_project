@@ -1,13 +1,15 @@
 const express = require("express");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
-const { createService, createEventPublisher, auth, internalAuth, asyncHandler, withTransaction, addOutbox, pageParams } = require("@jobportal/service-kit");
+const { createService, createEventPublisher, createLogger, auth, internalAuth, asyncHandler, withTransaction, addOutbox, pageParams } = require("@jobportal/service-kit");
+const { GoogleSignInError, createGoogleVerifier, findOrCreateGoogleUser } = require("./google-sign-in");
 
 const publicUser = (row) => ({ id: row.id, name: row.name, email: row.email, role: row.role, status: row.status, emailVerified: row.email_verified, lastLogin: row.last_login, createdAt: row.created_at, updatedAt: row.updated_at });
 const tokenFor = (user) => jwt.sign({ id: user.id, email: user.email, role: user.role }, process.env.JWT_SECRET, { algorithm: "HS256", expiresIn: process.env.JWT_EXPIRE || "30d" });
 
 function router(pool) {
   const router = express.Router();
+  const verifyGoogleCredential = createGoogleVerifier(process.env.GOOGLE_CLIENT_ID, createLogger("identity-service"));
   router.post("/register", asyncHandler(async (req, res) => {
     const { name, password, role = "jobseeker" } = req.body;
     const email = typeof req.body.email === "string" ? req.body.email.trim().toLowerCase() : "";
@@ -34,10 +36,28 @@ function router(pool) {
     if (!email || !req.body.password) return res.status(400).json({ success: false, error: "Email and password are required" });
     const { rows } = await pool.query("SELECT * FROM users WHERE lower(email)=lower($1)", [email]);
     const user = rows[0];
-    if (!user || !(await bcrypt.compare(req.body.password, user.password_hash))) return res.status(401).json({ success: false, error: "Invalid email or password" });
+    // Accounts created through Google have no password: they can only sign in with Google.
+    if (!user || !user.password_hash || !(await bcrypt.compare(req.body.password, user.password_hash))) return res.status(401).json({ success: false, error: "Invalid email or password" });
     if (user.status === "blocked") return res.status(403).json({ success: false, error: "Your account has been blocked. Please contact support." });
     const updated = (await pool.query("UPDATE users SET last_login=now(), updated_at=now() WHERE id=$1 RETURNING *", [user.id])).rows[0];
     res.json({ success: true, message: "Login successful", data: { ...publicUser(updated), token: tokenFor(updated) } });
+  }));
+  router.post("/google", asyncHandler(async (req, res) => {
+    if (!verifyGoogleCredential) return res.status(503).json({ success: false, error: "Google sign-in is not configured" });
+    const { credential, role } = req.body;
+    if (typeof credential !== "string" || !credential) return res.status(400).json({ success: false, error: "Google credential is required" });
+    try {
+      const payload = await verifyGoogleCredential(credential);
+      const { user, created } = await findOrCreateGoogleUser(pool, payload, role);
+      if (user.status === "blocked") return res.status(403).json({ success: false, error: "Your account has been blocked. Please contact support." });
+      const updated = (await pool.query("UPDATE users SET last_login=now(), updated_at=now() WHERE id=$1 RETURNING *", [user.id])).rows[0];
+      res.status(created ? 201 : 200).json({ success: true, message: "Login successful", data: { ...publicUser(updated), token: tokenFor(updated), isNewUser: created } });
+    } catch (error) {
+      if (error instanceof GoogleSignInError) return res.status(error.status).json({ success: false, error: error.message });
+      // Two first sign-ins with the same Google account at once: the loser hits the unique index.
+      if (error.code === "23505") return res.status(409).json({ success: false, error: "Please try signing in again" });
+      throw error;
+    }
   }));
   router.get("/me", auth(), asyncHandler(async (req, res) => {
     const { rows } = await pool.query("SELECT * FROM users WHERE id=$1", [req.user.id]);
