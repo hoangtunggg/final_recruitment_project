@@ -152,7 +152,7 @@
     },
     "browse": {
       "title": "Browse open positions",
-      "showing": "Showing {{shown}} of {{total}} jobs",
+      "showing": "Showing {{from}}–{{to}} of {{total}} jobs",
       "error": "We could not load the job list. Please try again.",
       "retry": "Reload jobs",
       "noMatchTitle": "No jobs match your filters",
@@ -187,8 +187,8 @@
     },
     "companies": {
       "eyebrow": "Employers",
-      "title": "Organisations hiring now",
-      "subtitle": "Companies represented in the current set of active listings.",
+      "title": "Featured companies",
+      "subtitle": "The employers with the most open positions right now.",
       "browseAll": "Browse all current jobs"
     },
     "pillars": {

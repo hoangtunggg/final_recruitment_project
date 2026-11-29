@@ -180,5 +180,9 @@
       "employer": "Employer",
       "admin": "Admin"
     }
+  },
+  "pagination": {
+    "label": "Pagination",
+    "goTo": "Page {{page}}"
   }
 }

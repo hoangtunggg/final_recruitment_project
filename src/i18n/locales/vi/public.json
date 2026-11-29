@@ -152,7 +152,7 @@
     },
     "browse": {
       "title": "Việc làm đang tuyển",
-      "showing": "Hiển thị {{shown}} / {{total}} việc làm",
+      "showing": "Hiển thị {{from}}–{{to}} / {{total}} việc làm",
       "error": "Không thể tải danh sách việc làm. Vui lòng thử lại.",
       "retry": "Tải lại danh sách",
       "noMatchTitle": "Chưa có việc làm khớp với bộ lọc",
@@ -187,8 +187,8 @@
     },
     "companies": {
       "eyebrow": "Nhà tuyển dụng",
-      "title": "Doanh nghiệp đang tuyển dụng",
-      "subtitle": "Các công ty có tin tuyển dụng đang mở trên nền tảng.",
+      "title": "Công ty nổi bật",
+      "subtitle": "Những doanh nghiệp đang mở nhiều vị trí nhất trên nền tảng.",
       "browseAll": "Xem tất cả việc làm"
     },
     "pillars": {

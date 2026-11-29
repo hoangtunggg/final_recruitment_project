@@ -180,5 +180,9 @@
       "employer": "Nhà tuyển dụng",
       "admin": "Quản trị viên"
     }
+  },
+  "pagination": {
+    "label": "Phân trang",
+    "goTo": "Trang {{page}}"
   }
 }
