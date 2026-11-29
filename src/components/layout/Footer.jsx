@@ -32,6 +32,7 @@ const COLUMNS = [
       { to: "/login", labelKey: "nav.signIn" },
       { to: "/register", labelKey: "nav.createAccount" },
       { to: "/admin", labelKey: "footer.adminPortal" },
+      { to: "/privacy", labelKey: "footer.privacy" },
     ],
   },
 ];

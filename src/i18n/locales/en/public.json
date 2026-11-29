@@ -267,5 +267,43 @@
     "noJobs": "This company has no open roles right now.",
     "website": "Website",
     "notFound": "Company not found."
+  },
+  "privacy": {
+    "title": "Privacy policy",
+    "updated": "Last updated 29 November 2026",
+    "intro": "HireReady is a job board and AI interview practice platform built as a student project. This page explains what data we collect, how we use it and what rights you have.",
+    "sections": [
+      {
+        "heading": "Data we collect",
+        "items": [
+          "Account details: name, email, role (candidate / employer) and a hashed password.",
+          "When you sign in with Google: only your name, email address and Google account ID. We do not access Gmail, Drive or any other Google data.",
+          "Data you provide: profile, CV, job applications and job postings.",
+          "Practice interviews: your typed or spoken answers and the feedback report."
+        ]
+      },
+      {
+        "heading": "How we use it",
+        "items": [
+          "To run your account, list jobs and process applications.",
+          "To generate questions, score answers and write feedback for practice interviews: interview content and your CV are sent to an AI model provider and a speech recognition / synthesis service only to handle that request.",
+          "We do not sell your data or use it for advertising."
+        ]
+      },
+      {
+        "heading": "Sharing and storage",
+        "items": [
+          "Employers only see the applications and CVs you send to their postings.",
+          "Data is stored on the project's servers; this test deployment may be deleted when the project ends."
+        ]
+      },
+      {
+        "heading": "Your rights",
+        "items": [
+          "You can view and edit your profile, or ask us to delete your account and all of its data.",
+          "Privacy requests and questions: https://github.com/hoangtunggg/final_recruitment_project/issues."
+        ]
+      }
+    ]
   }
 }

@@ -48,7 +48,8 @@
     "adminPortal": "Admin portal",
     "note": "Postings are moderated; accounts are verified and permissioned by role.",
     "rights": "© {{year}} JobPortal. All rights reserved.",
-    "jobs": "Jobs"
+    "jobs": "Jobs",
+    "privacy": "Privacy policy"
   },
   "actions": {
     "save": "Save",
