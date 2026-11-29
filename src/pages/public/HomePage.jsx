@@ -22,8 +22,8 @@ const dashboardPathFor = (role) => {
 };
 
 /**
- * Public landing page: hero search, job browser, AI-interview promo, categories,
- * hiring companies, how it works and a closing call to action.
+ * Public landing page: hero search, paged job browser, featured companies, AI-interview promo,
+ * categories, how it works and a closing call to action.
  * Data and filter state live in useHomeJobsBrowser; each section is its own component.
  */
 const HomePage = () => {
@@ -70,9 +70,9 @@ const HomePage = () => {
         onQuickTag={handleQuickTag}
       />
       <HomeBrowseSection browser={browser} />
+      <HomeCompanies organizations={hiringOrganizations} onBrowse={scrollToBrowse} />
       <HomeInterviewPromo />
       <HomeCategories counts={categoryCounts} selected={filters.category} onToggle={handleCategory} />
-      <HomeCompanies organizations={hiringOrganizations} onBrowse={scrollToBrowse} />
       <HomeHowItWorks
         postJobPath={isAuthenticated && user?.role === "employer" ? "/employer/post-job" : "/register"}
         onBrowse={scrollToBrowse}

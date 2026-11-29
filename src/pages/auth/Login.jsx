@@ -7,11 +7,12 @@ import useAuth from "../../hooks/useAuth";
 import { Button, Input } from "../../components/ui";
 import AuthShell from "./AuthShell";
 import PasswordField from "./PasswordField";
+import GoogleSignInButton from "./GoogleSignInButton";
 import { translateAuthError } from "./auth-api-errors";
 
 const Login = () => {
   const { t } = useTranslation("auth");
-  const { login } = useAuth();
+  const { login, loginWithGoogle } = useAuth();
   const location = useLocation();
   const [formData, setFormData] = useState({ email: "", password: "" });
   const [fieldErrors, setFieldErrors] = useState({});
@@ -33,6 +34,25 @@ const Login = () => {
     return Object.keys(errors).length === 0;
   };
 
+  const returnPath = () => location.state?.from || new URLSearchParams(location.search).get("redirect") || null;
+
+  const handleGoogle = async (credential) => {
+    setFormError("");
+    setIsSubmitting(true);
+    try {
+      const { success, error } = await loginWithGoogle(credential, { returnTo: returnPath() });
+      if (success) {
+        toast.success(t("login.success"));
+        return;
+      }
+      const message = translateAuthError(t, error, "googleFailed");
+      setFormError(message);
+      toast.error(message);
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
   const handleSubmit = async (event) => {
     event.preventDefault();
     setFormError("");
@@ -40,9 +60,7 @@ const Login = () => {
     setIsSubmitting(true);
 
     try {
-      const params = new URLSearchParams(location.search);
-      const returnTo = location.state?.from || params.get("redirect") || null;
-      const { success, error } = await login(formData.email, formData.password, { returnTo });
+      const { success, error } = await login(formData.email, formData.password, { returnTo: returnPath() });
 
       if (success) {
         toast.success(t("login.success"));
@@ -100,6 +118,8 @@ const Login = () => {
         <Button type="submit" size="lg" fullWidth loading={isSubmitting} leftIcon={<FiLogIn />}>
           {isSubmitting ? t("login.submitting") : t("login.submit")}
         </Button>
+
+        <GoogleSignInButton onCredential={handleGoogle} disabled={isSubmitting} />
 
         <p className="text-center text-sm text-muted">
           {t("login.noAccount")}{" "}

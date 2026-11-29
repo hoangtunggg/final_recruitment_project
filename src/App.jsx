@@ -26,6 +26,7 @@ const CompanyJobsPage = lazy(() => import("./pages/public/CompanyJobsPage"));
 const Login = lazy(() => import("./pages/auth/Login"));
 const Register = lazy(() => import("./pages/auth/Register"));
 const NotFoundPage = lazy(() => import("./pages/public/NotFoundPage"));
+const PrivacyPolicyPage = lazy(() => import("./pages/public/PrivacyPolicyPage"));
 const UserDashboard = lazy(() => import("./pages/UserDashboard"));
 const InterviewPage = lazy(() => import("./pages/interview/InterviewPage"));
 
@@ -127,6 +128,7 @@ function App() {
                               <Route path="/companies/:id" element={<CompanyJobsPage />} />
                               <Route path="/login" element={<Login />} />
                               <Route path="/register" element={<Register />} />
+                              <Route path="/privacy" element={<PrivacyPolicyPage />} />
                               <Route
                                 path="/dashboard"
                                 element={

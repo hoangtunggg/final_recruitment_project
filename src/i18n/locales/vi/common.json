@@ -48,7 +48,8 @@
     "adminPortal": "Cổng quản trị",
     "note": "Tin tuyển dụng được kiểm duyệt; tài khoản được xác thực và phân quyền theo vai trò.",
     "rights": "© {{year}} JobPortal. Bảo lưu mọi quyền.",
-    "jobs": "Việc làm"
+    "jobs": "Việc làm",
+    "privacy": "Chính sách quyền riêng tư"
   },
   "actions": {
     "save": "Lưu",
@@ -180,5 +181,9 @@
       "employer": "Nhà tuyển dụng",
       "admin": "Quản trị viên"
     }
+  },
+  "pagination": {
+    "label": "Phân trang",
+    "goTo": "Trang {{page}}"
   }
 }

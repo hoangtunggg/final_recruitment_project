@@ -152,7 +152,7 @@
     },
     "browse": {
       "title": "Việc làm đang tuyển",
-      "showing": "Hiển thị {{shown}} / {{total}} việc làm",
+      "showing": "Hiển thị {{from}}–{{to}} / {{total}} việc làm",
       "error": "Không thể tải danh sách việc làm. Vui lòng thử lại.",
       "retry": "Tải lại danh sách",
       "noMatchTitle": "Chưa có việc làm khớp với bộ lọc",
@@ -187,8 +187,8 @@
     },
     "companies": {
       "eyebrow": "Nhà tuyển dụng",
-      "title": "Doanh nghiệp đang tuyển dụng",
-      "subtitle": "Các công ty có tin tuyển dụng đang mở trên nền tảng.",
+      "title": "Công ty nổi bật",
+      "subtitle": "Những doanh nghiệp đang mở nhiều vị trí nhất trên nền tảng.",
       "browseAll": "Xem tất cả việc làm"
     },
     "pillars": {
@@ -267,5 +267,43 @@
     "noJobs": "Công ty hiện chưa có tin nào đang tuyển.",
     "website": "Website",
     "notFound": "Không tìm thấy công ty này."
+  },
+  "privacy": {
+    "title": "Chính sách quyền riêng tư",
+    "updated": "Cập nhật ngày 29/11/2026",
+    "intro": "HireReady là nền tảng tuyển dụng và luyện phỏng vấn với AI, xây dựng trong khuôn khổ một đồ án sinh viên. Trang này nói rõ chúng tôi thu thập dữ liệu gì, dùng vào việc gì và bạn có quyền gì.",
+    "sections": [
+      {
+        "heading": "Dữ liệu chúng tôi thu thập",
+        "items": [
+          "Thông tin tài khoản: họ tên, email, vai trò (ứng viên / nhà tuyển dụng) và mật khẩu đã băm.",
+          "Khi đăng nhập bằng Google: chỉ họ tên, địa chỉ email và mã định danh tài khoản Google. Chúng tôi không truy cập Gmail, Drive hay dữ liệu Google nào khác.",
+          "Dữ liệu bạn tự cung cấp: hồ sơ, CV, đơn ứng tuyển, tin tuyển dụng.",
+          "Buổi phỏng vấn thử: câu trả lời dạng chữ hoặc giọng nói và báo cáo đánh giá."
+        ]
+      },
+      {
+        "heading": "Cách chúng tôi sử dụng dữ liệu",
+        "items": [
+          "Vận hành tài khoản, hiển thị việc làm và xử lý ứng tuyển.",
+          "Tạo câu hỏi, chấm điểm và nhận xét buổi phỏng vấn thử: nội dung phỏng vấn và CV được gửi tới nhà cung cấp mô hình AI và dịch vụ nhận dạng / tổng hợp giọng nói chỉ để xử lý yêu cầu đó.",
+          "Chúng tôi không bán dữ liệu và không dùng dữ liệu cho quảng cáo."
+        ]
+      },
+      {
+        "heading": "Chia sẻ và lưu trữ",
+        "items": [
+          "Nhà tuyển dụng chỉ thấy đơn ứng tuyển và CV bạn gửi cho tin của họ.",
+          "Dữ liệu được lưu trên máy chủ của dự án; hệ thống thử nghiệm này có thể bị xóa sau khi đồ án kết thúc."
+        ]
+      },
+      {
+        "heading": "Quyền của bạn",
+        "items": [
+          "Bạn có thể xem và sửa hồ sơ trong trang cá nhân, hoặc yêu cầu xóa tài khoản và toàn bộ dữ liệu.",
+          "Mọi yêu cầu hoặc câu hỏi về quyền riêng tư: gửi qua https://github.com/hoangtunggg/final_recruitment_project/issues."
+        ]
+      }
+    ]
   }
 }

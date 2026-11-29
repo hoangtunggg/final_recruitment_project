@@ -16,6 +16,17 @@ const authApi = {
     }
   },
 
+  // Sign in (or sign up) with a Google Identity Services ID token. role only applies to new accounts.
+  google: async (credential, role) => {
+    try {
+      const response = await axios.post(`${API_BASE_URL}/api/auth/google`, { credential, role });
+      return response.data;
+    } catch (error) {
+      console.error("Google sign-in error:", error);
+      throw error;
+    }
+  },
+
   // Register user
   register: async (userData) => {
     try {

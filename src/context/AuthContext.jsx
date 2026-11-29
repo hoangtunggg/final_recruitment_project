@@ -90,6 +90,28 @@ export const AuthProvider = ({ children }) => {
     checkAuth();
   }, [logout]);
 
+  // Save the token + user returned by /login, /register or /google and attach the token to axios.
+  const storeSession = (authData) => {
+    const { token: newToken, isNewUser: _isNewUser, ...userData } = authData;
+    localStorage.setItem("token", newToken);
+    localStorage.setItem("user", JSON.stringify(userData));
+    setToken(newToken);
+    setAuthToken(newToken);
+    setUser(userData);
+    return userData;
+  };
+
+  // Role portals first; candidates go back to a safe protected-route return path or the homepage.
+  const redirectAfterSignIn = (userData, returnTo) => {
+    const redirectPath =
+      userData.role === "admin"
+        ? "/admin"
+        : userData.role === "employer"
+        ? "/employer"
+        : getSafeCandidateReturnPath(returnTo);
+    navigate(redirectPath);
+  };
+
   // Login user
   const login = async (email, password, options = {}) => {
     setLoading(true);
@@ -98,26 +120,7 @@ export const AuthProvider = ({ children }) => {
       const response = await authApi.login(email, password);
 
       if (response.success) {
-        const authData = response.data;
-        const { token: newToken, ...userData } = authData;
-
-        // Save token and user data
-        localStorage.setItem("token", newToken);
-        localStorage.setItem("user", JSON.stringify(userData));
-        setToken(newToken);
-        setAuthToken(newToken);
-        setUser(userData);
-
-        // Preserve role portals and legitimate protected-route returns while
-        // making the shared homepage the normal Candidate destination.
-        const redirectPath =
-          userData.role === "admin"
-            ? "/admin"
-            : userData.role === "employer"
-            ? "/employer"
-            : getSafeCandidateReturnPath(options.returnTo);
-        navigate(redirectPath);
-
+        redirectAfterSignIn(storeSession(response.data), options.returnTo);
         return { success: true };
       } else {
         setError(response.error || "Login failed");
@@ -133,6 +136,27 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
+  // Sign in or sign up with Google (ID token from Google Identity Services).
+  const loginWithGoogle = async (credential, options = {}) => {
+    setLoading(true);
+    setError(null);
+    try {
+      const response = await authApi.google(credential, options.role);
+      if (!response.success) {
+        setError(response.error || "Login failed");
+        return { success: false, error: response.error };
+      }
+      redirectAfterSignIn(storeSession(response.data), options.returnTo);
+      return { success: true, isNewUser: Boolean(response.data.isNewUser) };
+    } catch (err) {
+      const errorMessage = err.response?.data?.error || "Login failed. Please try again.";
+      setError(errorMessage);
+      return { success: false, error: errorMessage };
+    } finally {
+      setLoading(false);
+    }
+  };
+
   // Register user
   const register = async (userData) => {
     setLoading(true);
@@ -141,15 +165,7 @@ export const AuthProvider = ({ children }) => {
       const response = await authApi.register(userData);
 
       if (response.success) {
-        const authData = response.data;
-        const { token: newToken, ...userResponseData } = authData;
-
-        // Save token and user data
-        localStorage.setItem("token", newToken);
-        localStorage.setItem("user", JSON.stringify(userResponseData));
-        setToken(newToken);
-        setAuthToken(newToken);
-        setUser(userResponseData);
+        const userResponseData = storeSession(response.data);
 
         // Redirect based on user role
         const redirectPath =
@@ -237,6 +253,7 @@ export const AuthProvider = ({ children }) => {
         loading,
         error,
         login,
+        loginWithGoogle,
         register,
         logout,
         updateProfile,

@@ -4,6 +4,7 @@ import { FaBriefcase, FaMicrophoneAlt, FaRedo } from "react-icons/fa";
 import JobCard from "../../../components/jobs/JobCard";
 import JobSkeleton from "../../../components/jobs/JobSkeleton";
 import { Button, Card, EmptyState } from "../../../components/ui";
+import Pagination from "../../../components/ui/Pagination";
 import useAuth from "../../../hooks/useAuth";
 import HomeFilterBar from "./HomeFilterBar";
 
@@ -42,10 +43,18 @@ const NoJobs = ({ hasActiveFilters, onClearAll }) => {
   );
 };
 
-/** "Browse open positions": count, filters and the job grid with loading / error / empty states. */
+/** "Browse open positions": count, filters, one page of the job grid and the pager, with loading / error / empty states. */
 const HomeBrowseSection = ({ browser }) => {
   const { t } = useTranslation("public");
-  const { loading, error, fetchJobs, filters, hasActiveFilters, sortBy, setSortBy, publishedJobs, sortedJobs, companyByName, updateParams, clearAllFilters } = browser;
+  const {
+    loading, error, fetchJobs, filters, hasActiveFilters, sortBy, setSortBy,
+    sortedJobs, pagedJobs, page, totalPages, pageStart, setPage, companyByName, updateParams, clearAllFilters,
+  } = browser;
+
+  const goToPage = (target) => {
+    setPage(target);
+    document.getElementById("browse-jobs")?.scrollIntoView({ behavior: "smooth" });
+  };
 
   return (
     <section id="browse-jobs" data-testid="browse-jobs" className="scroll-mt-24 bg-canvas py-6 sm:py-8">
@@ -53,7 +62,11 @@ const HomeBrowseSection = ({ browser }) => {
         <div className="mb-3 flex items-baseline justify-between gap-4">
           <h2 className="min-w-0 truncate text-xl font-extrabold leading-tight text-ink sm:text-2xl">{t("home.browse.title")}</h2>
           <p className="shrink-0 text-sm font-semibold text-muted" aria-live="polite">
-            {t("home.browse.showing", { shown: sortedJobs.length, total: publishedJobs.length })}
+            {t("home.browse.showing", {
+              from: sortedJobs.length ? pageStart + 1 : 0,
+              to: pageStart + pagedJobs.length,
+              total: sortedJobs.length,
+            })}
           </p>
         </div>
 
@@ -79,15 +92,18 @@ const HomeBrowseSection = ({ browser }) => {
               {t("home.browse.retry")}
             </Button>
           </Card>
-        ) : sortedJobs.length > 0 ? (
-          <div className={GRID}>
-            {sortedJobs.map((job) => (
-              <JobCard
-                key={job.id}
-                job={{ ...job, companyLogoUrl: companyByName.get(job.company?.toLowerCase())?.logoUrl }}
-              />
-            ))}
-          </div>
+        ) : pagedJobs.length > 0 ? (
+          <>
+            <div className={GRID}>
+              {pagedJobs.map((job) => (
+                <JobCard
+                  key={job.id}
+                  job={{ ...job, companyLogoUrl: companyByName.get(job.company?.toLowerCase())?.logoUrl }}
+                />
+              ))}
+            </div>
+            <Pagination page={page} totalPages={totalPages} onChange={goToPage} className="mt-6" />
+          </>
         ) : (
           <NoJobs hasActiveFilters={hasActiveFilters} onClearAll={clearAllFilters} />
         )}

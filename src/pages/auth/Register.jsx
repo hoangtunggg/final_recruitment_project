@@ -7,6 +7,7 @@ import useAuth from "../../hooks/useAuth";
 import { Button, Input } from "../../components/ui";
 import AuthShell from "./AuthShell";
 import PasswordField from "./PasswordField";
+import GoogleSignInButton from "./GoogleSignInButton";
 import RegisterRoleChoice from "./RegisterRoleChoice";
 import { translateAuthError } from "./auth-api-errors";
 
@@ -14,7 +15,7 @@ const MIN_PASSWORD_LENGTH = 6; // enforced by the backend as well
 
 const Register = () => {
   const { t } = useTranslation("auth");
-  const { register } = useAuth();
+  const { register, loginWithGoogle } = useAuth();
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -45,6 +46,24 @@ const Register = () => {
     }
     setFieldErrors(errors);
     return Object.keys(errors).length === 0;
+  };
+
+  // Google sign-up uses the role picked above (only for a new account; existing accounts keep theirs).
+  const handleGoogle = async (credential) => {
+    setFormError("");
+    setIsSubmitting(true);
+    try {
+      const { success, error } = await loginWithGoogle(credential, { role: formData.role });
+      if (success) {
+        toast.success(t("register.success"));
+        return;
+      }
+      const message = translateAuthError(t, error, "googleFailed");
+      setFormError(message);
+      toast.error(message);
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const handleSubmit = async (event) => {
@@ -144,6 +163,8 @@ const Register = () => {
         <Button type="submit" size="lg" fullWidth loading={isSubmitting} leftIcon={<FiUserPlus />}>
           {isSubmitting ? t("register.submitting") : t("register.submit")}
         </Button>
+
+        <GoogleSignInButton onCredential={handleGoogle} text="signup_with" disabled={isSubmitting} />
 
         <p className="text-center text-sm text-muted">
           {t("register.haveAccount")}{" "}
