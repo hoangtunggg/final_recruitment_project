@@ -12,6 +12,9 @@
     "title": "Thiết lập buổi phỏng vấn",
     "track": "Vị trí",
     "trackPlaceholder": "Chọn vị trí…",
+    "trackDetecting": "Đang nhận diện vị trí từ tin tuyển dụng…",
+    "trackFromJob": "Nhận diện từ tin tuyển dụng",
+    "trackUnlock": "Đổi vị trí",
     "level": "Cấp độ",
     "duration": "Thời lượng",
     "durationOption": "{{minutes}} phút",
@@ -41,6 +44,32 @@
     "frontend_react": "Frontend React",
     "devops_engineer": "Kỹ sư DevOps",
     "ai_engineer": "Kỹ sư AI"
+  },
+  "trackDialog": {
+    "noReason": "chưa đủ căn cứ rõ ràng",
+    "jobUnsure": {
+      "title": "Xác nhận vị trí",
+      "text": "Hệ thống đoán vị trí này là {{track}} ({{reason}}). Xác nhận hoặc chọn vị trí khác.",
+      "ok": "Xác nhận"
+    },
+    "jobNone": {
+      "title": "Chưa có bộ câu hỏi phù hợp",
+      "text": "Tin tuyển dụng này chưa có bộ câu hỏi phù hợp ({{reason}}). Chọn vị trí gần nhất để luyện tập:",
+      "later": "Để sau",
+      "ok": "Chọn vị trí này"
+    },
+    "cvMismatch": {
+      "title": "CV lệch với vị trí đã chọn",
+      "text": "CV của bạn thiên về {{cvTrack}}, còn vị trí đang chọn là {{track}}. Bạn muốn phỏng vấn theo:",
+      "keep": "Theo vị trí {{track}}",
+      "switch": "Theo CV: {{cvTrack}}"
+    },
+    "cvLow": {
+      "title": "CV ít liên quan đến vị trí",
+      "text": "CV của bạn ít liên quan đến vị trí {{track}}; câu hỏi vẫn bám vị trí này.",
+      "keep": "Tiếp tục",
+      "change": "Đổi vị trí"
+    }
   },
   "levels": {
     "fresher": "Fresher – mới ra trường",

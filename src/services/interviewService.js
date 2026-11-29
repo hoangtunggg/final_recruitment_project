@@ -28,6 +28,23 @@ export const parseCv = async (file, track) => {
 export const parseJd = async (track, jdText) =>
   (await postJson(aiUrl("jd/parse"), { track, jd_text: jdText })).jd_profile;
 
+// ai-service limits of POST /api/track/detect (longer input is a 422, which would silently disable detection).
+const DETECT_TITLE_MAX = 200;
+const DETECT_TEXT_MAX = 20000;
+export const DETECT_TEXT_MIN = 20;
+
+/**
+ * Which interview track a job description / CV summary belongs to.
+ * Resolves with {track: id|null, confidence: "high"|"low", reason (Vietnamese sentence), supported_tracks}.
+ * track = null: no track with a question bank (e.g. mobile) or not enough evidence.
+ */
+export const detectTrack = ({ title = "", text }, signal) =>
+  postJson(
+    aiUrl("track/detect"),
+    { title: title.slice(0, DETECT_TITLE_MAX), text: text.slice(0, DETECT_TEXT_MAX) },
+    signal
+  );
+
 /** STT hint terms for a track. Failure is harmless (transcripts are just a bit worse), so it returns []. */
 export const fetchSttPhrases = async (track) => {
   try {

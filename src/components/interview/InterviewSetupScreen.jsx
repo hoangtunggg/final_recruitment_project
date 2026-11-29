@@ -1,10 +1,11 @@
 import { FiArrowRight } from "react-icons/fi";
 import { useTranslation } from "react-i18next";
-import { Button, Card, PageHeader, Select, Textarea } from "../ui";
+import { Button, Card, PageHeader, Select, Spinner, Textarea } from "../ui";
 import InterviewCvPicker from "./InterviewCvPicker";
 import InterviewJobBanner from "./InterviewJobBanner";
 import InterviewQuotaNotice from "./InterviewQuotaNotice";
 import InterviewStatusLine from "./InterviewStatusLine";
+import InterviewTrackDialog from "./InterviewTrackDialog";
 import { DURATIONS, LEVEL_IDS, TRACK_IDS } from "./interview-constants";
 
 /**
@@ -14,11 +15,32 @@ import { DURATIONS, LEVEL_IDS, TRACK_IDS } from "./interview-constants";
 const InterviewSetupScreen = ({ setup, startError }) => {
   const { t } = useTranslation("interview");
   const busy = setup.submitting;
+  const { detecting, locked, unlock } = setup.trackDetection;
 
   const handleSubmit = (event) => {
     event.preventDefault();
     setup.submit();
   };
+
+  // Under the track select: a light "detecting" line, or the note that the job decided the track (with a way out).
+  let trackHint;
+  if (detecting) {
+    trackHint = (
+      <span className="inline-flex items-center gap-2" data-testid="interview-track-detecting">
+        <Spinner size="sm" />
+        {t("setup.trackDetecting")}
+      </span>
+    );
+  } else if (locked) {
+    trackHint = (
+      <span className="inline-flex flex-wrap items-center gap-x-2" data-testid="interview-track-locked">
+        {t("setup.trackFromJob")}
+        <Button variant="link" size="sm" data-testid="interview-track-unlock" onClick={unlock}>
+          {t("setup.trackUnlock")}
+        </Button>
+      </span>
+    );
+  }
 
   return (
     <section aria-labelledby="interview-setup-title" data-testid="interview-setup">
@@ -40,6 +62,9 @@ const InterviewSetupScreen = ({ setup, startError }) => {
               label={t("setup.track")}
               data-testid="interview-track"
               value={setup.track}
+              disabled={locked}
+              aria-busy={detecting || undefined}
+              hint={trackHint}
               onChange={(event) => setup.setTrack(event.target.value)}
             >
               <option value="" disabled>
@@ -104,6 +129,7 @@ const InterviewSetupScreen = ({ setup, startError }) => {
           className="mt-3"
         />
       </Card>
+      <InterviewTrackDialog request={setup.trackDialog.request} onSettle={setup.trackDialog.settle} />
     </section>
   );
 };

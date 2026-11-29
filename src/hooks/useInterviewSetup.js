@@ -1,10 +1,10 @@
 // Setup form of the interview (track, level, duration, CV, JD) plus the things around it: today's quota and
-// the optional FSD job (?jobId=...) that prefills the JD. submit() parses the CV / JD with ai-service, loads the
-// STT phrases and hands the finished configuration to onReady().
+// the optional FSD job (?jobId=...) that prefills the JD and gets its track detected (useInterviewTrackDetection).
+// submit() parses the CV / JD with ai-service (warning when the CV does not fit the track), loads the STT phrases
+// and hands the finished configuration to onReady().
 import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { DEFAULT_DURATION, DEFAULT_LEVEL } from "../components/interview/interview-constants";
-import { guessTrackFromJob } from "../components/interview/guess-track-from-job";
 import { describeInterviewError, isUnauthorized } from "../services/interviewErrors";
 import {
   fetchJob,
@@ -13,6 +13,7 @@ import {
   parseCv,
   parseJd,
 } from "../services/interviewService";
+import useInterviewTrackDetection from "./useInterviewTrackDetection";
 
 const JOB_ID_PATTERN = /^[0-9a-f-]{36}$/i; // same check as interview-service before it stores job_id
 
@@ -41,18 +42,21 @@ export default function useInterviewSetup({ jobId, active, onReady, onUnauthoriz
   const [quota, setQuota] = useState(null);
   const [status, setStatus] = useState(null);
   const [submitting, setSubmitting] = useState(false);
+  const detection = useInterviewTrackDetection({ setTrack });
+  const { detectForJob, reviewCvTrack } = detection;
 
-  // Job from the link: prefill the JD and guess the track (both stay editable).
+  // Job from the link: prefill the JD, then detect the track from it (both stay editable).
   const requirementsHeading = t("setup.jobRequirements");
   useEffect(() => {
     if (!jobId || !JOB_ID_PATTERN.test(jobId)) return undefined;
     const controller = new AbortController();
     fetchJob(jobId, controller.signal)
       .then((data) => {
+        const text = composeJobDescription(data, requirementsHeading);
         setJob(data);
-        setJdText(composeJobDescription(data, requirementsHeading));
-        setTrack((current) => current || guessTrackFromJob(data));
-        setJobState("ready");
+        setJdText(text);
+        setJobState("ready"); // the form is usable at once; the track arrives when detection is done
+        detectForJob(data, text, controller.signal); // never rejects: failures fall back to the keyword guess
       })
       .catch((error) => {
         if (error.name !== "AbortError") setJobState("failed");
@@ -89,18 +93,33 @@ export default function useInterviewSetup({ jobId, active, onReady, onUnauthoriz
     try {
       let cv = null;
       let jd = null;
+      let finalTrack = track; // setTrack() does not change this closure's `track`, so the choice is kept here
       if (cvFile) {
         setStatus({ key: "setup.parsingCv" });
-        cv = await parseCv(cvFile, track);
+        cv = await parseCv(cvFile, finalTrack);
+        if (cv.track_relevance === "low") {
+          // The CV hardly fits this track: one detection call + a popup before anything else is spent on the track.
+          const review = await reviewCvTrack(cv, finalTrack);
+          if (review.action === "back") {
+            setStatus(null);
+            return;
+          }
+          if (review.action === "switch") {
+            finalTrack = review.track;
+            setTrack(finalTrack);
+            setStatus({ key: "setup.parsingCv" });
+            cv = await parseCv(cvFile, finalTrack); // relevance is judged against the new track; not checked again
+          }
+        }
       }
       if (jdText.trim()) {
         setStatus({ key: "setup.parsingJd" });
-        jd = await parseJd(track, jdText.trim());
+        jd = await parseJd(finalTrack, jdText.trim());
       }
-      const phrases = await fetchSttPhrases(track);
+      const phrases = await fetchSttPhrases(finalTrack);
       setStatus(null);
       onReady({
-        track,
+        track: finalTrack,
         level,
         duration,
         cv,
@@ -114,11 +133,25 @@ export default function useInterviewSetup({ jobId, active, onReady, onUnauthoriz
     } finally {
       setSubmitting(false);
     }
-  }, [track, quotaExhausted, cvFile, jdText, level, duration, jobState, job, onReady, onUnauthorized]);
+  }, [
+    track,
+    quotaExhausted,
+    cvFile,
+    jdText,
+    level,
+    duration,
+    jobState,
+    job,
+    reviewCvTrack,
+    onReady,
+    onUnauthorized,
+  ]);
 
   return {
     track,
-    setTrack,
+    setTrack: detection.pickTrack, // the select's handler: a manual pick beats a late detection result
+    trackDetection: { detecting: detection.detecting, locked: detection.locked, unlock: detection.unlock },
+    trackDialog: detection.dialog, // {request, settle} for <InterviewTrackDialog />
     level,
     setLevel,
     duration,

@@ -10,6 +10,7 @@ const ROUTES = {
     "GET stt/phrases": "/api/stt/phrases",
     "POST cv/parse": "/api/cv/parse",
     "POST jd/parse": "/api/jd/parse",
+    "POST track/detect": "/api/track/detect", // JD / CV summary -> interview track (one LLM call, counted as a helper call)
   },
   voice: {
     "GET health": "/api/health",
