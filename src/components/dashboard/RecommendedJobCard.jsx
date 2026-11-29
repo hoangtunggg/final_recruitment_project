@@ -25,7 +25,7 @@ const RecommendedJobCard = ({ job, isSaved = false, onToggleSave, matchedSkills 
           aria-label={isSaved ? t("recommended.unsaveAria", { title: job.title || "" }) : t("recommended.saveAria", { title: job.title || "" })}
           aria-pressed={isSaved}
           className={cx(
-            "inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full border transition-colors",
+            "inline-flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full border transition-colors",
             isSaved ? "border-primary-500 bg-tint text-primary-text" : "border-line text-muted hover:border-primary-500 hover:text-primary-text"
           )}
         >

@@ -1,30 +1,29 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
 import { FiBookmark, FiStar } from "react-icons/fi";
-import { Button, Card, EmptyState } from "../ui";
+import { Button, Card } from "../ui";
+import CompactEmptyState from "../common/CompactEmptyState";
 import SavedJobCard from "./SavedJobCard";
 import RecommendedJobCard from "./RecommendedJobCard";
 
-const GRID = "grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3";
+const GRID = "grid grid-cols-1 gap-3 md:grid-cols-2 2xl:grid-cols-3";
 
 /** Saved jobs tab: bookmarked listings (some may be closed) or an empty state. */
 export const SavedJobsTab = ({ jobs, onRemove, onExplore }) => {
   const { t } = useTranslation("candidate");
   return (
-    <div id="dashboard-panel-saved" role="tabpanel" aria-label={t("tabs.saved")} className="space-y-6">
-      <Card padding="md">
-        <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
-          <div>
-            <h2 className="text-xl font-bold text-ink">{t("saved.title", { n: jobs.length })}</h2>
-            <p className="mt-1 text-muted">{t("saved.subtitle")}</p>
-          </div>
-          {jobs.length > 0 && (
-            <Button variant="outline" size="sm" onClick={onExplore}>
-              {t("common.exploreRecommended")}
-            </Button>
-          )}
+    <div id="dashboard-panel-saved" role="tabpanel" aria-label={t("tabs.saved")} className="space-y-3">
+      <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
+        <div className="min-w-0">
+          <h2 className="text-base font-bold text-ink">{t("saved.title", { n: jobs.length })}</h2>
+          <p className="text-sm text-muted">{t("saved.subtitle")}</p>
         </div>
-      </Card>
+        {jobs.length > 0 && (
+          <Button variant="outline" size="sm" onClick={onExplore} className="self-start sm:self-auto">
+            {t("common.exploreRecommended")}
+          </Button>
+        )}
+      </div>
 
       {jobs.length > 0 ? (
         <div className={GRID}>
@@ -33,12 +32,14 @@ export const SavedJobsTab = ({ jobs, onRemove, onExplore }) => {
           ))}
         </div>
       ) : (
-        <EmptyState
-          icon={<FiBookmark />}
-          title={t("saved.emptyTitle")}
-          description={t("saved.emptyDescription")}
-          action={<Button onClick={onExplore}>{t("common.exploreRecommended")}</Button>}
-        />
+        <Card padding="none">
+          <CompactEmptyState
+            icon={<FiBookmark />}
+            title={t("saved.emptyTitle")}
+            description={t("saved.emptyDescription")}
+            action={<Button size="sm" onClick={onExplore}>{t("common.exploreRecommended")}</Button>}
+          />
+        </Card>
       )}
     </div>
   );
@@ -50,18 +51,18 @@ export const RecommendedJobsTab = ({ jobs, loading, candidateSkills, isJobSaved,
   const skillPreview = candidateSkills.slice(0, 4).join(", ") + (candidateSkills.length > 4 ? "..." : "");
 
   return (
-    <div id="dashboard-panel-recommended" role="tabpanel" aria-label={t("tabs.recommended")} className="space-y-6">
-      <Card padding="md">
-        <h2 className="text-xl font-bold text-ink">{t("recommended.title", { n: jobs.length })}</h2>
-        <p className="mt-1 text-muted">
+    <div id="dashboard-panel-recommended" role="tabpanel" aria-label={t("tabs.recommended")} className="space-y-3">
+      <div className="min-w-0">
+        <h2 className="text-base font-bold text-ink">{t("recommended.title", { n: jobs.length })}</h2>
+        <p className="truncate text-sm text-muted">
           {candidateSkills.length > 0 ? t("recommended.rankedBy", { skills: skillPreview }) : t("recommended.latest")}
         </p>
-      </Card>
+      </div>
 
       {loading ? (
         <div className={GRID} aria-hidden="true">
           {[1, 2, 3].map((i) => (
-            <div key={i} className="h-56 animate-pulse rounded-card bg-tint" />
+            <div key={i} className="h-40 animate-pulse rounded-card bg-tint" />
           ))}
         </div>
       ) : jobs.length > 0 ? (
@@ -71,7 +72,9 @@ export const RecommendedJobsTab = ({ jobs, loading, candidateSkills, isJobSaved,
           ))}
         </div>
       ) : (
-        <EmptyState icon={<FiStar />} title={t("recommended.emptyTitle")} description={t("recommended.emptyDescription")} />
+        <Card padding="none">
+          <CompactEmptyState icon={<FiStar />} title={t("recommended.emptyTitle")} description={t("recommended.emptyDescription")} />
+        </Card>
       )}
     </div>
   );

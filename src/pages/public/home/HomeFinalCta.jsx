@@ -8,14 +8,14 @@ const HomeFinalCta = ({ isAuthenticated, dashboardPath, onBrowse }) => {
   return (
     <section className="bg-canvas">
       <TopBar className="h-1.5" />
-      <div className="mx-auto max-w-3xl px-4 py-14 text-center sm:px-6 sm:py-20 lg:px-8">
+      <div className="mx-auto max-w-3xl px-4 py-10 text-center sm:px-6 sm:py-12 lg:px-8">
         <h2 className="text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">{t("home.finalCta.title")}</h2>
         <p className="mx-auto mt-3 max-w-xl text-lg text-muted">{t("home.finalCta.description")}</p>
-        <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
-          <Button size="lg" onClick={onBrowse}>
+        <div className="mt-6 flex flex-col items-center justify-center gap-3 sm:flex-row">
+          <Button onClick={onBrowse}>
             {t("home.finalCta.browse")}
           </Button>
-          <Button as={Link} to={isAuthenticated ? dashboardPath : "/register"} size="lg" variant="outline">
+          <Button as={Link} to={isAuthenticated ? dashboardPath : "/register"} variant="outline">
             {isAuthenticated ? t("home.finalCta.dashboard") : t("home.finalCta.register")}
           </Button>
         </div>

@@ -7,10 +7,10 @@ import { Button, EmptyState } from "../../../components/ui";
 export const JobDetailSkeleton = () => {
   const { t } = useTranslation("common");
   return (
-    <div className="bg-canvas py-8" role="status" aria-label={t("states.loading")}>
+    <div className="bg-canvas py-4" role="status" aria-label={t("states.loading")}>
       <div className="mx-auto max-w-page animate-pulse px-4 sm:px-6 lg:px-8">
-        <div className="mb-6 h-5 w-32 rounded bg-tint" />
-        <div className="rounded-card border border-tint-line bg-surface p-6 shadow-card sm:p-8">
+        <div className="mb-3 h-5 w-32 rounded bg-tint" />
+        <div className="rounded-card border border-line bg-surface p-5 shadow-sm">
           <div className="flex items-start gap-4">
             <div className="h-16 w-16 rounded-card bg-tint" />
             <div className="flex-1 space-y-3">
@@ -18,13 +18,13 @@ export const JobDetailSkeleton = () => {
               <div className="h-5 w-1/4 rounded bg-tint" />
             </div>
           </div>
-          <div className="mt-8 grid grid-cols-2 gap-4 border-t border-line pt-6 sm:grid-cols-4">
+          <div className="mt-4 grid grid-cols-2 gap-4 border-t border-line pt-4 sm:grid-cols-4">
             {[0, 1, 2, 3].map((i) => (
               <div key={i} className="h-10 rounded bg-tint" />
             ))}
           </div>
         </div>
-        <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_340px]">
+        <div className="mt-4 grid gap-4 lg:grid-cols-[1fr_320px]">
           <div className="h-64 rounded-card bg-tint" />
           <div className="h-40 rounded-card bg-tint" />
         </div>

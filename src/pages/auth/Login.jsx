@@ -64,8 +64,8 @@ const Login = () => {
 
   return (
     <AuthShell mode="login">
-      <form onSubmit={handleSubmit} noValidate className="space-y-5" data-testid="login-form">
-        <h2 className="hidden text-2xl font-extrabold text-ink lg:block">{t("login.heading")}</h2>
+      <form onSubmit={handleSubmit} noValidate className="space-y-4" data-testid="login-form">
+        <h2 className="hidden text-xl font-extrabold text-ink lg:block">{t("login.heading")}</h2>
 
         {formError && (
           <p role="alert" className="rounded-control border border-danger/30 bg-danger/10 p-3 text-sm font-medium text-danger">
@@ -101,7 +101,7 @@ const Login = () => {
           {isSubmitting ? t("login.submitting") : t("login.submit")}
         </Button>
 
-        <p className="text-center text-muted">
+        <p className="text-center text-sm text-muted">
           {t("login.noAccount")}{" "}
           <Link to="/register" className="font-semibold text-primary-text underline-offset-4 hover:underline">
             {t("login.createAccount")}

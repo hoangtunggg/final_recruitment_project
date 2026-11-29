@@ -33,41 +33,34 @@ const HomeFilterBar = ({ filters, hasActiveFilters, sortBy, onSortChange, onUpda
   ].filter(Boolean);
 
   return (
-    <div className="mb-6 rounded-card border border-tint-line bg-surface p-4 shadow-card sm:p-5">
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 lg:flex-1">
-          <Select label={t("home.filters.type")} value={filters.type} onChange={(e) => onUpdate({ type: e.target.value })}>
-            <option value="">{t("home.filters.all")}</option>
-            {TYPE_OPTIONS.map((value) => (
-              <option key={value} value={value}>
-                {enumLabel("jobType", value)}
-              </option>
-            ))}
-          </Select>
-          <Select label={t("home.filters.experience")} value={filters.experience} onChange={(e) => onUpdate({ experience: e.target.value })}>
-            <option value="">{t("home.filters.all")}</option>
-            {EXPERIENCE_OPTIONS.map((value) => (
-              <option key={value} value={value}>
-                {enumLabel("experienceLevel", value)}
-              </option>
-            ))}
-          </Select>
-          <Select label={t("home.filters.salaryLabel")} value={filters.salary} onChange={(e) => onUpdate({ salary: e.target.value })}>
-            <option value="">{t("home.filters.all")}</option>
-            {SALARY_OPTIONS.map((value) => (
-              <option key={value} value={value}>
-                {t(`home.filters.salary.${value}`)}
-              </option>
-            ))}
-          </Select>
-        </div>
-        <Select
-          className="lg:w-60"
-          label={t("home.sort.label")}
-          value={sortBy}
-          onChange={(e) => onSortChange(e.target.value)}
-          data-testid="home-sort"
-        >
+    <div className="mb-3 rounded-card border border-line bg-surface p-3">
+      {/* One compact row: the empty option of each filter carries the filter's name (no stacked labels). */}
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <Select aria-label={t("home.filters.type")} value={filters.type} onChange={(e) => onUpdate({ type: e.target.value })}>
+          <option value="">{t("home.filters.type")}</option>
+          {TYPE_OPTIONS.map((value) => (
+            <option key={value} value={value}>
+              {enumLabel("jobType", value)}
+            </option>
+          ))}
+        </Select>
+        <Select aria-label={t("home.filters.experience")} value={filters.experience} onChange={(e) => onUpdate({ experience: e.target.value })}>
+          <option value="">{t("home.filters.experience")}</option>
+          {EXPERIENCE_OPTIONS.map((value) => (
+            <option key={value} value={value}>
+              {enumLabel("experienceLevel", value)}
+            </option>
+          ))}
+        </Select>
+        <Select aria-label={t("home.filters.salaryLabel")} value={filters.salary} onChange={(e) => onUpdate({ salary: e.target.value })}>
+          <option value="">{t("home.filters.salaryLabel")}</option>
+          {SALARY_OPTIONS.map((value) => (
+            <option key={value} value={value}>
+              {t(`home.filters.salary.${value}`)}
+            </option>
+          ))}
+        </Select>
+        <Select aria-label={t("home.sort.label")} value={sortBy} onChange={(e) => onSortChange(e.target.value)} data-testid="home-sort">
           <option value="newest">{t("home.sort.newest")}</option>
           <option value="salary-desc">{t("home.sort.salary")}</option>
           <option value="title-asc">{t("home.sort.title")}</option>
@@ -75,7 +68,7 @@ const HomeFilterBar = ({ filters, hasActiveFilters, sortBy, onSortChange, onUpda
       </div>
 
       {hasActiveFilters && (
-        <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-line pt-4">
+        <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-line pt-3">
           <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-muted">
             <FaFilter className="text-xs" aria-hidden="true" />
             {t("home.filters.active")}

@@ -3,7 +3,6 @@ import { useTranslation } from "react-i18next";
 import {
   FaMapMarkerAlt,
   FaBriefcase,
-  FaClock,
   FaMoneyBillWave,
   FaGraduationCap,
   FaCalendarAlt,
@@ -17,22 +16,23 @@ import { useEnumLabel, useLocale } from "../../../i18n/helpers";
 import { resolveMediaUrl } from "../../../utils/mediaUrl";
 
 const Fact = ({ icon, label, value }) => (
-  <div className="flex min-w-0 items-start gap-3">
+  <div className="flex min-w-0 items-center gap-3">
     <span
       aria-hidden="true"
-      className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-tint text-primary-text"
+      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-tint text-sm text-primary-text"
     >
       {icon}
     </span>
     <div className="min-w-0">
-      <p className="text-xs font-semibold uppercase tracking-wide text-muted">{label}</p>
-      <p className="break-words font-semibold text-ink">{value}</p>
+      <p className="text-xs font-semibold text-muted">{label}</p>
+      <p className="break-words text-[15px] font-semibold leading-snug text-ink">{value}</p>
     </div>
   </div>
 );
 
 /**
- * Hero card of the job detail page: identity, key facts and the two primary actions
+ * Hero card of the job detail page, built to fit above the fold: identity (logo, badges, title, company + posted age),
+ * one row of key facts (location, level, salary, deadline) and the two primary actions
  * (apply + practise an AI interview for this exact job).
  */
 const JobDetailHeader = ({ job, companyLogoUrl, coverFailed, onCoverError, onApply }) => {
@@ -47,16 +47,16 @@ const JobDetailHeader = ({ job, companyLogoUrl, coverFailed, onCoverError, onApp
       ? parsed.toLocaleDateString(locale, { day: "numeric", month: "short", year: "numeric" })
       : null;
   };
-  const posted = date(job.createdAt || job.posted);
   const deadline = date(job.applicationDeadline);
 
   return (
     <section
       aria-labelledby="job-title"
-      className="overflow-hidden rounded-card border border-tint-line bg-surface shadow-card"
+      className="overflow-hidden rounded-card border border-line bg-surface shadow-sm"
     >
       {coverUrl && !coverFailed && (
-        <div className="aspect-[16/5] bg-tint">
+        // Capped height: a full-width 16:5 cover would push the actions below the fold.
+        <div className="h-28 bg-tint sm:h-32">
           <img
             src={coverUrl}
             alt={t("jobCard.coverAlt", { title: job.title, company: job.company })}
@@ -65,46 +65,47 @@ const JobDetailHeader = ({ job, companyLogoUrl, coverFailed, onCoverError, onApp
           />
         </div>
       )}
-      <div className="p-6 sm:p-8">
-        <div className="flex flex-col gap-5 sm:flex-row sm:items-start">
-          <CompanyLogo name={job.company} src={companyLogoUrl} className="h-16 w-16 sm:h-20 sm:w-20" />
+      <div className="p-4 sm:p-5">
+        <div className="flex items-start gap-4">
+          <CompanyLogo name={job.company} src={companyLogoUrl} className="h-14 w-14 sm:h-16 sm:w-16" />
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
-              {job.type && <Badge tone={jobTypeTone(job.type)}>{enumLabel("jobType", job.type)}</Badge>}
-              {job.experience && <Badge tone="neutral">{enumLabel("experienceLevel", job.experience)}</Badge>}
+              {job.type && <Badge tone={jobTypeTone(job.type)} size="sm">{enumLabel("jobType", job.type)}</Badge>}
+              {job.experience && <Badge tone="neutral" size="sm">{enumLabel("experienceLevel", job.experience)}</Badge>}
             </div>
-            <h1 id="job-title" className="mt-2 break-words text-2xl font-extrabold leading-tight text-ink sm:text-4xl">
+            <h1 id="job-title" className="mt-1.5 break-words text-2xl font-extrabold leading-tight text-ink sm:text-[1.75rem]">
               {job.title}
             </h1>
-            <p className="mt-1 text-lg font-semibold text-primary-text">{job.company}</p>
+            <p className="mt-1 flex flex-wrap items-baseline gap-x-2 text-sm text-muted">
+              <span className="text-base font-semibold text-primary-text">{job.company}</span>
+              {(job.createdAt || job.posted) && <span>{t("jobDetail.postedAgo", { when: timeAgo(job.createdAt || job.posted) })}</span>}
+            </p>
           </div>
         </div>
 
-        <div className="mt-6 grid grid-cols-1 gap-5 border-t border-line pt-6 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-4 grid grid-cols-1 gap-x-4 gap-y-3 border-t border-line pt-4 min-[480px]:grid-cols-2 sm:grid-cols-[repeat(auto-fit,minmax(11rem,1fr))]">
           <Fact icon={<FaMapMarkerAlt />} label={t("jobDetail.facts.location")} value={job.location || t("jobCard.remoteFallback")} />
-          <Fact icon={<FaMoneyBillWave />} label={t("jobDetail.facts.salary")} value={job.salary || t("jobDetail.facts.negotiable")} />
           <Fact icon={<FaBriefcase />} label={t("jobDetail.facts.experience")} value={job.experience ? enumLabel("experienceLevel", job.experience) : t("jobDetail.facts.notSpecified")} />
-          <Fact icon={<FaClock />} label={t("jobDetail.facts.posted")} value={posted ? `${posted} · ${timeAgo(job.createdAt || job.posted)}` : timeAgo(null)} />
+          <Fact icon={<FaMoneyBillWave />} label={t("jobDetail.facts.salary")} value={job.salary || t("jobDetail.facts.negotiable")} />
           {deadline && <Fact icon={<FaCalendarAlt />} label={t("jobDetail.facts.deadline")} value={deadline} />}
           {job.education && <Fact icon={<FaGraduationCap />} label={t("jobDetail.facts.education")} value={job.education} />}
         </div>
 
-        <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-          <Button size="lg" leftIcon={<FaPaperPlane />} onClick={onApply} data-testid="job-apply-button">
+        <div className="mt-4 flex flex-col gap-3 border-t border-line pt-4 sm:flex-row sm:flex-wrap sm:items-center">
+          <Button leftIcon={<FaPaperPlane />} onClick={onApply} data-testid="job-apply-button">
             {t("jobDetail.applyNow")}
           </Button>
           <Button
             as={Link}
             to={`/interview?jobId=${encodeURIComponent(job.id)}`}
-            size="lg"
             variant="outline"
             leftIcon={<FaMicrophoneAlt />}
             data-testid="job-ai-interview-cta"
           >
             {t("jobDetail.practiceInterview")}
           </Button>
+          <p className="text-sm text-muted sm:min-w-0 sm:flex-1 sm:basis-56">{t("jobDetail.practiceHint")}</p>
         </div>
-        <p className="mt-3 text-sm text-muted">{t("jobDetail.practiceHint")}</p>
       </div>
     </section>
   );

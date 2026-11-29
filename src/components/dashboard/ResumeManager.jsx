@@ -1,7 +1,8 @@
 import React, { useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { FiAlertCircle, FiCheck, FiClock, FiDownload, FiFileText, FiInfo, FiTrash2, FiUpload } from "react-icons/fi";
-import { Badge, Button, Card, EmptyState, Spinner, cx } from "../ui";
+import { Badge, Button, Card, Spinner, cx } from "../ui";
+import CompactEmptyState from "../common/CompactEmptyState";
 import { useLocale } from "../../i18n/helpers";
 
 const ACCEPT = ".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document";
@@ -11,7 +12,7 @@ const UploadButton = ({ inputId, uploading, label, busyLabel }) => (
   <label
     htmlFor={inputId}
     className={cx(
-      "inline-flex min-h-11 items-center justify-center gap-2 rounded-pill border border-primary-600 bg-primary-600 px-8 py-2 font-semibold text-white transition-colors focus-within:shadow-focus",
+      "inline-flex min-h-10 items-center justify-center gap-2 rounded-pill border border-primary-600 bg-primary-600 px-5 py-1.5 text-sm font-semibold text-white transition-colors focus-within:shadow-focus",
       uploading ? "cursor-not-allowed opacity-50" : "cursor-pointer hover:bg-primary-700"
     )}
   >
@@ -26,20 +27,20 @@ const ResumeRow = ({ resume, locale, busy, uploading, onSetDefault, onDownload, 
   const uploaded = resume.uploadedDate
     ? new Date(resume.uploadedDate).toLocaleDateString(locale, { month: "short", day: "numeric", year: "numeric" })
     : t("resumes.recently");
-  const iconButton = "inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-line text-muted transition-colors disabled:cursor-not-allowed disabled:opacity-50";
+  const iconButton = "inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-line text-muted transition-colors disabled:cursor-not-allowed disabled:opacity-50";
 
   return (
     <li
       data-testid="resume-row"
       className={cx(
-        "flex flex-col gap-4 rounded-card border p-4 sm:flex-row sm:items-center sm:justify-between",
+        "flex flex-col gap-3 rounded-card border p-3 sm:flex-row sm:items-center sm:justify-between",
         isDefault ? "border-primary-500 bg-tint" : "border-line bg-surface"
       )}
     >
-      <div className="flex min-w-0 items-center gap-4">
+      <div className="flex min-w-0 items-center gap-3">
         <span
           aria-hidden="true"
-          className={cx("flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-xl", isDefault ? "bg-primary-600 text-white" : "bg-tint text-primary-text")}
+          className={cx("flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-lg", isDefault ? "bg-primary-600 text-white" : "bg-tint text-primary-text")}
         >
           <FiFileText />
         </span>
@@ -92,18 +93,18 @@ const ResumeManager = ({ resumes = [], loading = false, error = null, uploading 
   const upload = <UploadButton inputId={inputId} uploading={uploading} label={t("resumes.upload")} busyLabel={t("resumes.uploading")} />;
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-3">
       <input ref={fileInputRef} id={inputId} type="file" accept={ACCEPT} onChange={handleFileChange} disabled={uploading} className="sr-only" data-testid="resume-file-input" />
 
-      <Card padding="md">
-        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-          <div>
-            <h2 className="text-xl font-bold text-ink">{t("resumes.title", { n: resumes.length })}</h2>
-            <p className="mt-1 text-muted">{t("resumes.subtitle")}</p>
+      <Card padding="sm">
+        <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+          <div className="min-w-0">
+            <h2 className="text-base font-bold text-ink">{t("resumes.title", { n: resumes.length })}</h2>
+            <p className="text-sm text-muted">{t("resumes.subtitle")}</p>
           </div>
           {upload}
         </div>
-        <p className="mt-4 flex items-start gap-2 rounded-control bg-tint p-3 text-sm text-muted">
+        <p className="mt-3 flex items-start gap-2 rounded-control bg-tint p-2.5 text-[13px] text-muted">
           <FiInfo className="mt-0.5 shrink-0 text-primary-text" aria-hidden="true" />
           {t("resumes.guideline")}
         </p>
@@ -112,20 +113,24 @@ const ResumeManager = ({ resumes = [], loading = false, error = null, uploading 
       {loading ? (
         <div className="space-y-3" aria-hidden="true">
           {[1, 2].map((i) => (
-            <div key={i} className="h-20 animate-pulse rounded-card bg-tint" />
+            <div key={i} className="h-16 animate-pulse rounded-card bg-tint" />
           ))}
         </div>
       ) : error ? (
-        <EmptyState
-          icon={<FiAlertCircle />}
-          title={t("resumes.errorTitle")}
-          description={t("resumes.errorDescription")}
-          action={onRetry && <Button variant="outline" onClick={onRetry}>{t("common.retry")}</Button>}
-        />
+        <Card padding="none">
+          <CompactEmptyState
+            icon={<FiAlertCircle />}
+            title={t("resumes.errorTitle")}
+            description={t("resumes.errorDescription")}
+            action={onRetry && <Button variant="outline" size="sm" onClick={onRetry}>{t("common.retry")}</Button>}
+          />
+        </Card>
       ) : resumes.length === 0 ? (
-        <EmptyState icon={<FiFileText />} title={t("resumes.emptyTitle")} description={t("resumes.emptyDescription")} action={upload} />
+        <Card padding="none">
+          <CompactEmptyState icon={<FiFileText />} title={t("resumes.emptyTitle")} description={t("resumes.emptyDescription")} action={upload} />
+        </Card>
       ) : (
-        <ul className="space-y-3">
+        <ul className="space-y-2">
           {resumes.map((resume) => (
             <ResumeRow
               key={resume.id}

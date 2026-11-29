@@ -9,14 +9,14 @@ const HomeCompanies = ({ organizations, onBrowse }) => {
   if (organizations.length === 0) return null;
 
   return (
-    <section className="bg-canvas py-12 sm:py-16">
+    <section className="bg-canvas py-8 sm:py-10">
       <div className="mx-auto max-w-page px-4">
         <PageHeader
           level={2}
           eyebrow={t("home.companies.eyebrow")}
           title={t("home.companies.title")}
           subtitle={t("home.companies.subtitle")}
-          className="mb-8"
+          className="mb-5"
           actions={
             <button
               type="button"
@@ -27,7 +27,7 @@ const HomeCompanies = ({ organizations, onBrowse }) => {
             </button>
           }
         />
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
           {organizations.map((organization) => (
             <CompanyCard
               key={organization.name}

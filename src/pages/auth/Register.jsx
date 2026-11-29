@@ -81,8 +81,8 @@ const Register = () => {
 
   return (
     <AuthShell mode="register">
-      <form onSubmit={handleSubmit} noValidate className="space-y-5" data-testid="register-form">
-        <h2 className="hidden text-2xl font-extrabold text-ink lg:block">{t("register.heading")}</h2>
+      <form onSubmit={handleSubmit} noValidate className="space-y-4" data-testid="register-form">
+        <h2 className="hidden text-xl font-extrabold text-ink lg:block">{t("register.heading")}</h2>
 
         {formError && (
           <p role="alert" className="rounded-control border border-danger/30 bg-danger/10 p-3 text-sm font-medium text-danger">
@@ -117,33 +117,35 @@ const Register = () => {
           onChange={handleChange}
           error={fieldErrors.email}
         />
-        <PasswordField
-          id="password"
-          name="password"
-          label={t("fields.password")}
-          autoComplete="new-password"
-          placeholder="••••••••"
-          value={formData.password}
-          onChange={handleChange}
-          error={fieldErrors.password}
-        />
-        <PasswordField
-          id="confirmPassword"
-          name="confirmPassword"
-          label={t("fields.confirmPassword")}
-          autoComplete="new-password"
-          placeholder="••••••••"
-          toggleLabels={{ show: t("password.showConfirm"), hide: t("password.hideConfirm") }}
-          value={formData.confirmPassword}
-          onChange={handleChange}
-          error={fieldErrors.confirmPassword}
-        />
+        <div className="grid gap-4 sm:grid-cols-2">
+          <PasswordField
+            id="password"
+            name="password"
+            label={t("fields.password")}
+            autoComplete="new-password"
+            placeholder="••••••••"
+            value={formData.password}
+            onChange={handleChange}
+            error={fieldErrors.password}
+          />
+          <PasswordField
+            id="confirmPassword"
+            name="confirmPassword"
+            label={t("fields.confirmPassword")}
+            autoComplete="new-password"
+            placeholder="••••••••"
+            toggleLabels={{ show: t("password.showConfirm"), hide: t("password.hideConfirm") }}
+            value={formData.confirmPassword}
+            onChange={handleChange}
+            error={fieldErrors.confirmPassword}
+          />
+        </div>
 
         <Button type="submit" size="lg" fullWidth loading={isSubmitting} leftIcon={<FiUserPlus />}>
           {isSubmitting ? t("register.submitting") : t("register.submit")}
         </Button>
 
-        <p className="text-center text-muted">
+        <p className="text-center text-sm text-muted">
           {t("register.haveAccount")}{" "}
           <Link to="/login" className="font-semibold text-primary-text underline-offset-4 hover:underline">
             {t("register.signIn")}

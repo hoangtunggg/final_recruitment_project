@@ -22,9 +22,9 @@ const JobSummaryCard = ({ job, linkable = true, action, closed = false, highligh
   const title = job.title || t("jobCard.fallbackTitle");
 
   return (
-    <Card as="article" padding="md" className="flex h-full flex-col justify-between" data-testid="job-summary-card">
+    <Card as="article" padding="sm" className="flex h-full flex-col justify-between" data-testid="job-summary-card">
       <div>
-        <div className="mb-3 flex items-start justify-between gap-3">
+        <div className="mb-2 flex items-start justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2">
             {job.type && <Badge tone={jobTypeTone(job.type)} size="sm">{enumLabel("jobType", job.type)}</Badge>}
             {job.experience && <Badge tone="neutral" size="sm">{enumLabel("experienceLevel", job.experience)}</Badge>}
@@ -33,7 +33,7 @@ const JobSummaryCard = ({ job, linkable = true, action, closed = false, highligh
           {action}
         </div>
 
-        <h3 className="mb-1 break-words text-xl font-bold leading-snug text-ink">
+        <h3 className="mb-1 break-words text-base font-bold leading-snug text-ink">
           {linkable ? (
             <Link to={`/jobs/${job.id}`} className="transition-colors hover:text-primary-text">
               {title}
@@ -42,12 +42,12 @@ const JobSummaryCard = ({ job, linkable = true, action, closed = false, highligh
             <span className="text-muted">{title}</span>
           )}
         </h3>
-        <p className="mb-3 flex items-center gap-1.5 text-sm font-semibold text-muted">
+        <p className="mb-2 flex items-center gap-1.5 text-sm font-semibold text-muted">
           <FiBriefcase className="shrink-0" aria-hidden="true" />
           <span className="truncate">{job.company || t("jobCard.fallbackCompany")}</span>
         </p>
 
-        <div className="mb-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted">
+        <div className="mb-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] text-muted">
           <span className="inline-flex items-center gap-1.5">
             <FiMapPin aria-hidden="true" />
             {job.location || t("jobCard.noLocation")}
@@ -66,7 +66,7 @@ const JobSummaryCard = ({ job, linkable = true, action, closed = false, highligh
         {highlight}
       </div>
 
-      <div className="mt-4 flex items-center justify-between gap-3 border-t border-line pt-4">
+      <div className="mt-3 flex items-center justify-between gap-3 border-t border-line pt-3">
         <span className="text-sm text-muted">{footerText}</span>
         {linkable ? (
           <Button as={Link} to={`/jobs/${job.id}`} variant="outline" size="sm" rightIcon={<FiExternalLink />}>

@@ -26,21 +26,21 @@ const ProfileIntegrityCard = ({ user }) => {
   const skills = parseCandidateSkills(user.skills, { lowerCase: false });
 
   return (
-    <Card as="section" padding="md" aria-labelledby="profile-card-title">
-      <div className="mb-5 flex flex-col justify-between gap-3 sm:flex-row sm:items-start">
+    <Card as="section" padding="sm" aria-labelledby="profile-card-title">
+      <div className="mb-3 flex flex-col justify-between gap-2 sm:flex-row sm:items-start">
         <div>
-          <h2 id="profile-card-title" className="flex items-center gap-2 text-xl font-bold text-ink">
+          <h2 id="profile-card-title" className="flex items-center gap-2 text-base font-bold text-ink">
             <FiUser className="text-primary-text" aria-hidden="true" />
             {t("profile.title")}
           </h2>
-          <p className="mt-1 text-muted">{t("profile.subtitle")}</p>
+          <p className="text-sm text-muted">{t("profile.subtitle")}</p>
         </div>
         <Badge tone="success" icon={<FiCheckCircle />}>
           {t("profile.active")}
         </Badge>
       </div>
 
-      <dl className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      <dl className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         <Field label={t("profile.name")}>{user.name || t("profile.na")}</Field>
         <Field label="Email" icon={<FiMail />}>{user.email}</Field>
         <Field label={t("profile.role")} icon={<FiShield />}>{enumLabel("userRole", user.role)}</Field>
@@ -50,11 +50,11 @@ const ProfileIntegrityCard = ({ user }) => {
       </dl>
 
       {skills.length > 0 && (
-        <div className="mt-6 border-t border-line pt-5">
-          <h3 className="mb-3 text-sm font-semibold uppercase tracking-wider text-muted">{t("profile.skills")}</h3>
-          <div className="flex flex-wrap gap-2">
+        <div className="mt-4 border-t border-line pt-3">
+          <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted">{t("profile.skills")}</h3>
+          <div className="flex flex-wrap gap-1.5">
             {skills.map((skill) => (
-              <Badge key={skill} tone="primary" icon={<FiTag />}>
+              <Badge key={skill} tone="primary" size="sm" icon={<FiTag />}>
                 {skill}
               </Badge>
             ))}
@@ -62,7 +62,7 @@ const ProfileIntegrityCard = ({ user }) => {
         </div>
       )}
 
-      <p className="mt-6 flex items-start gap-2 rounded-control bg-tint p-3 text-sm text-muted">
+      <p className="mt-4 flex items-start gap-2 rounded-control bg-tint p-2.5 text-[13px] text-muted">
         <FiInfo className="mt-0.5 shrink-0" aria-hidden="true" />
         {t("profile.notice")}
       </p>

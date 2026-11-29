@@ -12,8 +12,8 @@ const JobDetailSidebar = ({ job, companyProfile, onApply, onShare, copied }) => 
   const { t } = useTranslation("public");
 
   return (
-    <aside className="space-y-6 lg:sticky lg:top-24 lg:self-start" aria-label={t("jobDetail.sidebarLabel")}>
-      <Card as="section" tone="tint" padding="md">
+    <aside className="space-y-4 lg:sticky lg:top-24 lg:self-start" aria-label={t("jobDetail.sidebarLabel")}>
+      <Card as="section" tone="tint" padding="md" shadow={false}>
         <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-primary-600 text-white" aria-hidden="true">
           <FaMicrophoneAlt />
         </span>
@@ -31,7 +31,7 @@ const JobDetailSidebar = ({ job, companyProfile, onApply, onShare, copied }) => 
         </Button>
       </Card>
 
-      <Card as="section" padding="md">
+      <Card as="section" padding="md" shadow={false}>
         <div className="flex items-center gap-3">
           <CompanyLogo name={job.company} src={companyProfile?.logoUrl} className="h-12 w-12" />
           <div className="min-w-0">

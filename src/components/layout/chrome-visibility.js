@@ -7,8 +7,22 @@ import { useLocation } from "react-router-dom";
  */
 export const HIDE_CHROME_PREFIXES = ["/admin", "/employer", "/dashboard", "/interview"];
 
+/**
+ * Routes that keep the Navbar but drop the marketing Footer: the auth screens are a single
+ * centred form that must fit one viewport.
+ */
+export const HIDE_FOOTER_PREFIXES = ["/login", "/register"];
+
+const matchesPrefix = (pathname, prefixes) => prefixes.some((prefix) => pathname.startsWith(prefix));
+
 /** True when the current route should not show the public Navbar / Footer. */
 export const useHideChrome = () => {
   const { pathname } = useLocation();
-  return HIDE_CHROME_PREFIXES.some((prefix) => pathname.startsWith(prefix));
+  return matchesPrefix(pathname, HIDE_CHROME_PREFIXES);
+};
+
+/** True when the Footer is hidden: every chrome-less route plus the auth screens (the Navbar stays on those). */
+export const useHideFooter = () => {
+  const { pathname } = useLocation();
+  return matchesPrefix(pathname, HIDE_CHROME_PREFIXES) || matchesPrefix(pathname, HIDE_FOOTER_PREFIXES);
 };

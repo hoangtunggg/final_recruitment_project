@@ -28,7 +28,7 @@ const SavedJobCard = ({ job, onRemove, isAvailable = true }) => {
           onClick={() => onRemove(job.id)}
           title={t("saved.remove")}
           aria-label={t("saved.removeAria", { title: job.title || "" })}
-          className="inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full border border-line text-muted transition-colors hover:border-danger hover:text-danger"
+          className="inline-flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full border border-line text-muted transition-colors hover:border-danger hover:text-danger"
         >
           <FiTrash2 aria-hidden="true" />
         </button>

@@ -64,21 +64,21 @@ const JobDetailPage = () => {
   }
 
   return (
-    <div className="bg-canvas py-6 sm:py-10" data-testid="job-detail">
+    <div className="bg-canvas py-3 sm:py-4" data-testid="job-detail">
       <div className="mx-auto max-w-page px-4">
-        <div className="mb-5">
+        <div className="mb-1">
           {isAuthenticated ? (
             <button
               type="button"
               onClick={goBack}
-              className="inline-flex min-h-11 cursor-pointer items-center gap-2 text-sm font-semibold text-muted transition-colors hover:text-primary-text"
+              className="inline-flex min-h-10 cursor-pointer items-center gap-2 text-sm font-semibold text-muted transition-colors hover:text-primary-text"
             >
               <FaArrowLeft aria-hidden="true" /> {backLabel}
             </button>
           ) : (
             <Link
               to="/#browse-jobs"
-              className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-muted transition-colors hover:text-primary-text"
+              className="inline-flex min-h-10 items-center gap-2 text-sm font-semibold text-muted transition-colors hover:text-primary-text"
             >
               <FaArrowLeft aria-hidden="true" /> {backLabel}
             </Link>
@@ -97,7 +97,7 @@ const JobDetailPage = () => {
           onApply={handleApply}
         />
 
-        <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
+        <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
           <JobDetailBody job={job} />
           <JobDetailSidebar
             job={job}

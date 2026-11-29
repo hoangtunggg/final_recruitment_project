@@ -4,7 +4,7 @@ import { Badge, Card } from "../../../components/ui";
 import { splitListItems } from "../../../components/jobs/job-format-helpers";
 
 const BulletList = ({ items }) => (
-  <ul className="space-y-2.5">
+  <ul className="space-y-2">
     {items.map((item, index) => (
       <li key={`${index}-${item}`} className="flex items-start gap-3 text-ink">
         <FaCheckCircle className="mt-1 shrink-0 text-primary-500" aria-hidden="true" />
@@ -15,8 +15,8 @@ const BulletList = ({ items }) => (
 );
 
 const Section = ({ title, children }) => (
-  <Card padding="lg" as="section">
-    <h2 className="mb-4 text-xl font-bold text-ink">{title}</h2>
+  <Card padding="md" shadow={false} as="section">
+    <h2 className="mb-3 text-lg font-bold text-ink">{title}</h2>
     {children}
   </Card>
 );
@@ -30,7 +30,7 @@ const JobDetailBody = ({ job }) => {
   const skills = splitListItems(job.skills);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       {job.description && (
         <Section title={t("jobDetail.sections.description")}>
           <p className="whitespace-pre-line break-words leading-relaxed text-ink">{job.description}</p>
@@ -50,7 +50,7 @@ const JobDetailBody = ({ job }) => {
         <Section title={t("jobDetail.sections.skills")}>
           <div className="flex flex-wrap gap-2">
             {skills.map((skill) => (
-              <Badge key={skill} tone="primary">
+              <Badge key={skill} tone="primary" size="sm">
                 {skill}
               </Badge>
             ))}

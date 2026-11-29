@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { FaBolt, FaShieldAlt } from "react-icons/fa";
 import { Brand } from "../ui";
-import { useHideChrome } from "./chrome-visibility";
+import { useHideFooter } from "./chrome-visibility";
 
 // Footer link columns. Labels are keys in common:footer.* (routes are unchanged).
 const COLUMNS = [
@@ -42,7 +42,7 @@ const LINK_CLASS =
 /** Public site footer (hidden on routes listed in chrome-visibility.js). */
 const Footer = () => {
   const { t } = useTranslation("common");
-  const hidden = useHideChrome();
+  const hidden = useHideFooter();
 
   if (hidden) return null;
 

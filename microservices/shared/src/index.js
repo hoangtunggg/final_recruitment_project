@@ -113,7 +113,9 @@ function createService({ name, mount = "/", router, extraReady }) {
   const latency = new Histogram({ name: "jobportal_http_duration_seconds", help: "HTTP latency", labelNames: ["service", "method", "route", "status"], registers: [registry] });
   const app = express();
   app.disable("x-powered-by");
-  app.use(helmet());
+  // Company logos / job images are loaded by the web app from another origin (Vercel, localhost): allow cross-origin
+  // embedding of API resources (helmet defaults Cross-Origin-Resource-Policy to same-origin).
+  app.use(helmet({ crossOriginResourcePolicy: { policy: "cross-origin" } }));
   app.use(cors({ origin: (process.env.ALLOWED_ORIGINS || "http://localhost:5173").split(","), credentials: true }));
   app.use(requestId);
   app.use(pinoHttp({ logger, genReqId: (req) => req.id }));

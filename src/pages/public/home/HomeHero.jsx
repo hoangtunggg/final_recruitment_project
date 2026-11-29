@@ -7,7 +7,7 @@ import { QUICK_TAGS } from "./home-job-filtering";
 
 const FieldShell = ({ icon, children, className = "" }) => (
   <div
-    className={`flex min-h-12 flex-1 items-center gap-3 rounded-pill border border-transparent px-4 transition-colors focus-within:border-primary-500 focus-within:bg-surface focus-within:shadow-focus ${className}`}
+    className={`flex min-h-11 flex-1 items-center gap-3 rounded-pill border border-transparent px-4 transition-colors focus-within:border-primary-500 focus-within:bg-surface focus-within:shadow-focus ${className}`}
   >
     <span aria-hidden="true" className="text-primary-text">
       {icon}
@@ -46,22 +46,22 @@ const HomeHero = ({ initialSearch, initialLocation, openJobs, loading, onSearch,
       <div aria-hidden="true" className="pointer-events-none absolute -left-24 -top-24 h-72 w-72 rounded-full border-[40px] border-primary-500/10" />
       <div aria-hidden="true" className="pointer-events-none absolute -bottom-32 -right-16 h-80 w-80 rounded-full border-[48px] border-brand-green/10" />
 
-      <div className="relative mx-auto max-w-page px-4 py-12 text-center sm:px-6 sm:py-16 lg:px-8 lg:py-20">
-        <p className="mx-auto inline-flex items-center gap-2 rounded-pill border border-tint-line bg-surface px-4 py-1.5 text-sm font-semibold text-primary-text">
+      <div className="relative mx-auto max-w-page px-4 py-8 text-center sm:px-6 sm:py-9 lg:px-8">
+        <p className="mx-auto inline-flex items-center gap-2 rounded-pill border border-tint-line bg-surface px-3 py-1 text-[13px] font-semibold text-primary-text">
           <span className="h-2 w-2 rounded-full bg-brand-green" aria-hidden="true" />
           {status}
         </p>
 
-        <h1 className="mx-auto mt-5 max-w-3xl text-balance text-4xl font-extrabold leading-tight tracking-tight text-ink sm:text-5xl">
+        <h1 className="mx-auto mt-3 max-w-5xl text-balance text-3xl font-extrabold leading-tight tracking-tight text-ink sm:text-4xl">
           {t("home.hero.titleStart")} <span className="text-primary-text">{t("home.hero.titleHighlight")}</span>
         </h1>
-        <p className="mx-auto mt-4 max-w-2xl text-lg text-muted sm:text-xl sm:leading-8">{t("home.hero.subtitle")}</p>
+        <p className="mx-auto mt-2 max-w-4xl text-base text-muted">{t("home.hero.subtitle")}</p>
 
         <form
           onSubmit={submit}
           role="search"
           aria-label={t("home.hero.searchLabel")}
-          className="mx-auto mt-8 flex max-w-3xl flex-col gap-2 rounded-[2rem] border border-tint-line bg-surface p-2 shadow-card sm:flex-row sm:rounded-pill"
+          className="mx-auto mt-5 flex max-w-3xl flex-col gap-2 rounded-[2rem] border border-tint-line bg-surface p-2 shadow-card sm:flex-row sm:rounded-pill"
         >
           <FieldShell icon={<FaSearch />} className="flex-[1.4]">
             <input
@@ -87,19 +87,19 @@ const HomeHero = ({ initialSearch, initialLocation, openJobs, loading, onSearch,
               className={inputClass}
             />
           </FieldShell>
-          <Button type="submit" size="lg" leftIcon={<FaSearch />} data-testid="home-search-submit" className="sm:shrink-0">
+          <Button type="submit" leftIcon={<FaSearch />} data-testid="home-search-submit" className="sm:shrink-0">
             {t("home.hero.searchButton")}
           </Button>
         </form>
 
-        <div className="mt-6 flex flex-wrap items-center justify-center gap-2">
+        <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
           <span className="text-sm font-semibold text-muted">{t("home.hero.popular")}</span>
           {QUICK_TAGS.map((tag) => (
             <button
               key={tag.id}
               type="button"
               onClick={() => onQuickTag(tag)}
-              className="min-h-10 cursor-pointer rounded-pill border border-tint-line bg-surface px-4 text-sm font-semibold text-ink transition-colors hover:border-primary-500 hover:text-primary-text"
+              className="min-h-9 cursor-pointer rounded-pill border border-tint-line bg-surface px-3.5 text-sm font-semibold text-ink transition-colors hover:border-primary-500 hover:text-primary-text"
             >
               {tag.enumGroup ? enumLabel(tag.enumGroup, tag.value) : t(`home.quickTags.${tag.id}`)}
             </button>

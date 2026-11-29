@@ -21,8 +21,14 @@ export const JobProvider = ({ children }) => {
       if (!isBackground) {
         setLoading(true);
       }
-      const response = await jobService.getAllJobs();
-      setJobs(response.data || response);
+      // The API caps a page at 100 jobs and the home page filters client side, so load every page.
+      const first = await jobService.getAllJobs({ limit: 100, page: 1 });
+      let all = first.data || first;
+      for (let page = 2; page <= (first.totalPages || 1); page += 1) {
+        const next = await jobService.getAllJobs({ limit: 100, page });
+        all = all.concat(next.data || []);
+      }
+      setJobs(all);
       setError(null);
     } catch (err) {
       console.error("Error fetching jobs:", err);

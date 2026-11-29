@@ -3,11 +3,11 @@ import { useTranslation } from "react-i18next";
 import { FaBriefcase, FaMicrophoneAlt, FaRedo } from "react-icons/fa";
 import JobCard from "../../../components/jobs/JobCard";
 import JobSkeleton from "../../../components/jobs/JobSkeleton";
-import { Button, Card, EmptyState, PageHeader } from "../../../components/ui";
+import { Button, Card, EmptyState } from "../../../components/ui";
 import useAuth from "../../../hooks/useAuth";
 import HomeFilterBar from "./HomeFilterBar";
 
-const GRID = "grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3";
+const GRID = "grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3";
 
 /** Empty state shown when there is nothing to list (no jobs at all, or filters match nothing). */
 const NoJobs = ({ hasActiveFilters, onClearAll }) => {
@@ -48,20 +48,14 @@ const HomeBrowseSection = ({ browser }) => {
   const { loading, error, fetchJobs, filters, hasActiveFilters, sortBy, setSortBy, publishedJobs, sortedJobs, companyByName, updateParams, clearAllFilters } = browser;
 
   return (
-    <section id="browse-jobs" data-testid="browse-jobs" className="scroll-mt-24 bg-canvas py-12 sm:py-16">
+    <section id="browse-jobs" data-testid="browse-jobs" className="scroll-mt-24 bg-canvas py-6 sm:py-8">
       <div id="featured-jobs" className="mx-auto max-w-page px-4">
-        <PageHeader
-          level={2}
-          eyebrow={t("home.browse.eyebrow")}
-          title={t("home.browse.title")}
-          subtitle={t("home.browse.subtitle")}
-          actions={
-            <p className="text-sm font-semibold text-muted" aria-live="polite">
-              {t("home.browse.showing", { shown: sortedJobs.length, total: publishedJobs.length })}
-            </p>
-          }
-          className="mb-8"
-        />
+        <div className="mb-3 flex items-baseline justify-between gap-4">
+          <h2 className="min-w-0 truncate text-xl font-extrabold leading-tight text-ink sm:text-2xl">{t("home.browse.title")}</h2>
+          <p className="shrink-0 text-sm font-semibold text-muted" aria-live="polite">
+            {t("home.browse.showing", { shown: sortedJobs.length, total: publishedJobs.length })}
+          </p>
+        </div>
 
         <HomeFilterBar
           filters={filters}
@@ -74,7 +68,7 @@ const HomeBrowseSection = ({ browser }) => {
 
         {loading ? (
           <div className={GRID}>
-            {[...Array(6)].map((_, index) => (
+            {[...Array(9)].map((_, index) => (
               <JobSkeleton key={index} />
             ))}
           </div>

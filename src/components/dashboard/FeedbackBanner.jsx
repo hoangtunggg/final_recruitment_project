@@ -18,7 +18,7 @@ const FeedbackBanner = ({ feedback, onDismiss }) => {
     <div
       role="alert"
       data-testid="dashboard-feedback"
-      className={cx("mb-6 flex items-center justify-between gap-3 rounded-card border p-4 text-sm font-semibold", classes)}
+      className={cx("flex items-center justify-between gap-3 rounded-card border px-4 py-2 text-sm font-semibold", classes)}
     >
       <span className="flex min-w-0 items-center gap-3">
         <Icon className="shrink-0 text-lg" aria-hidden="true" />
@@ -28,7 +28,7 @@ const FeedbackBanner = ({ feedback, onDismiss }) => {
         type="button"
         onClick={onDismiss}
         aria-label={t("feedback.dismiss")}
-        className="inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full hover:bg-black/5"
+        className="inline-flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full hover:bg-black/5"
       >
         <FiX aria-hidden="true" />
       </button>

@@ -36,9 +36,9 @@ const HomeHowItWorks = ({ postJobPath, onBrowse }) => {
   const linkClass = "inline-flex min-h-11 cursor-pointer items-center gap-2 font-semibold text-primary-text";
 
   return (
-    <section className="bg-surface py-12 sm:py-16">
+    <section className="bg-surface py-8 sm:py-10">
       <div className="mx-auto max-w-page px-4">
-        <ul className="mb-14 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <ul className="mb-10 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {PILLARS.map((pillar) => {
             const Icon = pillar.icon;
             return (
@@ -55,11 +55,11 @@ const HomeHowItWorks = ({ postJobPath, onBrowse }) => {
           })}
         </ul>
 
-        <PageHeader level={2} eyebrow={t("home.how.eyebrow")} title={t("home.how.title")} subtitle={t("home.how.subtitle")} className="mb-8" />
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-          <Card padding="lg">
+        <PageHeader level={2} eyebrow={t("home.how.eyebrow")} title={t("home.how.title")} subtitle={t("home.how.subtitle")} className="mb-5" />
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+          <Card padding="md">
             <p className="text-sm font-semibold uppercase tracking-wider text-primary-text">{t("home.how.candidates.badge")}</p>
-            <h3 className="mb-6 mt-1 text-2xl font-bold text-ink">{t("home.how.candidates.title")}</h3>
+            <h3 className="mb-4 mt-1 text-xl font-bold text-ink">{t("home.how.candidates.title")}</h3>
             <Steps group="candidates" />
             <div className="mt-6 border-t border-line pt-4">
               <button type="button" onClick={onBrowse} className={linkClass}>
@@ -67,9 +67,9 @@ const HomeHowItWorks = ({ postJobPath, onBrowse }) => {
               </button>
             </div>
           </Card>
-          <Card padding="lg">
+          <Card padding="md">
             <p className="text-sm font-semibold uppercase tracking-wider text-primary-text">{t("home.how.employers.badge")}</p>
-            <h3 className="mb-6 mt-1 text-2xl font-bold text-ink">{t("home.how.employers.title")}</h3>
+            <h3 className="mb-4 mt-1 text-xl font-bold text-ink">{t("home.how.employers.title")}</h3>
             <Steps group="employers" />
             <div className="mt-6 border-t border-line pt-4">
               <Link to={postJobPath} className={linkClass}>

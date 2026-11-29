@@ -7,16 +7,16 @@ import { CATEGORIES } from "./home-job-filtering";
 const HomeCategories = ({ counts, selected, onToggle }) => {
   const { t } = useTranslation("public");
   return (
-    <section id="categories" className="scroll-mt-24 bg-surface py-12 sm:py-16">
+    <section id="categories" className="scroll-mt-24 bg-surface py-8 sm:py-10">
       <div className="mx-auto max-w-page px-4">
         <PageHeader
           level={2}
           eyebrow={t("home.categoriesSection.eyebrow")}
           title={t("home.categoriesSection.title")}
           subtitle={t("home.categoriesSection.subtitle")}
-          className="mb-8"
+          className="mb-5"
         />
-        <ul className="grid grid-cols-1 gap-4 min-[480px]:grid-cols-2 lg:grid-cols-4">
+        <ul className="grid grid-cols-1 gap-3 min-[480px]:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
           {CATEGORIES.map((category) => {
             const Icon = category.icon;
             const count = counts[category.id] || 0;
@@ -28,23 +28,24 @@ const HomeCategories = ({ counts, selected, onToggle }) => {
                   onClick={() => onToggle(category.slug)}
                   aria-pressed={isSelected}
                   className={cx(
-                    "group flex h-full min-h-40 w-full cursor-pointer flex-col justify-between rounded-card border p-5 text-left transition-shadow duration-200 hover:shadow-card-hover motion-reduce:transition-none",
-                    isSelected ? "border-primary-500 bg-tint shadow-card-hover" : "border-tint-line bg-surface shadow-card"
+                    "group flex h-full w-full cursor-pointer items-center gap-3 rounded-card border p-4 text-left transition-[border-color,box-shadow] duration-200 hover:border-primary-500 hover:shadow-md motion-reduce:transition-none",
+                    isSelected ? "border-primary-500 bg-tint shadow-md" : "border-line bg-surface shadow-sm"
                   )}
                 >
-                  <span className={cx("flex h-11 w-11 items-center justify-center rounded-full text-xl", category.tone)}>
+                  <span className={cx("flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-xl", category.tone)}>
                     <Icon aria-hidden="true" />
                   </span>
-                  <span>
-                    <span className="mt-4 block text-lg font-bold text-ink">{t(`home.categories.${category.id}`)}</span>
-                    <span className="mt-0.5 block text-sm text-muted">
-                      {count > 0 ? t("home.categoriesSection.openRoles", { n: count }) : t("home.categoriesSection.explore")}
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-base font-bold leading-snug text-ink">{t(`home.categories.${category.id}`)}</span>
+                    <span className="block text-sm leading-snug text-muted">
+                      {isSelected
+                        ? t("home.categoriesSection.applied")
+                        : count > 0
+                          ? t("home.categoriesSection.openRoles", { n: count })
+                          : t("home.categoriesSection.explore")}
                     </span>
                   </span>
-                  <span className="mt-3 flex items-center justify-between border-t border-line pt-3 text-sm font-semibold text-primary-text">
-                    {isSelected ? t("home.categoriesSection.applied") : t("home.categoriesSection.view")}
-                    <FaArrowRight className="text-xs transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
-                  </span>
+                  <FaArrowRight className="shrink-0 text-xs text-primary-text transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
                 </button>
               </li>
             );

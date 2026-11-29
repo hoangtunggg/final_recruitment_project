@@ -13,12 +13,9 @@
   },
   "jobCard": {
     "coverAlt": "{{title}} at {{company}}",
-    "remoteFallback": "Remote",
-    "hiring": "Actively hiring",
-    "viewJob": "View job"
+    "remoteFallback": "Remote"
   },
   "companyCard": {
-    "coverAlt": "{{name}} workplace",
     "multiLocation": "Multiple locations",
     "openRoles": "Open roles: {{n}}"
   },
@@ -48,7 +45,6 @@
       "negotiable": "Negotiable",
       "experience": "Experience",
       "notSpecified": "Not specified",
-      "posted": "Posted",
       "deadline": "Apply by",
       "education": "Education"
     },
@@ -63,7 +59,8 @@
       "title": "Practise with AI",
       "description": "Get used to questions tailored to this role, answer by voice or by typing, and receive detailed feedback.",
       "cta": "Start a practice interview"
-    }
+    },
+    "postedAgo": "Posted {{when}}"
   },
   "apply": {
     "title": "Apply for this position",
@@ -136,7 +133,6 @@
       "type": "Job type",
       "experience": "Experience",
       "salaryLabel": "Salary range",
-      "all": "All",
       "active": "Active filters:",
       "clearAll": "Clear all",
       "remove": "Remove filter {{label}}",
@@ -155,9 +151,7 @@
       }
     },
     "browse": {
-      "eyebrow": "Current opportunities",
       "title": "Browse open positions",
-      "subtitle": "Active roles from verified employers. Filter by type, experience and salary right here.",
       "showing": "Showing {{shown}} of {{total}} jobs",
       "error": "We could not load the job list. Please try again.",
       "retry": "Reload jobs",
@@ -189,7 +183,6 @@
       "subtitle": "Backend, Frontend, Mobile, DevOps or AI & Data: pick your track to see open roles.",
       "openRoles": "{{n}} open roles",
       "explore": "Explore category",
-      "view": "View positions",
       "applied": "Filter applied"
     },
     "companies": {

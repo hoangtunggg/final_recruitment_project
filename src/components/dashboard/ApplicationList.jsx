@@ -1,13 +1,14 @@
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { FiAlertCircle, FiBriefcase, FiRefreshCw, FiSearch } from "react-icons/fi";
-import { Button, Card, EmptyState, Input, Select } from "../ui";
+import { Button, Card, Input, Select } from "../ui";
+import CompactEmptyState from "../common/CompactEmptyState";
 import ApplicationCard from "./ApplicationCard";
 
 const STATUS_FILTERS = ["all", "pending", "under_review", "shortlisted", "interview", "offered", "rejected", "withdrawn"];
 
 const ApplicationSkeleton = () => (
-  <div aria-hidden="true" className="animate-pulse rounded-card border border-tint-line bg-surface p-6 shadow-card">
+  <div aria-hidden="true" className="animate-pulse rounded-card border border-tint-line bg-surface p-4 shadow-card">
     <div className="flex items-start justify-between gap-4">
       <div className="w-1/2 space-y-2">
         <div className="h-5 w-3/4 rounded bg-tint" />
@@ -15,7 +16,7 @@ const ApplicationSkeleton = () => (
       </div>
       <div className="h-6 w-24 rounded-pill bg-tint" />
     </div>
-    <div className="mt-6 h-2 rounded bg-tint" />
+    <div className="mt-4 h-2 rounded bg-tint" />
   </div>
 );
 
@@ -58,18 +59,18 @@ const ApplicationList = ({ applications = [], loading = false, error = null, ini
   };
 
   return (
-    <div className="space-y-5">
-      <Card padding="md">
-        <div className="grid gap-4 sm:grid-cols-[1fr_16rem]">
+    <div className="space-y-3">
+      <Card padding="sm">
+        <div className="grid gap-3 sm:grid-cols-[1fr_16rem]">
           <Input
-            label={t("applications.search")}
+            aria-label={t("applications.search")}
             type="search"
             leftIcon={<FiSearch />}
             value={search}
             onChange={(event) => setSearch(event.target.value)}
             placeholder={t("applications.searchPlaceholder")}
           />
-          <Select label={t("applications.statusFilter")} value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)}>
+          <Select aria-label={t("applications.statusFilter")} value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)}>
             {STATUS_FILTERS.map((id) => (
               <option key={id} value={id}>
                 {t(`applications.filters.${id}`)}
@@ -78,7 +79,7 @@ const ApplicationList = ({ applications = [], loading = false, error = null, ini
           </Select>
         </div>
         {hasFilters && (
-          <div className="mt-4 flex items-center justify-between gap-3 border-t border-line pt-4 text-sm">
+          <div className="mt-3 flex items-center justify-between gap-3 border-t border-line pt-3 text-sm">
             <span className="text-muted">{t("applications.showing", { shown: filtered.length, total: applications.length })}</span>
             <button type="button" onClick={clearFilters} className="min-h-10 cursor-pointer font-semibold text-danger hover:underline">
               {t("applications.clearFilters")}
@@ -88,26 +89,28 @@ const ApplicationList = ({ applications = [], loading = false, error = null, ini
       </Card>
 
       {loading ? (
-        <div className="space-y-4">
+        <div className="space-y-3">
           {[1, 2].map((i) => (
             <ApplicationSkeleton key={i} />
           ))}
         </div>
       ) : error ? (
-        <EmptyState
-          icon={<FiAlertCircle />}
-          title={t("applications.errorTitle")}
-          description={t("applications.errorDescription")}
-          action={
-            onRetry && (
-              <Button variant="outline" leftIcon={<FiRefreshCw />} onClick={onRetry}>
-                {t("common.retry")}
-              </Button>
-            )
-          }
-        />
+        <Card padding="none">
+          <CompactEmptyState
+            icon={<FiAlertCircle />}
+            title={t("applications.errorTitle")}
+            description={t("applications.errorDescription")}
+            action={
+              onRetry && (
+                <Button variant="outline" size="sm" leftIcon={<FiRefreshCw />} onClick={onRetry}>
+                  {t("common.retry")}
+                </Button>
+              )
+            }
+          />
+        </Card>
       ) : filtered.length > 0 ? (
-        <div className="space-y-4">
+        <div className="space-y-3">
           {filtered.map((application) => (
             <ApplicationCard
               key={application.id || application._id}
@@ -119,20 +122,26 @@ const ApplicationList = ({ applications = [], loading = false, error = null, ini
           ))}
         </div>
       ) : (
-        <EmptyState
-          icon={<FiBriefcase />}
-          title={hasFilters ? t("applications.noMatchTitle") : t("applications.emptyTitle")}
-          description={hasFilters ? t("applications.noMatchDescription") : t("applications.emptyDescription")}
-          action={
-            hasFilters ? (
-              <Button variant="outline" onClick={clearFilters}>
-                {t("applications.clearFilters")}
-              </Button>
-            ) : (
-              onExplore && <Button onClick={onExplore}>{t("common.exploreRecommended")}</Button>
-            )
-          }
-        />
+        <Card padding="none">
+          <CompactEmptyState
+            icon={<FiBriefcase />}
+            title={hasFilters ? t("applications.noMatchTitle") : t("applications.emptyTitle")}
+            description={hasFilters ? t("applications.noMatchDescription") : t("applications.emptyDescription")}
+            action={
+              hasFilters ? (
+                <Button variant="outline" size="sm" onClick={clearFilters}>
+                  {t("applications.clearFilters")}
+                </Button>
+              ) : (
+                onExplore && (
+                  <Button size="sm" onClick={onExplore}>
+                    {t("common.exploreRecommended")}
+                  </Button>
+                )
+              )
+            }
+          />
+        </Card>
       )}
     </div>
   );

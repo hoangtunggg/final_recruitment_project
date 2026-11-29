@@ -30,7 +30,7 @@ const PipelineTrack = ({ step }) => {
         return (
           <li key={id} className="min-w-0">
             <span className={cx("block h-1.5 rounded-full", reached ? "bg-primary-500" : "bg-line")} />
-            <span className={cx("mt-2 block truncate text-xs", step === id ? "font-bold text-primary-text" : "text-muted")} title={t(`pipeline.${id}`)}>
+            <span className={cx("mt-1.5 block truncate text-xs", step === id ? "font-bold text-primary-text" : "text-muted")} title={t(`pipeline.${id}`)}>
               {t(`pipeline.${id}`)}
             </span>
           </li>
@@ -62,13 +62,13 @@ const ApplicationCard = ({ application, onWithdraw, onFeedback, actionLoadingId 
   };
 
   return (
-    <Card as="article" padding="md" data-testid="application-card">
+    <Card as="article" padding="sm" data-testid="application-card">
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-start">
         <div className="min-w-0">
-          <h3 className="break-words text-xl font-bold leading-snug text-ink">
+          <h3 className="break-words text-base font-bold leading-snug text-ink">
             {application.job?.title || application.jobTitle || t("applications.fallbackTitle")}
           </h3>
-          <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted">
+          <p className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] text-muted">
             <span className="inline-flex items-center gap-1.5 font-semibold text-ink">
               <FiBriefcase aria-hidden="true" />
               {application.job?.company || application.company || t("applications.fallbackCompany")}
@@ -88,7 +88,7 @@ const ApplicationCard = ({ application, onWithdraw, onFeedback, actionLoadingId 
         <StatusBadge group="applicationStatus" value={status} size="md" className="self-start" />
       </div>
 
-      <div className="mt-5 border-t border-line pt-4">
+      <div className="mt-3 border-t border-line pt-3">
         {step === 0 ? (
           <p className="flex items-center gap-2 text-sm font-medium text-muted">
             <FiXCircle className={status === "rejected" ? "text-danger" : "text-muted"} aria-hidden="true" />
@@ -100,7 +100,7 @@ const ApplicationCard = ({ application, onWithdraw, onFeedback, actionLoadingId 
       </div>
 
       {(application.interviewDate || application.offerDeadline) && (
-        <div className="mt-4 space-y-1 rounded-control bg-tint p-3 text-sm font-medium text-ink">
+        <div className="mt-3 space-y-1 rounded-control bg-tint p-2.5 text-sm font-medium text-ink">
           {application.interviewDate && (
             <p className="flex items-center gap-2">
               <FiCalendar className="text-primary-text" aria-hidden="true" />
@@ -116,7 +116,7 @@ const ApplicationCard = ({ application, onWithdraw, onFeedback, actionLoadingId 
         </div>
       )}
 
-      <div className="mt-5 flex flex-wrap items-center gap-3 border-t border-line pt-4">
+      <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-line pt-3">
         {application.resumePath && (
           <Button variant="ghost" size="sm" leftIcon={<FiDownload />} onClick={handleDownload}>
             {t("applications.downloadResume")}

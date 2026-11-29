@@ -38,11 +38,11 @@ const ChatPreview = () => {
 const HomeInterviewPromo = () => {
   const { t } = useTranslation("public");
   return (
-    <section data-testid="home-interview-promo" className="bg-canvas pb-12 sm:pb-16">
+    <section data-testid="home-interview-promo" className="bg-canvas pb-8 sm:pb-10">
       <div className="mx-auto max-w-page px-4">
-        <div className="relative overflow-hidden rounded-card border border-tint-line bg-tint p-6 shadow-card sm:p-10 lg:p-14">
+        <div className="relative overflow-hidden rounded-card border border-tint-line bg-tint p-6 shadow-card sm:p-8 lg:p-10">
           <div aria-hidden="true" className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full border-[36px] border-primary-500/10" />
-          <div className="relative grid items-center gap-10 lg:grid-cols-[1.1fr_0.9fr]">
+          <div className="relative grid items-center gap-8 lg:grid-cols-[1.1fr_0.9fr]">
             <div>
               <p className="text-sm font-semibold uppercase tracking-wider text-primary-text">{t("home.promo.eyebrow")}</p>
               <h2 className="mt-2 text-3xl font-extrabold leading-tight text-ink sm:text-4xl">{t("home.promo.title")}</h2>
@@ -55,7 +55,7 @@ const HomeInterviewPromo = () => {
                   </li>
                 ))}
               </ul>
-              <Button as={Link} to="/interview" size="lg" className="mt-8" rightIcon={<FaArrowRight />} data-testid="home-interview-cta">
+              <Button as={Link} to="/interview" className="mt-6" rightIcon={<FaArrowRight />} data-testid="home-interview-cta">
                 {t("home.promo.cta")}
               </Button>
             </div>

@@ -12,8 +12,8 @@ const RegisterRoleChoice = ({ value, onChange }) => {
   const { t } = useTranslation("auth");
   return (
     <fieldset>
-      <legend className="mb-2 text-sm font-medium text-ink">{t("fields.accountType")}</legend>
-      <div className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2">
+      <legend className="mb-1.5 text-sm font-medium text-ink">{t("fields.accountType")}</legend>
+      <div className="grid grid-cols-1 gap-2.5 min-[420px]:grid-cols-2">
         {ROLES.map((item) => {
           const role = item.value;
           const Icon = item.icon;
@@ -22,7 +22,7 @@ const RegisterRoleChoice = ({ value, onChange }) => {
             <label
               key={role}
               className={cx(
-                "flex min-h-16 cursor-pointer items-center gap-3 rounded-card border p-3 transition-colors focus-within:shadow-focus",
+                "flex min-h-14 cursor-pointer items-center gap-2.5 rounded-card border px-3 py-2 transition-colors focus-within:shadow-focus",
                 selected ? "border-primary-500 bg-tint" : "border-line bg-surface hover:border-primary-300"
               )}
             >
@@ -38,15 +38,15 @@ const RegisterRoleChoice = ({ value, onChange }) => {
               <span
                 aria-hidden="true"
                 className={cx(
-                  "flex h-10 w-10 shrink-0 items-center justify-center rounded-full",
+                  "flex h-9 w-9 shrink-0 items-center justify-center rounded-full",
                   selected ? "bg-primary-600 text-white" : "bg-tint text-primary-text"
                 )}
               >
                 <Icon />
               </span>
               <span className="min-w-0">
-                <span className="block font-semibold text-ink">{t(`roles.${role}.title`)}</span>
-                <span className="block text-sm text-muted">{t(`roles.${role}.hint`)}</span>
+                <span className="block truncate text-sm font-semibold text-ink">{t(`roles.${role}.title`)}</span>
+                <span className="block truncate text-xs text-muted">{t(`roles.${role}.hint`)}</span>
               </span>
             </label>
           );

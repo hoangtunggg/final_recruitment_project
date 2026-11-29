@@ -13,12 +13,9 @@
   },
   "jobCard": {
     "coverAlt": "{{title}} tại {{company}}",
-    "remoteFallback": "Làm từ xa",
-    "hiring": "Đang tuyển",
-    "viewJob": "Xem việc làm"
+    "remoteFallback": "Làm từ xa"
   },
   "companyCard": {
-    "coverAlt": "Môi trường làm việc tại {{name}}",
     "multiLocation": "Nhiều địa điểm",
     "openRoles": "Đang tuyển: {{n}} vị trí"
   },
@@ -48,7 +45,6 @@
       "negotiable": "Thỏa thuận",
       "experience": "Kinh nghiệm",
       "notSpecified": "Không yêu cầu cụ thể",
-      "posted": "Ngày đăng",
       "deadline": "Hạn nộp hồ sơ",
       "education": "Học vấn"
     },
@@ -63,7 +59,8 @@
       "title": "Phỏng vấn thử với AI",
       "description": "Làm quen với câu hỏi sát vị trí này, trả lời bằng giọng nói hoặc gõ phím và nhận nhận xét chi tiết.",
       "cta": "Bắt đầu phỏng vấn thử"
-    }
+    },
+    "postedAgo": "Đăng {{when}}"
   },
   "apply": {
     "title": "Ứng tuyển vị trí này",
@@ -136,7 +133,6 @@
       "type": "Hình thức làm việc",
       "experience": "Kinh nghiệm",
       "salaryLabel": "Mức lương",
-      "all": "Tất cả",
       "active": "Đang lọc:",
       "clearAll": "Xóa tất cả",
       "remove": "Bỏ bộ lọc {{label}}",
@@ -155,9 +151,7 @@
       }
     },
     "browse": {
-      "eyebrow": "Cơ hội hiện có",
       "title": "Việc làm đang tuyển",
-      "subtitle": "Các vị trí đang mở từ nhà tuyển dụng đã xác minh. Lọc theo hình thức, kinh nghiệm và mức lương ngay tại đây.",
       "showing": "Hiển thị {{shown}} / {{total}} việc làm",
       "error": "Không thể tải danh sách việc làm. Vui lòng thử lại.",
       "retry": "Tải lại danh sách",
@@ -189,7 +183,6 @@
       "subtitle": "Backend, Frontend, Mobile, DevOps hay AI & Data: chọn mảng của bạn để xem các vị trí đang tuyển.",
       "openRoles": "{{n}} vị trí đang tuyển",
       "explore": "Khám phá ngành này",
-      "view": "Xem việc làm",
       "applied": "Đang áp dụng bộ lọc"
     },
     "companies": {

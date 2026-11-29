@@ -10,8 +10,7 @@
     "applications": "Applications",
     "saved": "Saved jobs",
     "recommended": "Recommended",
-    "resumes": "My resumes",
-    "interview": "AI interview"
+    "resumes": "My resumes"
   },
   "sections": {
     "overview": "Candidate dashboard",
@@ -27,8 +26,7 @@
   },
   "header": {
     "fallbackName": "Job seeker",
-    "welcome": "Welcome back, {{name}}!",
-    "subtitle": "Manage your applications, interviews and credentials in one place.",
+    "greeting": "Hello, {{name}}",
     "interviewCta": "Practise with AI",
     "manageResumes": "Manage resumes"
   },
@@ -241,6 +239,7 @@
   },
   "sidebar": {
     "aria": "Job seeker navigation",
+    "open": "Open navigation menu",
     "close": "Close sidebar",
     "workspace": "Workspace",
     "overview": "Overview",
@@ -248,6 +247,7 @@
     "saved": "Saved jobs",
     "recommended": "Recommended",
     "resumes": "My resumes",
-    "interview": "AI interview"
+    "interview": "AI interview",
+    "browseJobs": "Browse jobs"
   }
 }
