@@ -9,7 +9,7 @@ const SCORE_SQL = `CASE WHEN jsonb_typeof(report->'overall'->'score') = 'number'
 
 /**
  * Report + answers of one finalized interview, in one transaction. Idempotent: the "send the report again" button
- * re-sends the same answers, which overwrite the rows of the same turn numbers.
+ * re-sends the answers, which replace the stored set (no stale higher turn numbers left behind).
  */
 async function saveFinalized(pool, { sessionId, report, durationS, endReason, answers }) {
   await withTransaction(pool, async (client) => {
@@ -19,13 +19,11 @@ async function saveFinalized(pool, { sessionId, report, durationS, endReason, an
        WHERE session_id=$1`,
       [sessionId, report ? JSON.stringify(report) : null, durationS, endReason]
     );
+    await client.query("DELETE FROM interview_answers WHERE session_id=$1", [sessionId]);
     for (const item of answers) {
       await client.query(
         `INSERT INTO interview_answers(session_id, turn_number, question, answer, answer_source, turn_score)
-         VALUES($1,$2,$3,$4,$5,$6)
-         ON CONFLICT (session_id, turn_number) DO UPDATE
-         SET question=EXCLUDED.question, answer=EXCLUDED.answer,
-             answer_source=EXCLUDED.answer_source, turn_score=EXCLUDED.turn_score`,
+         VALUES($1,$2,$3,$4,$5,$6)`,
         [sessionId, item.turn_number, item.question, item.answer, item.answer_source, item.turn_score]
       );
     }

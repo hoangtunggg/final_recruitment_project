@@ -71,3 +71,10 @@ test("parseReport returns the report object, or null for anything else", () => {
   assert.deepEqual(parseReport('{"overall":{"score":7.5}}'), { overall: { score: 7.5 } });
   for (const bad of ["", "not json", "null", "[1]", "7", '"text"', undefined]) assert.equal(parseReport(bad), null);
 });
+
+test("NUL characters are removed (Postgres rejects them and the whole save would roll back)", () => {
+  const [row] = sanitizeAnswers([{ turn_number: 1, question: "Q\u0000?", answer: "a\u0000b" }]);
+  assert.equal(row.question, "Q?");
+  assert.equal(row.answer, "ab");
+  assert.deepEqual(parseReport(JSON.stringify({ overall: { summary: "x\u0000y" } })), { overall: { summary: "xy" } });
+});

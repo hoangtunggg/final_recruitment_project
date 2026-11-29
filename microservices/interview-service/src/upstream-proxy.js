@@ -57,7 +57,9 @@ async function forward(req, res, target, upstreamPath, { buffer = false } = {}) 
 
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
-  res.on("close", () => controller.abort()); // tab closed: stop the LLM / Blaze call instead of paying for it
+  // Tab closed: stop the LLM / Blaze call instead of paying for it. Not when buffered (finalize): the report is saved
+  // to the history even if the candidate left during the 10-40 s of report generation (the timeout still applies).
+  if (!buffer) res.on("close", () => controller.abort());
   let response;
   try {
     response = await fetch(`${base.replace(/\/$/, "")}${upstreamPath}${query}`, {
@@ -115,7 +117,11 @@ async function sendBuffered(req, res, response, target, timer) {
   } finally {
     clearTimeout(timer);
   }
-  res.send(text);
+  // The browser may be gone by now; the caller still gets the body so the report reaches the history.
+  if (!res.writableEnded && !res.destroyed) {
+    if (!res.getHeader("content-type")) res.type("application/json"); // ai-service answers JSON; never default to html
+    res.send(text);
+  }
   return { ok: response.ok, status: response.status, text };
 }
 

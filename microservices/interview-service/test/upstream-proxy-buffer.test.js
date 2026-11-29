@@ -30,8 +30,8 @@ async function withGateway(upstreamHandler, run) {
   }
 }
 
-const post = (url, body) =>
-  fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+const post = (url, body, signal) =>
+  fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal });
 
 const REPORT = '{"overall":{"score":8}}';
 
@@ -87,6 +87,27 @@ test("buffered forward turns an upstream 401 into a gateway 502 (the user's logi
       assert.equal(response.status, 502);
       assert.equal((await response.json()).code, "upstream_misconfigured");
       assert.equal(seen.result.ok, false);
+    }
+  );
+});
+
+test("buffered forward keeps the upstream call when the browser leaves, so the report can still be saved", async () => {
+  let finishUpstream;
+  await withGateway(
+    (req, res) => {
+      req.resume();
+      finishUpstream = () => { res.writeHead(200, { "Content-Type": "application/json" }); res.end(REPORT); };
+    },
+    async (url, seen) => {
+      const leave = new AbortController();
+      const pending = post(url, { session_id: "abc" }, leave.signal).catch(() => "aborted");
+      while (!finishUpstream) await new Promise((resolve) => setTimeout(resolve, 10));
+      leave.abort(); // tab closed while the report is being written
+      assert.equal(await pending, "aborted");
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      finishUpstream();
+      while (!seen.result) await new Promise((resolve) => setTimeout(resolve, 10));
+      assert.deepEqual(seen.result, { ok: true, status: 200, text: REPORT });
     }
   );
 });

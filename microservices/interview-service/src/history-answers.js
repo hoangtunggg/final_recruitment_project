@@ -7,6 +7,8 @@ const MAX_END_REASON = 64;
 const SOURCES = new Set(["text", "voice"]);
 
 const isTurnNumber = (value) => Number.isInteger(value) && value >= 1;
+// Postgres text / jsonb reject U+0000: one pasted NUL would roll back the whole history save (report included).
+const noNul = (text) => text.split("\u0000").join("");
 
 /**
  * Raw `answers` of the finalize body -> at most MAX_ANSWERS rows { turn_number, question, answer, answer_source,
@@ -22,8 +24,8 @@ function sanitizeAnswers(raw) {
     if (typeof item.answer !== "string" || !item.answer.trim()) continue;
     byTurn.set(item.turn_number, {
       turn_number: item.turn_number,
-      question: typeof item.question === "string" && item.question ? item.question.slice(0, MAX_QUESTION) : null,
-      answer: item.answer.slice(0, MAX_ANSWER),
+      question: typeof item.question === "string" && item.question ? noNul(item.question).slice(0, MAX_QUESTION) : null,
+      answer: noNul(item.answer).slice(0, MAX_ANSWER),
       answer_source: SOURCES.has(item.answer_source) ? item.answer_source : null,
       turn_score:
         typeof item.turn_score === "number" && item.turn_score >= 0 && item.turn_score <= 10 ? item.turn_score : null,
@@ -40,7 +42,7 @@ const sanitizeEndReason = (value) => (typeof value === "string" && value ? value
 /** Body text of ai-service /finalize -> the report object, or null when it is not a JSON object. */
 function parseReport(text) {
   try {
-    const value = JSON.parse(text);
+    const value = JSON.parse(text, (_key, v) => (typeof v === "string" ? noNul(v) : v));
     return value && typeof value === "object" && !Array.isArray(value) ? value : null;
   } catch {
     return null;
