@@ -115,19 +115,16 @@
       "popular": "Popular:"
     },
     "quickTags": {
-      "engineering": "Engineering",
-      "design": "Design",
-      "marketing": "Marketing"
+      "backend": "Backend",
+      "frontend": "Frontend",
+      "aiData": "AI & Data"
     },
     "categories": {
-      "software": "Software & Tech",
-      "design": "Product & Design",
-      "marketing": "Marketing & Growth",
-      "sales": "Sales & Business",
-      "finance": "Finance & Accounting",
-      "healthcare": "Healthcare & Science",
-      "support": "Customer Support",
-      "operations": "Operations & HR"
+      "backend": "Backend",
+      "frontend": "Frontend",
+      "mobile": "Mobile & Fullstack",
+      "devops": "DevOps & Cloud",
+      "aiData": "AI & Data"
     },
     "sort": {
       "label": "Sort by",
@@ -150,12 +147,11 @@
       "chipExperience": "Experience: {{value}}",
       "chipSalary": "Salary: {{value}}",
       "salary": {
-        "under-50k": "Under $50k",
-        "50-80": "$50k - $80k",
-        "80-120": "$80k - $120k",
-        "120-150": "$120k - $150k",
-        "150-200": "$150k - $200k",
-        "200k+": "$200k and above"
+        "under-15": "Under 15M VND",
+        "15-25": "15 - 25M VND",
+        "25-40": "25 - 40M VND",
+        "40-60": "40 - 60M VND",
+        "60+": "60M VND and above"
       }
     },
     "browse": {
@@ -188,9 +184,9 @@
       "sampleAnswer": "I built a booking API for an internal app and tuned the queries to cut response time..."
     },
     "categoriesSection": {
-      "eyebrow": "Targeted discovery",
-      "title": "Explore roles by category",
-      "subtitle": "Filter jobs in your functional area of expertise with one click.",
+      "eyebrow": "IT roles by track",
+      "title": "Browse jobs by tech track",
+      "subtitle": "Backend, Frontend, Mobile, DevOps or AI & Data: pick your track to see open roles.",
       "openRoles": "{{n}} open roles",
       "explore": "Explore category",
       "view": "View positions",

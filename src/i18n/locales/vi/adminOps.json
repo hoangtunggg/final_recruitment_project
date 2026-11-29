@@ -1,7 +1,7 @@
 {
   "dashboard": {
     "title": "Bảng điều khiển quản trị",
-    "subtitle": "Số liệu nền tảng theo thời gian thực và nhật ký kiểm toán lưu trong cơ sở dữ liệu",
+    "subtitle": "Số liệu nền tảng và nhật ký kiểm toán theo thời gian thực",
     "refresh": "Làm mới dữ liệu",
     "refreshing": "Đang làm mới...",
     "refreshTitle": "Làm mới số liệu thống kê và nhật ký kiểm toán",
@@ -26,24 +26,18 @@
     },
     "stats": {
       "totalJobs": "Tổng số tin tuyển dụng",
-      "jobsBadge": "Tin trên nền tảng",
-      "jobsDesc": "Tin đang tuyển, bản nháp và đã đóng trong cơ sở dữ liệu",
+      "jobsDesc": "Đang tuyển, bản nháp, đã đóng",
       "totalUsers": "Tổng số người dùng",
       "activeBadge": "{{n}} đang hoạt động",
-      "usersDesc": "{{seekers}} ứng viên, {{employers}} nhà tuyển dụng",
       "totalApplications": "Tổng số hồ sơ ứng tuyển",
-      "appsBadge": "Hồ sơ đã nộp",
-      "appsDesc": "Hồ sơ của ứng viên trên mọi tin tuyển dụng",
-      "recentTitle": "Hồ sơ ứng tuyển (7 ngày qua)",
-      "recentBadge": "7 ngày qua",
-      "recentDesc": "Hồ sơ được tạo trong 7 ngày gần nhất",
+      "appsDesc": "Trên mọi tin tuyển dụng",
+      "recentTitle": "Hồ sơ mới (7 ngày qua)",
+      "recentDesc": "Tạo trong 7 ngày gần nhất",
       "roleTitle": "Phân bố vai trò",
-      "roleHint": "Số liệu từ cơ sở dữ liệu",
       "seekers": "Ứng viên",
       "employers": "Nhà tuyển dụng",
       "admins": "Quản trị viên",
-      "statusTitle": "Phân bố trạng thái tài khoản",
-      "statusHint": "Tình trạng tài khoản"
+      "statusTitle": "Phân bố trạng thái tài khoản"
     }
   },
   "employers": {
@@ -96,7 +90,7 @@
       "loading": "Đang tải hồ sơ công ty và tin tuyển dụng...",
       "companyDetails": "Thông tin công ty",
       "companyName": "Tên công ty",
-      "industry": "Ngành nghề",
+      "industry": "Lĩnh vực",
       "companySize": "Quy mô công ty",
       "website": "Website",
       "accountSub": "Tài khoản & gói dịch vụ",
