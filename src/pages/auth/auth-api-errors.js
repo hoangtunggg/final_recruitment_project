@@ -13,6 +13,11 @@ const KNOWN_MESSAGES = {
   "Email and password are required": "requiredFields",
   "Server error during login": "serverError",
   "Server error during registration": "serverError",
+  "Invalid Google credential": "googleFailed",
+  "Google sign-in is not configured": "googleFailed",
+  "Please try signing in again": "googleFailed",
+  "Google account email is not verified": "googleUnverified",
+  "This email is linked to another Google account": "googleLinkedElsewhere",
 };
 
 /**
