@@ -1,12 +1,15 @@
 // Low-level HTTP client of the AI interview page (ported from the AI repo's interview-api.js).
 // Everything goes through the JobPortal gateway:  ${API_URL}/interviews/ai/<x>  (ai-service),
-// ${API_URL}/interviews/voice/<x> (voice-service) and ${API_URL}/interviews/quota. The browser only ever sends
-// the user's JWT; the internal tokens of the AI services stay in interview-service.
+// ${API_URL}/interviews/voice/<x> (voice-service), ${API_URL}/interviews/quota and ${API_URL}/interviews/history.
+// The browser only ever sends the user's JWT; the internal tokens of the AI services stay in interview-service.
 import { API_URL } from "../utils/apiConfig";
 
 export const aiUrl = (path) => `${API_URL}/interviews/ai/${path}`;
 export const voiceUrl = (path) => `${API_URL}/interviews/voice/${path}`;
 export const quotaUrl = () => `${API_URL}/interviews/quota`;
+/** Past interviews of the signed-in user: the list, or one session with its report and answers. */
+export const historyUrl = (sessionId) =>
+  `${API_URL}/interviews/history${sessionId ? `/${encodeURIComponent(sessionId)}` : ""}`;
 export const jobUrl = (id) => `${API_URL}/jobs/${encodeURIComponent(id)}`;
 
 /** Error carrying what the UI needs: HTTP status, machine code and the API's own (Vietnamese) message. */

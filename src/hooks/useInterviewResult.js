@@ -5,6 +5,15 @@ import { useCallback, useRef, useState } from "react";
 import { describeInterviewError } from "../services/interviewErrors";
 import { fetchVoiceSummary, finalizeInterview } from "../services/interviewService";
 
+// What interview-service keeps for the history page (it removes `answers` before ai-service sees the body).
+const toHistoryAnswer = (turn) => ({
+  turn_number: turn.turn_number,
+  question: turn.question,
+  answer: turn.answer,
+  answer_source: turn.answer_source,
+  turn_score: turn.evaluation?.turn_score_10 ?? null,
+});
+
 export default function useInterviewResult() {
   const [result, setResult] = useState({ phase: "idle" });
   const lastSnapshotRef = useRef(null);
@@ -27,6 +36,7 @@ export default function useInterviewResult() {
         session_id: snapshot.sid,
         end_reason: snapshot.state?.end_reason || "plan_complete",
         duration_s: snapshot.durationS,
+        answers: snapshot.turns.map(toHistoryAnswer),
       }),
       summaryRef.current
         ? Promise.resolve(summaryRef.current)

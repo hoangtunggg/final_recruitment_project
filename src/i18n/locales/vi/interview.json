@@ -279,5 +279,28 @@
     "title": "Tính năng dành cho ứng viên",
     "text": "Luyện phỏng vấn cùng AI chỉ dành cho tài khoản ứng viên. Bạn có thể quay lại trang chủ để tiếp tục.",
     "home": "Về trang chủ"
+  },
+  "history": {
+    "documentTitle": "Lịch sử phỏng vấn | JobPortal",
+    "title": "Lịch sử phỏng vấn",
+    "lead": "Xem lại các buổi luyện phỏng vấn trước đây cùng đánh giá của AI.",
+    "link": "Lịch sử phỏng vấn",
+    "newInterview": "Buổi phỏng vấn mới",
+    "detailTitle": "Chi tiết buổi phỏng vấn",
+    "back": "Về lịch sử",
+    "loading": "Đang tải lịch sử phỏng vấn…",
+    "loadFailed": "Chưa tải được lịch sử phỏng vấn. Bạn thử lại nhé.",
+    "notFound": "Không tìm thấy buổi phỏng vấn này.",
+    "retry": "Thử lại",
+    "noReport": "Buổi phỏng vấn này chưa có đánh giá được lưu.",
+    "unfinished": "Chưa hoàn thành",
+    "unknownTrack": "Buổi phỏng vấn",
+    "forJob": "Vị trí: {{title}}",
+    "minutes": "{{minutes}} phút",
+    "empty": {
+      "title": "Bạn chưa có buổi phỏng vấn nào",
+      "text": "Các buổi luyện phỏng vấn của bạn sẽ được lưu ở đây để xem lại bất cứ lúc nào.",
+      "action": "Bắt đầu buổi đầu tiên"
+    }
   }
 }

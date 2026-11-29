@@ -126,6 +126,7 @@ export default function useInterviewSetup({ jobId, active, onReady, onUnauthoriz
         jd,
         phrases,
         jobId: jobState === "ready" ? job.id : null,
+        jobTitle: jobState === "ready" ? job.title : null,
       });
     } catch (error) {
       if (isUnauthorized(error)) onUnauthorized();

@@ -1,4 +1,5 @@
 import { FiArrowRight } from "react-icons/fi";
+import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Button, Card, PageHeader, Select, Spinner, Textarea } from "../ui";
 import InterviewCvPicker from "./InterviewCvPicker";
@@ -48,6 +49,11 @@ const InterviewSetupScreen = ({ setup, startError }) => {
         align="center"
         title={t("page.title")}
         subtitle={t("page.lead")}
+        actions={
+          <Button as={Link} to="/interview/history" variant="outline" size="sm" data-testid="interview-history-link">
+            {t("history.link")}
+          </Button>
+        }
         className="mb-10 sm:mb-14"
       />
       <Card tone="tint" padding="lg" className="mx-auto w-full max-w-[600px]">

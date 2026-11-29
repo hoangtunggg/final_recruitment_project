@@ -82,6 +82,7 @@ export default function useInterviewTurns({
         difficulty: turn.difficulty,
         question: S.question,
         answer: sent,
+        answer_source: source,
         evaluation: done.evaluation,
       });
       if (source === "voice" && metrics) S.voiceMetrics.push(metrics);

@@ -3,6 +3,7 @@
 import {
   aiUrl,
   getJson,
+  historyUrl,
   jobUrl,
   postForBlob,
   postForm,
@@ -14,6 +15,16 @@ import {
 
 /** Daily quota of the signed-in user: {limit, used, remaining}. */
 export const fetchQuota = async (signal) => (await getJson(quotaUrl(), signal)).data;
+
+/**
+ * Past interviews, newest first: [{session_id, track, level, job_title, started_at, finalized_at, duration_s,
+ * score, verdict, has_report}]. has_report = false: the interview was never finished.
+ */
+export const fetchHistory = async (signal) => (await getJson(historyUrl(), signal)).data;
+
+/** One past interview: the list fields plus `report` (ai-service report) and `answers` [{turn_number, question, answer, turn_score}]. */
+export const fetchHistoryItem = async (sessionId, signal) =>
+  (await getJson(historyUrl(sessionId), signal)).data;
 
 /** A FSD job (public endpoint) used to prefill the JD: {id, title, description, requirements, skills ...}. */
 export const fetchJob = async (jobId, signal) => (await getJson(jobUrl(jobId), signal)).data;

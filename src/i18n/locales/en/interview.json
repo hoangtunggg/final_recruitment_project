@@ -279,5 +279,28 @@
     "title": "This feature is for candidates",
     "text": "AI interview practice is only available to candidate accounts. You can go back to the home page to continue.",
     "home": "Back to home"
+  },
+  "history": {
+    "documentTitle": "Interview history | JobPortal",
+    "title": "Interview history",
+    "lead": "Look back at your earlier practice interviews and the AI's feedback.",
+    "link": "Interview history",
+    "newInterview": "New interview",
+    "detailTitle": "Interview details",
+    "back": "Back to history",
+    "loading": "Loading your interview history…",
+    "loadFailed": "The interview history could not be loaded. Please try again.",
+    "notFound": "This interview could not be found.",
+    "retry": "Try again",
+    "noReport": "No feedback was saved for this interview.",
+    "unfinished": "Not finished",
+    "unknownTrack": "Interview",
+    "forJob": "Job: {{title}}",
+    "minutes": "{{minutes}} min",
+    "empty": {
+      "title": "You have no interviews yet",
+      "text": "Your practice interviews are saved here so you can look back at them any time.",
+      "action": "Start your first interview"
+    }
   }
 }
