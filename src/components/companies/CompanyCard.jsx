@@ -11,7 +11,7 @@ const CompanyCard = ({ company, fallbackJobId, roleCount = 0 }) => {
 
   return (
     <Link
-      to={fallbackJobId ? `/jobs/${fallbackJobId}` : "/#browse-jobs"}
+      to={company?.id ? `/companies/${company.id}` : fallbackJobId ? `/jobs/${fallbackJobId}` : "/#browse-jobs"}
       className="group flex min-w-0 items-center gap-3 rounded-card border border-line bg-surface p-4 shadow-sm transition-[border-color,box-shadow] duration-200 hover:border-primary-500 hover:shadow-md motion-reduce:transition-none"
     >
       <CompanyLogo name={company.name} src={company.logoUrl} className="h-12 w-12" imageClassName="p-1" />

@@ -259,5 +259,13 @@
       "dashboard": "Go to dashboard",
       "register": "Create a free account"
     }
+  },
+  "companyPage": {
+    "back": "Back to home",
+    "openRoles": "{{n}} open roles",
+    "jobsTitle": "Jobs at this company",
+    "noJobs": "This company has no open roles right now.",
+    "website": "Website",
+    "notFound": "Company not found."
   }
 }

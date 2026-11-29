@@ -22,6 +22,7 @@ import HomePage from "./pages/public/HomePage";
 
 // Lazy-loaded public & auth routes
 const JobDetailPage = lazy(() => import("./pages/public/JobDetailPage"));
+const CompanyJobsPage = lazy(() => import("./pages/public/CompanyJobsPage"));
 const Login = lazy(() => import("./pages/auth/Login"));
 const Register = lazy(() => import("./pages/auth/Register"));
 const NotFoundPage = lazy(() => import("./pages/public/NotFoundPage"));
@@ -123,6 +124,7 @@ function App() {
                                 element={<Navigate to="/#browse-jobs" replace />}
                               />
                               <Route path="/jobs/:id" element={<JobDetailPage />} />
+                              <Route path="/companies/:id" element={<CompanyJobsPage />} />
                               <Route path="/login" element={<Login />} />
                               <Route path="/register" element={<Register />} />
                               <Route

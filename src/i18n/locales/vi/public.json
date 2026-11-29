@@ -259,5 +259,13 @@
       "dashboard": "Vào bảng điều khiển",
       "register": "Tạo tài khoản miễn phí"
     }
+  },
+  "companyPage": {
+    "back": "Về trang chủ",
+    "openRoles": "{{n}} vị trí đang tuyển",
+    "jobsTitle": "Tin tuyển dụng của công ty",
+    "noJobs": "Công ty hiện chưa có tin nào đang tuyển.",
+    "website": "Website",
+    "notFound": "Không tìm thấy công ty này."
   }
 }

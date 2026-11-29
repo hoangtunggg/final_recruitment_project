@@ -77,7 +77,13 @@ const JobDetailHeader = ({ job, companyLogoUrl, coverFailed, onCoverError, onApp
               {job.title}
             </h1>
             <p className="mt-1 flex flex-wrap items-baseline gap-x-2 text-sm text-muted">
-              <span className="text-base font-semibold text-primary-text">{job.company}</span>
+              {job.companyId ? (
+                <Link to={`/companies/${job.companyId}`} className="text-base font-semibold text-primary-text hover:underline">
+                  {job.company}
+                </Link>
+              ) : (
+                <span className="text-base font-semibold text-primary-text">{job.company}</span>
+              )}
               {(job.createdAt || job.posted) && <span>{t("jobDetail.postedAgo", { when: timeAgo(job.createdAt || job.posted) })}</span>}
             </p>
           </div>
