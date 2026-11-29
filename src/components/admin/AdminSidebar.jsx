@@ -15,6 +15,7 @@ import {
   FiLogOut,
 } from "react-icons/fi";
 import useAuth from "../../hooks/useAuth";
+import SidebarCollapseButton from "../common/SidebarCollapseButton";
 import { Brand, Button } from "../ui";
 
 // Sidebar structure. `id` doubles as the section key used by AdminLayout (routes) and the test id.
@@ -56,6 +57,7 @@ const AdminSidebar = ({
   activeSection,
   onSectionChange,
   collapsed = false, // icon-only rail (desktop only; AdminLayout passes false on mobile)
+  onToggleCollapse, // desktop collapse/expand handler for the row above the user card
 }) => {
   const { t } = useTranslation("admin");
   const { user, logout } = useAuth();
@@ -221,6 +223,13 @@ const AdminSidebar = ({
 
       {/* Profile & logout at the bottom of the sidebar */}
       <div className={`border-t border-line bg-tint/50 shrink-0 ${collapsed ? "p-3" : "p-4"}`}>
+        <SidebarCollapseButton
+          collapsed={collapsed}
+          onToggle={onToggleCollapse}
+          controls="admin-navigation"
+          label={t(collapsed ? "header.expandSidebar" : "header.collapseSidebar")}
+          testId="admin-sidebar-collapse"
+        />
         <div
           className={
             collapsed

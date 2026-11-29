@@ -13,10 +13,9 @@ import {
   FiCalendar,
 } from "react-icons/fi";
 import jobApi from "../../services/jobApi";
-import { Button, StatusBadge } from "../../components/ui";
+import { Button, PageHeader, StatusBadge } from "../../components/ui";
 import { useEnumLabel, useLocale } from "../../i18n/helpers";
 import AdminNoticeBanner from "../../components/admin/shared/AdminNoticeBanner";
-import AdminPageHeader from "../../components/admin/shared/AdminPageHeader";
 import AdminPagination from "../../components/admin/shared/AdminPagination";
 import { AdminConfirmDeleteModal } from "../../components/admin/shared/AdminModal";
 import { AdminIconButton } from "../../components/admin/shared/AdminDetailParts";
@@ -310,7 +309,7 @@ const JobsManagement = () => {
 
   return (
     <div className="space-y-5">
-      <AdminPageHeader
+      <PageHeader
         title={t("jobs.title")}
         subtitle={t("jobs.subtitle")}
         actions={

@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback, useMemo } from "react";
 import { FiRefreshCw, FiXCircle, FiAlertCircle } from "react-icons/fi";
 import { useTranslation } from "react-i18next";
+import useAuth from "../../hooks/useAuth";
 import { jobService } from "../../services/jobService";
 import { applicationService } from "../../services/applicationService";
 import EmployerNotifications from "../../components/employer/EmployerNotifications";
@@ -14,8 +15,16 @@ import QuickActionsPanel from "./dashboard/QuickActionsPanel";
 
 const isPending = (app) => app.status === "pending" || app.status === "under_review";
 
+// Greeting line: the company name can be very long ("NGAN HANG TMCP ..."), keep it to ~24 characters.
+const shortenName = (name, max = 24) => (name.length > max ? `${name.slice(0, max - 1).trimEnd()}…` : name);
+
 const EmployerDashboard = () => {
   const { t } = useTranslation(["employer", "common"]);
+  const { user } = useAuth();
+  const displayName =
+    user?.name ||
+    user?.company ||
+    (user?.email ? user.email.split("@")[0] : t("employer:layout.employerFallback"));
   const [jobs, setJobs] = useState([]);
   const [applications, setApplications] = useState([]);
   const [serverTotalApplications, setServerTotalApplications] = useState(null);
@@ -140,10 +149,10 @@ const EmployerDashboard = () => {
   );
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <PageHeader
         title={t("employer:dashboard.title")}
-        subtitle={t("employer:dashboard.subtitle")}
+        subtitle={t("employer:layout.welcome", { name: shortenName(displayName) })}
         actions={
           <>
             <EmployerNotifications />
@@ -152,9 +161,11 @@ const EmployerDashboard = () => {
               size="sm"
               onClick={() => loadDashboardData(true)}
               disabled={refreshing || loading}
-              leftIcon={<FiRefreshCw className={refreshing ? "animate-spin" : ""} />}
+              aria-label={refreshing ? t("employer:dashboard.refreshing") : t("common:actions.refresh")}
+              title={t("common:actions.refresh")}
+              className="h-10 w-10 !px-0"
             >
-              {refreshing ? t("employer:dashboard.refreshing") : t("common:actions.refresh")}
+              <FiRefreshCw className={refreshing ? "animate-spin" : ""} aria-hidden="true" />
             </Button>
           </>
         }
@@ -177,7 +188,7 @@ const EmployerDashboard = () => {
 
       <DashboardStatCards metrics={metrics} loading={loading} />
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+      <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-3">
         <RecentApplicantsPanel
           applicants={recentApplicants}
           metrics={metrics}

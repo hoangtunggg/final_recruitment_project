@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import DashboardStats from "../../components/admin/DashboardStats";
 import AuditActionBadge from "../../components/admin/AuditActionBadge";
+import CompactEmptyState from "../../components/common/CompactEmptyState";
 import { Badge, Button, Card, PageHeader } from "../../components/ui";
 import { API_URL } from "../../utils/apiConfig";
 import auditService from "../../services/auditService";
@@ -18,6 +19,26 @@ import {
 } from "react-icons/fi";
 
 const ROLE_TONES = { admin: "primary", employer: "warning", jobseeker: "info" };
+
+/** Panel title row shared by the audit trail and the recent registrations cards. */
+const PanelHeader = ({ icon, title, to, linkLabel }) => {
+  const Icon = icon;
+  return (
+    <div className="flex items-center justify-between gap-3 border-b border-line px-5 py-3">
+      <div className="flex min-w-0 items-center space-x-2">
+        <Icon className="h-4 w-4 shrink-0 text-primary-text" aria-hidden="true" />
+        <h2 className="truncate text-base font-extrabold text-ink">{title}</h2>
+      </div>
+      <Link
+        to={to}
+        className="inline-flex shrink-0 items-center whitespace-nowrap text-xs font-semibold text-primary-text hover:underline"
+      >
+        {linkLabel}
+        <FiArrowRight className="ml-1 h-3.5 w-3.5" aria-hidden="true" />
+      </Link>
+    </div>
+  );
+};
 
 const AdminDashboard = () => {
   const { t } = useTranslation("adminOps");
@@ -82,7 +103,7 @@ const AdminDashboard = () => {
   const userLabel = (id) => t("dashboard.audit.userId", { id });
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <PageHeader
         title={t("dashboard.title")}
         subtitle={t("dashboard.subtitle")}
@@ -93,9 +114,10 @@ const AdminDashboard = () => {
             onClick={fetchDashboardData}
             disabled={loading}
             title={t("dashboard.refreshTitle")}
-            leftIcon={<FiRefreshCw className={`w-4 h-4 ${loading ? "animate-spin" : ""}`} />}
+            aria-label={loading ? t("dashboard.refreshing") : t("dashboard.refresh")}
+            className="h-10 w-10 !px-0"
           >
-            {loading ? t("dashboard.refreshing") : t("dashboard.refresh")}
+            <FiRefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} aria-hidden="true" />
           </Button>
         }
       />
@@ -117,171 +139,148 @@ const AdminDashboard = () => {
 
       <DashboardStats stats={stats} loading={loading} />
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mt-8">
+      <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-3">
         {/* Audit trail (2 cols) */}
         <Card padding="none" className="lg:col-span-2 overflow-hidden flex flex-col">
-          <div className="px-6 py-4 border-b border-line flex items-center justify-between">
-            <div className="flex items-center space-x-2">
-              <FiActivity className="w-5 h-5 text-primary-text" />
-              <h2 className="text-base font-semibold text-ink">{t("dashboard.audit.title")}</h2>
+          <PanelHeader
+            icon={FiActivity}
+            title={t("dashboard.audit.title")}
+            to="/admin/reports"
+            linkLabel={t("dashboard.audit.viewAll")}
+          />
+
+          {loading && auditLogs.length === 0 ? (
+            <div className="divide-y divide-line">
+              {[1, 2, 3, 4].map((i) => (
+                <div key={i} className="h-14 animate-pulse bg-tint/60"></div>
+              ))}
             </div>
-            <Link
-              to="/admin/reports"
-              className="text-xs font-medium text-primary-text hover:underline inline-flex items-center whitespace-nowrap flex-shrink-0 ml-2"
-            >
-              {t("dashboard.audit.viewAll")}
-              <FiArrowRight className="w-3.5 h-3.5 ml-1" />
-            </Link>
-          </div>
+          ) : auditLogs.length > 0 ? (
+            <ul className="divide-y divide-line">
+              {auditLogs.map((log) => {
+                const performedBy =
+                  log.performedByUser?.name ||
+                  log.performedByUser?.email ||
+                  (log.performedBy ? userLabel(log.performedBy) : t("dashboard.audit.system"));
+                const targetUser =
+                  log.targetUser?.name ||
+                  log.targetUser?.email ||
+                  (log.targetUserId ? userLabel(log.targetUserId) : null);
 
-          <div className="p-6 flex-1">
-            {loading && auditLogs.length === 0 ? (
-              <div className="space-y-3">
-                {[1, 2, 3, 4].map((i) => (
-                  <div key={i} className="p-3 bg-tint rounded-lg animate-pulse h-16"></div>
-                ))}
-              </div>
-            ) : auditLogs.length > 0 ? (
-              <div className="space-y-3">
-                {auditLogs.map((log) => {
-                  const performedBy =
-                    log.performedByUser?.name ||
-                    log.performedByUser?.email ||
-                    (log.performedBy ? userLabel(log.performedBy) : t("dashboard.audit.system"));
-                  const targetUser =
-                    log.targetUser?.name ||
-                    log.targetUser?.email ||
-                    (log.targetUserId ? userLabel(log.targetUserId) : null);
-
-                  return (
-                    <div
-                      key={log.id}
-                      className="p-3.5 bg-tint rounded-lg border border-line flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 transition-colors hover:border-tint-line"
-                    >
-                      <div className="flex items-start space-x-3">
-                        <AuditActionBadge action={log.action} className="mt-0.5" />
-                        <div>
-                          <p className="text-xs font-medium text-ink">
-                            {log.details || log.action?.replace(/_/g, " ")}
-                          </p>
-                          <div className="flex flex-wrap items-center gap-x-2 text-[11px] text-muted mt-1">
+                return (
+                  <li
+                    key={log.id}
+                    className="flex flex-col gap-2 px-5 py-2.5 transition-colors hover:bg-tint sm:flex-row sm:items-center sm:justify-between sm:gap-3"
+                  >
+                    <div className="flex min-w-0 items-start space-x-3">
+                      <AuditActionBadge action={log.action} className="mt-0.5" />
+                      <div className="min-w-0">
+                        <p className="text-sm font-medium text-ink">
+                          {log.details || log.action?.replace(/_/g, " ")}
+                        </p>
+                        <div className="mt-0.5 flex flex-wrap items-center gap-x-2 text-xs text-muted">
+                          <span>
+                            {t("dashboard.audit.by")}: <strong className="font-medium text-ink">{performedBy}</strong>
+                          </span>
+                          {targetUser && (
                             <span>
-                              {t("dashboard.audit.by")}: <strong className="font-medium text-ink">{performedBy}</strong>
+                              • {t("dashboard.audit.target")}: <strong className="font-medium text-ink">{targetUser}</strong>
                             </span>
-                            {targetUser && (
-                              <span>
-                                • {t("dashboard.audit.target")}: <strong className="font-medium text-ink">{targetUser}</strong>
-                              </span>
-                            )}
-                            {log.ipAddress && (
-                              <span className="hidden md:inline">
-                                • {t("dashboard.audit.ip")}: {log.ipAddress}
-                              </span>
-                            )}
-                          </div>
+                          )}
+                          {log.ipAddress && (
+                            <span className="hidden md:inline">
+                              • {t("dashboard.audit.ip")}: {log.ipAddress}
+                            </span>
+                          )}
                         </div>
                       </div>
-
-                      <div className="flex items-center text-[11px] text-muted sm:text-right flex-shrink-0">
-                        <FiClock className="w-3 h-3 mr-1" aria-hidden="true" />
-                        {new Date(log.createdAt).toLocaleString(locale, {
-                          month: "short",
-                          day: "numeric",
-                          hour: "2-digit",
-                          minute: "2-digit",
-                        })}
-                      </div>
                     </div>
-                  );
-                })}
-              </div>
-            ) : (
-              <div className="text-center py-12">
-                <FiCheckCircle className="mx-auto h-10 w-10 text-muted mb-2" aria-hidden="true" />
-                <p className="text-sm font-medium text-ink">{t("dashboard.audit.emptyTitle")}</p>
-                <p className="text-xs text-muted mt-1 max-w-sm mx-auto">
-                  {t("dashboard.audit.emptyDesc")}
-                </p>
-              </div>
-            )}
-          </div>
+
+                    <div className="flex shrink-0 items-center text-xs text-muted sm:text-right">
+                      <FiClock className="mr-1 h-3 w-3" aria-hidden="true" />
+                      {new Date(log.createdAt).toLocaleString(locale, {
+                        month: "short",
+                        day: "numeric",
+                        hour: "2-digit",
+                        minute: "2-digit",
+                      })}
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          ) : (
+            <CompactEmptyState
+              icon={<FiCheckCircle />}
+              title={t("dashboard.audit.emptyTitle")}
+              description={t("dashboard.audit.emptyDesc")}
+            />
+          )}
         </Card>
 
         {/* Recent registrations (1 col) */}
         <Card padding="none" className="overflow-hidden flex flex-col">
-          <div className="px-6 py-4 border-b border-line flex items-center justify-between">
-            <div className="flex items-center space-x-2">
-              <FiUser className="w-5 h-5 text-primary-text" />
-              <h2 className="text-base font-semibold text-ink">{t("dashboard.recent.title")}</h2>
+          <PanelHeader
+            icon={FiUser}
+            title={t("dashboard.recent.title")}
+            to="/admin/users"
+            linkLabel={t("dashboard.recent.all")}
+          />
+
+          {loading && (!stats.recentUsers || stats.recentUsers.length === 0) ? (
+            <div className="divide-y divide-line">
+              {[1, 2, 3].map((i) => (
+                <div key={i} className="h-14 animate-pulse bg-tint/60"></div>
+              ))}
             </div>
-            <Link
-              to="/admin/users"
-              className="text-xs font-medium text-primary-text hover:underline inline-flex items-center whitespace-nowrap flex-shrink-0 ml-2"
-            >
-              {t("dashboard.recent.all")}
-              <FiArrowRight className="w-3.5 h-3.5 ml-1" />
-            </Link>
-          </div>
+          ) : stats.recentUsers && stats.recentUsers.length > 0 ? (
+            <ul className="divide-y divide-line">
+              {stats.recentUsers.map((u) => {
+                const initials = u.name
+                  ? u.name
+                      .trim()
+                      .split(/\s+/)
+                      .map((p) => p[0])
+                      .join("")
+                      .slice(0, 2)
+                      .toUpperCase()
+                  : "U";
 
-          <div className="p-6 flex-1">
-            {loading && (!stats.recentUsers || stats.recentUsers.length === 0) ? (
-              <div className="space-y-3">
-                {[1, 2, 3].map((i) => (
-                  <div key={i} className="p-3 bg-tint rounded-lg animate-pulse h-14"></div>
-                ))}
-              </div>
-            ) : stats.recentUsers && stats.recentUsers.length > 0 ? (
-              <div className="divide-y divide-line">
-                {stats.recentUsers.map((u) => {
-                  const initials = u.name
-                    ? u.name
-                        .trim()
-                        .split(/\s+/)
-                        .map((p) => p[0])
-                        .join("")
-                        .slice(0, 2)
-                        .toUpperCase()
-                    : "U";
-
-                  return (
-                    <div
-                      key={u.id}
-                      className="py-3 flex items-center justify-between first:pt-0 last:pb-0"
-                    >
-                      <div className="flex items-center space-x-3 min-w-0">
-                        <div className="w-8 h-8 rounded-full bg-primary-50 dark:bg-primary-900/40 text-primary-text font-semibold text-xs flex items-center justify-center flex-shrink-0">
-                          {initials}
-                        </div>
-                        <div className="min-w-0">
-                          <p className="text-xs font-medium text-ink truncate">
-                            {u.name || t("dashboard.recent.unnamed")}
-                          </p>
-                          <p className="text-[11px] text-muted truncate">{u.email}</p>
-                        </div>
+                return (
+                  <li
+                    key={u.id}
+                    className="flex items-center justify-between px-5 py-2.5 transition-colors hover:bg-tint"
+                  >
+                    <div className="flex min-w-0 items-center space-x-3">
+                      <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-tint text-xs font-semibold text-primary-text">
+                        {initials}
                       </div>
-
-                      <div className="text-right flex-shrink-0 ml-2">
-                        <Badge tone={ROLE_TONES[(u.role || "").toLowerCase()] || "neutral"} size="sm">
-                          {enumLabel("userRole", u.role)}
-                        </Badge>
-                        <p className="text-[10px] text-muted mt-0.5">
-                          {new Date(u.createdAt).toLocaleDateString(locale, {
-                            month: "short",
-                            day: "numeric",
-                          })}
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-medium text-ink">
+                          {u.name || t("dashboard.recent.unnamed")}
                         </p>
+                        <p className="truncate text-xs text-muted">{u.email}</p>
                       </div>
                     </div>
-                  );
-                })}
-              </div>
-            ) : (
-              <div className="text-center py-10">
-                <FiUser className="mx-auto h-8 w-8 text-muted mb-2" aria-hidden="true" />
-                <p className="text-xs text-muted">{t("dashboard.recent.empty")}</p>
-              </div>
-            )}
-          </div>
+
+                    <div className="ml-2 flex-shrink-0 text-right">
+                      <Badge tone={ROLE_TONES[(u.role || "").toLowerCase()] || "neutral"} size="sm">
+                        {enumLabel("userRole", u.role)}
+                      </Badge>
+                      <p className="mt-0.5 text-[11px] text-muted">
+                        {new Date(u.createdAt).toLocaleDateString(locale, {
+                          month: "short",
+                          day: "numeric",
+                        })}
+                      </p>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          ) : (
+            <CompactEmptyState icon={<FiUser />} title={t("dashboard.recent.empty")} />
+          )}
         </Card>
       </div>
     </div>

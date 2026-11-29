@@ -435,18 +435,6 @@
       "interviews": "Interviews",
       "analytics": "Analytics",
       "settings": "Settings"
-    },
-    "titles": {
-      "overview": "Employer overview",
-      "postJob": "Post a new job",
-      "editJob": "Edit job posting",
-      "jobApplicants": "Job applicants",
-      "myJobs": "My job listings",
-      "applicantTracking": "Applicant tracking",
-      "interviews": "Interview schedule",
-      "analytics": "Recruitment analytics",
-      "settings": "Employer settings",
-      "hub": "Employer Hub"
     }
   },
   "manageJobs": {

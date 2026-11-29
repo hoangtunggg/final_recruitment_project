@@ -177,7 +177,6 @@ const ManageJobs = () => {
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow={t("employer:manageJobs.eyebrow")}
         title={t("employer:manageJobs.title")}
         subtitle={t("employer:manageJobs.subtitle")}
         actions={

@@ -435,18 +435,6 @@
       "interviews": "Phỏng vấn",
       "analytics": "Phân tích",
       "settings": "Cài đặt"
-    },
-    "titles": {
-      "overview": "Tổng quan nhà tuyển dụng",
-      "postJob": "Đăng tin tuyển dụng mới",
-      "editJob": "Chỉnh sửa tin tuyển dụng",
-      "jobApplicants": "Ứng viên của tin tuyển dụng",
-      "myJobs": "Tin tuyển dụng của tôi",
-      "applicantTracking": "Theo dõi ứng viên",
-      "interviews": "Lịch phỏng vấn",
-      "analytics": "Phân tích tuyển dụng",
-      "settings": "Cài đặt nhà tuyển dụng",
-      "hub": "Cổng nhà tuyển dụng"
     }
   },
   "manageJobs": {

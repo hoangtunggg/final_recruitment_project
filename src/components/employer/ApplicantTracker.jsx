@@ -215,20 +215,6 @@ const ApplicantTracker = ({ jobId = null }) => {
       )}
 
       <PageHeader
-        eyebrow={
-          jobId ? (
-            <span className="inline-flex items-center gap-2">
-              <Link to="/employer/jobs" className="inline-flex items-center gap-1 hover:underline">
-                <FiArrowLeft aria-hidden="true" />
-                {t("employer:applicants.manageJobs")}
-              </Link>
-              <span aria-hidden="true">/</span>
-              <span>{t("employer:applicants.jobApplicants")}</span>
-            </span>
-          ) : (
-            t("employer:applicants.eyebrow")
-          )
-        }
         title={jobId ? job?.title || t("employer:applicants.jobApplicants") : t("employer:applicants.title")}
         subtitle={
           jobId
@@ -237,6 +223,11 @@ const ApplicantTracker = ({ jobId = null }) => {
         }
         actions={
           <>
+            {jobId && (
+              <Button as={Link} to="/employer/jobs" variant="ghost" size="sm" leftIcon={<FiArrowLeft />}>
+                {t("employer:applicants.manageJobs")}
+              </Button>
+            )}
             <Button
               variant="outline"
               size="sm"

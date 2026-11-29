@@ -54,6 +54,26 @@
   box-shadow: none;
 }
 
+/* Workspaces are dense: cards get a hairline shadow instead of the Figma offset "pop" shadow
+   (kept on public hero / promo cards). The hover rule is more specific so interactive cards still react. */
+.workspace-ui {
+  --ws-card-shadow: 0 1px 2px rgb(0 0 0 / 0.05);
+  --ws-card-shadow-hover: 0 2px 8px rgb(0 0 0 / 0.08);
+}
+
+.dark .workspace-ui {
+  --ws-card-shadow: 0 1px 2px rgb(0 0 0 / 0.4);
+  --ws-card-shadow-hover: 0 2px 8px rgb(0 0 0 / 0.5);
+}
+
+.workspace-ui .shadow-card {
+  box-shadow: var(--ws-card-shadow);
+}
+
+.workspace-ui .hover\:shadow-card-hover:hover {
+  box-shadow: var(--ws-card-shadow-hover);
+}
+
 .workspace-ui table {
   width: 100%;
   min-width: 640px;

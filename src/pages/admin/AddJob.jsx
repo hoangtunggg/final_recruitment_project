@@ -3,9 +3,8 @@ import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { FiArrowLeft, FiBriefcase, FiFileText, FiCheck } from "react-icons/fi";
 import { useJobs } from "../../context/JobContext";
-import { Button, Card, Input, Select, Textarea } from "../../components/ui";
+import { Button, Card, Input, PageHeader, Select, Textarea } from "../../components/ui";
 import { useEnumLabel } from "../../i18n/helpers";
-import AdminPageHeader from "../../components/admin/shared/AdminPageHeader";
 import { EXPERIENCE_LEVELS, JOB_TYPES } from "../../components/admin/jobs/job-form-options";
 
 // Fields that must be filled before a job can be created or published.
@@ -126,15 +125,15 @@ const AddJob = () => {
 
   return (
     <div className="space-y-5">
-      <AdminPageHeader
+      <PageHeader
         title={t("addJob.title")}
         subtitle={t("addJob.subtitle")}
-        leading={
+        actions={
           <Button
-            variant="link"
+            variant="outline"
+            size="sm"
             onClick={() => navigate("/admin/jobs")}
-            leftIcon={<FiArrowLeft className="w-5 h-5" />}
-            className="mb-2"
+            leftIcon={<FiArrowLeft className="w-4 h-4" />}
           >
             {t("addJob.back")}
           </Button>

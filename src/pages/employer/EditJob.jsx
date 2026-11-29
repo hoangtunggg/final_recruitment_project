@@ -41,7 +41,6 @@ const EditJob = () => {
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow={t("employer:editJob.eyebrow")}
         title={
           loading
             ? t("employer:editJob.loadingTitle")

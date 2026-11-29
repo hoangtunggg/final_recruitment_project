@@ -13,10 +13,9 @@ import {
 } from "react-icons/fi";
 import { applicationService } from "../../services/applicationService";
 import jobApi from "../../services/jobApi";
-import { Button, Spinner, StatusBadge } from "../../components/ui";
+import { Button, PageHeader, Spinner, StatusBadge } from "../../components/ui";
 import { useEnumLabel, useLocale } from "../../i18n/helpers";
 import AdminNoticeBanner from "../../components/admin/shared/AdminNoticeBanner";
-import AdminPageHeader from "../../components/admin/shared/AdminPageHeader";
 import AdminPagination from "../../components/admin/shared/AdminPagination";
 import { AdminConfirmDeleteModal } from "../../components/admin/shared/AdminModal";
 import { AdminAvatar, AdminIconButton } from "../../components/admin/shared/AdminDetailParts";
@@ -282,7 +281,7 @@ const ApplicationsManagement = () => {
 
   return (
     <div className="space-y-5">
-      <AdminPageHeader
+      <PageHeader
         title={t("applications.title")}
         subtitle={t("applications.subtitle")}
         actions={

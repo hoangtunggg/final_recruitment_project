@@ -12,6 +12,7 @@ import {
   FiLogOut,
 } from "react-icons/fi";
 import { useTranslation } from "react-i18next";
+import SidebarCollapseButton from "../common/SidebarCollapseButton";
 
 // `key` maps to employer:layout.nav.<key>; hrefs stay unchanged.
 const NAVIGATION = [
@@ -39,6 +40,7 @@ const EmployerSidebar = ({
   displayCompany,
   initials,
   collapsed = false,
+  onToggleCollapse, // desktop collapse/expand handler for the row above the user card
 }) => {
   const { t } = useTranslation(["employer", "common"]);
   const location = useLocation();
@@ -144,6 +146,13 @@ const EmployerSidebar = ({
       </div>
 
       <div className={`shrink-0 border-t border-line bg-tint/60 ${collapsed ? "p-3" : "p-4"}`}>
+        <SidebarCollapseButton
+          collapsed={collapsed}
+          onToggle={onToggleCollapse}
+          controls="employer-navigation"
+          label={t(collapsed ? "employer:layout.expandSidebar" : "employer:layout.collapseSidebar")}
+          testId="employer-sidebar-collapse"
+        />
         <div
           className={
             collapsed

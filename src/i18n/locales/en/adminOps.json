@@ -1,7 +1,7 @@
 {
   "dashboard": {
     "title": "Administrator dashboard",
-    "subtitle": "Real-time platform metrics and database-backed audit log",
+    "subtitle": "Real-time platform metrics and audit log",
     "refresh": "Refresh data",
     "refreshing": "Refreshing...",
     "refreshTitle": "Refresh statistics and audit records",
@@ -26,24 +26,18 @@
     },
     "stats": {
       "totalJobs": "Total jobs",
-      "jobsBadge": "Platform listings",
-      "jobsDesc": "Active, draft & closed jobs in database",
+      "jobsDesc": "Active, draft and closed",
       "totalUsers": "Total users",
       "activeBadge": "{{n}} active",
-      "usersDesc": "{{seekers}} job seekers, {{employers}} employers",
       "totalApplications": "Total applications",
-      "appsBadge": "Submissions",
-      "appsDesc": "Candidate submissions across all postings",
-      "recentTitle": "Applications (last 7 days)",
-      "recentBadge": "Last 7 days",
-      "recentDesc": "Applications created in the past 7 days",
+      "appsDesc": "Across all postings",
+      "recentTitle": "New applications (7 days)",
+      "recentDesc": "Created in the last 7 days",
       "roleTitle": "Role distribution",
-      "roleHint": "Database count",
       "seekers": "Job seekers",
       "employers": "Employers",
       "admins": "Admins",
-      "statusTitle": "Account status breakdown",
-      "statusHint": "Account health"
+      "statusTitle": "Account status breakdown"
     }
   },
   "employers": {

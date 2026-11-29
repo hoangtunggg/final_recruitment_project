@@ -13,10 +13,9 @@ import {
   FiRefreshCw,
 } from "react-icons/fi";
 import userApi from "../../services/userApi";
-import { Button } from "../../components/ui";
+import { Button, PageHeader } from "../../components/ui";
 import { useEnumLabel, useLocale } from "../../i18n/helpers";
 import AdminNoticeBanner from "../../components/admin/shared/AdminNoticeBanner";
-import AdminPageHeader from "../../components/admin/shared/AdminPageHeader";
 import AdminPagination from "../../components/admin/shared/AdminPagination";
 import { AdminConfirmDeleteModal } from "../../components/admin/shared/AdminModal";
 import { AdminAvatar, AdminIconButton } from "../../components/admin/shared/AdminDetailParts";
@@ -283,7 +282,7 @@ const UsersManagementEnhanced = () => {
 
   return (
     <div className="space-y-5">
-      <AdminPageHeader
+      <PageHeader
         title={t("users.title")}
         subtitle={t("users.subtitle")}
         actions={

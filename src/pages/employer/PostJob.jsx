@@ -10,7 +10,6 @@ const PostJob = () => {
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow={t("postJob.eyebrow")}
         title={t("postJob.title")}
         subtitle={t("postJob.subtitle")}
         actions={
