@@ -5,12 +5,17 @@
 // - Daily budgets per user (sessions + paid helper calls): registration is open, every call spends LLM / speech credit.
 // The three session endpoints exist ONLY as explicit routes below; the passthrough allowlist never contains them,
 // so an encoded path (e.g. /ai/st%61rt) cannot reach ai-service around the quota / ownership checks.
+// History: the browser sends the candidate's answers inside the finalize body; they are stripped before ai-service
+// sees the body and saved together with the report once ai-service accepted the finalize (history-store.js).
 const express = require("express");
 const { createService, roles, asyncHandler } = require("@jobportal/service-kit");
 const { resolveRoute, forward } = require("./upstream-proxy");
 const store = require("./session-store");
+const { SESSION_ID } = store;
+const { historyRouter } = require("./history-routes");
+const { saveFinalized } = require("./history-store");
+const { sanitizeAnswers, sanitizeDuration, sanitizeEndReason, parseReport } = require("./history-answers");
 
-const SESSION_ID = /^[A-Za-z0-9_-]{8,128}$/;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const CLAIM_ERRORS = {
   forbidden: [403, "Session belongs to another user", "session_forbidden"],
@@ -39,11 +44,12 @@ function router(pool) {
       track: String(req.body.track || "").slice(0, 64) || null,
       level: String(req.body.level || "").slice(0, 32) || null,
       jobId: typeof req.body.job_id === "string" && UUID.test(req.body.job_id) ? req.body.job_id : null,
+      jobTitle: typeof req.body.job_title === "string" ? req.body.job_title.trim().slice(0, 200) || null : null,
     });
     const error = CLAIM_ERRORS[claim.status];
     if (error) return res.status(error[0]).json({ success: false, error: error[1], code: error[2] });
 
-    const { job_id: _ignored, ...upstreamBody } = req.body; // job_id is ours; ai-service rejects unknown fields
+    const { job_id: _jobId, job_title: _jobTitle, ...upstreamBody } = req.body; // ours; ai-service rejects unknown fields
     req.body = upstreamBody;
     const response = await forward(req, res, "ai", "/api/start");
     // Rejected start (bad track, ai-service down...): give the slot back, but only if THIS request created it.
@@ -53,18 +59,34 @@ function router(pool) {
   }));
 
   // Later turns: only the owner of the session may continue or finalize it.
-  for (const step of ["next-turn", "finalize"]) {
-    r.post(`/ai/${step}`, asyncHandler(async (req, res) => {
-      const sessionId = req.body?.session_id;
-      if (!(await store.ownsSession(pool, sessionId, req.user.id))) {
-        return res.status(404).json({ success: false, error: "Interview session not found" });
-      }
-      const response = await forward(req, res, "ai", `/api/${step}`);
-      if (step === "finalize" && response?.ok) {
-        await store.quietly(req.log, "mark finalized", () => store.markFinalized(pool, sessionId));
-      }
-    }));
-  }
+  r.post("/ai/next-turn", asyncHandler(async (req, res) => {
+    if (!(await store.ownsSession(pool, req.body?.session_id, req.user.id))) {
+      return res.status(404).json({ success: false, error: "Interview session not found" });
+    }
+    await forward(req, res, "ai", "/api/next-turn");
+  }));
+
+  r.post("/ai/finalize", asyncHandler(async (req, res) => {
+    const { answers, ...upstreamBody } = req.body ?? {}; // answers are ours; ai-service rejects unknown fields
+    const sessionId = upstreamBody.session_id;
+    if (!(await store.ownsSession(pool, sessionId, req.user.id))) {
+      return res.status(404).json({ success: false, error: "Interview session not found" });
+    }
+    req.body = upstreamBody;
+    // Buffered (not streamed): the report is needed here to save it. Saving again on a retry just overwrites.
+    const response = await forward(req, res, "ai", "/api/finalize", { buffer: true });
+    if (response?.ok) {
+      await store.quietly(req.log, "save interview history", () => saveFinalized(pool, {
+        sessionId,
+        report: parseReport(response.text),
+        durationS: sanitizeDuration(upstreamBody.duration_s),
+        endReason: sanitizeEndReason(upstreamBody.end_reason),
+        answers: sanitizeAnswers(answers),
+      }));
+    }
+  }));
+
+  r.use(historyRouter(pool)); // before the passthrough below, or /history/<id> would be looked up as an AI route
 
   // Stateless paid helpers (CV / JD parsing, STT phrases, speech): allowlisted passthrough with a daily budget.
   r.all("/:target/*path", asyncHandler(async (req, res) => {

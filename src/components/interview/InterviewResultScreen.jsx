@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import useInterviewStatusText from "../../hooks/useInterviewStatusText";
 import { Button, Card } from "../ui";
@@ -48,6 +49,9 @@ const InterviewResultScreen = ({ result, onRetry, onRestart }) => {
               {t("result.retry")}
             </Button>
           )}
+          <Button variant="outline" as={Link} to="/interview/history" data-testid="interview-result-history">
+            {t("history.link")}
+          </Button>
           <Button data-testid="interview-restart" onClick={onRestart}>
             {t("result.restart")}
           </Button>

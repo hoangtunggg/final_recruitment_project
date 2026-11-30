@@ -29,6 +29,8 @@ const NotFoundPage = lazy(() => import("./pages/public/NotFoundPage"));
 const PrivacyPolicyPage = lazy(() => import("./pages/public/PrivacyPolicyPage"));
 const UserDashboard = lazy(() => import("./pages/UserDashboard"));
 const InterviewPage = lazy(() => import("./pages/interview/InterviewPage"));
+const InterviewHistoryPage = lazy(() => import("./pages/interview/InterviewHistoryPage"));
+const InterviewHistoryDetailPage = lazy(() => import("./pages/interview/InterviewHistoryDetailPage"));
 
 // Lazy-loaded Admin routes
 const AdminLayout = lazy(() => import("./pages/admin/AdminLayout"));
@@ -143,6 +145,22 @@ function App() {
                                 element={
                                   <ProtectedRoute>
                                     <InterviewPage />
+                                  </ProtectedRoute>
+                                }
+                              />
+                              <Route
+                                path="/interview/history"
+                                element={
+                                  <ProtectedRoute>
+                                    <InterviewHistoryPage />
+                                  </ProtectedRoute>
+                                }
+                              />
+                              <Route
+                                path="/interview/history/:sessionId"
+                                element={
+                                  <ProtectedRoute>
+                                    <InterviewHistoryDetailPage />
                                   </ProtectedRoute>
                                 }
                               />

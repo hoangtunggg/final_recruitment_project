@@ -12,6 +12,9 @@
     "title": "Set up your interview",
     "track": "Role",
     "trackPlaceholder": "Choose a role…",
+    "trackDetecting": "Detecting the role from the job…",
+    "trackFromJob": "Detected from the job",
+    "trackUnlock": "Change role",
     "level": "Level",
     "duration": "Duration",
     "durationOption": "{{minutes}} minutes",
@@ -41,6 +44,32 @@
     "frontend_react": "React Frontend",
     "devops_engineer": "DevOps Engineer",
     "ai_engineer": "AI Engineer"
+  },
+  "trackDialog": {
+    "noReason": "not enough clear evidence",
+    "jobUnsure": {
+      "title": "Confirm the role",
+      "text": "The system guesses this role is {{track}} ({{reason}}). Confirm it or pick another role.",
+      "ok": "Confirm"
+    },
+    "jobNone": {
+      "title": "No matching question bank yet",
+      "text": "This job does not have a matching question bank yet ({{reason}}). Pick the closest role to practise:",
+      "later": "Later",
+      "ok": "Use this role"
+    },
+    "cvMismatch": {
+      "title": "Your CV points to another role",
+      "text": "Your CV leans towards {{cvTrack}}, but the selected role is {{track}}. Which would you like to be interviewed for?",
+      "keep": "For the {{track}} role",
+      "switch": "For my CV: {{cvTrack}}"
+    },
+    "cvLow": {
+      "title": "Your CV is not close to this role",
+      "text": "Your CV is not closely related to the {{track}} role; the questions will still follow this role.",
+      "keep": "Continue",
+      "change": "Change role"
+    }
   },
   "levels": {
     "fresher": "Fresher – entry level",
@@ -250,5 +279,28 @@
     "title": "This feature is for candidates",
     "text": "AI interview practice is only available to candidate accounts. You can go back to the home page to continue.",
     "home": "Back to home"
+  },
+  "history": {
+    "documentTitle": "Interview history | JobPortal",
+    "title": "Interview history",
+    "lead": "Look back at your earlier practice interviews and the AI's feedback.",
+    "link": "Interview history",
+    "newInterview": "New interview",
+    "detailTitle": "Interview details",
+    "back": "Back to history",
+    "loading": "Loading your interview history…",
+    "loadFailed": "The interview history could not be loaded. Please try again.",
+    "notFound": "This interview could not be found.",
+    "retry": "Try again",
+    "noReport": "No feedback was saved for this interview.",
+    "unfinished": "Not finished",
+    "unknownTrack": "Interview",
+    "forJob": "Job: {{title}}",
+    "minutes": "{{minutes}} min",
+    "empty": {
+      "title": "You have no interviews yet",
+      "text": "Your practice interviews are saved here so you can look back at them any time.",
+      "action": "Start your first interview"
+    }
   }
 }

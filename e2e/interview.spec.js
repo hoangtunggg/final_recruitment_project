@@ -48,7 +48,27 @@ async function openInterviewAsCandidate(page, request) {
   const candidate = await registerUser(request, { name: "E2E Candidate" });
   await signInWithToken(page, candidate, `/interview?jobId=${jobId}`);
   await expect(page.getByTestId("interview-setup")).toBeVisible();
+  await settleTrackDetection(page);
   return candidate;
+}
+
+/**
+ * The job's track is detected by ai-service (real LLM call). Wait for it; when it was unsure it opens a modal popup
+ * that would make the page inert, so accept the Python track there. A sure answer just locks the select.
+ */
+async function settleTrackDetection(page) {
+  await expect(page.getByTestId("interview-job-title")).toBeVisible();
+  await expect(page.getByTestId("interview-track-detecting")).toHaveCount(0, { timeout: LLM_TIMEOUT });
+  const popup = page.getByTestId("interview-track-dialog");
+  const opened = await popup.waitFor({ state: "visible", timeout: 2_000 }).then(
+    () => true,
+    () => false
+  );
+  if (opened) {
+    await page.getByTestId("interview-track-dialog-select").selectOption("python_backend");
+    await page.getByTestId("interview-track-dialog-ok").click();
+    await expect(popup).toBeHidden();
+  }
 }
 
 /** Setup -> permission -> first question, in typing mode. Resolves once the first question has fully streamed. */
@@ -62,13 +82,13 @@ async function startTextInterview(page) {
 }
 
 test.describe("AI interview page", () => {
-  test("setup shows the job, prefilled JD, guessed track and quota; EN toggle re-labels the form", async ({
+  test("setup shows the job, prefilled JD, detected track and quota; EN toggle re-labels the form", async ({
     page,
     request,
   }) => {
     await openInterviewAsCandidate(page, request);
 
-    // Job from ?jobId: title shown, JD prefilled with title + description + requirements, track guessed.
+    // Job from ?jobId: title shown, JD prefilled with title + description + requirements, track detected from it.
     await expect(page.getByTestId("interview-job-title")).toHaveText(JOB.title);
     const jd = page.getByTestId("interview-jd");
     await expect(jd).toHaveValue(new RegExp(JOB.title));

@@ -3,6 +3,7 @@
 import {
   aiUrl,
   getJson,
+  historyUrl,
   jobUrl,
   postForBlob,
   postForm,
@@ -14,6 +15,16 @@ import {
 
 /** Daily quota of the signed-in user: {limit, used, remaining}. */
 export const fetchQuota = async (signal) => (await getJson(quotaUrl(), signal)).data;
+
+/**
+ * Past interviews, newest first: [{session_id, track, level, job_title, started_at, finalized_at, duration_s,
+ * score, verdict, has_report}]. has_report = false: the interview was never finished.
+ */
+export const fetchHistory = async (signal) => (await getJson(historyUrl(), signal)).data;
+
+/** One past interview: the list fields plus `report` (ai-service report) and `answers` [{turn_number, question, answer, turn_score}]. */
+export const fetchHistoryItem = async (sessionId, signal) =>
+  (await getJson(historyUrl(sessionId), signal)).data;
 
 /** A FSD job (public endpoint) used to prefill the JD: {id, title, description, requirements, skills ...}. */
 export const fetchJob = async (jobId, signal) => (await getJson(jobUrl(jobId), signal)).data;
@@ -27,6 +38,23 @@ export const parseCv = async (file, track) => {
 
 export const parseJd = async (track, jdText) =>
   (await postJson(aiUrl("jd/parse"), { track, jd_text: jdText })).jd_profile;
+
+// ai-service limits of POST /api/track/detect (longer input is a 422, which would silently disable detection).
+const DETECT_TITLE_MAX = 200;
+const DETECT_TEXT_MAX = 20000;
+export const DETECT_TEXT_MIN = 20;
+
+/**
+ * Which interview track a job description / CV summary belongs to.
+ * Resolves with {track: id|null, confidence: "high"|"low", reason (Vietnamese sentence), supported_tracks}.
+ * track = null: no track with a question bank (e.g. mobile) or not enough evidence.
+ */
+export const detectTrack = ({ title = "", text }, signal) =>
+  postJson(
+    aiUrl("track/detect"),
+    { title: title.slice(0, DETECT_TITLE_MAX), text: text.slice(0, DETECT_TEXT_MAX) },
+    signal
+  );
 
 /** STT hint terms for a track. Failure is harmless (transcripts are just a bit worse), so it returns []. */
 export const fetchSttPhrases = async (track) => {

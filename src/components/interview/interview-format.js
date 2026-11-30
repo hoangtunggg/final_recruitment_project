@@ -10,6 +10,17 @@ export const formatClock = (totalSeconds) => {
 export const formatNumber = (value, locale, maxFractionDigits = 1) =>
   value == null ? "–" : Number(value).toLocaleString(locale, { maximumFractionDigits: maxFractionDigits });
 
+/** "29 thg 11, 2026, 17:30" (vi-VN) / "Nov 29, 2026, 5:30 PM" (en-US); "" when the date is missing or invalid. */
+export const formatDateTime = (value, locale) => {
+  const date = value ? new Date(value) : null;
+  return date && !Number.isNaN(date.getTime())
+    ? date.toLocaleString(locale, { dateStyle: "medium", timeStyle: "short" })
+    : "";
+};
+
+/** Whole minutes (at least 1) of a duration in seconds; null when unknown. */
+export const durationMinutes = (seconds) => (Number.isFinite(seconds) ? Math.max(1, Math.round(seconds / 60)) : null);
+
 /** Up to two initials of a person's name for the avatar ("Nguyễn Văn A" -> "NA"). */
 export const initialsOf = (name) => {
   const parts = String(name || "").trim().split(/\s+/).filter(Boolean);

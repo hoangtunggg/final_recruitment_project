@@ -10,6 +10,7 @@ const ROUTES = {
     "GET stt/phrases": "/api/stt/phrases",
     "POST cv/parse": "/api/cv/parse",
     "POST jd/parse": "/api/jd/parse",
+    "POST track/detect": "/api/track/detect", // JD / CV summary -> interview track (one LLM call, counted as a helper call)
   },
   voice: {
     "GET health": "/api/health",
@@ -39,7 +40,12 @@ function requestBody(req) {
   return { body: Readable.toWeb(req), contentType: req.headers["content-type"], length, duplex: "half" };
 }
 
-async function forward(req, res, target, upstreamPath) {
+/**
+ * Streams the upstream answer to the browser (SSE turns, audio). With { buffer: true } the whole body is read first
+ * and then sent, so the caller can use it (finalize: the report is saved) and the stream is not consumed twice.
+ * Resolves with { ok, status } (plus `text` when buffered), or undefined when the upstream was not reachable.
+ */
+async function forward(req, res, target, upstreamPath, { buffer = false } = {}) {
   const upstream = UPSTREAMS[target];
   const base = upstream.url();
   if (!base) return res.status(503).json({ success: false, error: `${target}-service is not configured` });
@@ -51,7 +57,9 @@ async function forward(req, res, target, upstreamPath) {
 
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
-  res.on("close", () => controller.abort()); // tab closed: stop the LLM / Blaze call instead of paying for it
+  // Tab closed: stop the LLM / Blaze call instead of paying for it. Not when buffered (finalize): the report is saved
+  // to the history even if the candidate left during the 10-40 s of report generation (the timeout still applies).
+  if (!buffer) res.on("close", () => controller.abort());
   let response;
   try {
     response = await fetch(`${base.replace(/\/$/, "")}${upstreamPath}${query}`, {
@@ -80,6 +88,7 @@ async function forward(req, res, target, upstreamPath) {
     const value = response.headers.get(name);
     if (value) res.setHeader(name, value);
   }
+  if (buffer) return sendBuffered(req, res, response, target, timer);
   if ((response.headers.get("content-type") || "").startsWith("text/event-stream")) {
     res.setHeader("X-Accel-Buffering", "no"); // NGINX gateway must not hold SSE chunks
   }
@@ -89,6 +98,31 @@ async function forward(req, res, target, upstreamPath) {
   stream.on("end", () => clearTimeout(timer));
   stream.pipe(res);
   return response;
+}
+
+// Buffered variant of the tail of forward(): a timeout / cut while reading the body is still a clean 504 / 502.
+async function sendBuffered(req, res, response, target, timer) {
+  let text;
+  try {
+    text = await response.text();
+  } catch (error) {
+    req.log?.warn({ err: error, target }, "upstream body read failed");
+    if (res.headersSent || res.writableEnded) return;
+    const timedOut = error.name === "AbortError";
+    res.removeHeader("content-type");
+    res.status(timedOut ? 504 : 502).json({
+      success: false, error: timedOut ? `${target}-service timed out` : `${target}-service unreachable`,
+    });
+    return;
+  } finally {
+    clearTimeout(timer);
+  }
+  // The browser may be gone by now; the caller still gets the body so the report reaches the history.
+  if (!res.writableEnded && !res.destroyed) {
+    if (!res.getHeader("content-type")) res.type("application/json"); // ai-service answers JSON; never default to html
+    res.send(text);
+  }
+  return { ok: response.ok, status: response.status, text };
 }
 
 module.exports = { ROUTES, resolveRoute, forward };

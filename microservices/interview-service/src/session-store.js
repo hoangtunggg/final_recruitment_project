@@ -1,6 +1,8 @@
 // Postgres bookkeeping for interview-service: who owns which ai-service session, and how much each user spent today.
 const { withTransaction } = require("@jobportal/service-kit");
 
+// Client-chosen session id (also the ai-service session id); shared by the start route and the history routes.
+const SESSION_ID = /^[A-Za-z0-9_-]{8,128}$/;
 const DAILY_LIMIT = Number(process.env.INTERVIEW_DAILY_LIMIT || 3);
 // Paid helper calls (TTS, STT, CV / JD parsing) per user per day. One session ~ 15 turns x (speak + transcribe).
 const HELPER_DAILY_LIMIT = Number(process.env.INTERVIEW_HELPER_DAILY_LIMIT || 300);
@@ -21,7 +23,7 @@ async function usedToday(db, userId) {
  * Serialised per user (advisory lock) so concurrent starts cannot overshoot the daily limit.
  * Returns { status: "new" | "retry" | "forbidden" | "reused" | "quota" }; only "new" inserted a row (refundable).
  */
-async function claimSession(pool, { sessionId, userId, track, level, jobId }) {
+async function claimSession(pool, { sessionId, userId, track, level, jobId, jobTitle }) {
   return withTransaction(pool, async (client) => {
     await client.query("SELECT pg_advisory_xact_lock(hashtext($1))", [userId]);
     const existing = (await client.query(
@@ -35,8 +37,8 @@ async function claimSession(pool, { sessionId, userId, track, level, jobId }) {
     }
     if (await usedToday(client, userId) >= DAILY_LIMIT) return { status: "quota" };
     await client.query(
-      "INSERT INTO interview_sessions(session_id,user_id,track,level,job_id) VALUES($1,$2,$3,$4,$5)",
-      [sessionId, userId, track, level, jobId]
+      "INSERT INTO interview_sessions(session_id,user_id,track,level,job_id,job_title) VALUES($1,$2,$3,$4,$5,$6)",
+      [sessionId, userId, track, level, jobId, jobTitle]
     );
     return { status: "new" };
   });
@@ -65,9 +67,7 @@ async function quietly(logger, label, work) {
 
 const refundSession = (pool, sessionId, userId) =>
   pool.query("DELETE FROM interview_sessions WHERE session_id=$1 AND user_id=$2", [sessionId, userId]);
-const markFinalized = (pool, sessionId) =>
-  pool.query("UPDATE interview_sessions SET finalized_at=now() WHERE session_id=$1", [sessionId]);
 
 module.exports = {
-  DAILY_LIMIT, usedToday, claimSession, ownsSession, takeHelperCall, refundSession, markFinalized, quietly,
+  SESSION_ID, DAILY_LIMIT, usedToday, claimSession, ownsSession, takeHelperCall, refundSession, quietly,
 };

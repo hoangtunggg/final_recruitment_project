@@ -131,7 +131,8 @@ export default function useInterviewSession({ onUnauthorized }) {
         duration_minutes: S.duration,
         cv_profile: S.cv,
         jd_profile: S.jd,
-        ...(S.jobId ? { job_id: S.jobId } : {}), // the FSD job; interview-service keeps it, ai-service never sees it
+        // The FSD job (id + title for the history list); interview-service keeps both, ai-service never sees them.
+        ...(S.jobId ? { job_id: S.jobId, job_title: S.jobTitle } : {}),
       });
       S.plan = done.plan;
       S.state = done.state;
