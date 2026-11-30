@@ -213,6 +213,16 @@
       "advance": "Nâng cao",
       "untested": "Luyện ở buổi sau"
     },
+    "skillGroupsTitle": "Kỹ năng của bạn",
+    "skillGroup": {
+      "demonstrated": "Đã thể hiện tốt",
+      "needs_work": "Cần cải thiện",
+      "cv_claimed_weak": "Có trong CV nhưng chưa vững ở buổi này",
+      "untested": "Chưa kiểm tra",
+      "out_of_catalog": "Ngoài danh mục ôn tập của hệ thống"
+    },
+    "skillUntestedHint": "Buổi này chưa hỏi tới các kỹ năng này, hãy luyện ở buổi sau.",
+    "skillMarketShare": "{{percent}}% tin tuyển dụng nhắc tới",
     "practice": "Câu hỏi luyện tập:",
     "doneWhen": "Hoàn thành khi:",
     "resources": "Tài liệu:",

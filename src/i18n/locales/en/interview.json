@@ -213,6 +213,16 @@
       "advance": "Stretch",
       "untested": "Practice next session"
     },
+    "skillGroupsTitle": "Your skills",
+    "skillGroup": {
+      "demonstrated": "Showed well",
+      "needs_work": "Needs work",
+      "cv_claimed_weak": "On your CV but not solid in this session",
+      "untested": "Not tested",
+      "out_of_catalog": "Outside the system's study catalog"
+    },
+    "skillUntestedHint": "This session did not ask about these skills, so practice them next time.",
+    "skillMarketShare": "mentioned in {{percent}}% of job postings",
     "practice": "Practice questions:",
     "doneWhen": "Done when:",
     "resources": "Resources:",
