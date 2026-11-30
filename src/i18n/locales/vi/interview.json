@@ -223,6 +223,13 @@
     },
     "skillUntestedHint": "Buổi này chưa hỏi tới các kỹ năng này, hãy luyện ở buổi sau.",
     "skillMarketShare": "{{percent}}% tin tuyển dụng nhắc tới",
+    "progressTitle": "Tiến độ so với lộ trình lần trước",
+    "progressStatus": {
+      "done": "Đã đạt",
+      "not_yet": "Chưa đạt",
+      "not_rechecked": "Chưa kiểm lại"
+    },
+    "progressEvidence": "Phiên bằng chứng:",
     "practice": "Câu hỏi luyện tập:",
     "doneWhen": "Hoàn thành khi:",
     "resources": "Tài liệu:",

@@ -223,6 +223,13 @@
     },
     "skillUntestedHint": "This session did not ask about these skills, so practice them next time.",
     "skillMarketShare": "mentioned in {{percent}}% of job postings",
+    "progressTitle": "Progress on your previous roadmap",
+    "progressStatus": {
+      "done": "Achieved",
+      "not_yet": "Not yet",
+      "not_rechecked": "Not rechecked"
+    },
+    "progressEvidence": "Evidence session:",
     "practice": "Practice questions:",
     "doneWhen": "Done when:",
     "resources": "Resources:",
