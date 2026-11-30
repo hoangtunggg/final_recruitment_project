@@ -78,6 +78,16 @@ test("another user, another track, an old report without roadmap_stages or an un
   assert.equal(await loadPreviousRoadmap(pool, "now", "u2"), null); // u2 does not own "now"
 });
 
+test("refs and session ids longer than ai-service accepts are skipped, never sent (they would 422 the finalize)", async () => {
+  const longRef = `java.${"a".repeat(120)}`;
+  const stages = [{ items: [{ topic: "x", topic_ref: longRef }, { topic: "ok", topic_ref: "java.ok" }] }];
+  assert.deepEqual(itemsFromStages(stages).map((i) => i.topic_ref), ["java.ok"]);
+  const pool = fakePool([row("now"), row("p".repeat(65))]);
+  assert.equal(await loadPreviousRoadmap(pool, "now", "u1"), null);
+  const fits = fakePool([row("now"), row("p".repeat(64))]);
+  assert.equal((await loadPreviousRoadmap(fits, "now", "u1")).session_id.length, 64);
+});
+
 test("a previous report whose roadmap has no usable item gives no previous_roadmap", async () => {
   const pool = fakePool([row("now"), row("prev", { report: { roadmap_stages: [{ items: [{ topic: "x" }] }] } })]);
   assert.equal(await loadPreviousRoadmap(pool, "now", "u1"), null);
