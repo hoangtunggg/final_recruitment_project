@@ -207,6 +207,14 @@
       "high": "High priority",
       "medium": "Worth reviewing"
     },
+    "kind": {
+      "technical": "Technical knowledge",
+      "presentation": "How you present",
+      "advance": "Stretch",
+      "untested": "Practice next session"
+    },
+    "practice": "Practice questions:",
+    "doneWhen": "Done when:",
     "resources": "Resources:",
     "requirements": "Fit with the job requirements",
     "notAsked": "Not asked",

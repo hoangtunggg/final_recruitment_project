@@ -207,6 +207,14 @@
       "high": "Ưu tiên cao",
       "medium": "Nên ôn"
     },
+    "kind": {
+      "technical": "Kiến thức kỹ thuật",
+      "presentation": "Cách trình bày",
+      "advance": "Nâng cao",
+      "untested": "Luyện ở buổi sau"
+    },
+    "practice": "Câu hỏi luyện tập:",
+    "doneWhen": "Hoàn thành khi:",
     "resources": "Tài liệu:",
     "requirements": "Mức đáp ứng yêu cầu công việc",
     "notAsked": "Chưa được hỏi",
