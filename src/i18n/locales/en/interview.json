@@ -334,19 +334,33 @@
     "title": "Your learning roadmap",
     "lead": "Your roadmap from practice interviews in one place: what to study next and where you have improved.",
     "practice": "Practice again",
-    "statSessions": "Finished sessions",
-    "statItems": "Items to study",
-    "statStages": "Stages",
-    "currentTitle": "Current roadmap",
     "fromSession": "Built from the interview",
     "progressTitle": "Progress on the previous roadmap",
     "progressLead": "Items are confirmed when you are interviewed on the topic again and do well; there is nothing to tick by hand.",
     "progressEmpty": "No session has re-tested the topics of the previous roadmap yet. Practice again to update your progress.",
     "skillsTitle": "Skill map",
-    "sessionsTitle": "Recent session scores",
     "empty": {
       "title": "You have no learning roadmap yet",
       "text": "Finish an interview past the technical questions and the AI will suggest a learning roadmap."
+    },
+    "here": "You are here",
+    "stage": "Stage {{n}}",
+    "checkpoint": "Checkpoint {{n}}/{{total}}",
+    "checkpointAria": "Checkpoint {{n}}: {{topic}}",
+    "bannerEyebrow": "Roadmap progress",
+    "bannerCurrent": "You are at checkpoint {{n}}/{{total}}:",
+    "bannerAllDone": "You have passed every checkpoint of this roadmap. Practise a new session to get the next one.",
+    "doneCount": "{{done}}/{{total}} passed",
+    "practiceTopic": "Practise this topic",
+    "doneHint": "A checkpoint is marked passed only when you are interviewed on this topic again and do well.",
+    "status": {
+      "done": "Passed",
+      "current": "Studying",
+      "upcoming": "Up next"
+    },
+    "recheck": {
+      "not_yet": "Re-tested last session: not yet",
+      "not_rechecked": "Not re-tested yet"
     }
   }
 }

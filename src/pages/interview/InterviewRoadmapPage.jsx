@@ -1,6 +1,7 @@
-// /interview/roadmap: the candidate's learning roadmap in one place (spec 016, US6). Shows the newest roadmap, the
-// progress on the one before it (confirmed by re-interviewing, never ticked by hand), the skill map and the score of
-// recent sessions. Everything comes from the saved interview reports.
+// /interview/roadmap: the candidate's learning roadmap as a winding path of checkpoints (spec 016, US6). A banner says
+// which checkpoint they are at; clicking a checkpoint opens its study details. Checkpoints turn "done" only when a
+// later interview confirmed them (roadmap_progress), never by hand. Data comes from the saved interview reports.
+import { useMemo, useState } from "react";
 import { FiArrowLeft, FiMap, FiPlay } from "react-icons/fi";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -10,66 +11,47 @@ import InterviewRoleGate from "../../components/interview/InterviewRoleGate";
 import { formatDateTime } from "../../components/interview/interview-format";
 import ReportBlock from "../../components/interview/report/ReportBlock";
 import ReportRoadmapProgress from "../../components/interview/report/ReportRoadmapProgress";
-import ReportRoadmapStages from "../../components/interview/report/ReportRoadmapStages";
 import ReportSkillGroups from "../../components/interview/report/ReportSkillGroups";
-import ReportStudyPlan from "../../components/interview/report/ReportStudyPlan";
 import { ReportPanel } from "../../components/interview/report/report-parts";
 import { fetchLearningRoadmap } from "../../components/interview/roadmap/learning-roadmap-data";
+import RoadmapCheckpointDetail from "../../components/interview/roadmap/RoadmapCheckpointDetail";
+import RoadmapCheckpointPath from "../../components/interview/roadmap/RoadmapCheckpointPath";
+import { buildCheckpoints } from "../../components/interview/roadmap/roadmap-checkpoints";
 import { Button, EmptyState, PageHeader } from "../../components/ui";
 import useInterviewHistoryLoader from "../../hooks/useInterviewHistoryLoader";
 import useInterviewLabel from "../../hooks/useInterviewLabel";
-import useInterviewNumber from "../../hooks/useInterviewNumber";
 import useInterviewUnauthorizedRedirect from "../../hooks/useInterviewUnauthorizedRedirect";
 import { useLocale } from "../../i18n/helpers";
 
-const Stat = ({ label, children }) => (
-  <div className="rounded-[10px] border border-tint-line bg-surface px-5 py-4">
-    <p className="text-sm text-muted">{label}</p>
-    <p className="mt-1 text-2xl font-extrabold text-primary-text">{children}</p>
-  </div>
-);
-
-/** Score of recent sessions as bars on the report's 0–10 scale, newest first. */
-const SessionScores = ({ sessions }) => {
+/** "You are at checkpoint n/total: topic" + done ratio bar. */
+const RoadmapBanner = ({ checkpoints, currentIndex, doneCount, onJump }) => {
   const { t } = useTranslation("interview");
-  const label = useInterviewLabel();
-  const num = useInterviewNumber();
-  const locale = useLocale();
+  const total = checkpoints.length;
+  const current = currentIndex >= 0 ? checkpoints[currentIndex] : null;
+  const pct = total ? Math.round((doneCount / total) * 100) : 0;
   return (
-    <ul className="space-y-3" data-testid="interview-roadmap-sessions">
-      {sessions.map((item) => {
-        const pct = typeof item.score === "number" ? Math.max(0, Math.min(100, item.score * 10)) : 0;
-        return (
-          <li key={item.session_id}>
-            <Link
-              to={`/interview/history/${encodeURIComponent(item.session_id)}`}
-              className="flex flex-wrap items-center gap-x-4 gap-y-1 rounded-lg px-2 py-1 hover:bg-tint"
-            >
-              <span className="w-44 shrink-0 text-sm text-muted">{formatDateTime(item.started_at, locale)}</span>
-              <span className="w-40 shrink-0 truncate text-sm font-bold">
-                {label("tracks", item.track) || t("history.unknownTrack")}
-              </span>
-              <span className="h-2 min-w-[120px] flex-1 overflow-hidden rounded-full bg-tint" aria-hidden="true">
-                <span className="block h-full rounded-full bg-primary" style={{ width: `${pct}%` }} />
-              </span>
-              <span className="w-14 text-right font-bold text-primary-text">
-                {num(item.score)}
-                <small className="text-xs font-medium text-muted">/10</small>
-              </span>
-            </Link>
-          </li>
-        );
-      })}
-    </ul>
-  );
-};
-
-const PracticeButton = () => {
-  const { t } = useTranslation("interview");
-  return (
-    <Button as={Link} to="/interview" size="sm" leftIcon={<FiPlay aria-hidden="true" />} data-testid="interview-roadmap-practice">
-      {t("roadmap.practice")}
-    </Button>
+    <div
+      className="rounded-[14px] bg-primary-800 px-6 py-5 text-white dark:bg-primary-900"
+      data-testid="interview-roadmap-banner"
+    >
+      <p className="text-sm font-bold uppercase tracking-wide text-primary-200">{t("roadmap.bannerEyebrow")}</p>
+      {current ? (
+        <p className="mt-1 text-xl font-bold leading-7 sm:text-2xl">
+          {t("roadmap.bannerCurrent", { n: current.index + 1, total })}{" "}
+          <button type="button" onClick={() => onJump(current.index)} className="underline underline-offset-4">
+            {current.item.topic}
+          </button>
+        </p>
+      ) : (
+        <p className="mt-1 text-xl font-bold sm:text-2xl">{t("roadmap.bannerAllDone")}</p>
+      )}
+      <div className="mt-4 flex items-center gap-3">
+        <span className="h-2 flex-1 overflow-hidden rounded-full bg-white/20" aria-hidden="true">
+          <span className="block h-full rounded-full bg-primary-300" style={{ width: `${pct}%` }} />
+        </span>
+        <span className="whitespace-nowrap text-sm font-bold">{t("roadmap.doneCount", { done: doneCount, total })}</span>
+      </div>
+    </div>
   );
 };
 
@@ -78,56 +60,56 @@ const RoadmapView = ({ view }) => {
   const label = useInterviewLabel();
   const locale = useLocale();
   const { source } = view;
-  const itemCount = view.stages.reduce((n, stage) => n + (stage.items?.length || 0), 0) || view.studyPlan.length;
+  const { checkpoints, currentIndex, doneCount } = useMemo(
+    () => buildCheckpoints(view.stages, view.studyPlan, view.progress),
+    [view]
+  );
+  // The view is loaded once per page visit, so the current checkpoint is the right initial selection
+  const [selected, setSelected] = useState(Math.max(currentIndex, 0));
 
   return (
-    <>
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <Stat label={t("roadmap.statSessions")}>{view.finishedCount}</Stat>
-        <Stat label={t("roadmap.statItems")}>{itemCount}</Stat>
-        <Stat label={t("roadmap.statStages")}>{view.stages.length || 1}</Stat>
+    <div className="flex flex-col gap-8">
+      <RoadmapBanner checkpoints={checkpoints} currentIndex={currentIndex} doneCount={doneCount} onJump={setSelected} />
+
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
+        <div className="min-w-0 rounded-[14px] border border-tint-line bg-surface px-3 py-6 sm:px-6">
+          <p className="mb-2 text-center text-sm text-muted">
+            {t("roadmap.fromSession")}{" "}
+            <Link
+              to={`/interview/history/${encodeURIComponent(source.session_id)}`}
+              className="text-primary-text underline underline-offset-2"
+            >
+              {[label("tracks", source.track), formatDateTime(source.started_at, locale)].filter(Boolean).join(" · ")}
+            </Link>
+          </p>
+          <RoadmapCheckpointPath
+            checkpoints={checkpoints}
+            currentIndex={currentIndex}
+            selectedIndex={selected}
+            onSelect={setSelected}
+          />
+        </div>
+        <div className="min-w-0 lg:sticky lg:top-6 lg:self-start">
+          <RoadmapCheckpointDetail checkpoint={checkpoints[selected]} total={checkpoints.length} />
+        </div>
       </div>
 
-      <ReportPanel testId="interview-roadmap-current">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div className="min-w-0">
-            <h2 className="text-2xl font-bold">{t("roadmap.currentTitle")}</h2>
-            <p className="mt-1 text-sm text-muted">
-              {t("roadmap.fromSession")}{" "}
-              <Link
-                to={`/interview/history/${encodeURIComponent(source.session_id)}`}
-                className="text-primary-text underline underline-offset-2"
-              >
-                {[label("tracks", source.track), formatDateTime(source.started_at, locale)].filter(Boolean).join(" · ")}
-              </Link>
-            </p>
-          </div>
-          <PracticeButton />
-        </div>
-        <div className="mt-5">
-          {view.stages.length > 0 ? <ReportRoadmapStages stages={view.stages} /> : <ReportStudyPlan items={view.studyPlan} />}
-        </div>
-      </ReportPanel>
-
-      <ReportPanel testId="interview-roadmap-progress">
-        <h2 className="text-2xl font-bold">{t("roadmap.progressTitle")}</h2>
-        <p className="mb-4 mt-1 text-sm text-muted">{t("roadmap.progressLead")}</p>
-        {view.progress.length > 0 ? (
-          <ReportRoadmapProgress items={view.progress} />
-        ) : (
-          <p className="rounded-lg bg-tint px-4 py-3 text-sm">{t("roadmap.progressEmpty")}</p>
-        )}
-      </ReportPanel>
-
-      <ReportPanel testId="interview-roadmap-skills">
-        <ReportBlock title={t("roadmap.skillsTitle")}>
+      <ReportPanel testId="interview-roadmap-extra">
+        <ReportBlock title={t("roadmap.progressTitle")}>
+          {view.progress.length > 0 ? (
+            <>
+              <p className="mb-3 text-sm text-muted">{t("roadmap.progressLead")}</p>
+              <ReportRoadmapProgress items={view.progress} />
+            </>
+          ) : (
+            <p className="rounded-lg bg-tint px-4 py-3 text-sm">{t("roadmap.progressEmpty")}</p>
+          )}
+        </ReportBlock>
+        <ReportBlock title={t("roadmap.skillsTitle")} className="mt-8">
           {view.skillGroups.length > 0 && <ReportSkillGroups skills={view.skillGroups} />}
         </ReportBlock>
-        <ReportBlock title={t("roadmap.sessionsTitle")} className="mt-8">
-          {view.sessions.length > 0 && <SessionScores sessions={view.sessions} />}
-        </ReportBlock>
       </ReportPanel>
-    </>
+    </div>
   );
 };
 
@@ -159,7 +141,11 @@ const Roadmap = () => {
             icon={<FiMap />}
             title={t("roadmap.empty.title")}
             description={t("roadmap.empty.text")}
-            action={<PracticeButton />}
+            action={
+              <Button as={Link} to="/interview" leftIcon={<FiPlay aria-hidden="true" />}>
+                {t("roadmap.practice")}
+              </Button>
+            }
           />
         ))}
     </InterviewHistoryLayout>
