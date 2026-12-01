@@ -327,5 +327,26 @@
       "text": "Your practice interviews are saved here so you can look back at them any time.",
       "action": "Start your first interview"
     }
+  },
+  "roadmap": {
+    "documentTitle": "Learning roadmap | JobPortal",
+    "link": "Learning roadmap",
+    "title": "Your learning roadmap",
+    "lead": "Your roadmap from practice interviews in one place: what to study next and where you have improved.",
+    "practice": "Practice again",
+    "statSessions": "Finished sessions",
+    "statItems": "Items to study",
+    "statStages": "Stages",
+    "currentTitle": "Current roadmap",
+    "fromSession": "Built from the interview",
+    "progressTitle": "Progress on the previous roadmap",
+    "progressLead": "Items are confirmed when you are interviewed on the topic again and do well; there is nothing to tick by hand.",
+    "progressEmpty": "No session has re-tested the topics of the previous roadmap yet. Practice again to update your progress.",
+    "skillsTitle": "Skill map",
+    "sessionsTitle": "Recent session scores",
+    "empty": {
+      "title": "You have no learning roadmap yet",
+      "text": "Finish an interview past the technical questions and the AI will suggest a learning roadmap."
+    }
   }
 }

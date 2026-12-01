@@ -25,9 +25,14 @@ const HistoryList = () => {
         title={t("history.title")}
         subtitle={t("history.lead")}
         actions={
-          <Button as={Link} to="/interview" variant="outline" size="sm" data-testid="interview-history-new">
-            {t("history.newInterview")}
-          </Button>
+          <div className="flex flex-wrap justify-center gap-2">
+            <Button as={Link} to="/interview/roadmap" variant="outline" size="sm" data-testid="interview-history-roadmap">
+              {t("roadmap.link")}
+            </Button>
+            <Button as={Link} to="/interview" variant="outline" size="sm" data-testid="interview-history-new">
+              {t("history.newInterview")}
+            </Button>
+          </div>
         }
         className="mb-10 sm:mb-14"
       />

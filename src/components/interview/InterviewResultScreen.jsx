@@ -52,6 +52,9 @@ const InterviewResultScreen = ({ result, onRetry, onRestart }) => {
           <Button variant="outline" as={Link} to="/interview/history" data-testid="interview-result-history">
             {t("history.link")}
           </Button>
+          <Button variant="outline" as={Link} to="/interview/roadmap" data-testid="interview-result-roadmap">
+            {t("roadmap.link")}
+          </Button>
           <Button data-testid="interview-restart" onClick={onRestart}>
             {t("result.restart")}
           </Button>

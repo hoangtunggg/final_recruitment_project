@@ -327,5 +327,26 @@
       "text": "Các buổi luyện phỏng vấn của bạn sẽ được lưu ở đây để xem lại bất cứ lúc nào.",
       "action": "Bắt đầu buổi đầu tiên"
     }
+  },
+  "roadmap": {
+    "documentTitle": "Lộ trình học | JobPortal",
+    "link": "Lộ trình học",
+    "title": "Lộ trình học của bạn",
+    "lead": "Gom lộ trình từ các buổi luyện phỏng vấn: học gì tiếp theo, đã tiến bộ ở đâu.",
+    "practice": "Luyện lại",
+    "statSessions": "Buổi đã hoàn thành",
+    "statItems": "Mục cần học",
+    "statStages": "Giai đoạn",
+    "currentTitle": "Lộ trình hiện tại",
+    "fromSession": "Tạo từ buổi phỏng vấn",
+    "progressTitle": "Tiến độ so với lộ trình trước",
+    "progressLead": "Hệ thống tự xác nhận khi bạn phỏng vấn lại một topic và đạt mức tốt, bạn không cần tự đánh dấu.",
+    "progressEmpty": "Chưa có buổi nào phỏng vấn lại các topic của lộ trình trước. Hãy luyện lại để cập nhật tiến độ.",
+    "skillsTitle": "Bản đồ kỹ năng",
+    "sessionsTitle": "Điểm các buổi gần đây",
+    "empty": {
+      "title": "Bạn chưa có lộ trình học",
+      "text": "Hoàn thành một buổi phỏng vấn qua phần câu hỏi kỹ thuật để AI gợi ý lộ trình học cho bạn."
+    }
   }
 }
