@@ -102,6 +102,74 @@ level. These are direct-process measurements, not HTTP load-test results.
 A separate cold Docker process, including container startup, Python/TensorFlow
 imports, model load and one prediction, took 11.71 s on this host.
 
+## Generalization experiment (2026-12-01)
+
+V3 keeps the same Siamese BiGRU and mask-aware attention. The only learning
+change is a registered loss combining soft-label binary cross-entropy with
+within-JD pairwise ordering. Data grew to 13,500 group-contained pairs with
+grades for aliases, partial matches, project evidence, contradiction,
+learning-only statements, seniority gaps and long evidence. There are no exact
+pair duplicates or CV/JD group overlaps across the 1,050/225/225 group split.
+
+Four bounded validation trials compared binary, graded-only and pairwise
+weights 0.25 and 0.10. Their neural macro F1 / pairwise accuracy were
+0.887/0.686, 0.842/0.779, 0.839/0.782 and 0.852/0.779 respectively. Weight
+0.10 had the best predeclared mean of classification and ranking quality and
+was frozen for the full run. Full internal validation/test macro F1 was
+0.887/0.891 and validation pairwise accuracy was 0.867. These internal results
+did not generalize.
+
+| Frozen model on locked v3 (128 cases) | Macro F1 | Positive F1 | Spearman | NDCG | Pairwise accuracy |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| v1 neural | 0.486 | 0.639 | 0.082 | 0.757 | 0.514 |
+| v2 neural | 0.523 | 0.534 | 0.193 | 0.869 | 0.678 |
+| v3 neural | 0.333 | 0.667 | 0.049 | 0.817 | 0.544 |
+| v3 deterministic rules | 0.865 | 0.883 | n/a | n/a | n/a |
+| v3 calibrated hybrid | 0.564 | 0.727 | 0.726 | n/a | n/a |
+
+V3 neural predicted every case positive: confusion matrix `[[0,64],[0,64]]`.
+Its word-token OOV rate was 51.2% on the old bilingual regression set and
+77.0% on locked v3, versus 0% for the same-source v2 holdout. Positive and
+negative training tokens also remain strongly tied to generated phrases. This
+confirms vocabulary/distribution shift and template shortcut learning. A
+character-tokenizer trial reduced the OOV mechanism but validation macro F1
+fell to 0.619 and pairwise accuracy to 0.650, so it was rejected without
+opening the separately locked v4 set. V4 remains unscored for future work.
+
+The deterministic evidence parser now applies list-level negation, learning
+and keyword-only cues in English and Vietnamese. Explicit contradiction caps
+the combined result, while absent evidence remains `unverified`. On locked v3,
+rules alone outperformed every neural and hybrid result; the 75% neural hybrid
+still let non-contradiction negatives through. No scoring weights were changed
+from locked-test results.
+
+The inference service now has two model slots plus a bounded eight-request
+queue with a two-second wait limit. In the direct-process benchmark all 16
+requests succeeded at concurrency 1, 2, 4 and 8. Throughput peaked at 13.39
+requests/s at concurrency 2. At concurrency 8, queue-wait p95 was 996 ms and
+end-to-end p95 was 1,151 ms, so overload is explicit and bounded but the
+500-ms latency target is missed. Peak RSS was 577 MiB. Express request
+deduplication, user-scoped Redis keys and a five-minute cache remain unchanged;
+their cross-user behavior was not exercised with the rejected checkpoint.
+
+The rejected checkpoint and all predictions, calibrations, trials, analyses
+and runtime results are retained under ignored `artifacts-v3/`. V1/v2 artifacts
+remain unchanged. The feature flag stays false and the ML service is not
+promoted. Reproduction commands:
+
+```bash
+python3 ml-service/build_v3_dataset.py \
+  --base ml-service/artifacts-v2/base_training_pairs.jsonl \
+  --output ml-service/artifacts-v3/training_pairs.jsonl
+docker run --rm --network none --user "$(id -u):$(id -g)" \
+  -v "$PWD/ml-service:/work" -w /work -e HOME=/tmp \
+  --entrypoint python job-portal-ml-service train.py \
+  --data artifacts-v3/training_pairs.jsonl --license-record DATASET.md \
+  --output artifacts-v3/reproduced --epochs 3 --cv-length 128 \
+  --jd-length 128 --batch-size 32 --objective graded_pairwise \
+  --ranking-weight .10 --evaluate-test
+```
+
 Reproduce the saved checkpoint from the exact retained training file:
 
 ```bash
@@ -140,6 +208,60 @@ who owns the CV; it returns 503 when disabled. Redis caching, when available,
 uses user ID, job ID, CV ID and content fingerprint with a five-minute TTL.
 Set a new `CVJD_MODEL_VERSION` when replacing model artifacts to invalidate
 previously cached analyses.
+
+## Multilingual E5 Small replacement (2026-12-01)
+
+The replacement uses only `intfloat/multilingual-e5-small`, revision
+`614241f622f53c4eeff9890bdc4f31cfecc418b3` (MIT), loaded from reviewed local
+safetensors with remote code and network access disabled. Its 384-dimensional
+embeddings use NFC normalization, `query:` for CVs, `passage:` for JDs,
+attention-mask mean pooling, L2 normalization and bounded section-aware chunks
+of at most 512 tokens. Raw cosine remains separate from the displayed hybrid
+relevance index and is never presented as a probability.
+
+The 96-group pairwise fine-tune was rejected on group-disjoint development
+data: neural macro F1/Spearman were 0.592/0.375 versus 0.593/0.378 for the
+pretrained weights. The selected pretrained candidate used a development-only
+hybrid neural weight of 0.60. On locked-v4, evaluated exactly once, neural
+macro F1/positive F1/Spearman were 0.695/0.724/0.628; rule-only macro F1 was
+0.873; hybrid macro F1/positive F1/Spearman were 0.873/0.889/0.778. English and
+Vietnamese hybrid macro F1 were both 0.873. Neural classification gates failed,
+so `CVJD_MATCHING_ENABLED` remains false and `/ready` intentionally returns 503.
+
+The pgvector migration creates a separate `e5_embeddings vector(384)` table;
+existing BiGRU `vector(128)` rows are preserved. Exact cosine search remains in
+use because the current volume does not justify HNSW. Database migration,
+authorization, Redis isolation and full HTTP end-to-end behavior were not run
+because the microservices secret environment is unavailable.
+
+Reproduce the local E5 workflow (large ignored artifacts are required):
+
+```bash
+python3 -m venv /tmp/jobportal-e5-venv
+/tmp/jobportal-e5-venv/bin/pip install -r ml-service/requirements-e5.txt
+HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 \
+  /tmp/jobportal-e5-venv/bin/python ml-service/e5_prepare_data.py \
+  --data ml-service/artifacts-v3/training_pairs.jsonl \
+  --evaluation ml-service/evaluation/synthetic_pairs.jsonl \
+  --evaluation ml-service/evaluation/locked_holdout.jsonl \
+  --evaluation ml-service/evaluation/locked_v3.jsonl \
+  --output-dir ml-service/artifacts-e5/data
+HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 \
+  /tmp/jobportal-e5-venv/bin/python ml-service/e5_train.py \
+  --model ml-service/artifacts-e5/pretrained \
+  --train ml-service/artifacts-e5/data/train.jsonl \
+  --output ml-service/artifacts-e5/reproduced-candidate \
+  --max-groups 96 --max-length 192 --batch-size 2 --epochs 1
+HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 \
+  /tmp/jobportal-e5-venv/bin/python ml-service/e5_evaluate.py \
+  --dataset ml-service/evaluation/synthetic_pairs.jsonl \
+  --model ml-service/artifacts-e5/pretrained \
+  --calibration ml-service/artifacts-e5/pretrained_calibration.json \
+  --output /tmp/e5-regression.json
+```
+
+Do not run locked-v4 again. Its one permitted final evaluation is already
+recorded in `artifacts-e5/selection.json` and `final_locked_v4.json`.
 
 Service output is versioned `experimental-v1`. It distinguishes text evidence
 from unverified requirements. Unverified means no evidence in this CV, not

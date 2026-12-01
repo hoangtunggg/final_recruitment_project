@@ -88,14 +88,26 @@ def skill_evidence(cv: str, skill: str):
             line_start = cv.rfind("\n", 0, m.start()) + 1
             line_end = cv.find("\n", m.end())
             line = cv[line_start:line_end if line_end >= 0 else len(cv)].casefold()
+            sentence_start = max(line_start, cv.rfind(".", 0, m.start()) + 1)
+            sentence_end = cv.find(".", m.end())
+            sentence = cv[sentence_start:sentence_end if sentence_end >= 0 else (line_end if line_end >= 0 else len(cv))].casefold()
             prefix = cv[max(0,m.start()-80):m.start()].casefold()
             first_sentence_end = cv.find(".")
+            if re.search(r"(?:never used(?: or practiced)?|never worked with|no (?:hands-on |practical )?experience with|chưa từng|không (?:biết|sử dụng|thực hành))", sentence):
+                observations.append(("contradicted", window))
+                continue
+            if re.search(r"(?:keyword list|skills keywords only|copied job keywords|copied keywords|no professional use|chỉ liệt kê từ khóa)", sentence):
+                observations.append(("unverified", window))
+                continue
+            if re.search(r"(?:currently learning|learning only|introductory lessons?|tutorials? only|đang học|khóa nhập môn|bài hướng dẫn)", sentence):
+                observations.append(("partial", window))
+                continue
             if ((line_start == 0 and ":" not in line and "\n" in cv) or
-                (first_sentence_end >= 0 and m.start() < first_sentence_end and ":" not in cv[:m.start()]) or
+                (first_sentence_end >= 0 and m.start() == 0 and ":" not in cv[:first_sentence_end]) or
                 re.search(r"(?:degree|bằng cấp):[^.\n]*$", prefix)):
                 continue
             if (line.startswith("never used or practiced:") or
-                re.search(r"(?:never used|never worked with|no (?:hands-on |practical )?experience with|chưa từng(?: sử dụng| làm việc với)?|không biết|not practiced)\s*$", prefix)):
+                re.search(r"(?:never used(?: or practiced)?|never worked with|no (?:hands-on |practical )?experience with|chưa từng(?: sử dụng| làm việc với| thực hành)?|không (?:biết|sử dụng(?: và chưa từng thực hành)?)|not practiced)\s*$", prefix)):
                 observations.append(("contradicted", window))
             elif re.search(r"(?:keyword list|skills keywords only|copied job keywords|no hands-on experience|no professional use|chỉ liệt kê từ khóa|không có kinh nghiệm thực tế)", line):
                 observations.append(("unverified", window))

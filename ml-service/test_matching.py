@@ -21,6 +21,11 @@ class MatchingTests(unittest.TestCase):
         self.assertEqual(skill_evidence("Copied job keywords, no hands-on experience: React", "React")["status"], "unverified")
         self.assertEqual(skill_evidence("Currently learning React", "React")["status"], "partial")
         self.assertEqual(skill_evidence("Skills: React\nI have never used React", "React")["status"], "unverified")
+        self.assertEqual(skill_evidence("Never used or practiced React in any project.", "React")["status"], "contradicted")
+        self.assertEqual(skill_evidence("Không sử dụng và chưa từng thực hành React.", "React")["status"], "contradicted")
+        self.assertEqual(skill_evidence("Currently learning React, SQL through tutorials only.", "SQL")["status"], "partial")
+        self.assertEqual(skill_evidence("Never used React, SQL in practice.", "SQL")["status"], "contradicted")
+        self.assertEqual(skill_evidence("Sales. Skills: CRM", "Sales")["status"], "unverified")
         self.assertEqual(skill_evidence("No mention of React here", "Python")["status"], "unverified")
 
     def test_group_split_has_no_shared_cv_or_jd(self):

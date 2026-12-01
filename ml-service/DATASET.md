@@ -58,3 +58,39 @@ The saved source pair file is needed to reproduce the exact run: an earlier
 version of `prepare_dataset.py` iterated an unordered set when choosing positive
 CVs. The current preparation code sorts candidates for deterministic future
 runs; rerunning preparation may yield a different 4,500-pair file.
+
+## Graded v3 experiment
+
+`build_v3_dataset.py` expands the retained 4,500 source pairs into 13,500
+group-contained pairs across the same 1,500 JDs. It assigns explicit grades
+for published positives, source-rule hard/easy negatives, aliases, practical
+projects, partial requirements, contradiction, learning-only statements,
+keyword stuffing, seniority gaps and long relevant documents. SHA-256:
+`5f4acd57fca39f4d1951b9bffa4b918cce1abd82cd8299ac5d52d37de51e8007`.
+There are 6,500 binary positives and 7,000 negatives. These grades remain
+synthetic/rule-authored judgments; they are not employer decisions.
+
+Before v3 training, `locked_v3.jsonl` was fixed at 128 independently authored
+semantic cases, balanced by binary label and English/Vietnamese language;
+SHA-256 `6df0318c9507f6cf8ba438c5f2ce254b19e3369f0c2a8a09dc7b9f2c00db76e4`.
+It has no exact pair, CV-group or JD-group overlap with training. After v3
+failed on this set, the results were treated as development evidence. A second
+96-case set, `locked_v4.jsonl`, was fixed before the character-tokenizer trial;
+SHA-256 `4a97e7b1b83eb7780d5bc5749b62e9c68d7aac3b9ac49943956b35014a331ffb`.
+The character trial failed validation selection, so locked v4 was not scored
+during the BiGRU work and remained reserved for a future independently selected candidate.
+
+## Multilingual E5 experiment
+
+The E5 run reused the 13,500 retained v3 pairs without adding unknown-pair
+negatives. A deterministic SHA-256 group ordering selected 128 JD groups for
+bounded training and 64 disjoint JD groups for development. The three existing
+evaluation sets were checked for exact CV/JD pair leakage; none was found.
+There are no train/development group overlaps. The audit is saved as
+`artifacts-e5/data/data_audit.json`.
+
+Only the final encoder layer was unfrozen for one 96-group, 48-step pairwise
+margin-ranking trial. Labels remain synthetic and rule-authored, not employer
+outcomes. Fine-tuning was rejected because it did not improve neural macro F1
+or Spearman on the group-disjoint development set. The original pretrained E5
+weights were therefore frozen before the single locked-v4 evaluation.

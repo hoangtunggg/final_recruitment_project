@@ -242,17 +242,18 @@ services:
       INTERNAL_SERVICE_TOKEN: ${INTERNAL_SERVICE_TOKEN}
       JOB_SERVICE_URL: http://job-service:3000
       RESUME_SERVICE_URL: http://resume-service:3000
-      MATCHER_ARTIFACTS: /app/artifacts
+      MATCHER_ARTIFACTS: /app/artifacts-e5
+      E5_MODEL_DIR: /app/artifacts-e5/model
       CVJD_MATCHING_ENABLED: ${CVJD_MATCHING_ENABLED:-false}
-      CVJD_MODEL_VERSION: ${CVJD_MODEL_VERSION:-experimental-v1}
+      CVJD_MODEL_VERSION: ${CVJD_MODEL_VERSION:-multilingual-e5-small-r614241f-section-v1}
       DB_POOL_MAX: 3
       REDIS_URL: redis://redis:6379
       EVENT_STREAM: jobportal.events.v1
-    volumes: [./ml-service/artifacts:/app/artifacts:ro]
+    volumes: [./ml-service/artifacts-e5/runtime:/app/artifacts-e5:ro]
     depends_on: { matching-migrate: { condition: service_completed_successfully }, job-service: { condition: service_healthy }, resume-service: { condition: service_healthy } }
     networks: [internal]
     restart: unless-stopped
-    deploy: { resources: { limits: { cpus: "1.50", memory: 2G } } }
+    deploy: { resources: { limits: { cpus: "1.50", memory: 1G } } }
 
   api-gateway:
     build: { context: ./microservices, dockerfile: gateway/Dockerfile }
