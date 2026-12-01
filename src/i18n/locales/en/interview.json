@@ -352,8 +352,9 @@
     "practiceTopic": "Practise this topic",
     "status": {
       "done": "Passed",
-      "current": "Studying",
-      "upcoming": "Up next"
+      "almost": "Almost there",
+      "upcoming": "Needs work",
+      "new": "Not interviewed yet"
     },
     "recheck": {
       "not_yet": "Re-tested last session: not yet",
@@ -361,6 +362,10 @@
     },
     "todo": "What to do",
     "practiceQuestions": "Practice questions",
-    "resources": "Resources"
+    "resources": "Resources",
+    "historyTitle": "Progress across sessions",
+    "sessionN": "Session {{n}}",
+    "passMark": "The vertical line is the pass mark, {{score}}/10.",
+    "overallTrend": "Overall score by session:"
   }
 }

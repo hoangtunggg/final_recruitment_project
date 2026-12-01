@@ -1,12 +1,30 @@
 // Data for the /interview/roadmap page (spec 016, US6): built from the interview history the candidate already has,
 // so no new API is needed. The current roadmap is the one in the newest finished report that has one; its progress
-// block (roadmap_progress) is ai-service's verdict on the roadmap before it, checked by re-interviewing.
+// block (roadmap_progress) is ai-service's verdict on the roadmap before it, checked by re-interviewing. Per-topic
+// scores of every opened session show how each checkpoint topic moved from one interview to the next.
 import { fetchHistory, fetchHistoryItem } from "../../../services/interviewService";
 
 /** At most this many finished sessions are opened (one request each); older ones only count in the summary. */
 export const MAX_DETAILS = 8;
 
 const hasRoadmap = (report) => report?.roadmap_stages?.length > 0 || report?.study_plan?.length > 0;
+const isNumber = (value) => typeof value === "number" && Number.isFinite(value);
+
+/**
+ * Topic title -> [{ session_id, started_at, score }] oldest first, from report.topics (0–10 scale).
+ * Report topic ids are per-session plan ids (t1, t2 ...), so the catalog title is the stable key.
+ */
+export function topicScoreHistory(detailsNewestFirst) {
+  const history = new Map();
+  [...(detailsNewestFirst || [])].reverse().forEach((item) => {
+    (item.report?.topics || []).forEach((topic) => {
+      if (!topic?.title || !isNumber(topic.score)) return;
+      if (!history.has(topic.title)) history.set(topic.title, []);
+      history.get(topic.title).push({ session_id: item.session_id, started_at: item.started_at, score: topic.score });
+    });
+  });
+  return history;
+}
 
 /**
  * Pure: history list + opened sessions -> what the page shows.
@@ -16,14 +34,20 @@ export function buildRoadmapView(list, details) {
   const finished = (list || []).filter((item) => item.has_report);
   const source = (details || []).find((item) => hasRoadmap(item.report)) || null;
   const report = source?.report || null;
+  // Same track as the roadmap: scores of another track's interviews say nothing about these checkpoints
+  const sameTrack = (details || []).filter((item) => !source || item.track === source.track);
   return {
     finishedCount: finished.length,
-    sessions: finished.slice(0, MAX_DETAILS),
     source,
     stages: report?.roadmap_stages || [],
     studyPlan: report?.study_plan || [],
     progress: report?.roadmap_progress?.items || [],
     skillGroups: report?.skill_groups || [],
+    topicHistory: topicScoreHistory(sameTrack),
+    scoreTrend: [...sameTrack]
+      .reverse()
+      .map((item) => item.report?.overall?.score)
+      .filter(isNumber),
   };
 }
 

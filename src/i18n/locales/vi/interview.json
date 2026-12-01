@@ -352,8 +352,9 @@
     "practiceTopic": "Luyện lại topic này",
     "status": {
       "done": "Đã đạt",
-      "current": "Đang học",
-      "upcoming": "Sắp tới"
+      "almost": "Gần đạt",
+      "upcoming": "Cần cải thiện",
+      "new": "Chưa phỏng vấn"
     },
     "recheck": {
       "not_yet": "Buổi gần nhất hỏi lại: chưa đạt",
@@ -361,6 +362,10 @@
     },
     "todo": "Việc cần làm",
     "practiceQuestions": "Câu hỏi luyện tập",
-    "resources": "Tài liệu"
+    "resources": "Tài liệu",
+    "historyTitle": "Tiến bộ qua các buổi",
+    "sessionN": "Buổi {{n}}",
+    "passMark": "Vạch dọc là mức đạt {{score}}/10.",
+    "overallTrend": "Điểm tổng qua các buổi:"
   }
 }

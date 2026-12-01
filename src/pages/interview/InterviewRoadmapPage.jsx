@@ -16,13 +16,15 @@ import { buildCheckpoints } from "../../components/interview/roadmap/roadmap-che
 import { Badge, Button, EmptyState, PageHeader } from "../../components/ui";
 import useInterviewHistoryLoader from "../../hooks/useInterviewHistoryLoader";
 import useInterviewLabel from "../../hooks/useInterviewLabel";
+import useInterviewNumber from "../../hooks/useInterviewNumber";
 import useInterviewUnauthorizedRedirect from "../../hooks/useInterviewUnauthorizedRedirect";
 
 const PROGRESS_TONE = { done: "success", not_yet: "warning", not_rechecked: "neutral" };
 
 /** "You are at checkpoint n/total: topic" + done ratio bar. */
-const RoadmapBanner = ({ checkpoints, currentIndex, doneCount, onJump }) => {
+const RoadmapBanner = ({ checkpoints, currentIndex, doneCount, scoreTrend, onJump }) => {
   const { t } = useTranslation("interview");
+  const num = useInterviewNumber();
   const total = checkpoints.length;
   const current = currentIndex >= 0 ? checkpoints[currentIndex] : null;
   const pct = total ? Math.round((doneCount / total) * 100) : 0;
@@ -42,6 +44,18 @@ const RoadmapBanner = ({ checkpoints, currentIndex, doneCount, onJump }) => {
       ) : (
         <p className="mt-1 text-xl font-bold sm:text-2xl">{t("roadmap.bannerAllDone")}</p>
       )}
+      {scoreTrend.length > 1 && (
+        <p className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-lg" data-testid="interview-roadmap-trend">
+          <span className="text-primary-200">{t("roadmap.overallTrend")}</span>
+          {scoreTrend.map((score, index) => (
+            <span key={index} className="flex items-center gap-3">
+              {index > 0 && <span aria-hidden="true">→</span>}
+              <b className={index === scoreTrend.length - 1 ? "text-2xl" : ""}>{num(score)}</b>
+            </span>
+          ))}
+          <span className="text-primary-200">/10</span>
+        </p>
+      )}
       <div className="mt-4 flex items-center gap-3">
         <span className="h-2 flex-1 overflow-hidden rounded-full bg-white/20" aria-hidden="true">
           <span className="block h-full rounded-full bg-primary-300" style={{ width: `${pct}%` }} />
@@ -56,7 +70,7 @@ const RoadmapView = ({ view }) => {
   const { t } = useTranslation("interview");
   const label = useInterviewLabel();
   const { checkpoints, currentIndex, doneCount } = useMemo(
-    () => buildCheckpoints(view.stages, view.studyPlan, view.progress),
+    () => buildCheckpoints(view.stages, view.studyPlan, view.progress, view.topicHistory),
     [view]
   );
   // The view is loaded once per page visit, so the current checkpoint is the right initial selection
@@ -64,7 +78,13 @@ const RoadmapView = ({ view }) => {
 
   return (
     <div className="flex flex-col gap-8">
-      <RoadmapBanner checkpoints={checkpoints} currentIndex={currentIndex} doneCount={doneCount} onJump={setSelected} />
+      <RoadmapBanner
+        checkpoints={checkpoints}
+        currentIndex={currentIndex}
+        doneCount={doneCount}
+        scoreTrend={view.scoreTrend}
+        onJump={setSelected}
+      />
 
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
         <div className="min-w-0 rounded-[14px] border border-tint-line bg-surface px-3 py-6 sm:px-6">
