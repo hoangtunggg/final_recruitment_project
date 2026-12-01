@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "status": "ok",
+  "overall": {
+    "score": 6.8,
+    "verdict": "near",
+    "summary": "Bạn nắm vững nền tảng Java nhưng còn lúng túng ở phần transaction và xử lý bất đồng bộ."
+  },
+  "sections": [
+    { "phase": "technical", "score": 6.5 },
+    { "phase": "behavioral", "score": 7.4 }
+  ],
+  "criteria": { "technical_accuracy": 6.2, "completeness": 6.9, "relevance": 8.0 },
+  "strengths": [{ "point": "Giải thích rõ nguyên lý hoạt động của HashMap." }],
+  "improvements": [
+    { "point": "Chưa phân biệt được checked và unchecked exception khi rollback", "why": "Trả lời nhầm @Transactional luôn rollback mọi exception." }
+  ],
+  "study_plan": [
+    {
+      "topic": "Spring transaction: rollback rules",
+      "priority": "high",
+      "actions": ["Ôn rollback rules với checked exception", "Viết demo checked vs unchecked"],
+      "resources": [{ "title": "Spring Docs — Transaction Management", "url": "https://docs.spring.io/spring-framework/reference/data-access/transaction.html" }]
+    },
+    {
+      "topic": "CompletableFuture",
+      "priority": "medium",
+      "actions": ["Đọc về thenCompose và thenCombine"],
+      "resources": []
+    }
+  ],
+  "turns": [
+    { "turn_number": 1, "question": "@Transactional rollback khi nào?", "comment": "Chưa nêu được ngoại lệ checked." }
+  ],
+  "meta": { "disclaimer": "Đánh giá chỉ mang tính tham khảo cho luyện tập." }
+}

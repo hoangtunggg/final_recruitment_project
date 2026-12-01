@@ -2,7 +2,10 @@ import { useTranslation } from "react-i18next";
 import useInterviewLabel from "../../../hooks/useInterviewLabel";
 import useInterviewNumber from "../../../hooks/useInterviewNumber";
 import ReportBlock from "./ReportBlock";
+import ReportRoadmapProgress from "./ReportRoadmapProgress";
+import ReportRoadmapStages from "./ReportRoadmapStages";
 import ReportScoreRow from "./ReportScoreRow";
+import ReportSkillGroups from "./ReportSkillGroups";
 import ReportStudyPlan from "./ReportStudyPlan";
 import ReportTurnDetails from "./ReportTurnDetails";
 import { ReportChip, ReportList, ReportPanel } from "./report-parts";
@@ -72,8 +75,18 @@ const InterviewReport = ({ report, turns }) => {
           />
         )}
       </ReportBlock>
+      <ReportBlock title={t("report.skillGroupsTitle")}>
+        {report.skill_groups?.length > 0 && <ReportSkillGroups skills={report.skill_groups} />}
+      </ReportBlock>
+      <ReportBlock title={t("report.progressTitle")}>
+        {report.roadmap_progress?.items?.length > 0 && <ReportRoadmapProgress items={report.roadmap_progress.items} />}
+      </ReportBlock>
       <ReportBlock title={t("report.studyPlan")}>
-        {report.study_plan?.length > 0 && <ReportStudyPlan items={report.study_plan} />}
+        {report.roadmap_stages?.length > 0 ? (
+          <ReportRoadmapStages stages={report.roadmap_stages} />
+        ) : (
+          report.study_plan?.length > 0 && <ReportStudyPlan items={report.study_plan} />
+        )}
       </ReportBlock>
       <ReportBlock title={t("report.requirements")}>
         {requirements && (

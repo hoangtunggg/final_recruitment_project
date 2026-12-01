@@ -7,6 +7,8 @@
 // so an encoded path (e.g. /ai/st%61rt) cannot reach ai-service around the quota / ownership checks.
 // History: the browser sends the candidate's answers inside the finalize body; they are stripped before ai-service
 // sees the body and saved together with the report once ai-service accepted the finalize (history-store.js).
+// Roadmap across sessions: the finalize body gets `previous_roadmap` built from this service's own database; the
+// browser's value is never forwarded.
 const express = require("express");
 const { createService, roles, asyncHandler } = require("@jobportal/service-kit");
 const { resolveRoute, forward } = require("./upstream-proxy");
@@ -15,6 +17,7 @@ const { SESSION_ID } = store;
 const { historyRouter } = require("./history-routes");
 const { saveFinalized } = require("./history-store");
 const { sanitizeAnswers, sanitizeDuration, sanitizeEndReason, parseReport } = require("./history-answers");
+const { buildFinalizeUpstream } = require("./previous-roadmap");
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const CLAIM_ERRORS = {
@@ -67,11 +70,13 @@ function router(pool) {
   }));
 
   r.post("/ai/finalize", asyncHandler(async (req, res) => {
-    const { answers, ...upstreamBody } = req.body ?? {}; // answers are ours; ai-service rejects unknown fields
-    const sessionId = upstreamBody.session_id;
+    const sessionId = req.body?.session_id;
     if (!(await store.ownsSession(pool, sessionId, req.user.id))) {
       return res.status(404).json({ success: false, error: "Interview session not found" });
     }
+    // answers are ours (ai-service rejects unknown fields); a previous_roadmap from the browser is dropped and the
+    // one built from our own database is attached instead (previous-roadmap.js).
+    const { answers, upstreamBody } = await buildFinalizeUpstream(pool, req.body, req.user.id, req.log);
     req.body = upstreamBody;
     // Buffered (not streamed): the report is needed here to save it. Saving again on a retry just overwrites.
     const response = await forward(req, res, "ai", "/api/finalize", { buffer: true });

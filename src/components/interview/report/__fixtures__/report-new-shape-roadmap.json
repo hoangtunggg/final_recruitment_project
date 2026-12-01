@@ -1,0 +1,101 @@
+{
+  "schema_version": 1,
+  "status": "ok",
+  "overall": {
+    "score": 6.8,
+    "verdict": "near",
+    "summary": "Bạn nắm vững nền tảng Java nhưng còn lúng túng ở phần transaction và xử lý bất đồng bộ."
+  },
+  "sections": [
+    { "phase": "technical", "score": 6.5 },
+    { "phase": "behavioral", "score": 7.4 }
+  ],
+  "criteria": { "technical_accuracy": 6.2, "completeness": 6.9, "relevance": 8.0 },
+  "strengths": [{ "point": "Giải thích rõ nguyên lý hoạt động của HashMap." }],
+  "improvements": [
+    { "point": "Chưa phân biệt được checked và unchecked exception khi rollback", "why": "Trả lời nhầm @Transactional luôn rollback mọi exception." }
+  ],
+  "study_plan": [
+    {
+      "topic": "Spring transaction: rollback rules",
+      "priority": "high",
+      "actions": ["Ôn rollback rules với checked exception", "Viết demo checked vs unchecked"],
+      "resources": [{ "title": "Spring Docs — Transaction Management", "url": "https://docs.spring.io/spring-framework/reference/data-access/transaction.html" }],
+      "topic_ref": "java.spring.transaction",
+      "weakness_ref": 0,
+      "practice": [{ "qa_id": "qa-java-0412", "question": "Khi nào @Transactional không rollback?" }],
+      "done_when": "Phỏng vấn lại topic Spring transaction đạt mức tốt (trung bình ≥ 3/4 ở các lượt).",
+      "kind": "technical"
+    }
+  ],
+  "roadmap_stages": [
+    {
+      "title": "Giai đoạn 1: sửa hiểu sai",
+      "goal": "Nắm chắc quy tắc rollback của Spring trước khi học thêm.",
+      "items": [
+        {
+          "topic": "Spring transaction: rollback rules",
+          "priority": "high",
+          "actions": ["Ôn rollback rules với checked exception", "Viết demo checked vs unchecked"],
+          "resources": [{ "title": "Spring Docs — Transaction Management", "url": "https://docs.spring.io/spring-framework/reference/data-access/transaction.html" }],
+          "topic_ref": "java.spring.transaction",
+          "weakness_ref": 0,
+          "practice": [
+            { "qa_id": "qa-java-0412", "question": "Khi nào @Transactional không rollback?" },
+            { "qa_id": "qa-java-0413", "question": "rollbackFor dùng để làm gì?" }
+          ],
+          "done_when": "Phỏng vấn lại topic Spring transaction đạt mức tốt (trung bình ≥ 3/4 ở các lượt).",
+          "kind": "technical"
+        },
+        {
+          "topic": "Trình bày câu trả lời theo cấu trúc",
+          "actions": ["Tập trả lời theo thứ tự: định nghĩa, ví dụ, đánh đổi"],
+          "resources": [],
+          "weakness_ref": null,
+          "practice": [],
+          "done_when": "Trả lời mỗi câu trong 60-90 giây, có ví dụ.",
+          "kind": "presentation"
+        }
+      ]
+    },
+    {
+      "title": "Giai đoạn 2: mở rộng",
+      "goal": "Làm quen với các chủ đề buổi này chưa hỏi tới.",
+      "items": [
+        {
+          "topic": "Kafka: consumer group và offset",
+          "priority": "medium",
+          "actions": ["Đọc tổng quan về consumer group"],
+          "resources": [{ "title": "Kafka documentation", "url": "https://kafka.apache.org/documentation/" }],
+          "topic_ref": "java.messaging.kafka",
+          "weakness_ref": null,
+          "practice": [{ "qa_id": "qa-java-0777", "question": "Consumer group hoạt động thế nào khi thêm consumer?" }],
+          "done_when": "Phỏng vấn lại topic Kafka và trả lời được các câu cơ bản.",
+          "kind": "untested"
+        }
+      ]
+    }
+  ],
+  "skill_groups": [
+    { "key": "java.collections", "label": "Java Collections", "group": "demonstrated", "evidence_turns": [2], "source": "interview", "market_share": 0.62 },
+    { "key": "java.spring.transaction", "label": "Spring transaction", "group": "needs_work", "evidence_turns": [1], "source": "interview", "market_share": 0.44 },
+    { "key": "java.messaging.kafka", "label": "Kafka", "group": "cv_claimed_weak", "evidence_turns": [3], "source": "cv", "market_share": 0.31 },
+    { "key": "java.concurrency.completablefuture", "label": "CompletableFuture", "group": "untested", "evidence_turns": [], "source": "jd", "market_share": 0.18 },
+    { "key": "ext.terraform", "label": "Terraform", "group": "out_of_catalog", "evidence_turns": [], "source": "cv", "market_share": null }
+  ],
+  "roadmap_progress": {
+    "previous_session_id": "0192e0aa-1111-7000-8000-000000000001",
+    "items": [
+      { "item_id": "s1i1", "topic_ref": "java.collections", "title": "HashMap nội bộ", "status": "done", "evidence_session_id": "0192f3a1-2222-7000-8000-000000000002" },
+      { "item_id": "s1i2", "topic_ref": "java.spring.transaction", "title": "Rollback rules", "status": "not_yet", "evidence_session_id": "0192f3a1-2222-7000-8000-000000000002" },
+      { "item_id": "s2i1", "topic_ref": "java.messaging.kafka", "title": "Consumer group", "status": "not_rechecked", "evidence_session_id": null }
+    ]
+  },
+  "turns": [
+    { "turn_number": 1, "question": "@Transactional rollback khi nào?", "comment": "Chưa nêu được ngoại lệ checked." }
+  ],
+  "meta": {
+    "disclaimer": "Đánh giá chỉ mang tính tham khảo cho luyện tập.",
+    "roadmap": { "used": "agent", "fallback_reason": null, "steps": 5 }
+  }
+}
