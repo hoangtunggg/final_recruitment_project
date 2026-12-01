@@ -8,20 +8,17 @@ import { useTranslation } from "react-i18next";
 import InterviewHistoryLayout from "../../components/interview/history/InterviewHistoryLayout";
 import InterviewHistoryStatus from "../../components/interview/history/InterviewHistoryStatus";
 import InterviewRoleGate from "../../components/interview/InterviewRoleGate";
-import { formatDateTime } from "../../components/interview/interview-format";
-import ReportBlock from "../../components/interview/report/ReportBlock";
-import ReportRoadmapProgress from "../../components/interview/report/ReportRoadmapProgress";
 import ReportSkillGroups from "../../components/interview/report/ReportSkillGroups";
-import { ReportPanel } from "../../components/interview/report/report-parts";
 import { fetchLearningRoadmap } from "../../components/interview/roadmap/learning-roadmap-data";
 import RoadmapCheckpointDetail from "../../components/interview/roadmap/RoadmapCheckpointDetail";
 import RoadmapCheckpointPath from "../../components/interview/roadmap/RoadmapCheckpointPath";
 import { buildCheckpoints } from "../../components/interview/roadmap/roadmap-checkpoints";
-import { Button, EmptyState, PageHeader } from "../../components/ui";
+import { Badge, Button, EmptyState, PageHeader } from "../../components/ui";
 import useInterviewHistoryLoader from "../../hooks/useInterviewHistoryLoader";
 import useInterviewLabel from "../../hooks/useInterviewLabel";
 import useInterviewUnauthorizedRedirect from "../../hooks/useInterviewUnauthorizedRedirect";
-import { useLocale } from "../../i18n/helpers";
+
+const PROGRESS_TONE = { done: "success", not_yet: "warning", not_rechecked: "neutral" };
 
 /** "You are at checkpoint n/total: topic" + done ratio bar. */
 const RoadmapBanner = ({ checkpoints, currentIndex, doneCount, onJump }) => {
@@ -58,8 +55,6 @@ const RoadmapBanner = ({ checkpoints, currentIndex, doneCount, onJump }) => {
 const RoadmapView = ({ view }) => {
   const { t } = useTranslation("interview");
   const label = useInterviewLabel();
-  const locale = useLocale();
-  const { source } = view;
   const { checkpoints, currentIndex, doneCount } = useMemo(
     () => buildCheckpoints(view.stages, view.studyPlan, view.progress),
     [view]
@@ -71,17 +66,8 @@ const RoadmapView = ({ view }) => {
     <div className="flex flex-col gap-8">
       <RoadmapBanner checkpoints={checkpoints} currentIndex={currentIndex} doneCount={doneCount} onJump={setSelected} />
 
-      <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
         <div className="min-w-0 rounded-[14px] border border-tint-line bg-surface px-3 py-6 sm:px-6">
-          <p className="mb-2 text-center text-sm text-muted">
-            {t("roadmap.fromSession")}{" "}
-            <Link
-              to={`/interview/history/${encodeURIComponent(source.session_id)}`}
-              className="text-primary-text underline underline-offset-2"
-            >
-              {[label("tracks", source.track), formatDateTime(source.started_at, locale)].filter(Boolean).join(" · ")}
-            </Link>
-          </p>
           <RoadmapCheckpointPath
             checkpoints={checkpoints}
             currentIndex={currentIndex}
@@ -94,21 +80,29 @@ const RoadmapView = ({ view }) => {
         </div>
       </div>
 
-      <ReportPanel testId="interview-roadmap-extra">
-        <ReportBlock title={t("roadmap.progressTitle")}>
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
+        <div className="rounded-[16px] border border-tint-line bg-surface px-6 py-7 sm:px-9" data-testid="interview-roadmap-progress">
+          <h2 className="mb-4 text-2xl font-bold">{t("roadmap.progressTitle")}</h2>
           {view.progress.length > 0 ? (
-            <>
-              <p className="mb-3 text-sm text-muted">{t("roadmap.progressLead")}</p>
-              <ReportRoadmapProgress items={view.progress} />
-            </>
+            <ul className="space-y-3">
+              {view.progress.map((entry) => (
+                <li key={entry.item_id || entry.topic_ref} className="flex flex-wrap items-center justify-between gap-3 text-lg">
+                  <span className="font-semibold">{entry.title || entry.topic_ref}</span>
+                  <Badge tone={PROGRESS_TONE[entry.status] || "neutral"}>
+                    {label("report.progressStatus", entry.status) || entry.status}
+                  </Badge>
+                </li>
+              ))}
+            </ul>
           ) : (
-            <p className="rounded-lg bg-tint px-4 py-3 text-sm">{t("roadmap.progressEmpty")}</p>
+            <p className="text-lg">{t("roadmap.progressEmpty")}</p>
           )}
-        </ReportBlock>
-        <ReportBlock title={t("roadmap.skillsTitle")} className="mt-8">
-          {view.skillGroups.length > 0 && <ReportSkillGroups skills={view.skillGroups} />}
-        </ReportBlock>
-      </ReportPanel>
+        </div>
+        <div className="rounded-[16px] border border-tint-line bg-surface px-6 py-7 text-lg sm:px-9" data-testid="interview-roadmap-skills">
+          <h2 className="mb-4 text-2xl font-bold">{t("roadmap.skillsTitle")}</h2>
+          {view.skillGroups.length > 0 && <ReportSkillGroups skills={view.skillGroups} showHints={false} />}
+        </div>
+      </div>
     </div>
   );
 };
@@ -120,7 +114,7 @@ const Roadmap = () => {
   const view = state.phase === "ready" ? state.data : null;
 
   return (
-    <InterviewHistoryLayout testId="interview-roadmap">
+    <InterviewHistoryLayout testId="interview-roadmap" wide>
       <PageHeader
         align="center"
         title={t("roadmap.title")}

@@ -334,9 +334,7 @@
     "title": "Your learning roadmap",
     "lead": "Your roadmap from practice interviews in one place: what to study next and where you have improved.",
     "practice": "Practice again",
-    "fromSession": "Built from the interview",
     "progressTitle": "Progress on the previous roadmap",
-    "progressLead": "Items are confirmed when you are interviewed on the topic again and do well; there is nothing to tick by hand.",
     "progressEmpty": "No session has re-tested the topics of the previous roadmap yet. Practice again to update your progress.",
     "skillsTitle": "Skill map",
     "empty": {
@@ -352,7 +350,6 @@
     "bannerAllDone": "You have passed every checkpoint of this roadmap. Practise a new session to get the next one.",
     "doneCount": "{{done}}/{{total}} passed",
     "practiceTopic": "Practise this topic",
-    "doneHint": "A checkpoint is marked passed only when you are interviewed on this topic again and do well.",
     "status": {
       "done": "Passed",
       "current": "Studying",
@@ -361,6 +358,9 @@
     "recheck": {
       "not_yet": "Re-tested last session: not yet",
       "not_rechecked": "Not re-tested yet"
-    }
+    },
+    "todo": "What to do",
+    "practiceQuestions": "Practice questions",
+    "resources": "Resources"
   }
 }

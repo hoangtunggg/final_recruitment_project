@@ -334,9 +334,7 @@
     "title": "Lộ trình học của bạn",
     "lead": "Gom lộ trình từ các buổi luyện phỏng vấn: học gì tiếp theo, đã tiến bộ ở đâu.",
     "practice": "Luyện lại",
-    "fromSession": "Tạo từ buổi phỏng vấn",
     "progressTitle": "Tiến độ so với lộ trình trước",
-    "progressLead": "Hệ thống tự xác nhận khi bạn phỏng vấn lại một topic và đạt mức tốt, bạn không cần tự đánh dấu.",
     "progressEmpty": "Chưa có buổi nào phỏng vấn lại các topic của lộ trình trước. Hãy luyện lại để cập nhật tiến độ.",
     "skillsTitle": "Bản đồ kỹ năng",
     "empty": {
@@ -352,7 +350,6 @@
     "bannerAllDone": "Bạn đã hoàn thành mọi checkpoint của lộ trình này. Luyện một buổi mới để nhận lộ trình tiếp theo.",
     "doneCount": "{{done}}/{{total}} đã đạt",
     "practiceTopic": "Luyện lại topic này",
-    "doneHint": "Checkpoint chỉ được đánh dấu đạt khi bạn phỏng vấn lại topic này và đạt mức tốt.",
     "status": {
       "done": "Đã đạt",
       "current": "Đang học",
@@ -361,6 +358,9 @@
     "recheck": {
       "not_yet": "Buổi gần nhất hỏi lại: chưa đạt",
       "not_rechecked": "Chưa được hỏi lại"
-    }
+    },
+    "todo": "Việc cần làm",
+    "practiceQuestions": "Câu hỏi luyện tập",
+    "resources": "Tài liệu"
   }
 }

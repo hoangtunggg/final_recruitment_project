@@ -5,8 +5,8 @@ import { useTranslation } from "react-i18next";
 import { cx } from "../../ui";
 
 const VIEW_W = 600; // SVG user units; x positions below are in this space
-const ROW_H = 150; // px between two checkpoints
-const TOP = 70; // px above the first checkpoint (room for its stage label)
+const ROW_H = 170; // px between two checkpoints
+const TOP = 80; // px above the first checkpoint (room for its stage label)
 const X_PATTERN = [300, 470, 300, 130]; // S-curve: centre, right, centre, left, ...
 
 const pointAt = (index) => ({ x: X_PATTERN[index % X_PATTERN.length], y: TOP + index * ROW_H });
@@ -63,9 +63,9 @@ const RoadmapCheckpointPath = ({ checkpoints, currentIndex, selectedIndex, onSel
             {cp.firstOfStage && cp.stageTitle && (
               <p
                 className="absolute left-0 right-0 text-center"
-                style={{ top: y - 62 }}
+                style={{ top: y - 70 }}
               >
-                <span className="inline-block rounded-full border border-tint-line bg-surface px-3 py-0.5 text-xs font-bold uppercase tracking-wide text-primary-text">
+                <span className="inline-block rounded-full border border-tint-line bg-surface px-4 py-1 text-sm font-bold uppercase tracking-wide text-primary-text">
                   {t("roadmap.stage", { n: cp.stageIndex + 1 })} · {cp.stageTitle}
                 </span>
               </p>
@@ -76,7 +76,7 @@ const RoadmapCheckpointPath = ({ checkpoints, currentIndex, selectedIndex, onSel
               aria-pressed={selected}
               aria-label={t("roadmap.checkpointAria", { n: i + 1, topic: cp.item.topic })}
               className={cx(
-                "absolute flex h-14 w-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-4 text-lg font-extrabold transition-transform focus:outline-none focus-visible:ring-4 focus-visible:ring-primary/40 hover:scale-110",
+                "absolute flex h-16 w-16 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-4 text-xl font-extrabold transition-transform focus:outline-none focus-visible:ring-4 focus-visible:ring-primary/40 hover:scale-110",
                 cp.status === "done" && "border-primary bg-primary text-white",
                 cp.status === "current" && "border-primary bg-surface text-primary-text shadow-lg",
                 cp.status === "upcoming" && "border-tint-line bg-surface text-muted",
@@ -92,8 +92,8 @@ const RoadmapCheckpointPath = ({ checkpoints, currentIndex, selectedIndex, onSel
             </button>
             {cp.status === "current" && (
               <span
-                className="absolute flex -translate-x-1/2 items-center gap-1 whitespace-nowrap rounded-full bg-primary px-2 py-0.5 text-xs font-bold text-white"
-                style={{ left: `${pct}%`, top: y + 34 }}
+                className="absolute flex -translate-x-1/2 items-center gap-1 whitespace-nowrap rounded-full bg-primary px-3 py-1 text-sm font-bold text-white"
+                style={{ left: `${pct}%`, top: y + 40 }}
               >
                 <FiMapPin aria-hidden="true" /> {t("roadmap.here")}
               </span>
@@ -103,11 +103,11 @@ const RoadmapCheckpointPath = ({ checkpoints, currentIndex, selectedIndex, onSel
               onClick={() => onSelect(i)}
               tabIndex={-1}
               className={cx(
-                "absolute max-w-[38%] -translate-y-1/2 text-left text-sm leading-5 sm:text-base",
+                "absolute max-w-[40%] -translate-y-1/2 text-left text-lg font-semibold leading-6 sm:text-xl sm:leading-7",
                 labelOnRight ? "" : "text-right",
-                selected ? "font-bold text-primary-text" : "text-ink"
+                selected ? "text-primary-text" : "text-ink"
               )}
-              style={labelOnRight ? { left: `calc(${pct}% + 40px)`, top: y } : { right: `calc(${100 - pct}% + 40px)`, top: y }}
+              style={labelOnRight ? { left: `calc(${pct}% + 48px)`, top: y } : { right: `calc(${100 - pct}% + 48px)`, top: y }}
             >
               {cp.item.topic}
             </button>
