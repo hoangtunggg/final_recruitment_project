@@ -71,7 +71,6 @@ export default function useInterviewSession({ onUnauthorized }) {
     chat,
     voice,
     submitTurn: turns.submitTurn,
-    applyTyping: turns.applyTyping,
     setChatStatus: turns.setChatStatus,
     setRecStatus,
     setTranscribing,
@@ -114,7 +113,7 @@ export default function useInterviewSession({ onUnauthorized }) {
     }
   }, [voice]);
 
-  /** Permission screen -> first question (works without microphone / voice service: the candidate types). */
+  /** Permission screen -> first question. Voice only: the screen enables Start once mic and voice-service are ready. */
   const startInterview = useCallback(async () => {
     const S = sRef.current;
     setScreen("question");
@@ -171,9 +170,7 @@ export default function useInterviewSession({ onUnauthorized }) {
   const recorderState = voice.recording ? "recording" : transcribing ? "busy" : "idle";
   const controls = {
     micDisabled: turns.busy || recorderState === "busy" || turns.showRetry,
-    sendDisabled: turns.busy || recorderState !== "idle" || turns.showRetry,
     sideDisabled: turns.busy || recorderState !== "idle",
-    answerDisabled: turns.busy,
   };
 
   return {

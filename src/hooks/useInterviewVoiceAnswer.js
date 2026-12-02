@@ -1,6 +1,7 @@
 // Spoken answers (ported from interview-voice.js onRecorded / toggleRecording): the mic button records, a finished
 // recording is transcribed (STT, whole file) and the transcript is sent as the answer straight away, read-only,
-// like a real interview. A recording that arrives late (turn changed / session ended) is dropped.
+// like a real interview. A recording that arrives late (turn changed / session ended) is dropped. Voice only: when the
+// microphone or voice-service is lost, the mic button tries to get it back; the candidate can always end the session.
 import { useCallback } from "react";
 import { describeInterviewError, isUnauthorized } from "../services/interviewErrors";
 import { transcribeRecording } from "../services/interviewService";
@@ -10,13 +11,12 @@ export default function useInterviewVoiceAnswer({
   chat,
   voice,
   submitTurn,
-  applyTyping,
   setChatStatus,
   setRecStatus,
   setTranscribing,
   onUnauthorized,
 }) {
-  const { hasMic, isRecording, startRecording, stopRecording, getQuestionEndedAt, markServiceDown } = voice;
+  const { hasMic, enableMic, checkService, isRecording, startRecording, stopRecording, getQuestionEndedAt, markServiceDown } = voice;
 
   /** A recording finished: STT -> bubble -> submit the transcript as the answer for `turnNumber`. */
   const handleRecorded = useCallback(
@@ -52,10 +52,9 @@ export default function useInterviewVoiceAnswer({
         if (isUnauthorized(error)) {
           onUnauthorized();
         } else if (error instanceof TypeError || (error.status ?? 0) >= 502) {
-          // Voice-service went down mid-session: carry on by typing.
+          // Voice-service went down mid-session: the next press of the mic button checks it again.
           markServiceDown();
-          applyTyping(true);
-          setRecStatus({ key: "rec.serviceDownTyping", tone: "warn" });
+          setRecStatus({ key: "rec.serviceDown", tone: "error" });
         } else {
           setRecStatus(describeInterviewError(error));
         }
@@ -63,25 +62,38 @@ export default function useInterviewVoiceAnswer({
         setTranscribing(false);
       }
     },
-    [sRef, chat, getQuestionEndedAt, submitTurn, applyTyping, markServiceDown, setRecStatus, setTranscribing, onUnauthorized]
+    [sRef, chat, getQuestionEndedAt, submitTurn, markServiceDown, setRecStatus, setTranscribing, onUnauthorized]
   );
 
-  /** Mic button: stop (and send) when recording, otherwise start recording this turn's answer. */
-  const toggleRecording = useCallback(() => {
+  /**
+   * Mic button: stop (and send) when recording, otherwise start recording this turn's answer. A lost microphone or
+   * voice-service is reconnected first; if that fails the candidate sees how to fix it (or ends the session).
+   */
+  const toggleRecording = useCallback(async () => {
     if (isRecording()) {
       stopRecording();
       return;
     }
     if (!hasMic()) {
-      applyTyping(true);
-      setRecStatus({ key: "rec.micOffTyping", tone: "warn" });
-      return;
+      try {
+        await enableMic();
+      } catch {
+        setRecStatus({ key: "rec.micBlocked", tone: "error" });
+        return;
+      }
     }
-    setChatStatus(null); // clear an old warning (e.g. "send" pressed with an empty box)
+    if (!voice.serviceOk) {
+      setRecStatus({ key: "rec.reconnecting" });
+      if (!(await checkService())) {
+        setRecStatus({ key: "rec.serviceDown", tone: "error" });
+        return;
+      }
+    }
+    setChatStatus(null);
     setRecStatus(null);
     const turnNumber = sRef.current.turn?.turn_number;
     startRecording((recording) => handleRecorded(recording, turnNumber));
-  }, [isRecording, stopRecording, hasMic, startRecording, applyTyping, sRef, setChatStatus, setRecStatus, handleRecorded]);
+  }, [isRecording, stopRecording, hasMic, enableMic, voice.serviceOk, checkService, startRecording, sRef, setChatStatus, setRecStatus, handleRecorded]);
 
   return { toggleRecording };
 }

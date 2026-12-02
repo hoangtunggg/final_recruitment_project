@@ -1,5 +1,5 @@
 // Question / answer loop of the interview (ported from interview-turn.js): streams each question into an AI
-// bubble (SSE), tracks topic progress, sends typed or spoken answers, retries failed sends, and asks before
+// bubble (SSE), tracks topic progress, sends the spoken answers (voice only), retries failed sends, and asks before
 // treating "I want to stop" as the end of the session. Session data (plan, state, turns, pending turn ...) is
 // kept in `sRef` because the async handlers below must always see the latest values.
 import { useCallback, useState } from "react";
@@ -21,21 +21,10 @@ export default function useInterviewTurns({
   const [busy, setBusy] = useState(false); // AI is working: inputs locked
   const [chatStatus, setChatStatus] = useState(null);
   const [showRetry, setShowRetry] = useState(false);
-  const [typing, setTyping] = useState(false);
-  const [answer, setAnswer] = useState("");
   const { speak, stopSpeaking, isReady } = voice;
   const { progress, resetProgress, showTurnNumber, streamQuestion } = useInterviewQuestionStream({ sRef, chat });
 
-  /** Typing mode on/off. Typing stops the voice that is reading the question. */
-  const applyTyping = useCallback(
-    (on) => {
-      setTyping(on);
-      if (on) stopSpeaking();
-    },
-    [stopSpeaking]
-  );
-
-  /** A new question has fully arrived: reset the inputs, show typing or voice mode, read it aloud. */
+  /** A new question has fully arrived: unlock the mic and read it aloud. */
   const showQuestion = useCallback(
     (done) => {
       const S = sRef.current;
@@ -43,15 +32,13 @@ export default function useInterviewTurns({
       S.question = done.question;
       S.turn = done.turn;
       showTurnNumber(done.turn.turn_number);
-      setAnswer("");
-      // No microphone / voice service: open the typing box straight away.
-      applyTyping(Boolean(S.preferTyping) || !isReady());
       setBusy(false);
       setChatStatus(null);
-      setRecStatus(null);
+      // Microphone or voice-service lost: the mic button reconnects them (useInterviewVoiceAnswer).
+      setRecStatus(isReady() ? null : { key: "rec.voiceLost", tone: "warn" });
       speak(done.question);
     },
-    [sRef, applyTyping, isReady, setRecStatus, showTurnNumber, speak]
+    [sRef, isReady, setRecStatus, showTurnNumber, speak]
   );
 
   /** Locks the inputs while the first question is prepared. */
@@ -60,7 +47,6 @@ export default function useInterviewTurns({
     setChatStatus({ key: "chat.preparing" });
     resetProgress();
     setShowRetry(false);
-    setAnswer("");
   }, [resetProgress]);
 
   /** Sends S.pending (also the "send again" button: ai-service replays a turn it already finished). */
@@ -106,26 +92,22 @@ export default function useInterviewTurns({
         S.pending = null;
         chat.markRejected(bubbleId, { key: "chat.notCounted" });
         setChatStatus(null);
-        setRecStatus({ key: "rec.noSpeechCounted", raw: error.serverMessage, tone: "warn" });
+        setRecStatus({ key: "rec.noSpeechCounted", tone: "warn" });
         return;
       }
       if (!canRetryTurn(error)) {
-        // Sending the same text again would fail the same way: answer again or end the session.
+        // Sending the same answer again would fail the same way: answer again or end the session.
         S.pending = null;
         chat.markRejected(bubbleId, { key: "chat.notSent" });
-        if (source === "text") {
-          setAnswer(sent);
-          applyTyping(true);
-        }
         setChatStatus(describeInterviewError(error));
         return;
       }
       setShowRetry(true); // keep the exact body so "send again" is idempotent
       setChatStatus(describeInterviewError(error));
     }
-  }, [sRef, chat, streamQuestion, finalizeSession, showQuestion, applyTyping, onUnauthorized, setRecStatus, setTranscribing]);
+  }, [sRef, chat, streamQuestion, finalizeSession, showQuestion, onUnauthorized, setRecStatus, setTranscribing]);
 
-  /** One answer (typed, or the transcript of a recording) becomes a turn. bubbleId = its read-only bubble. */
+  /** One spoken answer (the transcript of a recording) becomes a turn. bubbleId = its read-only bubble. */
   const submitTurn = useCallback(
     async (text, source, metrics, bubbleId) => {
       const S = sRef.current;
@@ -165,29 +147,6 @@ export default function useInterviewTurns({
     [sRef, chat, confirm, finalizeSession, stopSpeaking, runNextTurn]
   );
 
-  const recorderBlocked = voice.recording || showRetry;
-
-  /** "Send" button / Ctrl+Enter in typing mode. */
-  const sendAnswer = useCallback(async () => {
-    if (busy || recorderBlocked) return;
-    const text = answer.trim();
-    if (!text) {
-      setChatStatus({ key: "chat.emptyAnswer", tone: "warn" });
-      return;
-    }
-    setAnswer("");
-    const bubbleId = chat.add({ who: "me", source: "text", text });
-    await submitTurn(text, "text", null, bubbleId);
-  }, [busy, recorderBlocked, answer, chat, submitTurn]);
-
-  /** Switch between voice and typing; the choice is kept for the following questions. */
-  const toggleTyping = useCallback(() => {
-    const next = !typing;
-    sRef.current.preferTyping = next;
-    applyTyping(next);
-    setRecStatus(null);
-  }, [typing, sRef, applyTyping, setRecStatus]);
-
   const replayQuestion = useCallback(() => speak(sRef.current.question), [sRef, speak]);
 
   return {
@@ -196,17 +155,11 @@ export default function useInterviewTurns({
     chatStatus,
     setChatStatus,
     showRetry,
-    typing,
-    answer,
-    setAnswer,
-    applyTyping,
     beginPreparing,
     streamQuestion,
     showQuestion,
     submitTurn,
     runNextTurn,
-    sendAnswer,
-    toggleTyping,
     replayQuestion,
   };
 }

@@ -57,7 +57,7 @@
     },
     "aiCard": {
       "title": "Practise with AI",
-      "description": "Get used to questions tailored to this role, answer by voice or by typing, and receive detailed feedback.",
+      "description": "Get used to questions tailored to this role, answer out loud like a real interview, and receive detailed feedback.",
       "cta": "Start a practice interview"
     },
     "postedAgo": "Posted {{when}}"
@@ -170,7 +170,7 @@
       "description": "Pick a role and level, answer questions like in a real interview and get a clear report on your strengths and what to improve.",
       "points": {
         "tracks": "Questions by field and level, from fresher to senior",
-        "voice": "Answer by voice or by typing, whichever suits your device",
+        "voice": "Answer out loud only, just like a real interview",
         "report": "A detailed result report after every practice session"
       },
       "cta": "Start a practice interview",

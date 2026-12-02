@@ -3,10 +3,10 @@ import { useTranslation } from "react-i18next";
 import { cx } from "../ui";
 
 /**
- * Big round mic button (Figma "recorder"). state: "idle" (press to record) | "recording" (press to stop and
- * send, red, pulsing rings) | "busy" (transcribing, breathing). The 100px hit area wraps the 48px core.
+ * Big round mic button. state: "idle" (press to record) | "recording" (press to stop and send, red; a ring grows
+ * with the live mic level 0–4 so the candidate sees they are heard) | "busy" (transcribing, breathing).
  */
-const InterviewRecorderButton = ({ state, disabled, onClick }) => {
+const InterviewRecorderButton = ({ state, level = 0, disabled, onClick }) => {
   const { t } = useTranslation("interview");
   const recording = state === "recording";
   return (
@@ -18,26 +18,23 @@ const InterviewRecorderButton = ({ state, disabled, onClick }) => {
       aria-pressed={recording}
       aria-label={recording ? t("rec.stopLabel") : t("rec.startLabel")}
       onClick={onClick}
-      className="relative grid h-[100px] w-[100px] cursor-pointer place-items-center rounded-full disabled:cursor-default disabled:opacity-50"
+      className="relative grid h-32 w-32 cursor-pointer place-items-center rounded-full disabled:cursor-default disabled:opacity-50"
     >
       {recording && (
-        <>
-          <span aria-hidden="true" className="absolute h-12 w-12 animate-ping rounded-full bg-brand-red/40" />
-          <span
-            aria-hidden="true"
-            style={{ animationDelay: "0.8s" }}
-            className="absolute h-12 w-12 animate-ping rounded-full bg-brand-red/30"
-          />
-        </>
+        <span
+          aria-hidden="true"
+          style={{ transform: `scale(${1 + level * 0.12})` }}
+          className="absolute h-20 w-20 rounded-full bg-brand-red/25 transition-transform duration-100"
+        />
       )}
       <span
         className={cx(
-          "relative grid h-12 w-12 place-items-center rounded-full text-xl text-white",
+          "relative grid h-20 w-20 place-items-center rounded-full text-3xl text-white shadow-lg",
           recording ? "bg-brand-red" : "bg-primary-600",
           state === "busy" && "animate-pulse"
         )}
       >
-        {recording ? <FiSquare aria-hidden="true" className="h-4 w-4 fill-current" /> : <FiMic aria-hidden="true" />}
+        {recording ? <FiSquare aria-hidden="true" className="h-6 w-6 fill-current" /> : <FiMic aria-hidden="true" />}
       </span>
     </button>
   );
