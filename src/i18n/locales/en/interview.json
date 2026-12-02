@@ -366,6 +366,18 @@
     "historyTitle": "Progress across sessions",
     "sessionN": "Session {{n}}",
     "passMark": "The vertical line is the pass mark, {{score}}/10.",
-    "overallTrend": "Overall score by session:"
+    "overallTrend": "Overall score by session:",
+    "achievements": {
+      "title": "What you have achieved",
+      "evidence": "See the evidence session",
+      "confirmed": "Confirmed by a later interview",
+      "confirmedHint": "Roadmap items a later interview scored as passed. The new roadmap does not repeat them.",
+      "strong": "Strong in your latest interview",
+      "strongHint": "Topics scored {{pass}}/10 or more in your latest interview.",
+      "improved": "Improved",
+      "overSessions": "over {{n}} sessions",
+      "none": "No topic has reached {{pass}}/10 or improved between sessions yet.",
+      "closest": "Closest: {{topic}} ({{score}}/10)."
+    }
   }
 }

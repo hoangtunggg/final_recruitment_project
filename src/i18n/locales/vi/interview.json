@@ -366,6 +366,18 @@
     "historyTitle": "Tiến bộ qua các buổi",
     "sessionN": "Buổi {{n}}",
     "passMark": "Vạch dọc là mức đạt {{score}}/10.",
-    "overallTrend": "Điểm tổng qua các buổi:"
+    "overallTrend": "Điểm tổng qua các buổi:",
+    "achievements": {
+      "title": "Đã đạt được",
+      "evidence": "Xem buổi bằng chứng",
+      "confirmed": "Đã xác nhận qua phỏng vấn lại",
+      "confirmedHint": "Các mục lộ trình mà một buổi phỏng vấn sau đã chấm đạt. Lộ trình mới không nhắc lại các mục này.",
+      "strong": "Đang vững ở buổi gần nhất",
+      "strongHint": "Topic đạt từ {{pass}}/10 ở buổi gần nhất.",
+      "improved": "Đã tiến bộ",
+      "overSessions": "qua {{n}} buổi",
+      "none": "Chưa có topic nào đạt mức {{pass}}/10 hoặc tăng điểm giữa các buổi.",
+      "closest": "Gần đạt nhất: {{topic}} ({{score}}/10)."
+    }
   }
 }

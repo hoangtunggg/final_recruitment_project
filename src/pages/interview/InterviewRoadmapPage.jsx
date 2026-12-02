@@ -10,6 +10,7 @@ import InterviewHistoryStatus from "../../components/interview/history/Interview
 import InterviewRoleGate from "../../components/interview/InterviewRoleGate";
 import ReportSkillGroups from "../../components/interview/report/ReportSkillGroups";
 import { fetchLearningRoadmap } from "../../components/interview/roadmap/learning-roadmap-data";
+import RoadmapAchievements from "../../components/interview/roadmap/RoadmapAchievements";
 import RoadmapCheckpointDetail from "../../components/interview/roadmap/RoadmapCheckpointDetail";
 import RoadmapCheckpointPath from "../../components/interview/roadmap/RoadmapCheckpointPath";
 import { buildCheckpoints } from "../../components/interview/roadmap/roadmap-checkpoints";
@@ -85,6 +86,8 @@ const RoadmapView = ({ view }) => {
         scoreTrend={view.scoreTrend}
         onJump={setSelected}
       />
+
+      <RoadmapAchievements achievements={view.achievements} />
 
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
         <div className="min-w-0 rounded-[14px] border border-tint-line bg-surface px-3 py-6 sm:px-6">

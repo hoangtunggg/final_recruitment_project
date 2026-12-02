@@ -3,6 +3,7 @@
 // block (roadmap_progress) is ai-service's verdict on the roadmap before it, checked by re-interviewing. Per-topic
 // scores of every opened session show how each checkpoint topic moved from one interview to the next.
 import { fetchHistory, fetchHistoryItem } from "../../../services/interviewService";
+import { buildAchievements } from "./roadmap-achievements";
 
 /** At most this many finished sessions are opened (one request each); older ones only count in the summary. */
 export const MAX_DETAILS = 8;
@@ -36,6 +37,7 @@ export function buildRoadmapView(list, details) {
   const report = source?.report || null;
   // Same track as the roadmap: scores of another track's interviews say nothing about these checkpoints
   const sameTrack = (details || []).filter((item) => !source || item.track === source.track);
+  const topicHistory = topicScoreHistory(sameTrack);
   return {
     finishedCount: finished.length,
     source,
@@ -43,7 +45,8 @@ export function buildRoadmapView(list, details) {
     studyPlan: report?.study_plan || [],
     progress: report?.roadmap_progress?.items || [],
     skillGroups: report?.skill_groups || [],
-    topicHistory: topicScoreHistory(sameTrack),
+    topicHistory,
+    achievements: buildAchievements(sameTrack, topicHistory),
     scoreTrend: [...sameTrack]
       .reverse()
       .map((item) => item.report?.overall?.score)
