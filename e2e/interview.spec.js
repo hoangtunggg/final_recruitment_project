@@ -1,14 +1,18 @@
 import { expect, test } from "@playwright/test";
 import { API_URL, registerUser, signInWithToken } from "./support/test-users.js";
 import { deleteJob } from "./support/test-jobs.js";
+import { fakeMicLaunch, recordAnswer, startVoiceInterview } from "./support/voice-interview.js";
+
+test.use(fakeMicLaunch("voice-answer.wav"));
 
 /**
  * AI interview page against the LIVE backend (real LLM, real voice-service health; nothing is mocked).
  * Run:  npx playwright test e2e/interview.spec.js
  *
  * Data: one employer posts a "Python Backend Developer" job, candidates open /interview?jobId=<id>.
- * Voice: only the voice-service health and the presence of the voice controls are checked; no audio is recorded
- * (the headless browser has no microphone, so the interview runs in typing mode, as in production without a mic).
+ * Voice only (no typing): Chromium gets a fake microphone that plays e2e/fixtures/voice-answer.wav (a Vietnamese answer
+ * made with the app's own TTS), so answers go through the real record -> STT -> next-turn path.
+ * The "stop the interview" case lives in interview-voice-stop.spec.js (a different fake-mic file).
  * Selectors use test ids so the tests do not depend on the copy language, except the language-switch test.
  */
 const JOB = {
@@ -71,16 +75,6 @@ async function settleTrackDetection(page) {
   }
 }
 
-/** Setup -> permission -> first question, in typing mode. Resolves once the first question has fully streamed. */
-async function startTextInterview(page) {
-  await page.getByTestId("interview-setup-next").click(); // parses the prefilled JD with ai-service
-  await expect(page.getByTestId("interview-permission")).toBeVisible({ timeout: LLM_TIMEOUT });
-  await page.getByTestId("interview-perm-start").click();
-  await expect(page.getByTestId("interview-msg-ai").first()).toBeVisible({ timeout: LLM_TIMEOUT });
-  await expect(page.getByTestId("interview-chat")).toHaveAttribute("aria-busy", "false", { timeout: LLM_TIMEOUT });
-  await expect(page.getByTestId("interview-answer")).toBeEnabled({ timeout: LLM_TIMEOUT });
-}
-
 test.describe("AI interview page", () => {
   test("setup shows the job, prefilled JD, detected track and quota; EN toggle re-labels the form", async ({
     page,
@@ -118,7 +112,7 @@ test.describe("AI interview page", () => {
     await expect(page.getByRole("heading", { name: "Thiết lập buổi phỏng vấn" })).toBeVisible();
   });
 
-  test("voice mode: permission screen has the mic control and voice-service health is OK", async ({
+  test("device check: Start stays off until the microphone is allowed and the voice connection is ready", async ({
     page,
     request,
   }) => {
@@ -127,40 +121,38 @@ test.describe("AI interview page", () => {
     await page.getByTestId("interview-setup-next").click();
 
     await expect(page.getByTestId("interview-permission")).toBeVisible({ timeout: 30_000 });
-    await expect(page.getByTestId("interview-mic-switch")).toBeVisible(); // voice-mode control
-    await expect(page.getByTestId("interview-mic-switch")).toHaveAttribute("aria-checked", "false");
-    // Voice-service health (GET interviews/voice/health): provider ok -> the switch turns on.
-    await expect(page.getByTestId("interview-service-switch")).toHaveAttribute("aria-checked", "true", {
-      timeout: 30_000,
-    });
-    await expect(page.getByTestId("interview-service-text")).toHaveText("Sẵn sàng");
-    // Without a microphone the interview still starts, by typing.
-    await expect(page.getByTestId("interview-perm-start")).toHaveText("Bắt đầu (trả lời bằng chữ)");
+    await expect(page.getByTestId("interview-perm-start")).toBeDisabled();
+    await expect(page.getByTestId("interview-service-text")).toHaveText("Sẵn sàng.", { timeout: 30_000 });
+    await page.getByTestId("interview-mic-enable").click();
+    await expect(page.getByTestId("interview-mic-level")).toBeVisible();
+    await expect(page.getByTestId("interview-perm-start")).toBeEnabled();
+    await expect(page.getByTestId("interview-perm-hint")).toHaveCount(0);
   });
 
-  test("candidate answers one question by typing, then ends the interview and sees the report", async ({
+  test("candidate answers one question by voice, then ends the interview and sees the report", async ({
     page,
     request,
   }) => {
     test.setTimeout(360_000);
     const candidate = await openInterviewAsCandidate(page, request);
-    await startTextInterview(page);
+    await startVoiceInterview(page);
 
-    // The first question rendered, with a topic counter and a running countdown.
+    // The first question rendered large, with the topic counter and a running countdown; no typing box anywhere.
     const questions = page.getByTestId("interview-msg-ai");
     expect((await questions.first().innerText()).length).toBeGreaterThan(20);
     await expect(page.getByTestId("interview-progress-count")).toContainText("1/");
-    await expect(page.getByTestId("interview-timer")).toHaveText(/^\d\d:\d\d$/);
+    await expect(page.getByTestId("interview-timer")).toHaveText(/^dd:dd$/);
+    await expect(page.locator("textarea")).toHaveCount(0);
 
-    // One typed answer -> a bubble from the candidate -> the next question or a follow-up from the AI.
-    await page
-      .getByTestId("interview-answer")
-      .fill("Tôi dùng Django REST Framework với PostgreSQL, thêm index cho cột hay lọc và cache bằng Redis.");
-    await page.getByTestId("interview-send").click();
-    await expect(page.getByTestId("interview-msg-me")).toHaveCount(1);
-    await expect(questions).toHaveCount(2, { timeout: LLM_TIMEOUT });
+    // One spoken answer -> its transcript as the candidate's bubble -> the next question from the AI.
+    await recordAnswer(page);
+    await expect(page.getByTestId("interview-earlier")).toBeVisible({ timeout: LLM_TIMEOUT }); // first Q/A folded away
+    const mine = page.getByTestId("interview-msg-me");
+    await expect(mine).toHaveCount(1);
+    expect((await mine.first().textContent()).length).toBeGreaterThan(15); // speaker label + the STT transcript
+    await expect(mine.first()).not.toContainText("Đang chuyển giọng nói");
     await expect(page.getByTestId("interview-chat")).toHaveAttribute("aria-busy", "false", { timeout: LLM_TIMEOUT });
-    expect((await questions.nth(1).innerText()).length).toBeGreaterThan(20);
+    expect((await questions.first().innerText()).length).toBeGreaterThan(20);
 
     // The session counted against today's quota.
     const quotaResponse = await request.get(`${API_URL}/api/interviews/quota`, {
@@ -168,7 +160,7 @@ test.describe("AI interview page", () => {
     });
     expect((await quotaResponse.json()).data.used).toBe(1);
 
-    // Hard stop with confirmation -> result screen -> report from /finalize.
+    // Hard stop with confirmation -> result screen -> report from /finalize, with the per-question review open.
     await page.getByTestId("interview-end").click();
     await expect(page.getByTestId("interview-confirm")).toBeVisible();
     await page.getByTestId("interview-confirm-ok").click();
@@ -176,27 +168,17 @@ test.describe("AI interview page", () => {
     await expect(page.getByTestId("interview-report")).toBeVisible({ timeout: 120_000 });
     await expect(page.getByTestId("interview-score")).toContainText("/10");
     await expect(page.getByTestId("interview-result-status")).toContainText("1");
+    await expect(page.getByTestId("interview-turn-details")).toHaveAttribute("open", "");
   });
 
-  test("saying 'stop the interview' asks to confirm and ends with no feedback when nothing was answered", async ({
-    page,
-    request,
-  }) => {
+  test("a navbar link during the interview asks before leaving", async ({ page, request }) => {
     test.setTimeout(240_000);
     await openInterviewAsCandidate(page, request);
-    await startTextInterview(page);
-
-    await page.getByTestId("interview-answer").fill("Dừng phỏng vấn");
-    await page.getByTestId("interview-send").click();
+    await startVoiceInterview(page);
+    await page.getByTestId("navbar").getByRole("link").first().click();
     await expect(page.getByTestId("interview-confirm")).toBeVisible();
-    await page.getByTestId("interview-confirm-ok").click();
-
-    await expect(page.getByTestId("interview-result")).toBeVisible();
-    await expect(page.getByTestId("interview-result-status")).toContainText("chưa có đánh giá");
-    await expect(page.getByTestId("interview-report")).toHaveCount(0);
-    // "Buổi mới" resets to the setup screen without a reload.
-    await page.getByTestId("interview-restart").click();
-    await expect(page.getByTestId("interview-setup")).toBeVisible();
+    await page.getByTestId("interview-confirm-cancel").click();
+    await expect(page.getByTestId("interview-question")).toBeVisible();
   });
 
   test("an employer sees a friendly 'candidates only' page instead of the interview", async ({ page }) => {
