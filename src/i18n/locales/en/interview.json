@@ -327,5 +327,45 @@
       "text": "Your practice interviews are saved here so you can look back at them any time.",
       "action": "Start your first interview"
     }
+  },
+  "roadmap": {
+    "documentTitle": "Learning roadmap | JobPortal",
+    "link": "Learning roadmap",
+    "title": "Your learning roadmap",
+    "lead": "Your roadmap from practice interviews in one place: what to study next and where you have improved.",
+    "practice": "Practice again",
+    "progressTitle": "Progress on the previous roadmap",
+    "progressEmpty": "No session has re-tested the topics of the previous roadmap yet. Practice again to update your progress.",
+    "skillsTitle": "Skill map",
+    "empty": {
+      "title": "You have no learning roadmap yet",
+      "text": "Finish an interview past the technical questions and the AI will suggest a learning roadmap."
+    },
+    "here": "You are here",
+    "stage": "Stage {{n}}",
+    "checkpoint": "Checkpoint {{n}}/{{total}}",
+    "checkpointAria": "Checkpoint {{n}}: {{topic}}",
+    "bannerEyebrow": "Roadmap progress",
+    "bannerCurrent": "You are at checkpoint {{n}}/{{total}}:",
+    "bannerAllDone": "You have passed every checkpoint of this roadmap. Practise a new session to get the next one.",
+    "doneCount": "{{done}}/{{total}} passed",
+    "practiceTopic": "Practise this topic",
+    "status": {
+      "done": "Passed",
+      "almost": "Almost there",
+      "upcoming": "Needs work",
+      "new": "Not interviewed yet"
+    },
+    "recheck": {
+      "not_yet": "Re-tested last session: not yet",
+      "not_rechecked": "Not re-tested yet"
+    },
+    "todo": "What to do",
+    "practiceQuestions": "Practice questions",
+    "resources": "Resources",
+    "historyTitle": "Progress across sessions",
+    "sessionN": "Session {{n}}",
+    "passMark": "The vertical line is the pass mark, {{score}}/10.",
+    "overallTrend": "Overall score by session:"
   }
 }

@@ -50,9 +50,14 @@ const InterviewSetupScreen = ({ setup, startError }) => {
         title={t("page.title")}
         subtitle={t("page.lead")}
         actions={
-          <Button as={Link} to="/interview/history" variant="outline" size="sm" data-testid="interview-history-link">
-            {t("history.link")}
-          </Button>
+          <div className="flex flex-wrap justify-center gap-2">
+            <Button as={Link} to="/interview/history" variant="outline" size="sm" data-testid="interview-history-link">
+              {t("history.link")}
+            </Button>
+            <Button as={Link} to="/interview/roadmap" variant="outline" size="sm" data-testid="interview-roadmap-link">
+              {t("roadmap.link")}
+            </Button>
+          </div>
         }
         className="mb-10 sm:mb-14"
       />

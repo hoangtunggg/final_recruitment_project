@@ -327,5 +327,45 @@
       "text": "Các buổi luyện phỏng vấn của bạn sẽ được lưu ở đây để xem lại bất cứ lúc nào.",
       "action": "Bắt đầu buổi đầu tiên"
     }
+  },
+  "roadmap": {
+    "documentTitle": "Lộ trình học | JobPortal",
+    "link": "Lộ trình học",
+    "title": "Lộ trình học của bạn",
+    "lead": "Gom lộ trình từ các buổi luyện phỏng vấn: học gì tiếp theo, đã tiến bộ ở đâu.",
+    "practice": "Luyện lại",
+    "progressTitle": "Tiến độ so với lộ trình trước",
+    "progressEmpty": "Chưa có buổi nào phỏng vấn lại các topic của lộ trình trước. Hãy luyện lại để cập nhật tiến độ.",
+    "skillsTitle": "Bản đồ kỹ năng",
+    "empty": {
+      "title": "Bạn chưa có lộ trình học",
+      "text": "Hoàn thành một buổi phỏng vấn qua phần câu hỏi kỹ thuật để AI gợi ý lộ trình học cho bạn."
+    },
+    "here": "Bạn đang ở đây",
+    "stage": "Giai đoạn {{n}}",
+    "checkpoint": "Checkpoint {{n}}/{{total}}",
+    "checkpointAria": "Checkpoint {{n}}: {{topic}}",
+    "bannerEyebrow": "Tiến độ lộ trình",
+    "bannerCurrent": "Bạn đang ở checkpoint {{n}}/{{total}}:",
+    "bannerAllDone": "Bạn đã hoàn thành mọi checkpoint của lộ trình này. Luyện một buổi mới để nhận lộ trình tiếp theo.",
+    "doneCount": "{{done}}/{{total}} đã đạt",
+    "practiceTopic": "Luyện lại topic này",
+    "status": {
+      "done": "Đã đạt",
+      "almost": "Gần đạt",
+      "upcoming": "Cần cải thiện",
+      "new": "Chưa phỏng vấn"
+    },
+    "recheck": {
+      "not_yet": "Buổi gần nhất hỏi lại: chưa đạt",
+      "not_rechecked": "Chưa được hỏi lại"
+    },
+    "todo": "Việc cần làm",
+    "practiceQuestions": "Câu hỏi luyện tập",
+    "resources": "Tài liệu",
+    "historyTitle": "Tiến bộ qua các buổi",
+    "sessionN": "Buổi {{n}}",
+    "passMark": "Vạch dọc là mức đạt {{score}}/10.",
+    "overallTrend": "Điểm tổng qua các buổi:"
   }
 }

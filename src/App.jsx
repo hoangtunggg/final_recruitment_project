@@ -31,6 +31,7 @@ const UserDashboard = lazy(() => import("./pages/UserDashboard"));
 const InterviewPage = lazy(() => import("./pages/interview/InterviewPage"));
 const InterviewHistoryPage = lazy(() => import("./pages/interview/InterviewHistoryPage"));
 const InterviewHistoryDetailPage = lazy(() => import("./pages/interview/InterviewHistoryDetailPage"));
+const InterviewRoadmapPage = lazy(() => import("./pages/interview/InterviewRoadmapPage"));
 
 // Lazy-loaded Admin routes
 const AdminLayout = lazy(() => import("./pages/admin/AdminLayout"));
@@ -153,6 +154,14 @@ function App() {
                                 element={
                                   <ProtectedRoute>
                                     <InterviewHistoryPage />
+                                  </ProtectedRoute>
+                                }
+                              />
+                              <Route
+                                path="/interview/roadmap"
+                                element={
+                                  <ProtectedRoute>
+                                    <InterviewRoadmapPage />
                                   </ProtectedRoute>
                                 }
                               />
