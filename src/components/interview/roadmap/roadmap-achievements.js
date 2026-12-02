@@ -4,15 +4,10 @@
 //   agent leaves a confirmed topic out of the next roadmap, so without this list the achievement would vanish.
 // - strong: topics of the newest interview that already reach the pass mark.
 // - improved: topics whose score went up from their first to their latest interview.
-import { PASS_SCORE } from "./roadmap-checkpoints";
+import { ALMOST_SCORE, PASS_SCORE } from "./roadmap-checkpoints";
+import { scoreInReport } from "./roadmap-topic-match";
 
 const isNumber = (value) => typeof value === "number" && Number.isFinite(value);
-
-/** Score of the topic titled `title` in one report (0–10), or null. */
-const scoreIn = (report, title) => {
-  const topic = (report?.topics || []).find((t) => t?.title === title);
-  return topic && isNumber(topic.score) ? topic.score : null;
-};
 
 /**
  * @param {Array} details same-track history items ({session_id, started_at, report}), newest first
@@ -39,7 +34,7 @@ export function buildAchievements(details, topicHistory = new Map()) {
         title,
         sessionId: evidenceId,
         startedAt: evidence.started_at || null,
-        score: scoreIn(evidence.report, entry.title),
+        score: scoreInReport(evidence.report, entry),
       });
     });
   });
@@ -59,7 +54,8 @@ export function buildAchievements(details, topicHistory = new Map()) {
     if (history.length > 1 && last.score > first.score) {
       improved.push({ key: title, title, from: first.score, to: last.score, sessions: history.length, sessionId: last.session_id });
     }
-    if (last.score < PASS_SCORE && (!closest || last.score > closest.score)) {
+    // "Closest" only when it really is close; a 1.3/10 is not worth pointing at
+    if (last.score >= ALMOST_SCORE && last.score < PASS_SCORE && (!closest || last.score > closest.score)) {
       closest = { title, score: last.score, sessionId: last.session_id };
     }
   });

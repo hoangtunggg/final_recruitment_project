@@ -1,9 +1,11 @@
-import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import useInterviewLabel from "../../../hooks/useInterviewLabel";
 import { ReportChip, ReportList } from "./report-parts";
 
-/** Progress on the previous roadmap: per item "done / not yet / not rechecked", plus the session that shows it. */
+/**
+ * Progress on the previous roadmap, judged by this interview: per item "done / not yet / not asked again". The
+ * evidence is this very session, so no session id is shown (ids mean nothing to a candidate).
+ */
 const ReportRoadmapProgress = ({ items }) => {
   const { t } = useTranslation("interview");
   const label = useInterviewLabel();
@@ -12,19 +14,8 @@ const ReportRoadmapProgress = ({ items }) => {
       items={items}
       render={(item) => (
         <>
-          <b>{item.title || item.topic_ref}</b>{" "}
+          <b>{item.title || t("report.progressUntitled")}</b>{" "}
           <ReportChip soft>{label("report.progressStatus", item.status) || t("report.progressStatus.not_rechecked")}</ReportChip>
-          {item.evidence_session_id && (
-            <span className="ml-2 text-sm text-muted">
-              {t("report.progressEvidence")}{" "}
-              <Link
-                to={`/interview/history/${encodeURIComponent(item.evidence_session_id)}`}
-                className="text-primary-text underline underline-offset-2"
-              >
-                {String(item.evidence_session_id).slice(0, 8)}
-              </Link>
-            </span>
-          )}
         </>
       )}
     />

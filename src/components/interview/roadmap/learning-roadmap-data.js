@@ -12,7 +12,7 @@ const hasRoadmap = (report) => report?.roadmap_stages?.length > 0 || report?.stu
 const isNumber = (value) => typeof value === "number" && Number.isFinite(value);
 
 /**
- * Topic title -> [{ session_id, started_at, score }] oldest first, from report.topics (0–10 scale).
+ * Topic title -> [{ session_id, started_at, score, phase }] oldest first, from report.topics (0–10 scale).
  * Report topic ids are per-session plan ids (t1, t2 ...), so the catalog title is the stable key.
  */
 export function topicScoreHistory(detailsNewestFirst) {
@@ -21,7 +21,12 @@ export function topicScoreHistory(detailsNewestFirst) {
     (item.report?.topics || []).forEach((topic) => {
       if (!topic?.title || !isNumber(topic.score)) return;
       if (!history.has(topic.title)) history.set(topic.title, []);
-      history.get(topic.title).push({ session_id: item.session_id, started_at: item.started_at, score: topic.score });
+      history.get(topic.title).push({
+        session_id: item.session_id,
+        started_at: item.started_at,
+        score: topic.score,
+        phase: topic.phase,
+      });
     });
   });
   return history;
