@@ -336,7 +336,6 @@
     "practice": "Practice again",
     "progressTitle": "Progress on the previous roadmap",
     "progressEmpty": "No session has re-tested the topics of the previous roadmap yet. Practice again to update your progress.",
-    "skillsTitle": "Skill map",
     "empty": {
       "title": "You have no learning roadmap yet",
       "text": "Finish an interview past the technical questions and the AI will suggest a learning roadmap."
@@ -378,6 +377,13 @@
       "overSessions": "over {{n}} sessions",
       "none": "No topic has reached {{pass}}/10 or improved between sessions yet.",
       "closest": "Closest: {{topic}} ({{score}}/10)."
+    },
+    "nextChecks": {
+      "title": "Check next time",
+      "hint": "Not asked in your interviews yet, which is not a weakness. Practise a session that covers them to see where you stand.",
+      "cv_claimed_weak": "On your CV, not solid in the interview",
+      "untested": "Not checked yet",
+      "empty": "The skills job postings ask for most have all been asked."
     }
   }
 }
