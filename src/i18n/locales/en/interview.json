@@ -325,7 +325,6 @@
     "bannerCurrent": "You are at checkpoint {{n}}/{{total}}:",
     "bannerAllDone": "You have passed every checkpoint of this roadmap. Practise a new session to get the next one.",
     "doneCount": "{{done}}/{{total}} passed",
-    "practiceTopic": "Practise this topic",
     "status": {
       "done": "Passed",
       "almost": "Almost there",
@@ -361,7 +360,8 @@
       "cv_claimed_weak": "On your CV, not solid in the interview",
       "untested": "Not checked yet",
       "empty": "The skills job postings ask for most have all been asked."
-    }
+    },
+    "practiceNew": "Practise a new session"
   },
   "leave": {
     "title": "Leave the interview?",

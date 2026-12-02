@@ -102,7 +102,6 @@ const JobDetailPage = () => {
           <JobDetailSidebar
             job={job}
             companyProfile={companyProfile}
-            onApply={handleApply}
             onShare={handleShare}
             copied={copied}
           />

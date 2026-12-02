@@ -325,7 +325,6 @@
     "bannerCurrent": "Bạn đang ở checkpoint {{n}}/{{total}}:",
     "bannerAllDone": "Bạn đã hoàn thành mọi checkpoint của lộ trình này. Luyện một buổi mới để nhận lộ trình tiếp theo.",
     "doneCount": "{{done}}/{{total}} đã đạt",
-    "practiceTopic": "Luyện lại topic này",
     "status": {
       "done": "Đã đạt",
       "almost": "Gần đạt",
@@ -361,7 +360,8 @@
       "cv_claimed_weak": "CV có, phỏng vấn chưa vững",
       "untested": "Chưa kiểm tra",
       "empty": "Các kỹ năng hay được tuyển dụng yêu cầu đều đã được hỏi."
-    }
+    },
+    "practiceNew": "Luyện buổi mới"
   },
   "leave": {
     "title": "Rời khỏi buổi phỏng vấn?",
