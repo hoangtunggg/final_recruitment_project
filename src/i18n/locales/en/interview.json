@@ -96,7 +96,7 @@
     "tipsTitle": "For a smooth interview",
     "tips": {
       "quiet": "Sit somewhere quiet; use a headset with a microphone if you have one.",
-      "howTo": "Listen to the question, press the mic button to answer, press it again to send.",
+      "howTo": "The mic turns on after each question. When you are done, stop talking for 5 seconds to send (or press the red button).",
       "noReload": "Do not reload the page during the interview."
     },
     "start": "Start interview",
@@ -124,7 +124,7 @@
     "me": "You"
   },
   "rec": {
-    "recording": "Listening… {{time}} · Press the red button to send your answer",
+    "recording": "Listening… {{time}} · Stop talking for 5 seconds to send, or press the red button",
     "transcribing": "Turning your speech into text…",
     "reading": "The AI is reading the question…",
     "pressMic": "Press the mic button to answer",
@@ -136,7 +136,9 @@
     "micBlocked": "Your browser is blocking the microphone. Click the lock icon next to the address bar to allow it, then press the mic again. Or press End to see your feedback.",
     "serviceDown": "The voice connection was lost. Check your network and press the mic to try again, or press End to see your feedback.",
     "reconnecting": "Reconnecting…",
-    "voiceLost": "The microphone or voice connection is off. Press the mic to reconnect."
+    "voiceLost": "The microphone or voice connection is off. Press the mic to reconnect.",
+    "autoStop": "Sending your answer in {{n}} s… Keep talking to cancel",
+    "takeYourTime": "Take your time; start speaking when you are ready."
   },
   "phase": {
     "intro": "Introduction",

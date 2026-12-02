@@ -31,6 +31,7 @@ const InterviewReport = ({ report, turns }) => {
   const requirements = report.requirements?.items?.length ? report.requirements : null;
   const nextChecks = (report.skill_groups || []).filter((skill) => NEXT_CHECK_GROUPS.includes(skill.group));
   const hasRoadmap = report.roadmap_stages?.length > 0 || report.study_plan?.length > 0;
+  const twoColumns = report.strengths?.length > 0 && report.improvements?.length > 0;
 
   return (
     <ReportPanel testId="interview-report">
@@ -49,7 +50,7 @@ const InterviewReport = ({ report, turns }) => {
       </div>
       {report.status === "partial" && <p className="mt-4 text-sm text-muted">{t("report.partial")}</p>}
 
-      <div className="mt-8 grid gap-x-10 md:grid-cols-2">
+      <div className={`mt-8 grid gap-x-10 ${twoColumns ? "md:grid-cols-2" : ""}`}>
         <ReportBlock title={t("report.strengths")}>
           {report.strengths?.length > 0 && <ReportList items={report.strengths} render={(item) => item.point} />}
         </ReportBlock>

@@ -141,7 +141,7 @@ test.describe("AI interview page", () => {
     const questions = page.getByTestId("interview-msg-ai");
     expect((await questions.first().innerText()).length).toBeGreaterThan(20);
     await expect(page.getByTestId("interview-progress-count")).toContainText("1/");
-    await expect(page.getByTestId("interview-timer")).toHaveText(/^dd:dd$/);
+    await expect(page.getByTestId("interview-timer")).toHaveText(/^\d\d:\d\d$/);
     await expect(page.locator("textarea")).toHaveCount(0);
 
     // One spoken answer -> its transcript as the candidate's bubble -> the next question from the AI.

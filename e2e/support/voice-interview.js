@@ -4,7 +4,7 @@
  *
  *   test.use(fakeMicLaunch("voice-answer.wav"));   // top level of a spec file (launch options force a new worker)
  *   await startVoiceInterview(page);               // setup -> device check -> first question fully read out
- *   await recordAnswer(page);                      // press mic, let the fake mic play, press again to send
+ *   await recordAnswer(page);                      // mic turns on by itself, let the fake mic play, press to send
  */
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -36,10 +36,17 @@ export async function startVoiceInterview(page) {
   await expect(page.getByTestId("interview-mic-button")).toBeEnabled({ timeout: LLM_TIMEOUT });
 }
 
-/** One spoken answer: the fake mic loops the fixture, so ~1.5 loops are recorded before sending. */
+/**
+ * One spoken answer. The mic turns on by itself once the question has been read (useInterviewAutoTurn); if it did not
+ * (e.g. the question audio could not play), it is pressed by hand. The fake mic loops the fixture without a 5 s
+ * silence, so the answer is sent by pressing the red button after ~1.5 loops.
+ */
 export async function recordAnswer(page, seconds = 6) {
   const mic = page.getByTestId("interview-mic-button");
-  await mic.click();
+  const auto = await expect(mic)
+    .toHaveAttribute("data-state", "recording", { timeout: 20_000 })
+    .then(() => true, () => false);
+  if (!auto) await mic.click();
   await expect(mic).toHaveAttribute("data-state", "recording");
   await page.waitForTimeout(seconds * 1000);
   await mic.click();

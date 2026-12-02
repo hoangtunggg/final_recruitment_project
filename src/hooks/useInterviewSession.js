@@ -4,6 +4,7 @@
 import { useCallback, useRef, useState } from "react";
 import { elapsedSeconds } from "../components/interview/interview-format";
 import { describeInterviewError, isUnauthorized } from "../services/interviewErrors";
+import useInterviewAutoTurn from "./useInterviewAutoTurn";
 import useInterviewChat from "./useInterviewChat";
 import useInterviewClock from "./useInterviewClock";
 import useInterviewConfirm from "./useInterviewConfirm";
@@ -168,6 +169,7 @@ export default function useInterviewSession({ onUnauthorized }) {
   });
 
   const recorderState = voice.recording ? "recording" : transcribing ? "busy" : "idle";
+  const autoTurn = useInterviewAutoTurn({ active: screen === "question", voice, turns, recorderState, toggleRecording });
   const controls = {
     micDisabled: turns.busy || recorderState === "busy" || turns.showRetry,
     sideDisabled: turns.busy || recorderState !== "idle",
@@ -186,6 +188,7 @@ export default function useInterviewSession({ onUnauthorized }) {
     remainingSeconds,
     recStatus,
     recorderState,
+    autoTurn,
     controls,
     chat,
     voice,

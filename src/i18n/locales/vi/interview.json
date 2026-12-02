@@ -96,7 +96,7 @@
     "tipsTitle": "Để buổi phỏng vấn suôn sẻ",
     "tips": {
       "quiet": "Ngồi nơi yên tĩnh, dùng tai nghe có micro nếu có.",
-      "howTo": "Nghe câu hỏi, bấm nút micro để trả lời, bấm lần nữa để gửi.",
+      "howTo": "Nghe câu hỏi xong, micro tự bật. Trả lời xong, ngừng nói 5 giây để gửi (hoặc bấm nút đỏ).",
       "noReload": "Không tải lại trang trong lúc phỏng vấn."
     },
     "start": "Bắt đầu phỏng vấn",
@@ -124,7 +124,7 @@
     "me": "Bạn"
   },
   "rec": {
-    "recording": "Đang nghe bạn nói… {{time}} · Bấm nút đỏ để gửi câu trả lời",
+    "recording": "Đang nghe bạn nói… {{time}} · Ngừng nói 5 giây sẽ tự gửi, hoặc bấm nút đỏ",
     "transcribing": "Đang chuyển giọng nói thành chữ…",
     "reading": "AI đang đọc câu hỏi…",
     "pressMic": "Bấm nút micro để trả lời",
@@ -136,7 +136,9 @@
     "micBlocked": "Trình duyệt đang chặn micro. Bấm biểu tượng ổ khóa cạnh thanh địa chỉ để cho phép, rồi bấm micro lại. Hoặc bấm Kết thúc để xem đánh giá.",
     "serviceDown": "Mất kết nối giọng nói. Kiểm tra mạng rồi bấm micro để thử lại, hoặc bấm Kết thúc để xem đánh giá.",
     "reconnecting": "Đang kết nối lại…",
-    "voiceLost": "Micro hoặc kết nối giọng nói đang tắt. Bấm micro để kết nối lại."
+    "voiceLost": "Micro hoặc kết nối giọng nói đang tắt. Bấm micro để kết nối lại.",
+    "autoStop": "Gửi câu trả lời sau {{n}} giây… Nói tiếp để hủy",
+    "takeYourTime": "Cứ từ từ suy nghĩ, bạn bắt đầu nói khi sẵn sàng."
   },
   "phase": {
     "intro": "Giới thiệu",

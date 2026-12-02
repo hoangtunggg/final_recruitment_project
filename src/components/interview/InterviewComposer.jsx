@@ -5,10 +5,14 @@ import InterviewRecorderButton from "./InterviewRecorderButton";
 import InterviewStatusLine from "./InterviewStatusLine";
 import { formatClock } from "./interview-format";
 
-// The one line under the mic. Priority: recording > transcribing > a message set by the flow (no speech, mic or
+// The one line under the mic. Priority: recording (auto-send countdown / "take your time") > transcribing > a message set by the flow (no speech, mic or
 // connection lost ...) > the AI / send status (thinking, could not send) > the question is being read > "press the mic".
-const recorderLine = ({ recorderState, recStatus, voice, turns }) => {
-  if (recorderState === "recording") return { key: "rec.recording", values: { time: formatClock(voice.recordingSeconds) } };
+const recorderLine = ({ recorderState, recStatus, voice, turns, autoTurn }) => {
+  if (recorderState === "recording") {
+    if (autoTurn.autoStopIn) return { key: "rec.autoStop", values: { n: autoTurn.autoStopIn } };
+    if (autoTurn.needsTime) return { key: "rec.takeYourTime" };
+    return { key: "rec.recording", values: { time: formatClock(voice.recordingSeconds) } };
+  }
   if (recorderState === "busy") return { key: "rec.transcribing" };
   if (recStatus) return recStatus;
   if (turns.chatStatus) return turns.chatStatus;
