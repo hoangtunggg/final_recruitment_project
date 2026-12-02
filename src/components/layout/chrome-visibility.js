@@ -5,13 +5,14 @@ import { useLocation } from "react-router-dom";
  * so the public Navbar and Footer are hidden there. Add a prefix here to opt a new
  * area out of the shared chrome.
  */
-export const HIDE_CHROME_PREFIXES = ["/admin", "/employer", "/dashboard", "/interview"];
+export const HIDE_CHROME_PREFIXES = ["/admin", "/employer", "/dashboard"];
 
 /**
  * Routes that keep the Navbar but drop the marketing Footer: the auth screens are a single
- * centred form that must fit one viewport.
+ * centred form that must fit one viewport, and the AI interview pages (same Navbar as the job
+ * site, no marketing footer under a running interview or a report).
  */
-export const HIDE_FOOTER_PREFIXES = ["/login", "/register"];
+export const HIDE_FOOTER_PREFIXES = ["/login", "/register", "/interview"];
 
 const matchesPrefix = (pathname, prefixes) => prefixes.some((prefix) => pathname.startsWith(prefix));
 
