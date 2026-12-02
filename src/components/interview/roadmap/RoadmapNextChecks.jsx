@@ -1,10 +1,9 @@
 // "Nên kiểm tra ở buổi sau" on the roadmap page (spec 016 US6, replaces the plain skill map 2026-12-02). Lists only what
 // the candidate can act on: skills the CV claims but the interview found shaky, then skills job postings ask for that
 // no interview has checked yet (by share of postings). "Untested" is never shown as weak.
-import { FiPlay, FiTarget } from "react-icons/fi";
-import { Link } from "react-router-dom";
+import { FiTarget } from "react-icons/fi";
 import { useTranslation } from "react-i18next";
-import { Badge, Button } from "../../ui";
+import { Badge } from "../../ui";
 
 const MAX_ROWS = 6;
 const GROUP_RANK = { cv_claimed_weak: 0, untested: 1 };
@@ -48,9 +47,6 @@ const RoadmapNextChecks = ({ skillGroups }) => {
       ) : (
         <p className="mt-4 text-lg">{t("roadmap.nextChecks.empty")}</p>
       )}
-      <Button as={Link} to="/interview" className="mt-6" leftIcon={<FiPlay aria-hidden="true" />} data-testid="interview-roadmap-next-practice">
-        {t("roadmap.practice")}
-      </Button>
     </div>
   );
 };

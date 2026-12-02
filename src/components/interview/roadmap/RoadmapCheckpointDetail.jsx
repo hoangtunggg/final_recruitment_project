@@ -1,13 +1,12 @@
 // Detail card of the selected checkpoint, in reading size: what to do, practice questions, when it counts as done and
 // where to read. Status badges up top; one button to practise again. No small print.
-import { FiBookOpen, FiCheckCircle, FiPlay } from "react-icons/fi";
-import { Link } from "react-router-dom";
+import { FiBookOpen, FiCheckCircle } from "react-icons/fi";
 import { useTranslation } from "react-i18next";
 import useInterviewLabel from "../../../hooks/useInterviewLabel";
 import useInterviewNumber from "../../../hooks/useInterviewNumber";
 import { ALMOST_SCORE, PASS_SCORE } from "./roadmap-checkpoints";
 import { safeHttpUrl } from "../interview-format";
-import { Badge, Button } from "../../ui";
+import { Badge } from "../../ui";
 
 const STATUS_TONE = { done: "success", almost: "primary", upcoming: "warning" };
 
@@ -120,10 +119,6 @@ const RoadmapCheckpointDetail = ({ checkpoint, total }) => {
           <span>{item.done_when}</span>
         </div>
       )}
-
-      <Button as={Link} to="/interview" size="lg" className="mt-7" leftIcon={<FiPlay aria-hidden="true" />} data-testid="interview-roadmap-practice">
-        {t("roadmap.practiceTopic")}
-      </Button>
     </div>
   );
 };

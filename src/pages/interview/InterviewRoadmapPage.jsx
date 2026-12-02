@@ -116,9 +116,17 @@ const Roadmap = () => {
         title={t("roadmap.title")}
         subtitle={t("roadmap.lead")}
         actions={
-          <Button as={Link} to="/interview/history" variant="outline" size="sm" leftIcon={<FiArrowLeft aria-hidden="true" />}>
-            {t("history.link")}
-          </Button>
+          // The page's only "practise" button (the empty state has its own when there is no roadmap yet)
+          <>
+            <Button as={Link} to="/interview/history" variant="outline" size="sm" leftIcon={<FiArrowLeft aria-hidden="true" />}>
+              {t("history.link")}
+            </Button>
+            {view?.source && (
+              <Button as={Link} to="/interview" size="sm" leftIcon={<FiPlay aria-hidden="true" />} data-testid="interview-roadmap-practice">
+                {t("roadmap.practiceNew")}
+              </Button>
+            )}
+          </>
         }
         className="mb-8 sm:mb-10"
       />
