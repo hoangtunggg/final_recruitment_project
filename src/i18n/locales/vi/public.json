@@ -57,7 +57,7 @@
     },
     "aiCard": {
       "title": "Phỏng vấn thử với AI",
-      "description": "Làm quen với câu hỏi sát vị trí này, trả lời bằng giọng nói hoặc gõ phím và nhận nhận xét chi tiết.",
+      "description": "Làm quen với câu hỏi sát vị trí này, trả lời bằng giọng nói như phỏng vấn thật và nhận nhận xét chi tiết.",
       "cta": "Bắt đầu phỏng vấn thử"
     },
     "postedAgo": "Đăng {{when}}"
@@ -170,7 +170,7 @@
       "description": "Chọn vị trí và cấp độ, trả lời câu hỏi như một buổi phỏng vấn thực tế và nhận báo cáo rõ ràng về điểm mạnh, điểm cần cải thiện.",
       "points": {
         "tracks": "Câu hỏi theo từng lĩnh vực và cấp độ, từ fresher đến senior",
-        "voice": "Trả lời bằng giọng nói hoặc gõ phím, linh hoạt theo thiết bị của bạn",
+        "voice": "Trả lời hoàn toàn bằng giọng nói, như một buổi phỏng vấn thật",
         "report": "Báo cáo kết quả chi tiết sau mỗi buổi luyện tập"
       },
       "cta": "Bắt đầu phỏng vấn thử",

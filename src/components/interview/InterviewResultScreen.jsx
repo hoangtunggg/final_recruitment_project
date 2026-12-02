@@ -2,7 +2,6 @@ import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import useInterviewStatusText from "../../hooks/useInterviewStatusText";
 import { Button, Card } from "../ui";
-import ReportAgentNotes from "./report/ReportAgentNotes";
 import InterviewReport from "./report/InterviewReport";
 import ReportVoiceSummary from "./report/ReportVoiceSummary";
 
@@ -21,7 +20,7 @@ const resultStatus = (result) => {
 };
 
 /**
- * Step 4: "done" card with a status line, then the report, the speaking-delivery summary and the AI's notes.
+ * Step 4: a short "done" card (status line + next steps), then the report and the speaking-delivery summary.
  * `result` = useInterviewResult().result, onRetry = fetch the report again, onRestart = start a new interview.
  */
 const InterviewResultScreen = ({ result, onRetry, onRestart }) => {
@@ -31,19 +30,16 @@ const InterviewResultScreen = ({ result, onRetry, onRestart }) => {
 
   return (
     <section aria-label={t("result.region")} data-testid="interview-result">
-      <Card tone="tint" padding="lg" className="mx-auto w-full max-w-[625px] px-6 pb-10 pt-14 text-center sm:px-10">
-        <h1 className="text-4xl font-extrabold leading-[48px]">
-          {t("result.title")} <span aria-hidden="true">🙌</span>
-        </h1>
-        <p className="mx-auto mt-2.5 text-xl leading-7 text-muted">{t("result.lead")}</p>
+      <Card tone="tint" padding="lg" className="w-full px-6 py-8 text-center sm:px-10">
+        <h1 className="text-3xl font-extrabold leading-10">{t("result.title")}</h1>
         <p
           role="status"
           data-testid="interview-result-status"
-          className={`mt-10 text-xl leading-[30px] ${failed ? "text-danger" : "text-ink"}`}
+          className={`mt-3 text-lg leading-7 ${failed ? "text-danger" : "text-muted"}`}
         >
           {statusText}
         </p>
-        <div className="mt-8 flex flex-wrap justify-center gap-3">
+        <div className="mt-6 flex flex-wrap justify-center gap-3">
           {failed && (
             <Button variant="outline" data-testid="interview-result-retry" onClick={onRetry}>
               {t("result.retry")}
@@ -62,7 +58,6 @@ const InterviewResultScreen = ({ result, onRetry, onRestart }) => {
       </Card>
       {result.phase === "done" && <InterviewReport report={result.report} turns={result.turns} />}
       {result.summary && <ReportVoiceSummary summary={result.summary} />}
-      <ReportAgentNotes notes={result.notes} />
     </section>
   );
 };

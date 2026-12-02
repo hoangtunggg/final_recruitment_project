@@ -14,13 +14,10 @@ import RoadmapCheckpointDetail from "../../components/interview/roadmap/RoadmapC
 import RoadmapNextChecks from "../../components/interview/roadmap/RoadmapNextChecks";
 import RoadmapCheckpointPath from "../../components/interview/roadmap/RoadmapCheckpointPath";
 import { buildCheckpoints } from "../../components/interview/roadmap/roadmap-checkpoints";
-import { Badge, Button, EmptyState, PageHeader } from "../../components/ui";
+import { Button, EmptyState, PageHeader } from "../../components/ui";
 import useInterviewHistoryLoader from "../../hooks/useInterviewHistoryLoader";
-import useInterviewLabel from "../../hooks/useInterviewLabel";
 import useInterviewNumber from "../../hooks/useInterviewNumber";
 import useInterviewUnauthorizedRedirect from "../../hooks/useInterviewUnauthorizedRedirect";
-
-const PROGRESS_TONE = { done: "success", not_yet: "warning", not_rechecked: "neutral" };
 
 /** "You are at checkpoint n/total: topic" + done ratio bar. */
 const RoadmapBanner = ({ checkpoints, currentIndex, doneCount, scoreTrend, onJump }) => {
@@ -68,8 +65,6 @@ const RoadmapBanner = ({ checkpoints, currentIndex, doneCount, scoreTrend, onJum
 };
 
 const RoadmapView = ({ view }) => {
-  const { t } = useTranslation("interview");
-  const label = useInterviewLabel();
   const { checkpoints, currentIndex, doneCount } = useMemo(
     () => buildCheckpoints(view.stages, view.studyPlan, view.progress, view.topicHistory),
     [view]
@@ -90,7 +85,7 @@ const RoadmapView = ({ view }) => {
       <RoadmapAchievements achievements={view.achievements} />
 
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
-        <div className="min-w-0 rounded-[14px] border border-tint-line bg-surface px-3 py-6 sm:px-6">
+        <div className="min-w-0 self-start rounded-[14px] border border-tint-line bg-surface px-3 py-6 sm:px-6">
           <RoadmapCheckpointPath
             checkpoints={checkpoints}
             currentIndex={currentIndex}
@@ -98,31 +93,12 @@ const RoadmapView = ({ view }) => {
             onSelect={setSelected}
           />
         </div>
-        <div className="min-w-0 lg:sticky lg:top-6 lg:self-start">
+        <div className="min-w-0 lg:sticky lg:top-24 lg:self-start">
           <RoadmapCheckpointDetail checkpoint={checkpoints[selected]} total={checkpoints.length} />
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
-        <div className="rounded-[16px] border border-tint-line bg-surface px-6 py-7 sm:px-9" data-testid="interview-roadmap-progress">
-          <h2 className="mb-4 text-2xl font-bold">{t("roadmap.progressTitle")}</h2>
-          {view.progress.length > 0 ? (
-            <ul className="space-y-3">
-              {view.progress.map((entry) => (
-                <li key={entry.item_id || entry.topic_ref} className="flex flex-wrap items-center justify-between gap-3 text-lg">
-                  <span className="font-semibold">{entry.title || entry.topic_ref}</span>
-                  <Badge tone={PROGRESS_TONE[entry.status] || "neutral"}>
-                    {label("report.progressStatus", entry.status) || entry.status}
-                  </Badge>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="text-lg">{t("roadmap.progressEmpty")}</p>
-          )}
-        </div>
-        <RoadmapNextChecks skillGroups={view.skillGroups} />
-      </div>
+      <RoadmapNextChecks skillGroups={view.skillGroups} />
     </div>
   );
 };

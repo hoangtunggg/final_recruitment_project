@@ -21,8 +21,5 @@ export const DEFAULT_DURATION = 15;
 /** Blaze bills the whole recording: stop at 3 minutes (below the voice-service limit of 300 s). */
 export const MAX_RECORDING_SECONDS = 180;
 
-/** Turn cap of a session, same formula as ai-service app/time_budget.py (15 minutes -> 12 turns). */
-export const maxTurnsFor = (minutes) => Math.max(8, Math.round((24 * minutes) / 30));
-
 /** Roles allowed by interview-service. */
 export const INTERVIEW_ROLES = ["jobseeker", "admin"];

@@ -5,7 +5,6 @@
     "documentTitle": "Luyện phỏng vấn cùng AI | JobPortal"
   },
   "header": {
-    "backHome": "Về trang chủ",
     "timerTitle": "Thời gian còn lại của buổi phỏng vấn"
   },
   "setup": {
@@ -78,74 +77,68 @@
     "senior": "Senior – giàu kinh nghiệm"
   },
   "permission": {
-    "title": "Chuẩn bị micro",
-    "lead": "AI sẽ đọc câu hỏi, bạn trả lời bằng micro. Giọng nói được chuyển thành chữ để AI đánh giá, âm thanh không được lưu lại.",
-    "micTitle": "Cho phép dùng micro",
-    "micText": "Đồng ý để giọng nói được chuyển thành chữ",
-    "micSwitch": "Bật micro",
-    "serviceTitle": "Dịch vụ giọng nói",
-    "serviceUnchecked": "Chưa kiểm tra",
-    "serviceChecking": "Đang kiểm tra…",
-    "serviceReady": "Sẵn sàng",
-    "serviceDown": "Chưa sẵn sàng. Bấm công tắc để kiểm tra lại.",
-    "serviceSwitch": "Kiểm tra lại dịch vụ giọng nói",
+    "title": "Kiểm tra micro trước khi bắt đầu",
+    "lead": "Buổi phỏng vấn diễn ra hoàn toàn bằng giọng nói: AI đọc câu hỏi, bạn trả lời qua micro. Giọng nói được chuyển thành chữ để chấm, âm thanh không được lưu lại.",
+    "micTitle": "Micro",
+    "micText": "Cho phép trình duyệt dùng micro để trả lời.",
+    "serviceTitle": "Kết nối giọng nói",
     "back": "Quay lại",
-    "startVoice": "Bắt đầu phỏng vấn",
-    "startTyping": "Bắt đầu (trả lời bằng chữ)",
-    "micDenied": "Trình duyệt chưa cho dùng micro. Bấm biểu tượng ổ khóa trên thanh địa chỉ để cho phép, hoặc bắt đầu và trả lời bằng cách gõ."
+    "micDenied": "Trình duyệt đang chặn micro. Bấm biểu tượng ổ khóa cạnh thanh địa chỉ, chọn Cho phép micro rồi bấm lại nút Cho phép micro.",
+    "micOn": "Đã bật. Nói thử một câu để thấy vạch âm lượng nhảy.",
+    "micAllow": "Cho phép micro",
+    "service": {
+      "unchecked": "Chưa kiểm tra.",
+      "checking": "Đang kiểm tra kết nối…",
+      "ok": "Sẵn sàng.",
+      "down": "Chưa kết nối được. Kiểm tra mạng rồi bấm Thử lại."
+    },
+    "serviceRetry": "Thử lại",
+    "tipsTitle": "Để buổi phỏng vấn suôn sẻ",
+    "tips": {
+      "quiet": "Ngồi nơi yên tĩnh, dùng tai nghe có micro nếu có.",
+      "howTo": "Nghe câu hỏi xong, micro tự bật. Trả lời xong, ngừng nói 5 giây để gửi (hoặc bấm nút đỏ).",
+      "noReload": "Không tải lại trang trong lúc phỏng vấn."
+    },
+    "start": "Bắt đầu phỏng vấn",
+    "startHint": "Bật micro và chờ kết nối giọng nói sẵn sàng để bắt đầu."
   },
   "question": {
     "region": "Buổi phỏng vấn",
     "end": "Kết thúc & xem đánh giá",
     "progress": "Chủ đề {{index}}/{{total}}",
-    "progressWithTurn": "Chủ đề {{index}}/{{total}} • câu {{turn}}/{{cap}}",
     "progressLabel": "Tiến độ theo chủ đề",
-    "answerLabel": "Câu trả lời của bạn",
-    "answerPlaceholder": "Gõ câu trả lời rồi bấm Gửi (Ctrl/⌘ + Enter)",
     "replay": "Nghe lại câu hỏi",
-    "useVoice": "Trả lời bằng giọng nói",
-    "useTyping": "Gõ thay vì nói",
-    "send": "Gửi và tiếp tục",
-    "retry": "Gửi lại",
-    "note": "Lưu ý: đừng tải lại trang trong lúc phỏng vấn để không mất buổi."
+    "retry": "Gửi lại câu trả lời",
+    "note": "Đừng tải lại trang trong lúc phỏng vấn để không mất buổi.",
+    "earlier_one": "Xem lại {{count}} câu trước",
+    "earlier_other": "Xem lại {{count}} câu trước"
   },
   "chat": {
-    "aiTag": "AI phỏng vấn",
-    "meText": "Bạn • gõ chữ",
-    "meVoice": "Bạn • giọng nói",
+    "aiTag": "Người phỏng vấn",
     "transcribing": "Đang chuyển giọng nói thành chữ…",
     "preparing": "AI đang chuẩn bị buổi phỏng vấn cho bạn…",
-    "listening": "AI đang nghe câu trả lời của bạn…",
-    "emptyAnswer": "Bạn chưa nhập câu trả lời.",
+    "listening": "AI đang xem câu trả lời của bạn…",
     "notCounted": "Câu này chưa được ghi nhận, bạn trả lời lại nhé.",
     "notSent": "Câu này chưa gửi được.",
     "stopped": "Bạn đã dừng buổi phỏng vấn.",
-    "delivery": {
-      "thinking": "Suy nghĩ {{value}} giây",
-      "speaking": "nói {{value}} giây",
-      "rate": "{{value}} âm tiết/phút",
-      "pauses": "{{value}} lần ngập ngừng",
-      "fillers": "từ đệm {{value}}%"
-    }
+    "me": "Bạn"
   },
   "rec": {
-    "recording": "Đang ghi {{time}} • bấm micro lần nữa để dừng và gửi",
+    "recording": "Đang nghe bạn nói… {{time}} · Ngừng nói 5 giây sẽ tự gửi, hoặc bấm nút đỏ",
     "transcribing": "Đang chuyển giọng nói thành chữ…",
     "reading": "AI đang đọc câu hỏi…",
-    "pressMic": "Bấm micro để trả lời",
-    "voiceUnavailable": "Chưa dùng được giọng nói lúc này. Bạn đọc câu hỏi ở trên và gõ câu trả lời bên dưới.",
+    "pressMic": "Bấm nút micro để trả lời",
     "speakFailed": "Chưa phát được tiếng câu hỏi. Bạn đọc câu hỏi ở trên rồi bấm micro để trả lời.",
-    "noSpeech": "Không nghe thấy tiếng nói. Kiểm tra micro rồi ghi lại, hoặc gõ câu trả lời.",
-    "noSpeechCounted": "Không nghe rõ câu trả lời nên chưa được tính. Bạn trả lời lại nhé.",
-    "micOffTyping": "Micro chưa được bật, bạn gõ câu trả lời bên dưới nhé.",
-    "serviceDownTyping": "Dịch vụ giọng nói đang gặp sự cố, bạn gõ câu trả lời bên dưới nhé.",
+    "noSpeech": "Chưa nghe thấy tiếng bạn. Kiểm tra micro rồi bấm ghi lại nhé.",
+    "noSpeechCounted": "Câu trả lời chưa rõ nên chưa được tính. Bạn trả lời lại nhé.",
     "startLabel": "Bấm để ghi âm câu trả lời",
-    "stopLabel": "Dừng ghi âm và gửi câu trả lời"
-  },
-  "meters": {
-    "label": "Mức micro và trạng thái dịch vụ giọng nói",
-    "mic": "Micro",
-    "service": "Dịch vụ giọng nói"
+    "stopLabel": "Dừng ghi âm và gửi câu trả lời",
+    "micBlocked": "Trình duyệt đang chặn micro. Bấm biểu tượng ổ khóa cạnh thanh địa chỉ để cho phép, rồi bấm micro lại. Hoặc bấm Kết thúc để xem đánh giá.",
+    "serviceDown": "Mất kết nối giọng nói. Kiểm tra mạng rồi bấm micro để thử lại, hoặc bấm Kết thúc để xem đánh giá.",
+    "reconnecting": "Đang kết nối lại…",
+    "voiceLost": "Micro hoặc kết nối giọng nói đang tắt. Bấm micro để kết nối lại.",
+    "autoStop": "Gửi câu trả lời sau {{n}} giây… Nói tiếp để hủy",
+    "takeYourTime": "Cứ từ từ suy nghĩ, bạn bắt đầu nói khi sẵn sàng."
   },
   "phase": {
     "intro": "Giới thiệu",
@@ -173,8 +166,7 @@
   },
   "result": {
     "region": "Kết quả buổi phỏng vấn",
-    "title": "Hoàn thành",
-    "lead": "Cảm ơn bạn đã tham gia buổi phỏng vấn.",
+    "title": "Bạn đã hoàn thành buổi phỏng vấn",
     "loading": "AI đang tổng hợp đánh giá cho bạn…",
     "empty": "Bạn kết thúc trước khi trả lời câu nào nên chưa có đánh giá. Bấm “Buổi mới” để thử lại nhé.",
     "done": "Buổi phỏng vấn dài {{minutes}} phút, {{answers}} câu trả lời. Đánh giá chi tiết ở bên dưới.",
@@ -192,8 +184,8 @@
     "verdictUnknown": "Chưa đủ dữ liệu",
     "levelSignal": "Bạn có thể thử sức ở level {{level}}.",
     "partial": "Một phần nhận xét chưa tạo được, kết quả có thể chưa đầy đủ.",
-    "bySection": "Điểm theo phần",
-    "byCriterion": "Theo tiêu chí",
+    "bySection": "Điểm theo phần (thang 10)",
+    "byCriterion": "Điểm theo tiêu chí (thang 10)",
     "criteria": {
       "technical_accuracy": "Độ chính xác kỹ thuật",
       "completeness": "Độ đầy đủ",
@@ -213,7 +205,6 @@
       "advance": "Nâng cao",
       "untested": "Luyện ở buổi sau"
     },
-    "skillGroupsTitle": "Kỹ năng của bạn",
     "skillGroup": {
       "demonstrated": "Đã thể hiện tốt",
       "needs_work": "Cần cải thiện",
@@ -221,21 +212,24 @@
       "untested": "Chưa kiểm tra",
       "out_of_catalog": "Ngoài danh mục ôn tập của hệ thống"
     },
-    "skillUntestedHint": "Buổi này chưa hỏi tới các kỹ năng này, hãy luyện ở buổi sau.",
+    "skillUntestedHint": "Buổi này chưa hỏi tới, không phải điểm yếu. Hãy luyện ở buổi sau.",
     "skillMarketShare": "{{percent}}% tin tuyển dụng nhắc tới",
-    "progressTitle": "Tiến độ so với lộ trình lần trước",
+    "progressTitle": "So với lộ trình lần trước",
     "progressStatus": {
       "done": "Đã đạt",
       "not_yet": "Chưa đạt",
       "not_rechecked": "Chưa kiểm lại"
     },
-    "progressEvidence": "Phiên bằng chứng:",
     "practice": "Câu hỏi luyện tập:",
     "doneWhen": "Hoàn thành khi:",
     "resources": "Tài liệu:",
     "requirements": "Mức đáp ứng yêu cầu công việc",
     "notAsked": "Chưa được hỏi",
-    "turnDetails": "Chi tiết từng câu hỏi ({{total}})"
+    "turnDetails": "Xem lại từng câu ({{total}})",
+    "openRoadmap": "Mở trang lộ trình học",
+    "questionN": "Câu {{n}}",
+    "yourAnswer": "Bạn trả lời:",
+    "progressUntitled": "Mục lộ trình"
   },
   "voiceSummary": {
     "title": "Cách trình bày khi nói",
@@ -261,37 +255,22 @@
     "range": "từ {{min}} đến {{max}} • {{n}} câu",
     "disclaimer": "Các chỉ số này chỉ để bạn tự luyện cách nói, không tính vào điểm kiến thức."
   },
-  "agentNotes": {
-    "title": "AI đã lưu ý gì trong buổi",
-    "kind": {
-      "hypothesis": "Giả thuyết",
-      "to_verify": "Cần kiểm chứng",
-      "strength": "Điểm mạnh",
-      "risk": "Rủi ro"
-    },
-    "status": {
-      "open": "Còn mở",
-      "confirmed": "Đã xác nhận",
-      "rejected": "Đã bác bỏ"
-    },
-    "turn": "câu {{turn}}"
-  },
   "errors": {
     "sessionExpired": "Phiên đăng nhập đã hết hạn. Bạn đăng nhập lại để tiếp tục nhé.",
     "quotaExceeded": "Bạn đã dùng hết lượt luyện phỏng vấn hôm nay. Mai bạn quay lại nhé.",
-    "voiceDown": "Dịch vụ giọng nói đang gặp sự cố. Bạn thử lại, hoặc bấm “Gõ thay vì nói”.",
+    "voiceDown": "Mất kết nối giọng nói. Kiểm tra mạng rồi thử lại.",
     "codes": {
       "session_not_found": "Buổi phỏng vấn đã hết hạn trên máy chủ. Bạn bắt đầu buổi mới nhé.",
       "audio_too_long": "Câu trả lời quá dài. Hãy trả lời gọn hơn (dưới 3 phút).",
       "invalid_audio": "Không đọc được bản ghi âm. Bạn thử ghi lại nhé.",
-      "unauthorized": "Phiên làm việc không hợp lệ. Hãy tải lại trang.",
-      "misconfigured": "Hệ thống chưa sẵn sàng. Vui lòng thử lại sau.",
+      "unauthorized": "Phiên làm việc đã hết hạn. Bạn tải lại trang rồi đăng nhập lại nhé.",
+      "misconfigured": "Hệ thống đang bảo trì. Bạn thử lại sau ít phút nhé.",
       "cv_invalid_format": "Không đọc được CV này. Hãy dùng tệp PDF hoặc DOCX (không đặt mật khẩu).",
       "cv_too_large": "CV quá dài hoặc quá nặng. Hãy thử tệp dưới 10 MB.",
       "cv_unreadable": "Không đọc được nội dung trong CV (có thể là bản scan). Hãy thử tệp PDF hoặc DOCX có chữ.",
       "session_id_reused": "Buổi phỏng vấn này đã kết thúc. Bạn bắt đầu buổi mới nhé.",
-      "interview_helper_quota_exceeded": "Bạn đã dùng hết lượt xử lý giọng nói và CV hôm nay. Bạn vẫn có thể trả lời bằng cách gõ.",
-      "upstream_misconfigured": "Dịch vụ AI đang được cấu hình lại. Vui lòng thử lại sau ít phút."
+      "interview_helper_quota_exceeded": "Bạn đã dùng hết lượt xử lý giọng nói hôm nay. Bạn có thể kết thúc buổi để xem đánh giá các câu đã trả lời.",
+      "upstream_misconfigured": "Hệ thống đang bảo trì. Bạn thử lại sau ít phút nhé."
     },
     "network": "Mất kết nối. Kiểm tra mạng rồi thử lại.",
     "streamCut": "AI chưa phản hồi xong. Bạn thử lại nhé.",
@@ -334,8 +313,6 @@
     "title": "Lộ trình học của bạn",
     "lead": "Gom lộ trình từ các buổi luyện phỏng vấn: học gì tiếp theo, đã tiến bộ ở đâu.",
     "practice": "Luyện lại",
-    "progressTitle": "Tiến độ so với lộ trình trước",
-    "progressEmpty": "Chưa có buổi nào phỏng vấn lại các topic của lộ trình trước. Hãy luyện lại để cập nhật tiến độ.",
     "empty": {
       "title": "Bạn chưa có lộ trình học",
       "text": "Hoàn thành một buổi phỏng vấn qua phần câu hỏi kỹ thuật để AI gợi ý lộ trình học cho bạn."
@@ -385,5 +362,11 @@
       "untested": "Chưa kiểm tra",
       "empty": "Các kỹ năng hay được tuyển dụng yêu cầu đều đã được hỏi."
     }
+  },
+  "leave": {
+    "title": "Rời khỏi buổi phỏng vấn?",
+    "text": "Buổi phỏng vấn đang diễn ra sẽ dừng lại và không được chấm. Muốn xem đánh giá, bạn bấm Kết thúc & xem đánh giá.",
+    "ok": "Rời đi",
+    "cancel": "Ở lại phỏng vấn"
   }
 }

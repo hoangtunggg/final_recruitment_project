@@ -1,6 +1,7 @@
 // Turns a roadmap (stages of items) into the ordered checkpoints of the roadmap path (spec 016, US6).
 // A checkpoint is done only when a later interview confirmed it (roadmap_progress status "done"): the candidate can
 // never tick it by hand. Between "not started" and "done" the topic's latest interview score shows how close it is.
+import { historyForItem } from "./roadmap-topic-match";
 
 /** Pass mark of a checkpoint on the report's 0–10 scale: done_when says "average >= 3/4" = 7.5/10. */
 export const PASS_SCORE = 7.5;
@@ -29,7 +30,7 @@ export function buildCheckpoints(stages, studyPlan, progress, topicHistory = new
   source.forEach((stage, stageIndex) => {
     (stage.items || []).forEach((item, itemIndex) => {
       const entry = item?.topic_ref ? checks.get(item.topic_ref) : undefined;
-      const history = topicHistory.get(item?.topic) || [];
+      const history = historyForItem(item, topicHistory);
       const latestScore = history.length ? history[history.length - 1].score : null;
       const done = entry?.status === "done" || (latestScore !== null && latestScore >= PASS_SCORE);
       checkpoints.push({

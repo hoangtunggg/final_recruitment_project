@@ -4,6 +4,7 @@
 import { useCallback, useRef, useState } from "react";
 import { elapsedSeconds } from "../components/interview/interview-format";
 import { describeInterviewError, isUnauthorized } from "../services/interviewErrors";
+import useInterviewAutoTurn from "./useInterviewAutoTurn";
 import useInterviewChat from "./useInterviewChat";
 import useInterviewClock from "./useInterviewClock";
 import useInterviewConfirm from "./useInterviewConfirm";
@@ -71,7 +72,6 @@ export default function useInterviewSession({ onUnauthorized }) {
     chat,
     voice,
     submitTurn: turns.submitTurn,
-    applyTyping: turns.applyTyping,
     setChatStatus: turns.setChatStatus,
     setRecStatus,
     setTranscribing,
@@ -114,7 +114,7 @@ export default function useInterviewSession({ onUnauthorized }) {
     }
   }, [voice]);
 
-  /** Permission screen -> first question (works without microphone / voice service: the candidate types). */
+  /** Permission screen -> first question. Voice only: the screen enables Start once mic and voice-service are ready. */
   const startInterview = useCallback(async () => {
     const S = sRef.current;
     setScreen("question");
@@ -169,11 +169,10 @@ export default function useInterviewSession({ onUnauthorized }) {
   });
 
   const recorderState = voice.recording ? "recording" : transcribing ? "busy" : "idle";
+  const autoTurn = useInterviewAutoTurn({ active: screen === "question", voice, turns, recorderState, toggleRecording });
   const controls = {
     micDisabled: turns.busy || recorderState === "busy" || turns.showRetry,
-    sendDisabled: turns.busy || recorderState !== "idle" || turns.showRetry,
     sideDisabled: turns.busy || recorderState !== "idle",
-    answerDisabled: turns.busy,
   };
 
   return {
@@ -189,6 +188,7 @@ export default function useInterviewSession({ onUnauthorized }) {
     remainingSeconds,
     recStatus,
     recorderState,
+    autoTurn,
     controls,
     chat,
     voice,

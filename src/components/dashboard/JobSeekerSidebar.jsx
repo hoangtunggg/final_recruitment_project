@@ -1,7 +1,7 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { FiBookmark, FiBriefcase, FiFileText, FiGrid, FiLogOut, FiMic, FiSearch, FiStar, FiX } from "react-icons/fi";
+import { FiBookmark, FiBriefcase, FiClock, FiFileText, FiGrid, FiLogOut, FiMap, FiMic, FiSearch, FiStar, FiX } from "react-icons/fi";
 import { Brand, cx } from "../ui";
 
 const TABS = [
@@ -55,7 +55,7 @@ const JobSeekerSidebar = ({ open = false, onClose, activeTab = "overview", onTab
     >
       <div className="min-h-0">
         <div className="flex h-16 shrink-0 items-center justify-between border-b border-line px-5">
-          <Link to="/dashboard" onClick={() => select("overview")} aria-label={t("shell.brandAria")} className={cx("rounded-control", focusRing)}>
+          <Link to="/" aria-label={t("shell.brandAria")} className={cx("rounded-control", focusRing)}>
             <Brand />
           </Link>
           <button
@@ -109,6 +109,18 @@ const JobSeekerSidebar = ({ open = false, onClose, activeTab = "overview", onTab
               >
                 <FiMic className="h-4 w-4 shrink-0 text-muted" aria-hidden="true" />
                 <span className="truncate">{t("sidebar.interview")}</span>
+              </Link>
+            </li>
+            <li>
+              <Link to="/interview/history" data-testid="sidebar-interview-history-link" className={cx(itemClass(false), "gap-3")}>
+                <FiClock className="h-4 w-4 shrink-0 text-muted" aria-hidden="true" />
+                <span className="truncate">{t("sidebar.interviewHistory")}</span>
+              </Link>
+            </li>
+            <li>
+              <Link to="/interview/roadmap" data-testid="sidebar-roadmap-link" className={cx(itemClass(false), "gap-3")}>
+                <FiMap className="h-4 w-4 shrink-0 text-muted" aria-hidden="true" />
+                <span className="truncate">{t("sidebar.roadmap")}</span>
               </Link>
             </li>
             <li>

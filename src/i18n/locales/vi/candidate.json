@@ -20,7 +20,7 @@
     "resumes": "CV của tôi"
   },
   "shell": {
-    "brandAria": "Về tổng quan bảng điều khiển ứng viên",
+    "brandAria": "Về trang chủ",
     "signOut": "Đăng xuất",
     "skip": "Bỏ qua và đến nội dung chính"
   },
@@ -248,6 +248,8 @@
     "recommended": "Gợi ý cho bạn",
     "resumes": "CV của tôi",
     "interview": "Phỏng vấn AI",
-    "browseJobs": "Tìm việc làm"
+    "browseJobs": "Tìm việc làm",
+    "interviewHistory": "Lịch sử phỏng vấn",
+    "roadmap": "Lộ trình học"
   }
 }

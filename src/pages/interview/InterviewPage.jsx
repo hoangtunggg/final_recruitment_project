@@ -1,16 +1,16 @@
 // /interview: AI mock interview, ported from the AI repo's dev interview page (look and behaviour).
-// Steps: setup -> permission (microphone) -> question (chat) -> result (report). The public Navbar / Footer are
-// hidden on this route (components/layout/chrome-visibility.js), so the page draws its own header.
+// Steps: setup -> permission (device check) -> question (voice only) -> result (report). The site Navbar stays on top
+// like on every other page; while the interview runs, leaving through a link asks first (useInterviewLeaveGuard).
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import InterviewConfirmDialog from "../../components/interview/InterviewConfirmDialog";
-import InterviewHeader from "../../components/interview/InterviewHeader";
 import InterviewPermissionScreen from "../../components/interview/InterviewPermissionScreen";
 import InterviewQuestionScreen from "../../components/interview/InterviewQuestionScreen";
 import InterviewResultScreen from "../../components/interview/InterviewResultScreen";
 import InterviewRoleGate from "../../components/interview/InterviewRoleGate";
 import InterviewSetupScreen from "../../components/interview/InterviewSetupScreen";
+import useInterviewLeaveGuard from "../../hooks/useInterviewLeaveGuard";
 import useInterviewSession from "../../hooks/useInterviewSession";
 import useInterviewSetup from "../../hooks/useInterviewSetup";
 import useInterviewUnauthorizedRedirect from "../../hooks/useInterviewUnauthorizedRedirect";
@@ -35,15 +35,11 @@ const InterviewRun = ({ onRestart }) => {
     onUnauthorized: handleUnauthorized,
   });
 
-
   const { screen } = session;
+  useInterviewLeaveGuard(screen === "question", session.confirm.ask);
   return (
     <div className="min-h-screen bg-canvas" data-testid="interview-page" data-screen={screen}>
-      <InterviewHeader
-        remainingSeconds={session.remainingSeconds}
-        canLeave={screen !== "question"}
-      />
-      <div className="relative mx-auto max-w-[1036px] px-5 pb-32 pt-10 sm:pt-16">
+      <div className="relative mx-auto max-w-[900px] px-5 pb-24 pt-8 sm:pt-12">
         {screen === "setup" && <InterviewSetupScreen setup={setup} startError={session.startError} />}
         {screen === "permission" && (
           <InterviewPermissionScreen

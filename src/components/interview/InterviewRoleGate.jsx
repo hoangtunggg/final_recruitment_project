@@ -2,7 +2,6 @@ import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import useAuth from "../../hooks/useAuth";
 import { Button, EmptyState } from "../ui";
-import InterviewHeader from "./InterviewHeader";
 import { INTERVIEW_ROLES } from "./interview-constants";
 
 /**
@@ -15,8 +14,7 @@ const InterviewRoleGate = ({ children }) => {
 
   if (user && !INTERVIEW_ROLES.includes(user.role)) {
     return (
-      <div className="min-h-screen bg-canvas">
-        <InterviewHeader />
+      <div className="bg-canvas">
         <div className="mx-auto max-w-2xl px-5 py-16">
           <EmptyState
             title={t("forbidden.title")}

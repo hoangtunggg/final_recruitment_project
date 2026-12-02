@@ -1,9 +1,8 @@
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
-import InterviewHeader from "../InterviewHeader";
 
 /**
- * Page frame of the history screens: the interview header (the public Navbar is hidden under /interview), the
+ * Page frame of the history screens (under the site Navbar): the
  * same content width as the interview page (`wide`: the roadmap page uses most of the screen) and the browser tab title in the active language.
  */
 const InterviewHistoryLayout = ({ testId, children, wide = false }) => {
@@ -14,9 +13,8 @@ const InterviewHistoryLayout = ({ testId, children, wide = false }) => {
   }, [documentTitle]);
 
   return (
-    <div className="min-h-screen bg-canvas" data-testid={testId}>
-      <InterviewHeader />
-      <div className={`relative mx-auto ${wide ? "max-w-[1480px]" : "max-w-[1036px]"} px-5 pb-32 pt-10 sm:px-8 sm:pt-16`}>
+    <div className="bg-canvas" data-testid={testId}>
+      <div className={`relative mx-auto ${wide ? "max-w-[1480px]" : "max-w-[1036px]"} px-5 pb-24 pt-8 sm:px-8 sm:pt-12`}>
         {children}
       </div>
     </div>

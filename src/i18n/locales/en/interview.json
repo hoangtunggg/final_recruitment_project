@@ -5,7 +5,6 @@
     "documentTitle": "AI interview practice | JobPortal"
   },
   "header": {
-    "backHome": "Back to home",
     "timerTitle": "Time left in the interview"
   },
   "setup": {
@@ -78,74 +77,68 @@
     "senior": "Senior – extensive experience"
   },
   "permission": {
-    "title": "Get your microphone ready",
-    "lead": "The AI reads each question aloud and you answer with your microphone. Speech is turned into text for the AI to assess; the audio is not stored.",
-    "micTitle": "Allow microphone",
-    "micText": "Agree so your voice can be turned into text",
-    "micSwitch": "Turn on microphone",
-    "serviceTitle": "Voice service",
-    "serviceUnchecked": "Not checked yet",
-    "serviceChecking": "Checking…",
-    "serviceReady": "Ready",
-    "serviceDown": "Not ready. Use the switch to check again.",
-    "serviceSwitch": "Check the voice service again",
+    "title": "Check your microphone",
+    "lead": "The interview is spoken only: the AI reads each question and you answer through your microphone. Your voice is turned into text to be scored; the audio is not stored.",
+    "micTitle": "Microphone",
+    "micText": "Allow the browser to use your microphone to answer.",
+    "serviceTitle": "Voice connection",
     "back": "Back",
-    "startVoice": "Start the interview",
-    "startTyping": "Start (answer by typing)",
-    "micDenied": "The browser has not allowed the microphone. Click the padlock icon in the address bar to allow it, or start and answer by typing."
+    "micDenied": "Your browser is blocking the microphone. Click the lock icon next to the address bar, allow the microphone, then press Allow microphone again.",
+    "micOn": "On. Say something to see the level bars move.",
+    "micAllow": "Allow microphone",
+    "service": {
+      "unchecked": "Not checked yet.",
+      "checking": "Checking the connection…",
+      "ok": "Ready.",
+      "down": "Could not connect. Check your network, then press Try again."
+    },
+    "serviceRetry": "Try again",
+    "tipsTitle": "For a smooth interview",
+    "tips": {
+      "quiet": "Sit somewhere quiet; use a headset with a microphone if you have one.",
+      "howTo": "The mic turns on after each question. When you are done, stop talking for 5 seconds to send (or press the red button).",
+      "noReload": "Do not reload the page during the interview."
+    },
+    "start": "Start interview",
+    "startHint": "Turn the microphone on and wait for the voice connection to be ready to start."
   },
   "question": {
     "region": "Interview",
     "end": "End & see feedback",
     "progress": "Topic {{index}}/{{total}}",
-    "progressWithTurn": "Topic {{index}}/{{total}} • question {{turn}}/{{cap}}",
     "progressLabel": "Progress by topic",
-    "answerLabel": "Your answer",
-    "answerPlaceholder": "Type your answer, then press Send (Ctrl/⌘ + Enter)",
-    "replay": "Hear the question again",
-    "useVoice": "Answer by voice",
-    "useTyping": "Type instead of speaking",
-    "send": "Send and continue",
-    "retry": "Send again",
-    "note": "Note: do not reload the page during the interview or you will lose the session."
+    "replay": "Listen again",
+    "retry": "Send the answer again",
+    "note": "Do not reload the page during the interview, or the session is lost.",
+    "earlier_one": "Review {{count}} earlier question",
+    "earlier_other": "Review {{count}} earlier questions"
   },
   "chat": {
-    "aiTag": "AI interviewer",
-    "meText": "You • typed",
-    "meVoice": "You • voice",
+    "aiTag": "Interviewer",
     "transcribing": "Turning your speech into text…",
     "preparing": "The AI is preparing your interview…",
-    "listening": "The AI is listening to your answer…",
-    "emptyAnswer": "You have not typed an answer yet.",
+    "listening": "The AI is reviewing your answer…",
     "notCounted": "This answer was not recorded, please answer again.",
     "notSent": "This answer could not be sent.",
     "stopped": "You stopped the interview.",
-    "delivery": {
-      "thinking": "Thought for {{value}} s",
-      "speaking": "spoke for {{value}} s",
-      "rate": "{{value}} syllables/min",
-      "pauses": "{{value}} long pauses",
-      "fillers": "filler words {{value}}%"
-    }
+    "me": "You"
   },
   "rec": {
-    "recording": "Recording {{time}} • press the mic again to stop and send",
+    "recording": "Listening… {{time}} · Stop talking for 5 seconds to send, or press the red button",
     "transcribing": "Turning your speech into text…",
     "reading": "The AI is reading the question…",
-    "pressMic": "Press the mic to answer",
-    "voiceUnavailable": "Voice is not available right now. Read the question above and type your answer below.",
+    "pressMic": "Press the mic button to answer",
     "speakFailed": "The question could not be played. Read it above, then press the mic to answer.",
-    "noSpeech": "No speech was heard. Check your microphone and record again, or type your answer.",
-    "noSpeechCounted": "We could not hear your answer clearly, so it was not counted. Please answer again.",
-    "micOffTyping": "The microphone is off, please type your answer below.",
-    "serviceDownTyping": "The voice service is having problems, please type your answer below.",
+    "noSpeech": "We could not hear you. Check your microphone and record again.",
+    "noSpeechCounted": "The answer was not clear enough to count. Please answer again.",
     "startLabel": "Press to record your answer",
-    "stopLabel": "Stop recording and send your answer"
-  },
-  "meters": {
-    "label": "Microphone level and voice service status",
-    "mic": "Microphone",
-    "service": "Voice service"
+    "stopLabel": "Stop recording and send your answer",
+    "micBlocked": "Your browser is blocking the microphone. Click the lock icon next to the address bar to allow it, then press the mic again. Or press End to see your feedback.",
+    "serviceDown": "The voice connection was lost. Check your network and press the mic to try again, or press End to see your feedback.",
+    "reconnecting": "Reconnecting…",
+    "voiceLost": "The microphone or voice connection is off. Press the mic to reconnect.",
+    "autoStop": "Sending your answer in {{n}} s… Keep talking to cancel",
+    "takeYourTime": "Take your time; start speaking when you are ready."
   },
   "phase": {
     "intro": "Introduction",
@@ -173,8 +166,7 @@
   },
   "result": {
     "region": "Interview results",
-    "title": "All done",
-    "lead": "Thank you for taking part in the interview.",
+    "title": "You finished the interview",
     "loading": "The AI is putting your feedback together…",
     "empty": "You ended before answering any question, so there is no feedback. Press “New session” to try again.",
     "done": "Your interview lasted {{minutes}} min with {{answers}} answers. Detailed feedback is below.",
@@ -192,8 +184,8 @@
     "verdictUnknown": "Not enough data",
     "levelSignal": "You could try the {{level}} level.",
     "partial": "Part of the feedback could not be generated, so this result may be incomplete.",
-    "bySection": "Score by section",
-    "byCriterion": "By criterion",
+    "bySection": "Score by part (out of 10)",
+    "byCriterion": "Score by criterion (out of 10)",
     "criteria": {
       "technical_accuracy": "Technical accuracy",
       "completeness": "Completeness",
@@ -213,7 +205,6 @@
       "advance": "Stretch",
       "untested": "Practice next session"
     },
-    "skillGroupsTitle": "Your skills",
     "skillGroup": {
       "demonstrated": "Showed well",
       "needs_work": "Needs work",
@@ -221,21 +212,24 @@
       "untested": "Not tested",
       "out_of_catalog": "Outside the system's study catalog"
     },
-    "skillUntestedHint": "This session did not ask about these skills, so practice them next time.",
+    "skillUntestedHint": "Not asked in this session, which is not a weakness. Practise it next time.",
     "skillMarketShare": "mentioned in {{percent}}% of job postings",
-    "progressTitle": "Progress on your previous roadmap",
+    "progressTitle": "Compared with your previous roadmap",
     "progressStatus": {
       "done": "Achieved",
       "not_yet": "Not yet",
       "not_rechecked": "Not rechecked"
     },
-    "progressEvidence": "Evidence session:",
     "practice": "Practice questions:",
     "doneWhen": "Done when:",
     "resources": "Resources:",
     "requirements": "Fit with the job requirements",
     "notAsked": "Not asked",
-    "turnDetails": "Question details ({{total}})"
+    "turnDetails": "Review each question ({{total}})",
+    "openRoadmap": "Open the learning roadmap",
+    "questionN": "Question {{n}}",
+    "yourAnswer": "You said:",
+    "progressUntitled": "Roadmap item"
   },
   "voiceSummary": {
     "title": "How you came across when speaking",
@@ -261,37 +255,22 @@
     "range": "from {{min}} to {{max}} • {{n}} answers",
     "disclaimer": "These figures are only to help you practise how you speak; they do not count towards your knowledge score."
   },
-  "agentNotes": {
-    "title": "What the AI noticed during the session",
-    "kind": {
-      "hypothesis": "Hypothesis",
-      "to_verify": "To verify",
-      "strength": "Strength",
-      "risk": "Risk"
-    },
-    "status": {
-      "open": "Open",
-      "confirmed": "Confirmed",
-      "rejected": "Rejected"
-    },
-    "turn": "question {{turn}}"
-  },
   "errors": {
     "sessionExpired": "Your session has expired. Please sign in again to continue.",
     "quotaExceeded": "You have used all your practice interviews for today. Come back tomorrow.",
-    "voiceDown": "The voice service is having problems. Try again, or press “Type instead of speaking”.",
+    "voiceDown": "The voice connection was lost. Check your network and try again.",
     "codes": {
       "session_not_found": "The interview has expired on the server. Please start a new one.",
       "audio_too_long": "That answer was too long. Please keep it shorter (under 3 minutes).",
       "invalid_audio": "The recording could not be read. Please record again.",
-      "unauthorized": "Your session is not valid. Please reload the page.",
-      "misconfigured": "The system is not ready yet. Please try again later.",
+      "unauthorized": "Your session has expired. Reload the page and sign in again.",
+      "misconfigured": "The system is under maintenance. Please try again in a few minutes.",
       "cv_invalid_format": "This CV could not be read. Please use a PDF or DOCX file (without a password).",
       "cv_too_large": "The CV is too long or too large. Please try a file under 10 MB.",
       "cv_unreadable": "No text could be read from the CV (it may be a scan). Please try a PDF or DOCX with real text.",
       "session_id_reused": "This interview has already ended. Please start a new session.",
-      "interview_helper_quota_exceeded": "You have used today's voice and CV processing allowance. You can still answer by typing.",
-      "upstream_misconfigured": "The AI service is being reconfigured. Please try again in a few minutes."
+      "interview_helper_quota_exceeded": "You have used today's voice processing allowance. You can end the session to see feedback on the answers so far.",
+      "upstream_misconfigured": "The system is under maintenance. Please try again in a few minutes."
     },
     "network": "Connection lost. Check your network and try again.",
     "streamCut": "The AI did not finish responding. Please try again.",
@@ -334,8 +313,6 @@
     "title": "Your learning roadmap",
     "lead": "Your roadmap from practice interviews in one place: what to study next and where you have improved.",
     "practice": "Practice again",
-    "progressTitle": "Progress on the previous roadmap",
-    "progressEmpty": "No session has re-tested the topics of the previous roadmap yet. Practice again to update your progress.",
     "empty": {
       "title": "You have no learning roadmap yet",
       "text": "Finish an interview past the technical questions and the AI will suggest a learning roadmap."
@@ -385,5 +362,11 @@
       "untested": "Not checked yet",
       "empty": "The skills job postings ask for most have all been asked."
     }
+  },
+  "leave": {
+    "title": "Leave the interview?",
+    "text": "The running interview will stop and will not be scored. To see feedback, press End & see feedback instead.",
+    "ok": "Leave",
+    "cancel": "Stay in the interview"
   }
 }

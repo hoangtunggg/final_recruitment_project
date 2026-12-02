@@ -3,8 +3,9 @@ import useInterviewNumber from "../../../hooks/useInterviewNumber";
 import { ReportChip } from "./report-parts";
 
 /**
- * Collapsible per-question detail: the question, what the candidate answered (kept by the page, matched by
- * turn number), the turn score and the evaluator's comment.
+ * Review of every question, open by default (the most useful part of the report for practising), numbered by
+ * turn_number like the AI-written text ("ở câu 3"): the question,
+ * what the candidate said (kept by the page, matched by turn number), its score and the interviewer's comment.
  */
 const ReportTurnDetails = ({ reportTurns, answers }) => {
   const { t } = useTranslation("interview");
@@ -13,22 +14,28 @@ const ReportTurnDetails = ({ reportTurns, answers }) => {
   const mine = Object.fromEntries((answers || []).map((turn) => [turn.turn_number, turn]));
 
   return (
-    <details className="mt-6" data-testid="interview-turn-details">
-      <summary className="cursor-pointer text-lg font-bold">
-        {t("report.turnDetails", { total: reportTurns.length })}
-      </summary>
-      {reportTurns.map((turn) => {
-        const answer = mine[turn.turn_number];
-        return (
-          <div key={turn.turn_number} className="mt-3 border-t border-tint-line pt-3 font-normal">
-            <p className="font-medium">{turn.question}</p>
-            {answer && <p className="my-1 italic text-muted">{answer.answer}</p>}
-            <p className="mt-1">
-              <ReportChip soft>{num(answer?.evaluation?.turn_score_10)}/10</ReportChip> {turn.comment}
-            </p>
-          </div>
-        );
-      })}
+    <details open className="mt-8" data-testid="interview-turn-details">
+      <summary className="cursor-pointer text-xl leading-7">{t("report.turnDetails", { total: reportTurns.length })}</summary>
+      <ol className="mt-3 space-y-3">
+        {reportTurns.map((turn) => {
+          const answer = mine[turn.turn_number];
+          const score = answer?.evaluation?.turn_score_10;
+          return (
+            <li key={turn.turn_number} className="rounded-card border border-tint-line bg-tint/40 p-4 font-normal">
+              <p className="text-sm font-semibold text-primary-text">{t("report.questionN", { n: turn.turn_number })}</p>
+              <p className="mt-1 font-medium">{turn.question}</p>
+              {answer?.answer && (
+                <p className="mt-2 border-l-2 border-primary-500/40 pl-3 text-muted">
+                  <span className="font-semibold">{t("report.yourAnswer")}</span> {answer.answer}
+                </p>
+              )}
+              <p className="mt-2">
+                {score != null && <ReportChip soft>{num(score)}/10</ReportChip>} {turn.comment}
+              </p>
+            </li>
+          );
+        })}
+      </ol>
     </details>
   );
 };

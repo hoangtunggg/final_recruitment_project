@@ -21,14 +21,6 @@ export const formatDateTime = (value, locale) => {
 /** Whole minutes (at least 1) of a duration in seconds; null when unknown. */
 export const durationMinutes = (seconds) => (Number.isFinite(seconds) ? Math.max(1, Math.round(seconds / 60)) : null);
 
-/** Up to two initials of a person's name for the avatar ("Nguyễn Văn A" -> "NA"). */
-export const initialsOf = (name) => {
-  const parts = String(name || "").trim().split(/\s+/).filter(Boolean);
-  if (!parts.length) return "?";
-  const letters = parts.length === 1 ? [parts[0]] : [parts[0], parts[parts.length - 1]];
-  return letters.map((part) => part[0]).join("").toUpperCase();
-};
-
 /** Links in AI-written study plans: only http(s) is clickable (blocks "javascript:" and friends). */
 export const safeHttpUrl = (url) => {
   try {
