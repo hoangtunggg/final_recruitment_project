@@ -8,9 +8,10 @@ import { useTranslation } from "react-i18next";
 import InterviewHistoryLayout from "../../components/interview/history/InterviewHistoryLayout";
 import InterviewHistoryStatus from "../../components/interview/history/InterviewHistoryStatus";
 import InterviewRoleGate from "../../components/interview/InterviewRoleGate";
-import ReportSkillGroups from "../../components/interview/report/ReportSkillGroups";
 import { fetchLearningRoadmap } from "../../components/interview/roadmap/learning-roadmap-data";
+import RoadmapAchievements from "../../components/interview/roadmap/RoadmapAchievements";
 import RoadmapCheckpointDetail from "../../components/interview/roadmap/RoadmapCheckpointDetail";
+import RoadmapNextChecks from "../../components/interview/roadmap/RoadmapNextChecks";
 import RoadmapCheckpointPath from "../../components/interview/roadmap/RoadmapCheckpointPath";
 import { buildCheckpoints } from "../../components/interview/roadmap/roadmap-checkpoints";
 import { Badge, Button, EmptyState, PageHeader } from "../../components/ui";
@@ -86,6 +87,8 @@ const RoadmapView = ({ view }) => {
         onJump={setSelected}
       />
 
+      <RoadmapAchievements achievements={view.achievements} />
+
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
         <div className="min-w-0 rounded-[14px] border border-tint-line bg-surface px-3 py-6 sm:px-6">
           <RoadmapCheckpointPath
@@ -118,10 +121,7 @@ const RoadmapView = ({ view }) => {
             <p className="text-lg">{t("roadmap.progressEmpty")}</p>
           )}
         </div>
-        <div className="rounded-[16px] border border-tint-line bg-surface px-6 py-7 text-lg sm:px-9" data-testid="interview-roadmap-skills">
-          <h2 className="mb-4 text-2xl font-bold">{t("roadmap.skillsTitle")}</h2>
-          {view.skillGroups.length > 0 && <ReportSkillGroups skills={view.skillGroups} showHints={false} />}
-        </div>
+        <RoadmapNextChecks skillGroups={view.skillGroups} />
       </div>
     </div>
   );

@@ -336,7 +336,6 @@
     "practice": "Luyện lại",
     "progressTitle": "Tiến độ so với lộ trình trước",
     "progressEmpty": "Chưa có buổi nào phỏng vấn lại các topic của lộ trình trước. Hãy luyện lại để cập nhật tiến độ.",
-    "skillsTitle": "Bản đồ kỹ năng",
     "empty": {
       "title": "Bạn chưa có lộ trình học",
       "text": "Hoàn thành một buổi phỏng vấn qua phần câu hỏi kỹ thuật để AI gợi ý lộ trình học cho bạn."
@@ -366,6 +365,25 @@
     "historyTitle": "Tiến bộ qua các buổi",
     "sessionN": "Buổi {{n}}",
     "passMark": "Vạch dọc là mức đạt {{score}}/10.",
-    "overallTrend": "Điểm tổng qua các buổi:"
+    "overallTrend": "Điểm tổng qua các buổi:",
+    "achievements": {
+      "title": "Đã đạt được",
+      "evidence": "Xem buổi bằng chứng",
+      "confirmed": "Đã xác nhận qua phỏng vấn lại",
+      "confirmedHint": "Các mục lộ trình mà một buổi phỏng vấn sau đã chấm đạt. Lộ trình mới không nhắc lại các mục này.",
+      "strong": "Đang vững ở buổi gần nhất",
+      "strongHint": "Topic đạt từ {{pass}}/10 ở buổi gần nhất.",
+      "improved": "Đã tiến bộ",
+      "overSessions": "qua {{n}} buổi",
+      "none": "Chưa có topic nào đạt mức {{pass}}/10 hoặc tăng điểm giữa các buổi.",
+      "closest": "Gần đạt nhất: {{topic}} ({{score}}/10)."
+    },
+    "nextChecks": {
+      "title": "Nên kiểm tra ở buổi sau",
+      "hint": "Chưa được hỏi trong phỏng vấn, không phải điểm yếu. Luyện một buổi có các kỹ năng này để biết bạn đang ở đâu.",
+      "cv_claimed_weak": "CV có, phỏng vấn chưa vững",
+      "untested": "Chưa kiểm tra",
+      "empty": "Các kỹ năng hay được tuyển dụng yêu cầu đều đã được hỏi."
+    }
   }
 }
