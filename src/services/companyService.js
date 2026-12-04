@@ -12,6 +12,18 @@ export const companyService = {
     return response.data;
   },
 
+  /** Every company: the API returns at most 100 per request, so read page after page until a short page. */
+  getAllPages: async (pageSize = 100, maxPages = 20) => {
+    const all = [];
+    for (let page = 1; page <= maxPages; page += 1) {
+      const response = await axios.get(`${API_BASE_URL}/companies`, { params: { limit: pageSize, page } });
+      const rows = response.data?.data || [];
+      all.push(...rows);
+      if (rows.length < pageSize) break;
+    }
+    return all;
+  },
+
   getMine: async () => {
     const response = await axios.get(`${API_BASE_URL}/companies/mine`, {
       headers: authHeaders(),

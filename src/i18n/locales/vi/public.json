@@ -124,10 +124,11 @@
       "aiData": "AI & Data"
     },
     "sort": {
-      "label": "Sắp xếp",
+      "label": "Sắp xếp theo",
       "newest": "Mới nhất",
       "salary": "Lương cao nhất",
-      "title": "Tên vị trí (A-Z)"
+      "title": "Tên vị trí (A-Z)",
+      "relevance": "Phù hợp nhất"
     },
     "filters": {
       "type": "Hình thức làm việc",

@@ -127,7 +127,8 @@
       "label": "Sort by",
       "newest": "Newest first",
       "salary": "Highest salary",
-      "title": "Role title (A-Z)"
+      "title": "Role title (A-Z)",
+      "relevance": "Best match"
     },
     "filters": {
       "type": "Job type",

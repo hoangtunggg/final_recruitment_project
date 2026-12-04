@@ -16,7 +16,7 @@ const FEATURED_COMPANY_COUNT = 6;
 const useHomeJobsBrowser = () => {
   const { getPublishedJobs, loading, error, fetchJobs } = useJobs();
   const [searchParams, setSearchParams] = useSearchParams();
-  const [sortBy, setSortByState] = useState("newest");
+  const [chosenSort, setChosenSort] = useState(null); // null: automatic (relevance with a keyword, else newest)
   const [companies, setCompanies] = useState([]);
 
   const filters = {
@@ -28,13 +28,15 @@ const useHomeJobsBrowser = () => {
     salary: searchParams.get("salary") || "",
   };
   const hasActiveFilters = FILTER_KEYS.some((key) => Boolean(filters[key]));
+  const hasKeyword = Boolean(filters.search.trim());
+  const sortBy = chosenSort === "relevance" && !hasKeyword ? "newest" : chosenSort || (hasKeyword ? "relevance" : "newest");
 
   useEffect(() => {
     let active = true;
     companyService
-      .getAll({ limit: 100 })
-      .then((response) => {
-        if (active) setCompanies(response.data || []);
+      .getAllPages()
+      .then((rows) => {
+        if (active) setCompanies(rows);
       })
       .catch(() => {
         if (active) setCompanies([]);
@@ -63,6 +65,9 @@ const useHomeJobsBrowser = () => {
     () => new Map(companies.map((company) => [company.name.toLowerCase(), company])),
     [companies]
   );
+  const companyById = useMemo(() => new Map(companies.map((company) => [company.id, company])), [companies]);
+  /** Company profile of a job: by `companyId` first (exact), by name for older jobs without one. */
+  const companyOf = (job) => companyById.get(job.companyId) || companyByName.get((job.company || "").toLowerCase());
 
   // Featured companies: the organisations with the most open roles in the loaded listings.
   const hiringOrganizations = useMemo(() => {
@@ -74,7 +79,7 @@ const useHomeJobsBrowser = () => {
         known.rolesInCurrentListings += 1;
         return;
       }
-      const profile = companyByName.get(job.company.toLowerCase());
+      const profile = companyById.get(job.companyId) || companyByName.get(job.company.toLowerCase());
       organizations.set(job.company, {
         ...(profile || {}),
         name: job.company,
@@ -86,7 +91,7 @@ const useHomeJobsBrowser = () => {
     return Array.from(organizations.values())
       .sort((a, b) => b.rolesInCurrentListings - a.rolesInCurrentListings || a.name.localeCompare(b.name))
       .slice(0, FEATURED_COMPANY_COUNT);
-  }, [publishedJobs, companyByName]);
+  }, [publishedJobs, companyById, companyByName]);
 
   /** Set (or clear when empty) one or several query params at once. Any change except an explicit page resets to page 1. */
   const updateParams = (changes) => {
@@ -102,7 +107,7 @@ const useHomeJobsBrowser = () => {
   const toggleCategory = (slug) => updateParams({ category: category === slug ? "" : slug });
   const clearAllFilters = () => setSearchParams(new URLSearchParams());
   const setSortBy = (value) => {
-    setSortByState(value);
+    setChosenSort(value);
     updateParams({});
   };
   const setPage = (target) => updateParams({ page: target > 1 ? String(target) : "" });
@@ -115,6 +120,7 @@ const useHomeJobsBrowser = () => {
     hasActiveFilters,
     sortBy,
     setSortBy,
+    hasKeyword,
     publishedJobs,
     sortedJobs,
     pagedJobs,
@@ -123,7 +129,7 @@ const useHomeJobsBrowser = () => {
     pageStart,
     setPage,
     categoryCounts,
-    companyByName,
+    companyOf,
     hiringOrganizations,
     updateParams,
     toggleCategory,
