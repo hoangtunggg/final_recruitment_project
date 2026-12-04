@@ -40,6 +40,12 @@ test("level words match the experience field", () => {
   assert.ok(relevanceScore(fields, queryTokens("senior java")) > 0);
 });
 
+test("a city typed in the keyword box matches the job location", () => {
+  const fields = jobFields(job({ title: "React Developer", location: "Hà Nội" }));
+  assert.ok(relevanceScore(fields, queryTokens("react hà nội")) > 0);
+  assert.equal(relevanceScore(fields, queryTokens("react da nang")), 0);
+});
+
 test("title matches rank above description-only matches", () => {
   const inTitle = jobFields(job({ title: "DevOps Engineer" }));
   const inBody = jobFields(job({ title: "Backend Developer", description: "work with our devops team" }));

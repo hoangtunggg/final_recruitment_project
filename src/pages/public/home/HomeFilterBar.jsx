@@ -60,9 +60,9 @@ const HomeFilterBar = ({ filters, hasActiveFilters, sortBy, hasKeyword, onSortCh
             </option>
           ))}
         </Select>
-        {/* Sort carries a visible "Sort by" prefix so it is not mistaken for a fourth filter. */}
+        {/* Sort carries a visible "Sort by" prefix on wide screens (narrow columns keep the whole width for the select). */}
         <label className="flex min-w-0 items-center gap-2">
-          <span className="shrink-0 whitespace-nowrap text-sm font-semibold text-muted">{t("home.sort.label")}:</span>
+          <span className="hidden shrink-0 whitespace-nowrap text-sm font-semibold text-muted lg:inline">{t("home.sort.label")}:</span>
           <Select
             aria-label={t("home.sort.label")}
             value={sortBy}

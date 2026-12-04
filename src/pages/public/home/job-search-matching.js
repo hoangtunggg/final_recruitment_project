@@ -73,7 +73,8 @@ export const jobFields = (job) => ({
   title: fold(job.title),
   skills: fold(Array.isArray(job.skills) ? job.skills.join(", ") : job.skills),
   company: fold(job.company),
-  meta: fold(`${job.experience || ""} ${job.type || ""}`), // "Senior Level", "Full-time": typed as plain words
+  // Level, job type and city typed into the keyword box: "senior", "full-time", "react ha noi".
+  meta: fold(`${job.experience || ""} ${job.type || ""} ${job.location || ""}`),
   body: fold(`${job.requirements || ""} ${job.responsibilities || ""} ${job.description || ""}`),
 });
 
