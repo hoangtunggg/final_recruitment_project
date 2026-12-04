@@ -19,7 +19,7 @@ const ActiveChip = ({ label, onRemove, removeLabel }) => (
 );
 
 /** Filters (type / experience / salary), sort order and the removable chips of active filters. */
-const HomeFilterBar = ({ filters, hasActiveFilters, sortBy, onSortChange, onUpdate, onClearAll }) => {
+const HomeFilterBar = ({ filters, hasActiveFilters, sortBy, hasKeyword, onSortChange, onUpdate, onClearAll }) => {
   const { t } = useTranslation("public");
   const enumLabel = useEnumLabel();
 
@@ -60,11 +60,22 @@ const HomeFilterBar = ({ filters, hasActiveFilters, sortBy, onSortChange, onUpda
             </option>
           ))}
         </Select>
-        <Select aria-label={t("home.sort.label")} value={sortBy} onChange={(e) => onSortChange(e.target.value)} data-testid="home-sort">
+        {/* Sort carries a visible "Sort by" prefix so it is not mistaken for a fourth filter. */}
+        <label className="flex min-w-0 items-center gap-2">
+          <span className="shrink-0 whitespace-nowrap text-sm font-semibold text-muted">{t("home.sort.label")}:</span>
+          <Select
+            aria-label={t("home.sort.label")}
+            value={sortBy}
+            onChange={(e) => onSortChange(e.target.value)}
+            data-testid="home-sort"
+            className="min-w-0 flex-1"
+          >
+          {hasKeyword && <option value="relevance">{t("home.sort.relevance")}</option>}
           <option value="newest">{t("home.sort.newest")}</option>
           <option value="salary-desc">{t("home.sort.salary")}</option>
           <option value="title-asc">{t("home.sort.title")}</option>
-        </Select>
+          </Select>
+        </label>
       </div>
 
       {hasActiveFilters && (

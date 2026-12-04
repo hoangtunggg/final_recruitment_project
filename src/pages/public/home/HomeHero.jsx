@@ -46,13 +46,13 @@ const HomeHero = ({ initialSearch, initialLocation, openJobs, loading, onSearch,
       <div aria-hidden="true" className="pointer-events-none absolute -left-24 -top-24 h-72 w-72 rounded-full border-[40px] border-primary-500/10" />
       <div aria-hidden="true" className="pointer-events-none absolute -bottom-32 -right-16 h-80 w-80 rounded-full border-[48px] border-brand-green/10" />
 
-      <div className="relative mx-auto max-w-page px-4 py-8 text-center sm:px-6 sm:py-9 lg:px-8">
+      <div className="relative mx-auto max-w-page px-4 py-5 text-center sm:px-6 sm:py-6 lg:px-8">
         <p className="mx-auto inline-flex items-center gap-2 rounded-pill border border-tint-line bg-surface px-3 py-1 text-[13px] font-semibold text-primary-text">
           <span className="h-2 w-2 rounded-full bg-brand-green" aria-hidden="true" />
           {status}
         </p>
 
-        <h1 className="mx-auto mt-3 max-w-5xl text-balance text-3xl font-extrabold leading-tight tracking-tight text-ink sm:text-4xl">
+        <h1 className="mx-auto mt-2.5 max-w-5xl text-balance text-3xl font-extrabold leading-tight tracking-tight text-ink sm:text-4xl">
           {t("home.hero.titleStart")} <span className="text-primary-text">{t("home.hero.titleHighlight")}</span>
         </h1>
         <p className="mx-auto mt-2 max-w-4xl text-base text-muted">{t("home.hero.subtitle")}</p>
@@ -61,7 +61,7 @@ const HomeHero = ({ initialSearch, initialLocation, openJobs, loading, onSearch,
           onSubmit={submit}
           role="search"
           aria-label={t("home.hero.searchLabel")}
-          className="mx-auto mt-5 flex max-w-3xl flex-col gap-2 rounded-[2rem] border border-tint-line bg-surface p-2 shadow-card sm:flex-row sm:rounded-pill"
+          className="mx-auto mt-4 flex max-w-3xl flex-col gap-2 rounded-[2rem] border border-tint-line bg-surface p-2 shadow-card sm:flex-row sm:rounded-pill"
         >
           <FieldShell icon={<FaSearch />} className="flex-[1.4]">
             <input
@@ -75,6 +75,8 @@ const HomeHero = ({ initialSearch, initialLocation, openJobs, loading, onSearch,
               className={inputClass}
             />
           </FieldShell>
+          {/* Hairline between keyword and location so the two fields do not read as one box (desktop row only). */}
+          <span aria-hidden="true" className="hidden w-px self-stretch bg-line sm:my-2 sm:block" />
           <FieldShell icon={<FaMapMarkerAlt />}>
             <input
               type="text"
@@ -92,7 +94,7 @@ const HomeHero = ({ initialSearch, initialLocation, openJobs, loading, onSearch,
           </Button>
         </form>
 
-        <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+        <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
           <span className="text-sm font-semibold text-muted">{t("home.hero.popular")}</span>
           {QUICK_TAGS.map((tag) => (
             <button

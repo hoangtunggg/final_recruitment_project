@@ -47,9 +47,15 @@ const NoJobs = ({ hasActiveFilters, onClearAll }) => {
 const HomeBrowseSection = ({ browser }) => {
   const { t } = useTranslation("public");
   const {
-    loading, error, fetchJobs, filters, hasActiveFilters, sortBy, setSortBy,
-    sortedJobs, pagedJobs, page, totalPages, pageStart, setPage, companyByName, updateParams, clearAllFilters,
+    loading, error, fetchJobs, filters, hasActiveFilters, sortBy, setSortBy, hasKeyword,
+    sortedJobs, pagedJobs, page, totalPages, pageStart, setPage, companyOf, updateParams, clearAllFilters,
   } = browser;
+
+  const showing = t("home.browse.showing", {
+    from: sortedJobs.length ? pageStart + 1 : 0,
+    to: pageStart + pagedJobs.length,
+    total: sortedJobs.length,
+  });
 
   const goToPage = (target) => {
     setPage(target);
@@ -57,16 +63,12 @@ const HomeBrowseSection = ({ browser }) => {
   };
 
   return (
-    <section id="browse-jobs" data-testid="browse-jobs" className="scroll-mt-24 bg-canvas py-6 sm:py-8">
+    <section id="browse-jobs" data-testid="browse-jobs" className="scroll-mt-24 bg-canvas pb-6 pt-4 sm:pb-8 sm:pt-5">
       <div id="featured-jobs" className="mx-auto max-w-page px-4">
         <div className="mb-3 flex items-baseline justify-between gap-4">
           <h2 className="min-w-0 truncate text-xl font-extrabold leading-tight text-ink sm:text-2xl">{t("home.browse.title")}</h2>
           <p className="shrink-0 text-sm font-semibold text-muted" aria-live="polite">
-            {t("home.browse.showing", {
-              from: sortedJobs.length ? pageStart + 1 : 0,
-              to: pageStart + pagedJobs.length,
-              total: sortedJobs.length,
-            })}
+            {showing}
           </p>
         </div>
 
@@ -74,6 +76,7 @@ const HomeBrowseSection = ({ browser }) => {
           filters={filters}
           hasActiveFilters={hasActiveFilters}
           sortBy={sortBy}
+          hasKeyword={hasKeyword}
           onSortChange={setSortBy}
           onUpdate={updateParams}
           onClearAll={clearAllFilters}
@@ -98,11 +101,15 @@ const HomeBrowseSection = ({ browser }) => {
               {pagedJobs.map((job) => (
                 <JobCard
                   key={job.id}
-                  job={{ ...job, companyLogoUrl: companyByName.get(job.company?.toLowerCase())?.logoUrl }}
+                  job={{ ...job, companyLogoUrl: companyOf(job)?.logoUrl }}
                 />
               ))}
             </div>
-            <Pagination page={page} totalPages={totalPages} onChange={goToPage} className="mt-6" />
+            {/* Count next to the pager too, so the reader sees where they are without scrolling back up. */}
+            <div className="mt-6 flex flex-col items-center gap-3 sm:flex-row sm:justify-between">
+              <p className="text-sm font-semibold text-muted">{showing}</p>
+              <Pagination page={page} totalPages={totalPages} onChange={goToPage} />
+            </div>
           </>
         ) : (
           <NoJobs hasActiveFilters={hasActiveFilters} onClearAll={clearAllFilters} />
