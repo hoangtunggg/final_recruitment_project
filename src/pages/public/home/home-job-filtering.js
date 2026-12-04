@@ -5,8 +5,12 @@
  * only labels are translated (public:home.categories.<id>, public:home.filters.salaryOptions.<value>).
  */
 import { FaServer, FaDesktop, FaMobileAlt, FaCloud, FaBrain } from "react-icons/fa";
+import { jobFields, matchesKeywords, matchesLocation, queryTokens, relevanceScore } from "./job-search-matching";
 
-/** `id` is also the i18n key, `slug` is what goes in the URL; a job belongs to every group whose keywords it mentions. */
+/**
+ * `id` is also the i18n key, `slug` is what goes in the URL. A job belongs to every group whose keywords appear as whole
+ * words in its title or skills (not the description: nearly every JD mentions "API" or "SQL" somewhere).
+ */
 export const CATEGORIES = [
   { id: "backend", slug: "backend", icon: FaServer, tone: "bg-primary-100 text-primary-700 dark:bg-primary-900/50 dark:text-primary-300",
     keywords: ["backend", "back-end", "java", "spring", "python", "django", "fastapi", "node", "nestjs", "golang", ".net", "c#", "php", "laravel", "ruby", "api", "microservice"] },
@@ -17,7 +21,7 @@ export const CATEGORIES = [
   { id: "devops", slug: "devops-cloud", icon: FaCloud, tone: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/40 dark:text-yellow-300",
     keywords: ["devops", "cloud", "aws", "azure", "gcp", "kubernetes", "docker", "ci/cd", "sre", "system admin", "network", "linux", "security", "infrastructure"] },
   { id: "aiData", slug: "ai-data", icon: FaBrain, tone: "bg-red-100 text-red-800 dark:bg-red-900/40 dark:text-red-300",
-    keywords: [" ai ", "machine learning", " ml ", "deep learning", "data engineer", "data scientist", "data analyst", "big data", "spark", "llm", "nlp", "computer vision", "power bi", "sql"] },
+    keywords: [" ai ", "machine learning", " ml ", "deep learning", "data engineer", "data scientist", "data analyst", "big data", "spark", "llm", "nlp", "computer vision", "power bi", "data"] },
 ];
 
 /** Quick tags under the hero search. `enumGroup` = label from common enums, otherwise public:home.categories.<id>. */
@@ -56,39 +60,51 @@ const checkSalaryRange = (jobSalary, filterSalary) => {
   return high >= from && low <= to; // ranges overlap
 };
 
-const jobText = (job) =>
-  ` ${job.title || ""} ${job.requirements || ""} ${job.skills || ""} ${job.description || ""} `.toLowerCase();
-
-const inCategory = (job, category) => {
-  const text = jobText(job);
-  return category.keywords.some((keyword) => text.includes(keyword));
+// Folded text per job object, computed once (the job list is re-filtered on every keystroke-driven URL change).
+const fieldsCache = new WeakMap();
+const fieldsOf = (job) => {
+  if (!fieldsCache.has(job)) fieldsCache.set(job, jobFields(job));
+  return fieldsCache.get(job);
 };
+
+const inCategory = (job, category) => matchesKeywords(fieldsOf(job), category.keywords);
 
 /** How many published jobs belong to each IT group. */
 export const countByCategory = (jobs) =>
   Object.fromEntries(CATEGORIES.map((category) => [category.id, jobs.filter((job) => inCategory(job, category)).length]));
 
+/**
+ * Jobs matching every active filter. With a keyword, each result carries `_relevance` (see job-search-matching.js)
+ * so the "relevance" sort can rank title matches above jobs that only mention the word in the description.
+ */
 export const filterJobs = (jobs, { search, location, category, type, experience, salary }) => {
   const group = CATEGORIES.find((item) => item.slug === category);
-  return jobs.filter((job) => {
-    const query = search.toLowerCase();
-    const matchesSearch = !search || jobText(job).includes(query) || (job.company || "").toLowerCase().includes(query);
-    const matchesLocation = !location || (job.location || "").toLowerCase().includes(location.toLowerCase());
-    const matchesCategory = !category || (group ? inCategory(job, group) : jobText(job).includes(category.toLowerCase()));
-    const matchesType = !type || (job.type || "").toLowerCase() === type.toLowerCase();
-    const matchesExperience = !experience || job.experience === experience;
-    const matchesSalary = checkSalaryRange(job.salary, salary);
-    return matchesSearch && matchesLocation && matchesCategory && matchesType && matchesExperience && matchesSalary;
-  });
+  const tokens = queryTokens(search);
+  const categoryKeywords = group ? group.keywords : [category];
+  const results = [];
+  for (const job of jobs) {
+    const relevance = relevanceScore(fieldsOf(job), tokens, search);
+    if (!relevance) continue;
+    if (!matchesLocation(job.location, location)) continue;
+    if (category && !matchesKeywords(fieldsOf(job), categoryKeywords)) continue;
+    if (type && (job.type || "").toLowerCase() !== type.toLowerCase()) continue;
+    if (experience && job.experience !== experience) continue;
+    if (!checkSalaryRange(job.salary, salary)) continue;
+    results.push(tokens.length ? { ...job, _relevance: relevance } : job);
+  }
+  return results;
 };
 
+const time = (job) => new Date(job.createdAt || job.posted || 0).getTime();
+
+/** `relevance` (default while a keyword is set), `newest`, `salary-desc` or `title-asc`. */
 export const sortJobs = (jobs, sortBy) => {
   const list = [...jobs];
+  if (sortBy === "relevance") return list.sort((a, b) => (b._relevance || 0) - (a._relevance || 0) || time(b) - time(a));
   if (sortBy === "salary-desc") {
     const top = (job) => salaryRangeMillions(job.salary)?.[1] ?? 0;
     return list.sort((a, b) => top(b) - top(a));
   }
   if (sortBy === "title-asc") return list.sort((a, b) => (a.title || "").localeCompare(b.title || ""));
-  const time = (job) => new Date(job.createdAt || job.posted || 0).getTime();
   return list.sort((a, b) => time(b) - time(a));
 };

@@ -34,7 +34,11 @@ const JobCard = ({ job }) => {
       <div className="flex items-start gap-3">
         <CompanyLogo name={job.company} src={job.companyLogoUrl} className="h-11 w-11" imageClassName="p-1" />
         <div className="min-w-0 flex-1">
-          <h3 className="line-clamp-2 text-base font-bold leading-snug text-ink transition-colors group-hover:text-primary-text">
+          {/* Always two lines tall (one-line titles get the same height) so cards in a row line up; full title on hover. */}
+          <h3
+            title={job.title}
+            className="line-clamp-2 min-h-[2.75em] text-base font-bold leading-snug text-ink transition-colors group-hover:text-primary-text"
+          >
             {job.title}
           </h3>
           <p className="mt-0.5 truncate text-sm text-muted">{job.company}</p>

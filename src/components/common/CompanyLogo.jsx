@@ -1,15 +1,7 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { resolveMediaUrl } from "../../utils/mediaUrl";
-
-const getInitials = (name = "Company") =>
-  name
-    .trim()
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((part) => part[0])
-    .join("")
-    .toUpperCase();
+import { companyInitials } from "./company-initials";
 
 /**
  * Square company logo with an initials fallback.
@@ -39,7 +31,7 @@ const CompanyLogo = ({ name, src, className = "h-12 w-12", imageClassName = "p-1
           onError={() => setFailedSrc(resolvedSrc)}
         />
       ) : (
-        <span aria-hidden="true">{getInitials(name)}</span>
+        <span aria-hidden="true">{companyInitials(name)}</span>
       )}
     </div>
   );
