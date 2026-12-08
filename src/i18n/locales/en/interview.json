@@ -361,7 +361,26 @@
       "untested": "Not checked yet",
       "empty": "The skills job postings ask for most have all been asked."
     },
-    "practiceNew": "Practise a new session"
+    "practiceNew": "Practise a new session",
+    "planTitle": "Improvement plan",
+    "planHint": "Drawn from your latest interview: only what to do next, not the whole track. See the whole track above.",
+    "presentation": {
+      "title": "Presentation skills",
+      "hint": "Not a technical topic: prepare with the checklist, then practise introducing your projects again."
+    },
+    "trackMap": {
+      "title": "Whole track",
+      "summary": "Passed {{done}}/{{total}} topics of the track · {{untested}} not interviewed yet.",
+      "status": {
+        "done": "Passed (from {{pass}}/10)",
+        "almost": "Almost",
+        "work": "Needs work",
+        "untested": "Not interviewed yet (not a weakness)"
+      },
+      "inPlan": "In the improvement plan",
+      "cvClaimed": "On your CV, still shaky",
+      "partial": "This report predates the full track topic list, so only topics already met are shown. After your next interview the map shows the whole track."
+    }
   },
   "leave": {
     "title": "Leave the interview?",

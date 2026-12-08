@@ -361,7 +361,26 @@
       "untested": "Chưa kiểm tra",
       "empty": "Các kỹ năng hay được tuyển dụng yêu cầu đều đã được hỏi."
     },
-    "practiceNew": "Luyện buổi mới"
+    "practiceNew": "Luyện buổi mới",
+    "planTitle": "Kế hoạch cải thiện",
+    "planHint": "Rút ra từ buổi phỏng vấn gần nhất: chỉ gồm những việc nên làm tiếp, không phải toàn bộ track. Xem toàn cảnh track ở trên.",
+    "presentation": {
+      "title": "Kỹ năng trình bày",
+      "hint": "Không thuộc topic kỹ thuật nào: chuẩn bị theo checklist rồi luyện lại phần giới thiệu dự án."
+    },
+    "trackMap": {
+      "title": "Toàn cảnh track",
+      "summary": "Đã đạt {{done}}/{{total}} topic của track · {{untested}} topic chưa được phỏng vấn.",
+      "status": {
+        "done": "Đã đạt (từ {{pass}}/10)",
+        "almost": "Gần đạt",
+        "work": "Cần ôn",
+        "untested": "Chưa phỏng vấn (không phải điểm yếu)"
+      },
+      "inPlan": "Có trong kế hoạch cải thiện",
+      "cvClaimed": "CV có, chưa vững",
+      "partial": "Báo cáo này có từ trước khi hệ thống lưu danh sách topic đầy đủ của track, nên chỉ hiện các topic đã gặp. Sau buổi phỏng vấn tiếp theo, bản đồ sẽ hiện đủ."
+    }
   },
   "leave": {
     "title": "Rời khỏi buổi phỏng vấn?",

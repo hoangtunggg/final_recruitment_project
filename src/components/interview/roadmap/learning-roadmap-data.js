@@ -50,6 +50,7 @@ export function buildRoadmapView(list, details) {
     studyPlan: report?.study_plan || [],
     progress: report?.roadmap_progress?.items || [],
     skillGroups: report?.skill_groups || [],
+    trackTopics: report?.track_topics || [],
     topicHistory,
     achievements: buildAchievements(sameTrack, topicHistory),
     scoreTrend: [...sameTrack]

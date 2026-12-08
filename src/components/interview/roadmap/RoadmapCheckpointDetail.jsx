@@ -65,8 +65,14 @@ const RoadmapCheckpointDetail = ({ checkpoint, total }) => {
   return (
     <div className="rounded-[16px] border border-tint-line bg-surface px-6 py-7 sm:px-9" data-testid="interview-roadmap-detail">
       <p className="text-base font-bold uppercase tracking-wide text-primary-text">
-        {t("roadmap.checkpoint", { n: checkpoint.index + 1, total })}
-        {checkpoint.stageTitle && ` · ${t("roadmap.stage", { n: checkpoint.stageIndex + 1 })}`}
+        {checkpoint.extra ? (
+          t("roadmap.presentation.title")
+        ) : (
+          <>
+            {t("roadmap.checkpoint", { n: checkpoint.index + 1, total })}
+            {checkpoint.stageTitle && ` · ${t("roadmap.stage", { n: checkpoint.stageNumber })}`}
+          </>
+        )}
       </p>
       <h2 className="mt-2 text-3xl font-bold leading-10">{item.topic}</h2>
       <div className="mt-4 flex flex-wrap gap-2">
