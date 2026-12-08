@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import axios from "axios";
 import authApi from "../services/authApi";
+import { authCheckErrorOutcome } from "./auth-check-outcome.js";
 
 const AuthContext = createContext(null);
 
@@ -80,7 +81,10 @@ export const AuthProvider = ({ children }) => {
           }
         } catch (err) {
           console.error("Authentication check failed:", err);
-          logout();
+          // Only a 401 ends the session; a transient error keeps it with the user cached at login.
+          const outcome = authCheckErrorOutcome(err, localStorage);
+          if (outcome.action === "logout") logout();
+          else if (outcome.user) setUser(outcome.user);
         }
       }
       setLoading(false);
