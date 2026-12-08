@@ -1,0 +1,451 @@
+{
+  "criteria": {
+    "completeness": 6.5,
+    "extensibility": 6.5,
+    "relevance": 7.5,
+    "technical_accuracy": 6.0
+  },
+  "improvements": [
+    {
+      "evidence_turns": [
+        2,
+        3
+      ],
+      "point": "Spring transaction",
+      "why": "Hiểu sai rollback"
+    }
+  ],
+  "level_signal": null,
+  "meta": {
+    "degraded_turns": [],
+    "difficulty_trajectory": [
+      2,
+      2,
+      2,
+      3,
+      3
+    ],
+    "disclaimer": "Điểm do AI chấm, mang tính tham khảo cho việc luyện tập.",
+    "fallbacks": [],
+    "prompt_versions": {
+      "evaluator": "mock",
+      "reporter": "v3"
+    },
+    "reference_missing_turns": [],
+    "roadmap": {
+      "fallback_reason": null,
+      "latency_ms": "<volatile>",
+      "prompt_version": "v2",
+      "retries": 0,
+      "steps": 2,
+      "steps_forced": 2,
+      "steps_llm": 0,
+      "tool_sequence": [
+        "list_resources",
+        "find_practice"
+      ],
+      "trace": [
+        {
+          "chosen_by": "forced",
+          "ids": [
+            "java.spring.transaction#r1",
+            "java.spring.transaction#r2",
+            "java.spring.transaction#r5",
+            "java.spring.transaction#r4",
+            "java.spring.transaction#r3"
+          ],
+          "match": "khop",
+          "step": 0,
+          "tool": "list_resources",
+          "topic_ref": "java.spring.transaction"
+        },
+        {
+          "chosen_by": "forced",
+          "ids": [
+            "P1",
+            "P2"
+          ],
+          "match": "khop",
+          "step": 0,
+          "tool": "find_practice",
+          "topic_ref": "java.spring.transaction"
+        }
+      ],
+      "used": "agent"
+    }
+  },
+  "metadata": {
+    "latency_ms": "<volatile>",
+    "latency_ms_by_agent": "<volatile>",
+    "model": "openai/gpt-4o-mini",
+    "usage": "<volatile>"
+  },
+  "overall": {
+    "score": 6.6,
+    "summary": "Nền tảng khá, cần củng cố transaction.",
+    "verdict": "near"
+  },
+  "roadmap_progress": {
+    "items": [
+      {
+        "evidence_session_id": "s-roadmap",
+        "item_id": "s1i1",
+        "status": "done",
+        "title": "HashMap",
+        "topic_ref": "java.core.collections-hashmap"
+      },
+      {
+        "evidence_session_id": null,
+        "item_id": "s1i2",
+        "status": "not_rechecked",
+        "title": "Kafka",
+        "topic_ref": "java.arch.messaging-kafka"
+      }
+    ],
+    "previous_session_id": "prev-session"
+  },
+  "roadmap_stages": [
+    {
+      "goal": "Nắm chắc rollback rules. Lộ trình dựa trên ít lượt được chấm, độ tin cậy thấp; nên luyện thêm một buổi đầy đủ.",
+      "items": [
+        {
+          "actions": [
+            "Ôn rollback rules với checked exception"
+          ],
+          "done_when": "Phỏng vấn lại topic Spring @Transactional đạt mức tốt (trung bình ≥ 2.75/4 ở các lượt).",
+          "kind": "technical",
+          "practice": [
+            {
+              "qa_id": "qa-med2",
+              "question": "Khi nào rollback rules không rollback checked exception?"
+            },
+            {
+              "qa_id": "qa-med1",
+              "question": "Isolation level nào ngăn phantom read?"
+            }
+          ],
+          "priority": "high",
+          "resources": [
+            {
+              "title": "Spring Framework Reference — Transaction Management",
+              "url": "https://docs.spring.io/spring-framework/reference/data-access/transaction.html"
+            }
+          ],
+          "topic": "Spring @Transactional",
+          "topic_ref": "java.spring.transaction",
+          "weakness_ref": 0
+        }
+      ],
+      "title": "Giai đoạn 1: sửa hiểu sai"
+    }
+  ],
+  "schema_version": 1,
+  "sections": [
+    {
+      "phase": "intro",
+      "score": 7.5,
+      "weight": 0.15
+    },
+    {
+      "phase": "technical",
+      "score": 6.4,
+      "weight": 0.55
+    }
+  ],
+  "session": {
+    "confidence": "low",
+    "duration_s": 1200,
+    "end_reason": "plan_complete",
+    "evaluated_turns": 5,
+    "level": "junior",
+    "track": "java_backend"
+  },
+  "skill_groups": [
+    {
+      "evidence_turns": [
+        2,
+        3
+      ],
+      "group": "needs_work",
+      "key": "java.spring.transaction",
+      "label": "Spring @Transactional",
+      "market_share": 0.51,
+      "source": "interview"
+    },
+    {
+      "evidence_turns": [],
+      "group": "untested",
+      "key": "postgresql",
+      "label": "PostgreSQL",
+      "market_share": 0.4,
+      "source": "market"
+    },
+    {
+      "evidence_turns": [],
+      "group": "untested",
+      "key": "rest-api",
+      "label": "RESTful API",
+      "market_share": 0.36,
+      "source": "market"
+    },
+    {
+      "evidence_turns": [],
+      "group": "untested",
+      "key": "microservices",
+      "label": "Microservices",
+      "market_share": 0.34,
+      "source": "market"
+    },
+    {
+      "evidence_turns": [
+        4,
+        5
+      ],
+      "group": "demonstrated",
+      "key": "java.core.collections-hashmap",
+      "label": "Java Collections và HashMap",
+      "market_share": null,
+      "source": "interview"
+    },
+    {
+      "evidence_turns": [],
+      "group": "out_of_catalog",
+      "key": "database",
+      "label": "Database",
+      "market_share": 0.62,
+      "source": "market"
+    },
+    {
+      "evidence_turns": [],
+      "group": "out_of_catalog",
+      "key": "git",
+      "label": "Git",
+      "market_share": 0.38,
+      "source": "market"
+    },
+    {
+      "evidence_turns": [],
+      "group": "out_of_catalog",
+      "key": "cloud-computing",
+      "label": "Cloud Computing",
+      "market_share": 0.34,
+      "source": "market"
+    },
+    {
+      "evidence_turns": [],
+      "group": "out_of_catalog",
+      "key": "oracle",
+      "label": "Oracle",
+      "market_share": 0.32,
+      "source": "market"
+    },
+    {
+      "evidence_turns": [],
+      "group": "out_of_catalog",
+      "key": "docker",
+      "label": "Docker",
+      "market_share": 0.3,
+      "source": "market"
+    }
+  ],
+  "status": "complete",
+  "strengths": [
+    {
+      "evidence_turns": [
+        4,
+        5
+      ],
+      "point": "Nắm chắc HashMap"
+    }
+  ],
+  "study_plan": [
+    {
+      "actions": [
+        "Ôn rollback rules với checked exception"
+      ],
+      "done_when": "Phỏng vấn lại topic Spring @Transactional đạt mức tốt (trung bình ≥ 2.75/4 ở các lượt).",
+      "kind": "technical",
+      "practice": [
+        {
+          "qa_id": "qa-med2",
+          "question": "Khi nào rollback rules không rollback checked exception?"
+        },
+        {
+          "qa_id": "qa-med1",
+          "question": "Isolation level nào ngăn phantom read?"
+        }
+      ],
+      "priority": "high",
+      "resources": [
+        {
+          "title": "Spring Framework Reference — Transaction Management",
+          "url": "https://docs.spring.io/spring-framework/reference/data-access/transaction.html"
+        }
+      ],
+      "topic": "Spring @Transactional",
+      "topic_ref": "java.spring.transaction",
+      "weakness_ref": 0
+    }
+  ],
+  "topics": [
+    {
+      "comment": "Nêu được: da noi SECRET_ANSWER_9f3c1d 1. Đáp ứng đủ các ý chính.",
+      "difficulty_path": [
+        2
+      ],
+      "hint_used": false,
+      "phase": "intro",
+      "score": 7.5,
+      "title": "Du an trong CV",
+      "topic_id": "t1"
+    },
+    {
+      "comment": "Còn thiếu rollback rules",
+      "difficulty_path": [
+        2,
+        2
+      ],
+      "hint_used": false,
+      "phase": "technical",
+      "score": 3.8,
+      "title": "Spring @Transactional",
+      "topic_id": "t2"
+    },
+    {
+      "comment": "Nêu được: da noi SECRET_ANSWER_9f3c1d 5. Đáp ứng đủ các ý chính.",
+      "difficulty_path": [
+        3,
+        3
+      ],
+      "hint_used": false,
+      "phase": "technical",
+      "score": 9.1,
+      "title": "Java Collections va HashMap",
+      "topic_id": "t3"
+    }
+  ],
+  "track_topics": [
+    {
+      "category": "Backend",
+      "title": "Java Collections và HashMap",
+      "topic_ref": "java.core.collections-hashmap"
+    },
+    {
+      "category": "Backend",
+      "title": "OOP và SOLID trong Java",
+      "topic_ref": "java.core.oop-solid"
+    },
+    {
+      "category": "Backend",
+      "title": "Đa luồng và concurrency",
+      "topic_ref": "java.core.concurrency"
+    },
+    {
+      "category": "Backend",
+      "title": "Spring IoC và Dependency Injection",
+      "topic_ref": "java.spring.ioc-di"
+    },
+    {
+      "category": "Backend",
+      "title": "Spring @Transactional",
+      "topic_ref": "java.spring.transaction"
+    },
+    {
+      "category": "Backend",
+      "title": "Spring Boot auto-configuration và profile",
+      "topic_ref": "java.spring.boot-autoconfig"
+    },
+    {
+      "category": "Backend",
+      "title": "JPA và Hibernate",
+      "topic_ref": "java.data.jpa-hibernate"
+    },
+    {
+      "category": "Database",
+      "title": "SQL, index và tối ưu truy vấn",
+      "topic_ref": "java.data.sql-index-tuning"
+    },
+    {
+      "category": "Backend",
+      "title": "Thiết kế REST API với Spring MVC",
+      "topic_ref": "java.web.rest-api-design"
+    },
+    {
+      "category": "Backend",
+      "title": "Spring Security, JWT và OAuth2",
+      "topic_ref": "java.security.spring-security-jwt"
+    },
+    {
+      "category": "Backend",
+      "title": "Unit test với JUnit và Mockito",
+      "topic_ref": "java.testing.junit-mockito"
+    }
+  ],
+  "turns": [
+    {
+      "comment": "Nêu được: da noi SECRET_ANSWER_9f3c1d 1. Đáp ứng đủ các ý chính.",
+      "question": "Cau hoi 1?",
+      "scores": {
+        "completeness": 7.5,
+        "extensibility": 7.5,
+        "relevance": 7.5,
+        "technical_accuracy": 7.5
+      },
+      "topic_id": "t1",
+      "turn_kind": "main",
+      "turn_number": 1
+    },
+    {
+      "comment": "Chưa nêu rollback rules",
+      "question": "Cau hoi 2?",
+      "scores": {
+        "completeness": 2.5,
+        "extensibility": 5.0,
+        "relevance": 5.0,
+        "technical_accuracy": 2.5
+      },
+      "topic_id": "t2",
+      "turn_kind": "main",
+      "turn_number": 2
+    },
+    {
+      "comment": "Nêu được: da noi SECRET_ANSWER_9f3c1d 3. Còn thiếu: isolation level.",
+      "question": "Cau hoi 3?",
+      "scores": {
+        "completeness": 5.0,
+        "extensibility": 2.5,
+        "relevance": 5.0,
+        "technical_accuracy": 2.5
+      },
+      "topic_id": "t2",
+      "turn_kind": "follow_up",
+      "turn_number": 3
+    },
+    {
+      "comment": "Nêu được: da noi SECRET_ANSWER_9f3c1d 4. Còn thiếu: treeify.",
+      "question": "Cau hoi 4?",
+      "scores": {
+        "completeness": 7.5,
+        "extensibility": 10.0,
+        "relevance": 10.0,
+        "technical_accuracy": 10.0
+      },
+      "topic_id": "t3",
+      "turn_kind": "main",
+      "turn_number": 4
+    },
+    {
+      "comment": "Nêu được: da noi SECRET_ANSWER_9f3c1d 5. Đáp ứng đủ các ý chính.",
+      "question": "Cau hoi 5?",
+      "scores": {
+        "completeness": 10.0,
+        "extensibility": 7.5,
+        "relevance": 10.0,
+        "technical_accuracy": 7.5
+      },
+      "topic_id": "t3",
+      "turn_kind": "follow_up",
+      "turn_number": 5
+    }
+  ]
+}

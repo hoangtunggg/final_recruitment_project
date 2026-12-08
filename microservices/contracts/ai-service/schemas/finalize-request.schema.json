@@ -1,0 +1,95 @@
+{
+  "$defs": {
+    "PreviousRoadmap": {
+      "additionalProperties": false,
+      "description": "Lo trinh cua phien truoc (interview-service tu dung tu DB, khong lay tu trinh duyet). spec 016 FR-024.",
+      "properties": {
+        "items": {
+          "items": {
+            "$ref": "#/$defs/PreviousRoadmapItem"
+          },
+          "maxItems": 12,
+          "title": "Items",
+          "type": "array"
+        },
+        "session_id": {
+          "maxLength": 64,
+          "minLength": 1,
+          "title": "Session Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "session_id"
+      ],
+      "title": "PreviousRoadmap",
+      "type": "object"
+    },
+    "PreviousRoadmapItem": {
+      "additionalProperties": false,
+      "properties": {
+        "item_id": {
+          "maxLength": 32,
+          "minLength": 1,
+          "title": "Item Id",
+          "type": "string"
+        },
+        "title": {
+          "default": "",
+          "maxLength": 150,
+          "title": "Title",
+          "type": "string"
+        },
+        "topic_ref": {
+          "maxLength": 120,
+          "pattern": "^[a-z0-9]+(\\.[a-z0-9-]+)+$",
+          "title": "Topic Ref",
+          "type": "string"
+        }
+      },
+      "required": [
+        "item_id",
+        "topic_ref"
+      ],
+      "title": "PreviousRoadmapItem",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "duration_s": {
+      "minimum": 0,
+      "title": "Duration S",
+      "type": "integer"
+    },
+    "end_reason": {
+      "maxLength": 64,
+      "minLength": 1,
+      "title": "End Reason",
+      "type": "string"
+    },
+    "previous_roadmap": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/PreviousRoadmap"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "session_id": {
+      "minLength": 1,
+      "title": "Session Id",
+      "type": "string"
+    }
+  },
+  "required": [
+    "session_id",
+    "end_reason",
+    "duration_s"
+  ],
+  "title": "FinalizeBody",
+  "type": "object"
+}

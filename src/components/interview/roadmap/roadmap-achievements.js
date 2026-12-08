@@ -4,8 +4,8 @@
 //   agent leaves a confirmed topic out of the next roadmap, so without this list the achievement would vanish.
 // - strong: topics of the newest interview that already reach the pass mark.
 // - improved: topics whose score went up from their first to their latest interview.
-import { ALMOST_SCORE, PASS_SCORE } from "./roadmap-checkpoints";
-import { scoreInReport } from "./roadmap-topic-match";
+import { ALMOST_SCORE, PASS_SCORE } from "./roadmap-checkpoints.js";
+import { scoreInReport } from "./roadmap-topic-match.js";
 
 const isNumber = (value) => typeof value === "number" && Number.isFinite(value);
 

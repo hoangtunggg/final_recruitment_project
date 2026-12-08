@@ -1,0 +1,140 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hireready.tuannm.app/contracts/ai-service/finalize-response.schema.json",
+  "title": "ai-service POST /api/finalize response (report) — fields the FSD repo reads",
+  "description": "Contract version 1 (= report.schema_version). Only fields a caller reads are pinned; extra keys are allowed so ai-service can add fields without breaking callers. Roadmap keys exist only when ROADMAP_AGENT_ENABLED=true and there is data (spec 016 contracts/finalize-response-roadmap-fields.md): a reader treats a missing key as 'none'.",
+  "type": "object",
+  "required": ["schema_version", "status", "overall", "topics", "study_plan", "meta"],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "status": { "enum": ["complete", "partial", "unscored"] },
+    "overall": {
+      "type": "object",
+      "required": ["score", "verdict"],
+      "properties": {
+        "score": { "type": ["number", "null"], "minimum": 0, "maximum": 10 },
+        "verdict": { "type": ["string", "null"] },
+        "summary": { "type": "string" }
+      }
+    },
+    "topics": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["topic_id", "title", "score", "phase"],
+        "properties": {
+          "topic_id": { "type": "string" },
+          "title": { "type": "string" },
+          "score": { "type": ["number", "null"], "minimum": 0, "maximum": 10 },
+          "phase": { "type": "string" },
+          "comment": { "type": "string" }
+        }
+      }
+    },
+    "study_plan": { "type": "array", "items": { "$ref": "#/$defs/planItem" } },
+    "roadmap_stages": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 3,
+      "items": {
+        "type": "object",
+        "required": ["title", "items"],
+        "properties": {
+          "title": { "type": "string" },
+          "goal": { "type": "string" },
+          "items": { "type": "array", "minItems": 1, "maxItems": 4, "items": { "$ref": "#/$defs/planItem" } }
+        }
+      }
+    },
+    "skill_groups": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["key", "label", "group"],
+        "properties": {
+          "key": { "type": "string" },
+          "label": { "type": "string" },
+          "group": { "enum": ["demonstrated", "needs_work", "cv_claimed_weak", "untested", "out_of_catalog"] },
+          "market_share": { "type": ["number", "null"], "minimum": 0, "maximum": 1 },
+          "evidence_turns": { "type": "array", "items": { "type": "integer" } }
+        }
+      }
+    },
+    "roadmap_progress": {
+      "description": "An OBJECT, not a list: the items are under `items` (a reader that iterated the object itself crashed on 12-08).",
+      "type": "object",
+      "required": ["previous_session_id", "items"],
+      "properties": {
+        "previous_session_id": { "type": "string", "minLength": 1 },
+        "items": {
+          "type": "array",
+          "maxItems": 12,
+          "items": {
+            "type": "object",
+            "required": ["item_id", "topic_ref", "status"],
+            "properties": {
+              "item_id": { "type": "string" },
+              "topic_ref": { "$ref": "#/$defs/topicRef" },
+              "title": { "type": "string" },
+              "status": { "enum": ["done", "not_yet", "not_rechecked"] },
+              "evidence_session_id": { "type": ["string", "null"] }
+            }
+          }
+        }
+      }
+    },
+    "track_topics": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["topic_ref", "title", "category"],
+        "properties": {
+          "topic_ref": { "$ref": "#/$defs/topicRef" },
+          "title": { "type": "string", "minLength": 1 },
+          "category": { "type": "string" }
+        }
+      }
+    },
+    "meta": {
+      "type": "object",
+      "properties": {
+        "roadmap": {
+          "type": "object",
+          "required": ["used", "fallback_reason"],
+          "properties": {
+            "used": { "enum": ["agent", "reporter", "code"] },
+            "fallback_reason": { "type": ["string", "null"] }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "topicRef": { "type": "string", "pattern": "^[a-z0-9]+(\\.[a-z0-9-]+)+$", "maxLength": 120 },
+    "planItem": {
+      "type": "object",
+      "required": ["topic", "priority", "actions"],
+      "properties": {
+        "topic": { "type": "string" },
+        "priority": { "type": "string" },
+        "actions": { "type": "array", "items": { "type": "string" } },
+        "topic_ref": { "$ref": "#/$defs/topicRef" },
+        "kind": { "enum": ["technical", "presentation", "advance", "untested"] },
+        "done_when": { "type": "string" },
+        "weakness_ref": { "type": ["integer", "null"] },
+        "practice": {
+          "type": "array",
+          "items": { "type": "object", "required": ["question"], "properties": { "question": { "type": "string" } } }
+        },
+        "resources": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["title", "url"],
+            "properties": { "title": { "type": "string" }, "url": { "type": "string", "pattern": "^https?://" } }
+          }
+        }
+      }
+    }
+  }
+}

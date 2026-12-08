@@ -1,0 +1,6 @@
+{
+  "repo": "minhtuann1102/ai-recruitment-platform",
+  "path": "apps/ai-service/contracts",
+  "commit": "8be3e1329b01923f9faf512bbb2b44951eaf9894",
+  "update": "In the AI repo: UPDATE_CONTRACT_FIXTURES=1 pytest tests/test_contract_finalize.py, then copy schemas/ and fixtures/ here and set commit."
+}
