@@ -20,6 +20,10 @@ const progressByTopic = (progress) => {
   return map;
 };
 
+/** Stage title without a leading "Giai đoạn 2:" / "Stage 2 -" the agent may write: the page adds its own number. */
+export const stageTitleText = (title) =>
+  String(title || "").replace(/^\s*(giai đoạn|stage)\s*\d+\s*[:.\-–—]?\s*/i, "").trim();
+
 const time = (value) => {
   const ms = Date.parse(value);
   return Number.isFinite(ms) ? ms : null;
@@ -53,7 +57,7 @@ export function buildCheckpoints(stages, studyPlan, progress, topicHistory = new
     return {
       key: `${stageIndex}-${itemIndex}`,
       stageIndex,
-      stageTitle: stage.title || "",
+      stageTitle: stageTitleText(stage.title),
       item,
       status: done ? "done" : latestScore !== null && latestScore >= ALMOST_SCORE ? "almost" : "upcoming",
       recheck: entry || null,

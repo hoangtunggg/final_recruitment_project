@@ -1,7 +1,7 @@
 // Unit tests for the roadmap page logic (spec 016 US6): checkpoints and the whole-track map. `npm run test:unit`.
 import assert from "node:assert/strict";
 import test from "node:test";
-import { buildCheckpoints } from "../../src/components/interview/roadmap/roadmap-checkpoints.js";
+import { buildCheckpoints, stageTitleText } from "../../src/components/interview/roadmap/roadmap-checkpoints.js";
 import { buildTrackMap } from "../../src/components/interview/roadmap/roadmap-track-map.js";
 
 const SOURCE_AT = "2026-12-05T10:00:00Z";
@@ -127,4 +127,11 @@ test("a roadmap with only presentation items has no path checkpoint and selects 
   assert.equal(checkpoints.length, 0);
   assert.equal(currentIndex, -1);
   assert.equal(extras[0].index, 0); // Math.max(currentIndex, 0) selects it
+});
+
+test("stage titles drop the agent's own 'Giai đoạn N:' prefix", () => {
+  assert.equal(stageTitleText("Giai đoạn 1: Nền tảng OOP và HashMap"), "Nền tảng OOP và HashMap");
+  assert.equal(stageTitleText("Stage 2 - Concurrency"), "Concurrency");
+  assert.equal(stageTitleText("Củng cố bất đồng bộ"), "Củng cố bất đồng bộ");
+  assert.equal(stageTitleText(null), "");
 });
