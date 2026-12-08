@@ -69,7 +69,7 @@ const RoadmapCheckpointPath = ({ checkpoints, currentIndex, selectedIndex, onSel
                 style={{ top: y - 70 }}
               >
                 <span className="inline-block rounded-full border border-tint-line bg-surface px-4 py-1 text-sm font-bold uppercase tracking-wide text-primary-text">
-                  {t("roadmap.stage", { n: cp.stageIndex + 1 })} · {cp.stageTitle}
+                  {t("roadmap.stage", { n: cp.stageNumber })} · {cp.stageTitle}
                 </span>
               </p>
             )}

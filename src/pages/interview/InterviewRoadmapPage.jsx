@@ -11,7 +11,9 @@ import InterviewRoleGate from "../../components/interview/InterviewRoleGate";
 import { fetchLearningRoadmap } from "../../components/interview/roadmap/learning-roadmap-data";
 import RoadmapAchievements from "../../components/interview/roadmap/RoadmapAchievements";
 import RoadmapCheckpointDetail from "../../components/interview/roadmap/RoadmapCheckpointDetail";
-import RoadmapNextChecks from "../../components/interview/roadmap/RoadmapNextChecks";
+import RoadmapPresentationItems from "../../components/interview/roadmap/RoadmapPresentationItems";
+import RoadmapTrackMap from "../../components/interview/roadmap/RoadmapTrackMap";
+import { buildTrackMap } from "../../components/interview/roadmap/roadmap-track-map";
 import RoadmapCheckpointPath from "../../components/interview/roadmap/RoadmapCheckpointPath";
 import { buildCheckpoints } from "../../components/interview/roadmap/roadmap-checkpoints";
 import { Button, EmptyState, PageHeader } from "../../components/ui";
@@ -39,8 +41,11 @@ const RoadmapBanner = ({ checkpoints, currentIndex, doneCount, scoreTrend, onJum
             {current.item.topic}
           </button>
         </p>
-      ) : (
+      ) : total > 0 ? (
         <p className="mt-1 text-xl font-bold sm:text-2xl">{t("roadmap.bannerAllDone")}</p>
+      ) : (
+        // Only presentation items: no technical checkpoint to be "at"
+        <p className="mt-1 text-xl font-bold sm:text-2xl">{t("roadmap.presentation.hint")}</p>
       )}
       {scoreTrend.length > 1 && (
         <p className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-lg" data-testid="interview-roadmap-trend">
@@ -65,10 +70,16 @@ const RoadmapBanner = ({ checkpoints, currentIndex, doneCount, scoreTrend, onJum
 };
 
 const RoadmapView = ({ view }) => {
-  const { checkpoints, currentIndex, doneCount } = useMemo(
-    () => buildCheckpoints(view.stages, view.studyPlan, view.progress, view.topicHistory),
+  const { t } = useTranslation("interview");
+  const { checkpoints, extras, currentIndex, doneCount } = useMemo(
+    () => buildCheckpoints(view.stages, view.studyPlan, view.progress, view.topicHistory, view.source?.started_at),
     [view]
   );
+  const trackMap = useMemo(
+    () => buildTrackMap(view.trackTopics, view.topicHistory, view.skillGroups, checkpoints.map((cp) => cp.item)),
+    [view, checkpoints]
+  );
+  const all = [...checkpoints, ...extras];
   // The view is loaded once per page visit, so the current checkpoint is the right initial selection
   const [selected, setSelected] = useState(Math.max(currentIndex, 0));
 
@@ -82,23 +93,28 @@ const RoadmapView = ({ view }) => {
         onJump={setSelected}
       />
 
+      <RoadmapTrackMap map={trackMap} />
+
       <RoadmapAchievements achievements={view.achievements} />
 
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
         <div className="min-w-0 self-start rounded-[14px] border border-tint-line bg-surface px-3 py-6 sm:px-6">
-          <RoadmapCheckpointPath
-            checkpoints={checkpoints}
-            currentIndex={currentIndex}
-            selectedIndex={selected}
-            onSelect={setSelected}
-          />
+          <h2 className="px-3 text-2xl font-bold" data-testid="interview-roadmap-plan-title">{t("roadmap.planTitle")}</h2>
+          <p className="mb-2 px-3 text-base text-muted">{t("roadmap.planHint")}</p>
+          {checkpoints.length > 0 && (
+            <RoadmapCheckpointPath
+              checkpoints={checkpoints}
+              currentIndex={currentIndex}
+              selectedIndex={selected}
+              onSelect={setSelected}
+            />
+          )}
+          <RoadmapPresentationItems extras={extras} selectedIndex={selected} onSelect={setSelected} />
         </div>
         <div className="min-w-0 lg:sticky lg:top-24 lg:self-start">
-          <RoadmapCheckpointDetail checkpoint={checkpoints[selected]} total={checkpoints.length} />
+          <RoadmapCheckpointDetail checkpoint={all[selected]} total={checkpoints.length} />
         </div>
       </div>
-
-      <RoadmapNextChecks skillGroups={view.skillGroups} />
     </div>
   );
 };
