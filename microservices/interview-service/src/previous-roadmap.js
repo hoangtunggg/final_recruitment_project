@@ -61,4 +61,14 @@ async function buildFinalizeUpstream(pool, body, userId, logger) {
   return { answers, upstreamBody };
 }
 
-module.exports = { itemsFromStages, loadPreviousRoadmap, buildFinalizeUpstream, MAX_ITEMS, TITLE_MAX };
+module.exports = {
+  itemsFromStages,
+  loadPreviousRoadmap,
+  buildFinalizeUpstream,
+  // Limits mirrored from ai-service's PreviousRoadmap model; test/ai-contract.test.js checks them against its schema.
+  MAX_ITEMS,
+  TITLE_MAX,
+  SESSION_ID_MAX,
+  TOPIC_REF_MAX,
+  TOPIC_REF,
+};

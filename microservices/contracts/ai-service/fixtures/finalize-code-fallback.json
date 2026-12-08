@@ -1,0 +1,288 @@
+{
+  "criteria": {
+    "completeness": 6.5,
+    "extensibility": 6.5,
+    "relevance": 7.5,
+    "technical_accuracy": 6.0
+  },
+  "improvements": [
+    {
+      "evidence_turns": [
+        2,
+        3
+      ],
+      "point": "Spring @Transactional",
+      "why": "Nêu được: da noi SECRET_ANSWER_9f3c1d 3. Còn thiếu: isolation level."
+    }
+  ],
+  "level_signal": null,
+  "meta": {
+    "degraded_turns": [],
+    "difficulty_trajectory": [
+      2,
+      2,
+      2,
+      3,
+      3
+    ],
+    "disclaimer": "Điểm do AI chấm, mang tính tham khảo cho việc luyện tập.",
+    "fallbacks": [],
+    "prompt_versions": {
+      "evaluator": "mock",
+      "reporter": "mock"
+    },
+    "reference_missing_turns": [],
+    "roadmap": {
+      "fallback_reason": "reporter_unavailable",
+      "latency_ms": "<volatile>",
+      "prompt_version": "v2",
+      "retries": 0,
+      "steps": 0,
+      "steps_forced": 0,
+      "steps_llm": 0,
+      "tool_sequence": [],
+      "trace": [],
+      "used": "code"
+    }
+  },
+  "metadata": {
+    "latency_ms": "<volatile>",
+    "latency_ms_by_agent": "<volatile>",
+    "model": "mock-rule-based",
+    "usage": "<volatile>"
+  },
+  "overall": {
+    "score": 6.6,
+    "summary": "Kết quả tổng thể 6.6/10: gần đạt.",
+    "verdict": "near"
+  },
+  "roadmap_progress": {
+    "items": [
+      {
+        "evidence_session_id": "s-roadmap",
+        "item_id": "s1i1",
+        "status": "done",
+        "title": "HashMap",
+        "topic_ref": "java.core.collections-hashmap"
+      },
+      {
+        "evidence_session_id": null,
+        "item_id": "s1i2",
+        "status": "not_rechecked",
+        "title": "Kafka",
+        "topic_ref": "java.arch.messaging-kafka"
+      }
+    ],
+    "previous_session_id": "prev-session"
+  },
+  "schema_version": 1,
+  "sections": [
+    {
+      "phase": "intro",
+      "score": 7.5,
+      "weight": 0.15
+    },
+    {
+      "phase": "technical",
+      "score": 6.4,
+      "weight": 0.55
+    }
+  ],
+  "session": {
+    "confidence": "low",
+    "duration_s": 1200,
+    "end_reason": "plan_complete",
+    "evaluated_turns": 5,
+    "level": "junior",
+    "track": "java_backend"
+  },
+  "status": "complete",
+  "strengths": [
+    {
+      "evidence_turns": [
+        1
+      ],
+      "point": "Nắm tốt Du an trong CV"
+    },
+    {
+      "evidence_turns": [
+        4,
+        5
+      ],
+      "point": "Nắm tốt Java Collections va HashMap"
+    }
+  ],
+  "study_plan": [
+    {
+      "actions": [
+        "Ôn lại: a",
+        "Ôn lại: b",
+        "Ôn lại: c"
+      ],
+      "priority": "medium",
+      "resources": [],
+      "topic": "Spring @Transactional"
+    }
+  ],
+  "topics": [
+    {
+      "comment": "Nêu được: da noi SECRET_ANSWER_9f3c1d 1. Đáp ứng đủ các ý chính.",
+      "difficulty_path": [
+        2
+      ],
+      "hint_used": false,
+      "phase": "intro",
+      "score": 7.5,
+      "title": "Du an trong CV",
+      "topic_id": "t1"
+    },
+    {
+      "comment": "Nêu được: da noi SECRET_ANSWER_9f3c1d 3. Còn thiếu: isolation level.",
+      "difficulty_path": [
+        2,
+        2
+      ],
+      "hint_used": false,
+      "phase": "technical",
+      "score": 3.8,
+      "title": "Spring @Transactional",
+      "topic_id": "t2"
+    },
+    {
+      "comment": "Nêu được: da noi SECRET_ANSWER_9f3c1d 5. Đáp ứng đủ các ý chính.",
+      "difficulty_path": [
+        3,
+        3
+      ],
+      "hint_used": false,
+      "phase": "technical",
+      "score": 9.1,
+      "title": "Java Collections va HashMap",
+      "topic_id": "t3"
+    }
+  ],
+  "track_topics": [
+    {
+      "category": "Backend",
+      "title": "Java Collections và HashMap",
+      "topic_ref": "java.core.collections-hashmap"
+    },
+    {
+      "category": "Backend",
+      "title": "OOP và SOLID trong Java",
+      "topic_ref": "java.core.oop-solid"
+    },
+    {
+      "category": "Backend",
+      "title": "Đa luồng và concurrency",
+      "topic_ref": "java.core.concurrency"
+    },
+    {
+      "category": "Backend",
+      "title": "Spring IoC và Dependency Injection",
+      "topic_ref": "java.spring.ioc-di"
+    },
+    {
+      "category": "Backend",
+      "title": "Spring @Transactional",
+      "topic_ref": "java.spring.transaction"
+    },
+    {
+      "category": "Backend",
+      "title": "Spring Boot auto-configuration và profile",
+      "topic_ref": "java.spring.boot-autoconfig"
+    },
+    {
+      "category": "Backend",
+      "title": "JPA và Hibernate",
+      "topic_ref": "java.data.jpa-hibernate"
+    },
+    {
+      "category": "Database",
+      "title": "SQL, index và tối ưu truy vấn",
+      "topic_ref": "java.data.sql-index-tuning"
+    },
+    {
+      "category": "Backend",
+      "title": "Thiết kế REST API với Spring MVC",
+      "topic_ref": "java.web.rest-api-design"
+    },
+    {
+      "category": "Backend",
+      "title": "Spring Security, JWT và OAuth2",
+      "topic_ref": "java.security.spring-security-jwt"
+    },
+    {
+      "category": "Backend",
+      "title": "Unit test với JUnit và Mockito",
+      "topic_ref": "java.testing.junit-mockito"
+    }
+  ],
+  "turns": [
+    {
+      "comment": "Nêu được: da noi SECRET_ANSWER_9f3c1d 1. Đáp ứng đủ các ý chính.",
+      "question": "Cau hoi 1?",
+      "scores": {
+        "completeness": 7.5,
+        "extensibility": 7.5,
+        "relevance": 7.5,
+        "technical_accuracy": 7.5
+      },
+      "topic_id": "t1",
+      "turn_kind": "main",
+      "turn_number": 1
+    },
+    {
+      "comment": "Nêu được: da noi SECRET_ANSWER_9f3c1d 2. Còn thiếu: propagation.",
+      "question": "Cau hoi 2?",
+      "scores": {
+        "completeness": 2.5,
+        "extensibility": 5.0,
+        "relevance": 5.0,
+        "technical_accuracy": 2.5
+      },
+      "topic_id": "t2",
+      "turn_kind": "main",
+      "turn_number": 2
+    },
+    {
+      "comment": "Nêu được: da noi SECRET_ANSWER_9f3c1d 3. Còn thiếu: isolation level.",
+      "question": "Cau hoi 3?",
+      "scores": {
+        "completeness": 5.0,
+        "extensibility": 2.5,
+        "relevance": 5.0,
+        "technical_accuracy": 2.5
+      },
+      "topic_id": "t2",
+      "turn_kind": "follow_up",
+      "turn_number": 3
+    },
+    {
+      "comment": "Nêu được: da noi SECRET_ANSWER_9f3c1d 4. Còn thiếu: treeify.",
+      "question": "Cau hoi 4?",
+      "scores": {
+        "completeness": 7.5,
+        "extensibility": 10.0,
+        "relevance": 10.0,
+        "technical_accuracy": 10.0
+      },
+      "topic_id": "t3",
+      "turn_kind": "main",
+      "turn_number": 4
+    },
+    {
+      "comment": "Nêu được: da noi SECRET_ANSWER_9f3c1d 5. Đáp ứng đủ các ý chính.",
+      "question": "Cau hoi 5?",
+      "scores": {
+        "completeness": 10.0,
+        "extensibility": 7.5,
+        "relevance": 10.0,
+        "technical_accuracy": 7.5
+      },
+      "topic_id": "t3",
+      "turn_kind": "follow_up",
+      "turn_number": 5
+    }
+  ]
+}
