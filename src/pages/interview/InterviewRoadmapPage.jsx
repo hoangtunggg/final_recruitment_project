@@ -101,12 +101,14 @@ const RoadmapView = ({ view }) => {
         <div className="min-w-0 self-start rounded-[14px] border border-tint-line bg-surface px-3 py-6 sm:px-6">
           <h2 className="px-3 text-2xl font-bold" data-testid="interview-roadmap-plan-title">{t("roadmap.planTitle")}</h2>
           <p className="mb-2 px-3 text-base text-muted">{t("roadmap.planHint")}</p>
-          <RoadmapCheckpointPath
-            checkpoints={checkpoints}
-            currentIndex={currentIndex}
-            selectedIndex={selected}
-            onSelect={setSelected}
-          />
+          {checkpoints.length > 0 && (
+            <RoadmapCheckpointPath
+              checkpoints={checkpoints}
+              currentIndex={currentIndex}
+              selectedIndex={selected}
+              onSelect={setSelected}
+            />
+          )}
           <RoadmapPresentationItems extras={extras} selectedIndex={selected} onSelect={setSelected} />
         </div>
         <div className="min-w-0 lg:sticky lg:top-24 lg:self-start">

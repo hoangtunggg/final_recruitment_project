@@ -4,7 +4,6 @@
 // that field existed fall back to the topics seen in interviews plus skill_groups, flagged `complete: false`.
 // "untested" (never asked) is never shown as weak (BRU-19).
 import { ALMOST_SCORE, PASS_SCORE } from "./roadmap-checkpoints.js";
-import { matchTopicTitle } from "./roadmap-topic-match.js";
 
 const norm = (text) => String(text || "").trim().toLowerCase();
 const FALLBACK_GROUPS = ["cv_claimed_weak", "needs_work", "demonstrated", "untested"];
@@ -45,10 +44,10 @@ export function buildTrackMap(trackTopics, topicHistory = new Map(), skillGroups
   // Exact (case-insensitive) title match: report topic titles are the catalog titles; a loose match could lend one
   // topic another topic's scores
   const historyByTitle = new Map([...topicHistory].map(([title, history]) => [norm(title), history]));
-  const candidates = base.map((t) => ({ title: t.title }));
+  // Plan items -> map topics by topic_ref, else by exact title (a loose "contains" match could flag the wrong topic)
   const planned = new Set(
     planItems.filter((item) => item?.kind !== "presentation")
-      .map((item) => base.find((t) => item.topic_ref && t.topic_ref === item.topic_ref)?.title ?? matchTopicTitle(item, candidates))
+      .map((item) => base.find((t) => item.topic_ref && t.topic_ref === item.topic_ref)?.title ?? item.topic)
       .filter(Boolean)
       .map(norm)
   );
@@ -66,9 +65,11 @@ export function buildTrackMap(trackTopics, topicHistory = new Map(), skillGroups
       title: t.title,
       status,
       latestScore,
-      inPlan: planned.has(norm(t.title)),
+      // A topic already passed is not flagged even if the roadmap (written from that same session) lists it
+      inPlan: status !== "done" && planned.has(norm(t.title)),
       marketShare: typeof skill?.market_share === "number" ? skill.market_share : null,
-      cvClaimed: skill?.group === "cv_claimed_weak",
+      // Only next to a score: on a "not interviewed yet" chip it would contradict "not a weakness"
+      cvClaimed: status !== "untested" && skill?.group === "cv_claimed_weak",
     };
     const category = t.category || null;
     if (!groups.has(category)) groups.set(category, []);

@@ -1,7 +1,7 @@
 // Turns a roadmap (stages of items) into the ordered checkpoints of the roadmap path (spec 016, US6).
-// A checkpoint is done only when a LATER interview confirmed it: roadmap_progress status "done", or a topic score that
-// reaches the pass mark in a session after the one that wrote this roadmap (the source session's own score is why
-// the item is on the roadmap, so it never ticks it). The candidate can never tick it by hand. Between "not started"
+// A checkpoint is done only when a LATER interview confirmed it: in practice roadmap_progress status "done" (a later
+// scored session usually writes its own roadmap and becomes the source); as a guard, also a topic score at the pass
+// mark in a session after the one that wrote this roadmap. The source session's own score never ticks it. The candidate can never tick it by hand. Between "not started"
 // and "done" the topic's latest interview score shows how close it is.
 // Presentation items (kind "presentation") are not a technical topic: they go to `extras`, shown apart from the
 // numbered path, so a stage about async code does not end with "prepare your project pitch".
