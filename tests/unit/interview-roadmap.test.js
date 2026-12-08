@@ -95,3 +95,36 @@ test("old reports without track_topics fall back to interviewed topics + skill_g
   assert.deepEqual(titles, ["Bất đồng bộ, Promise và async/await", "Event loop của Node.js", "ORM, transaction và migration"]);
   assert.equal(map.counts.work, 0);
 });
+
+test("passed topics lose the plan flag, plan match is exact, CV mark only next to a score", () => {
+  const trackTopics = [
+    { topic_ref: "a", title: "Redis", category: "Database" },
+    { topic_ref: "b", title: "Redis caching", category: "Database" },
+    { topic_ref: "c", title: "Kafka", category: "Backend" },
+    { topic_ref: "d", title: "Docker", category: "Backend" },
+  ];
+  const scores = new Map([["Redis", [entry(8, SOURCE_AT)]], ["Kafka", [entry(4, SOURCE_AT)]]]);
+  const skillGroups = [
+    { key: "c", label: "Kafka", group: "cv_claimed_weak" },
+    { key: "d", label: "Docker", group: "cv_claimed_weak" },
+  ];
+  const plan = [{ topic: "Redis", kind: "technical" }, { topic: "Kafka", topic_ref: "c", kind: "technical" }];
+  const byTitle = Object.fromEntries(
+    buildTrackMap(trackTopics, scores, skillGroups, plan).groups.flatMap((g) => g.topics).map((t) => [t.title, t])
+  );
+  assert.equal(byTitle["Redis"].status, "done");
+  assert.equal(byTitle["Redis"].inPlan, false); // passed in the roadmap's own session: no flag
+  assert.equal(byTitle["Redis caching"].inPlan, false); // "Redis" must not flag "Redis caching"
+  assert.equal(byTitle["Kafka"].inPlan, true);
+  assert.equal(byTitle["Kafka"].cvClaimed, true);
+  assert.equal(byTitle["Docker"].status, "untested");
+  assert.equal(byTitle["Docker"].cvClaimed, false); // never "shaky" next to "not interviewed yet"
+});
+
+test("a roadmap with only presentation items has no path checkpoint and selects the first extra", () => {
+  const only = [{ title: "Trình bày", items: [{ topic: "Chuẩn bị trình bày dự án", kind: "presentation" }] }];
+  const { checkpoints, extras, currentIndex } = buildCheckpoints(only, [], [], new Map(), SOURCE_AT);
+  assert.equal(checkpoints.length, 0);
+  assert.equal(currentIndex, -1);
+  assert.equal(extras[0].index, 0); // Math.max(currentIndex, 0) selects it
+});
