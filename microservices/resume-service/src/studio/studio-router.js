@@ -152,6 +152,13 @@ function internalRouter(pool) {
       review_version: x.review_version, ui_language: x.ui_language, degraded: x.degraded, created_at: x.created_at, result: x.result,
     });
   }));
+  r.get("/reviews/:id/handoff", asyncHandler(async (req, res) => {
+    const userId = req.query.user_id;
+    if (!isUuid(userId) || !isUuid(req.params.id)) bad("invalid user_id or review id");
+    const found = await reviews.findHandoffReview(pool, { userId, reviewId: req.params.id });
+    if (!found) fail(404, "review_not_found", "Review not found");
+    ok(res, found);
+  }));
   r.put("/reviews", asyncHandler(async (req, res) => {
     const review = parseReviewBody(req.body);
     requireFlag();

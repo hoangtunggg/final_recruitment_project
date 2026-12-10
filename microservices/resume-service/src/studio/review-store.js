@@ -72,4 +72,17 @@ async function latestReviewForJd(pool, { userId, documentId, jdHash, jobId, uiLa
   return { documentFound: true, review: rows[0] || null, currentRevision: doc.rows[0].revision };
 }
 
-module.exports = { saveReview, findReviewByKey, latestReview, latestReviewForJd };
+// Internal handoff lookup by review id: only the interview_handoff subtree of the result leaves this service. No consent
+// needed (reading); interview-service checks the consents itself.
+async function findHandoffReview(pool, { userId, reviewId }) {
+  const { rows } = await pool.query(
+    `SELECT r.id AS review_id, r.document_id, r.document_revision, d.revision AS current_revision, r.jd_hash, r.job_id,
+            r.review_version, r.degraded, r.result -> 'interview_handoff' AS interview_handoff
+       FROM resume_document_reviews r JOIN resume_documents d ON d.id = r.document_id
+      WHERE r.id = $1 AND d.user_id = $2 AND d.deleted_at IS NULL`,
+    [reviewId, userId],
+  );
+  return rows[0] || null;
+}
+
+module.exports = { findHandoffReview, saveReview, findReviewByKey, latestReview, latestReviewForJd };

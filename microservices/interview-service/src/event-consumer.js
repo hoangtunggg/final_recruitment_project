@@ -2,10 +2,11 @@
 // A later phase adds its handler module to handlerModules(); it never creates a second consumer.
 const kit = require("@jobportal/service-kit");
 const { jobEventHandlers } = require("./cv-studio/job-events");
+const { handoffEventHandlers } = require("./cv-studio/handoff-events");
 
 const SERVICE = "interview-service";
 
-const handlerModules = (deps = {}, logger) => [jobEventHandlers({ logger, ...deps.jobEvents })];
+const handlerModules = (deps = {}, logger) => [jobEventHandlers({ logger, ...deps.jobEvents }), handoffEventHandlers({ logger, ...deps.handoffEvents })];
 
 function buildHandlers(modules) {
   const merged = {};
