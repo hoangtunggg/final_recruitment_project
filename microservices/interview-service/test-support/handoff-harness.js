@@ -31,11 +31,12 @@ function newState() {
   return {
     cv: true, handoffConsent: true, consentStatus: 200, reviewStatus: 200, revision: 2, current: 2, jobId: null, jdHash: "", reviewVersion: "rv1|handoff=on",
     interviewHandoff: HANDOFF, caps: { status: 200, version: "rv1|handoff=on", feature: true }, startAnswer: null, jobJd: { state: "ready", jdHash: "h1" },
-    resumeGate: null, calls: { resume: [], ai: [] }, logs: [],
+    resumeGate: null, capsGate: null, startGate: null, calls: { resume: [], ai: [] }, logs: [],
   };
 }
 
-async function startHandoffHarness({ handoff = true, studio = true, limit = 3 } = {}) {
+// `pool` (an own test schema): the REAL session / handoff stores run on it instead of the in-memory twin (race tests, SQL only).
+async function startHandoffHarness({ handoff = true, studio = true, limit = 3, pool = null } = {}) {
   const state = newState();
   const resume = http.createServer(async (req, res) => {
     const url = new URL(req.url, "http://x");
@@ -56,9 +57,11 @@ async function startHandoffHarness({ handoff = true, studio = true, limit = 3 } 
     const path = new URL(req.url, "http://x").pathname;
     state.calls.ai.push({ path, headers: req.headers, raw });
     if (path === "/api/resume/capabilities") {
+      await state.capsGate?.();
       if (state.caps.status !== 200) return json(res, state.caps.status, { error: "boom" });
       return json(res, 200, { review_version: state.caps.version, jd_extractor_version: "jdx-v1", features: { interview_handoff: state.caps.feature } });
     }
+    await state.startGate?.();
     if (state.startAnswer) return json(res, state.startAnswer.status, state.startAnswer.body);
     res.writeHead(200, { "Content-Type": "text/event-stream" });
     res.end('event: plan\ndata: {"ok":true}\n\n');
@@ -68,14 +71,14 @@ async function startHandoffHarness({ handoff = true, studio = true, limit = 3 } 
   process.env.CV_STUDIO_ENABLED = studio ? "true" : "false";
   process.env.INTERVIEW_HANDOFF_ENABLED = handoff ? "true" : "false";
   require("../src/cv-studio/ai-json-client").resetCapabilitiesCache();
-  const sessions = createFakeSessionStore({ limit });
-  const deps = { sessions, handoffStore: sessions, currentJobJd: async () => state.jobJd };
+  const sessions = pool ? require("../src/session-store") : createFakeSessionStore({ limit });
+  const deps = pool ? { currentJobJd: async () => state.jobJd } : { sessions, handoffStore: sessions, currentJobJd: async () => state.jobJd };
   const { router } = require("../src/server");
   const app = express();
   app.use(express.json());
   const record = (...a) => state.logs.push(require("node:util").inspect(a, { depth: 8, maxStringLength: null }));
   app.use((req, _res, next) => { req.id = "req-test-1"; req.log = { warn: record, error: record, info: record, debug: record }; next(); });
-  app.use("/api/interviews", router({}, deps));
+  app.use("/api/interviews", router(pool || {}, deps));
   const server = http.createServer(app);
   const base = `http://127.0.0.1:${await listen(server)}/api/interviews`;
   let n = 0;
@@ -87,8 +90,9 @@ async function startHandoffHarness({ handoff = true, studio = true, limit = 3 } 
   const aiStarts = () => state.calls.ai.filter((c) => c.path === "/api/start");
   const sentBody = (i = 0) => JSON.parse(aiStarts()[i].raw);
   return {
-    state, sessions, start, startFixed, aiStarts, sentBody, used: () => sessions.usedToday(null, USER),
-    row: (id) => sessions.rows.get(id),
+    state, sessions, start, startFixed, aiStarts, sentBody, used: () => sessions.usedToday(pool, USER),
+    row: (id) => sessions.rows?.get(id),
+    sqlRow: async (id) => (await pool.query("SELECT * FROM interview_sessions WHERE session_id=$1", [id])).rows[0],
     async stop() { await close(server); await close(resume); await close(ai); delete process.env.INTERVIEW_HANDOFF_ENABLED; },
   };
 }

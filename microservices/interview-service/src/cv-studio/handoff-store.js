@@ -39,4 +39,43 @@ async function markRevoked(db, { userId, revokedAt }) {
   return rowCount;
 }
 
-module.exports = { lockKind, markRevoked };
+// A session the reconciler found out of consent: same effect as the event, by session id. Idempotent. Returns the number marked.
+async function revokeSessions(db, sessionIds) {
+  const { rowCount } = await db.query(
+    `UPDATE interview_sessions SET handoff_revoked_at = now(), handoff_review_id = NULL, handoff_document_id = NULL
+      WHERE session_id = ANY($1::varchar[]) AND handoff_revoked_at IS NULL`,
+    [sessionIds]
+  );
+  return rowCount;
+}
+
+/**
+ * Reconciliation batch: the live sessions that still hold a review link, least recently checked first. Claimed and stamped in ONE
+ * statement (FOR UPDATE SKIP LOCKED), so concurrent reconcilers (replicas) get different rows; a row is not offered again before
+ * `intervalMs`. Sessions younger than 2 minutes are left to the start flow (claim -> check -> lock).
+ */
+async function claimReconcileBatch(db, { limit = 50, intervalMs = 600000 } = {}) {
+  const { rows } = await db.query(
+    `UPDATE interview_sessions SET handoff_reconciled_at = now()
+      WHERE session_id IN (
+        SELECT session_id FROM interview_sessions
+         WHERE handoff_review_id IS NOT NULL AND handoff_revoked_at IS NULL AND started_at < now() - interval '2 minutes'
+           AND (handoff_reconciled_at IS NULL OR handoff_reconciled_at < now() - ($2::int * interval '1 millisecond'))
+         ORDER BY handoff_reconciled_at NULLS FIRST, started_at LIMIT $1 FOR UPDATE SKIP LOCKED)
+      RETURNING user_id, session_id, session_kind, cv_studio_granted_at, handoff_granted_at, started_at`,
+    [limit, intervalMs]
+  );
+  return rows;
+}
+
+/** Sessions that never got their kind (the process died between claim and lock) lose the link once the 5-minute retry window is over. */
+async function closeRefs(db, sessionIds) {
+  const { rowCount } = await db.query(
+    `UPDATE interview_sessions SET handoff_review_id = NULL
+      WHERE session_id = ANY($1::varchar[]) AND session_kind IS NULL AND handoff_review_id IS NOT NULL AND started_at < now() - interval '5 minutes'`,
+    [sessionIds]
+  );
+  return rowCount;
+}
+
+module.exports = { lockKind, markRevoked, revokeSessions, claimReconcileBatch, closeRefs };

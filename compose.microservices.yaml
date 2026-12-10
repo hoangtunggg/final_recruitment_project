@@ -162,7 +162,7 @@ services:
       RESUME_BUCKET: jobportal-private-resumes
       CV_STUDIO_ENABLED: ${CV_STUDIO_ENABLED:-false}
       CV_STUDIO_NOTICE_VERSION: ${CV_STUDIO_NOTICE_VERSION:-v1}
-      INTERVIEW_HANDOFF_NOTICE_VERSION: ${INTERVIEW_HANDOFF_NOTICE_VERSION:-} # empty until the handoff phase
+      INTERVIEW_HANDOFF_NOTICE_VERSION: ${INTERVIEW_HANDOFF_NOTICE_VERSION:-} # empty = consent purpose hidden; set (handoff-v1) only with the feature
       JSON_LIMIT: 6mb
     depends_on: { resume-migrate: { condition: service_completed_successfully }, minio: { condition: service_healthy }, redis: { condition: service_healthy } }
 
@@ -236,6 +236,11 @@ services:
       CV_STUDIO_JD_ENABLED: ${CV_STUDIO_JD_ENABLED:-false}
       CV_STUDIO_JD_WORKER_ENABLED: ${CV_STUDIO_JD_WORKER_ENABLED:-false}
       CV_STUDIO_JD_WORKER_DAILY_LIMIT: ${CV_STUDIO_JD_WORKER_DAILY_LIMIT:-250}
+      # CV Studio interview handoff (phase 09): needs CV_STUDIO_ENABLED too. The reconciler (removes review links whose consent is gone)
+      # always runs; 0 turns it off. ai-service must run as ONE instance (its session lock is per process).
+      INTERVIEW_HANDOFF_ENABLED: ${INTERVIEW_HANDOFF_ENABLED:-false}
+      INTERVIEW_HANDOFF_RECONCILE_MS: ${INTERVIEW_HANDOFF_RECONCILE_MS:-600000}
+      INTERVIEW_HANDOFF_RECONCILE_BATCH: ${INTERVIEW_HANDOFF_RECONCILE_BATCH:-50}
       JSON_LIMIT: 1mb
     depends_on: { interview-migrate: { condition: service_completed_successfully } }
 

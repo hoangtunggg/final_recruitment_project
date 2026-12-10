@@ -23,6 +23,7 @@ const { buildFinalizeUpstream } = require("./previous-roadmap");
 const { createInterviewConsumer } = require("./event-consumer");
 const { startInterview } = require("./cv-studio/handoff-flow");
 const { createJdWorker: defaultJdWorker } = require("./cv-studio/jd-extraction-worker");
+const { createHandoffReconciler: defaultReconciler } = require("./cv-studio/handoff-reconciler");
 
 function router(pool, deps = {}) {
   const r = express.Router();
@@ -82,14 +83,17 @@ function router(pool, deps = {}) {
   return [cvStudioJsonErrors, r]; // app.use() takes the array: the error handler is the first layer (json-errors.js)
 }
 
-// Startup order: service (HTTP) -> the single event consumer -> the JD extraction worker (off unless its flag is on).
-async function boot(service, { createEventConsumer, createJdWorker = defaultJdWorker } = {}) {
+// Startup order: service (HTTP) -> the single event consumer -> the JD extraction worker (off unless its flag is on) -> the handoff
+// reconciler (every flag state; INTERVIEW_HANDOFF_RECONCILE_MS=0 turns it off).
+async function boot(service, { createEventConsumer, createJdWorker = defaultJdWorker, createHandoffReconciler = defaultReconciler } = {}) {
   await service.start();
   const consumer = createInterviewConsumer({ pool: service.pool, logger: service.logger, ...(createEventConsumer ? { createEventConsumer } : {}) });
   await consumer.start();
   const worker = createJdWorker({ pool: service.pool, logger: service.logger });
   worker.start();
-  return { consumer, worker };
+  const reconciler = createHandoffReconciler({ pool: service.pool, logger: service.logger });
+  reconciler.start();
+  return { consumer, worker, reconciler };
 }
 
 module.exports = { router, boot };
