@@ -85,7 +85,7 @@ const SourcePicker = ({ capabilities, quota, parsing, error, onParse, onRetry, p
         )}
         {fileProblem && (
           <p role="alert" className="mt-2 text-sm font-medium text-danger">
-            {fileProblem === "too_large" ? t("source.tooLarge", { size }) : fileProblem === "empty" ? t("source.emptyFile") : t("source.unsupportedFile", { formats })}
+            {fileProblem === "too_large" ? t("source.tooLarge", { size }) : fileProblem === "empty" ? t("source.emptyFile") : fileProblem === "legacy_doc" ? t("source.legacyDoc") : t("source.unsupportedFile", { formats })}
           </p>
         )}
       </div>

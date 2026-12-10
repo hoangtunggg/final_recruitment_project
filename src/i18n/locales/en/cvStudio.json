@@ -47,7 +47,8 @@
     "parsing": "Reading your CV…",
     "quota": "{{remaining}}/{{limit}} runs left today",
     "emptyFile": "The file is empty.",
-    "unsupportedFile": "Unsupported format. Use: {{formats}}. For a .doc file, save it as DOCX or PDF first."
+    "unsupportedFile": "Unsupported format. Use: {{formats}}. For a .doc file, save it as DOCX or PDF first.",
+    "legacyDoc": "Legacy .doc (old Word) files are not supported. Open it in Word, choose Save As, then pick DOCX, or export to PDF. Do not use online converters: your CV would be sent to a third party."
   },
   "confirm": {
     "title": "Confirm what was read",
@@ -332,9 +333,12 @@
     "cvTooLarge": "The file is too large. Choose a smaller file.",
     "cvTooManyPages": "The file has too many pages. Choose a shorter file.",
     "cvInvalidFormat": {
-      "unsupported": "This file format is not supported. Use PDF or DOCX.",
+      "unsupported": "This file format is not supported or its content was not recognised. Use one of the listed formats, or export to PDF.",
       "password_protected": "The file is password protected. Remove the password and upload it again.",
-      "macro_enabled": "The file contains macros and is not accepted. Save it as a macro-free DOCX or PDF."
+      "macro_enabled": "The file contains macros and is not accepted. Save it as a macro-free DOCX or PDF.",
+      "legacy_doc": "Legacy .doc (old Word) files are not supported. Open it in Word, choose Save As, then pick DOCX, or export to PDF. Do not use online converters.",
+      "unsupported_encoding": "The file's text encoding could not be read. Save it again as UTF-8 (or export to PDF/DOCX) and upload it again.",
+      "embedded_object": "The file contains an embedded object (spreadsheet, image, other file) and is not accepted. Remove the object or export the CV to PDF."
     },
     "cvUnreadable": "The file content could not be read. Try another file or export it again from your editor.",
     "notAResume": "This file does not look like a CV. Choose another file.",

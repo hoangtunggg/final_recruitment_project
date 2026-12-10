@@ -7,7 +7,7 @@ const caps = { max_file_bytes: 5 * 1024 * 1024, formats: [{ id: "pdf", extension
 
 test("formats, accept and size come from capabilities", () => {
   assert.deepEqual(allowedExtensions(caps), [".pdf", ".docx"]);
-  assert.equal(acceptAttribute(caps), ".pdf,.docx");
+  assert.equal(acceptAttribute(caps), ".pdf,application/pdf,.docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document");
   assert.equal(acceptAttribute(undefined), "");
   assert.equal(formatBytes(caps.max_file_bytes), "5 MB");
   assert.equal(formatBytes(512 * 1024), "512 KB");
@@ -18,7 +18,7 @@ test("formats, accept and size come from capabilities", () => {
 test("checkFile", () => {
   assert.equal(checkFile({ name: "a.pdf", size: 10 }, caps), null);
   assert.equal(checkFile({ name: "a.DOCX", size: 10 }, caps), null);
-  assert.equal(checkFile({ name: "a.doc", size: 10 }, caps), "unsupported");
+  assert.equal(checkFile({ name: "a.doc", size: 10 }, caps), "legacy_doc");
   assert.equal(checkFile({ name: "a.pdf", size: caps.max_file_bytes + 1 }, caps), "too_large");
   assert.equal(checkFile({ name: "a.pdf", size: 0 }, caps), "empty");
   assert.equal(checkFile({ name: "a.pdf", size: 10 }, undefined), "unsupported");

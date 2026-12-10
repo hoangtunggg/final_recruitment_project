@@ -20,7 +20,7 @@ export const ACTIONS = Object.freeze({
   NONE: "none",
 });
 
-const CV_FORMAT_REASONS = new Set(["unsupported", "password_protected", "macro_enabled"]);
+const CV_FORMAT_REASONS = new Set(["unsupported", "password_protected", "macro_enabled", "legacy_doc", "unsupported_encoding", "embedded_object"]);
 
 /** The server's current revision of a document after a 409, or null when the body did not say. */
 export function currentRevisionOf(error) {

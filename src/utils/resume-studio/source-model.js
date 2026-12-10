@@ -7,8 +7,18 @@ export const extensionOf = (name) => {
 /** [".pdf", ".docx"] from capabilities.formats (empty until capabilities load). */
 export const allowedExtensions = (capabilities) => (capabilities?.formats ?? []).flatMap((f) => f.extensions ?? []).map((e) => e.toLowerCase());
 
-/** Value for <input accept>. */
-export const acceptAttribute = (capabilities) => allowedExtensions(capabilities).join(",");
+// MIME types the browser file dialog may use per extension. Only for extensions capabilities lists; .doc is never here.
+const MIME_BY_EXTENSION = {
+  ".pdf": ["application/pdf"],
+  ".docx": ["application/vnd.openxmlformats-officedocument.wordprocessingml.document"],
+  ".txt": ["text/plain"],
+  ".md": ["text/markdown"],
+  ".odt": ["application/vnd.oasis.opendocument.text"],
+  ".rtf": ["application/rtf", "text/rtf"],
+};
+
+/** Value for <input accept>: each capabilities extension followed by its MIME types. */
+export const acceptAttribute = (capabilities) => allowedExtensions(capabilities).flatMap((e) => [e, ...(MIME_BY_EXTENSION[e] ?? [])]).join(",");
 
 export function formatBytes(bytes) {
   if (!Number.isFinite(bytes) || bytes <= 0) return "";
@@ -16,10 +26,10 @@ export function formatBytes(bytes) {
   return mb >= 1 ? `${Number.isInteger(mb) ? mb : mb.toFixed(1)} MB` : `${Math.round(bytes / 1024)} KB`;
 }
 
-/** null when the file may be sent; else "unsupported" | "too_large" | "empty". The server stays the final judge. */
+/** null when the file may be sent; else "legacy_doc" | "unsupported" | "too_large" | "empty". The server stays the final judge. */
 export function checkFile(file, capabilities) {
   if (!file || file.size === 0) return "empty";
-  if (!allowedExtensions(capabilities).includes(extensionOf(file.name))) return "unsupported";
+  if (!allowedExtensions(capabilities).includes(extensionOf(file.name))) return extensionOf(file.name) === ".doc" ? "legacy_doc" : "unsupported";
   const max = capabilities?.max_file_bytes;
   if (Number.isFinite(max) && file.size > max) return "too_large";
   return null;
@@ -42,6 +52,7 @@ export function sourceState({ mode, file, resume, capabilities, downloadProblem 
     return { problem, ready: !problem, unavailable: false };
   }
   if (!resume) return none;
-  const problem = allowed.includes(extensionOf(resume.name)) ? downloadProblem : "unsupported";
+  const ext = extensionOf(resume.name);
+  const problem = allowed.includes(ext) ? downloadProblem : ext === ".doc" ? "legacy_doc" : "unsupported";
   return { problem, ready: !problem, unavailable: false };
 }

@@ -65,6 +65,15 @@ async function fillAndConfirm(dialog) {
   await expect(dialog).toBeHidden();
 }
 
+/** Number of files in the user's CV library (new formats must never add one). */
+async function libraryCount(request, user) {
+  const response = await request.get(`${API_URL}/api/resumes`, { headers: { Authorization: `Bearer ${user.token}` } });
+  expect(response.ok()).toBeTruthy();
+  const body = await response.json();
+  const list = Array.isArray(body) ? body : (body.data ?? body.content ?? body.items ?? body.resumes ?? []);
+  return list.length;
+}
+
 const edit = (page, value) => page.getByTestId("field-basics-headline").fill(value);
 
 test("1. consent, two-column PDF, confirm, save, reload keeps the data", async ({ page, request }) => {
@@ -201,6 +210,31 @@ test("5. English, keyboard dialog, print media hides controls", async ({ page, r
   await expect(page.getByTestId("print-button")).toBeHidden();
   await expect(page.getByRole("navigation")).toBeHidden();
   await expect(page.getByTestId("printable-resume")).toBeVisible();
+});
+
+test("8. TXT, MD, ODT and RTF reach the save step without adding a file to the CV library", async ({ page, request }) => {
+  const user = await registerUser(request);
+  const before = await libraryCount(request, user);
+  await signInWithToken(page, user, "/cv-studio");
+  await consent(page);
+  const accept = await page.getByTestId("studio-file-input").getAttribute("accept");
+  for (const ext of [".txt", ".md", ".odt", ".rtf"]) expect(accept).toContain(ext);
+  expect(accept).not.toContain(".doc,");
+  for (const ext of ["txt", "md", "odt", "rtf"]) {
+    await createDocument(page, `cv-vi.${ext}`, `Nguyen Format ${ext}`);
+    await page.goto("/cv-studio");
+    await expect(page.getByTestId("source-picker")).toBeVisible();
+  }
+  expect(await libraryCount(request, user)).toBe(before);
+});
+
+test("9. a legacy .doc shows the Save As DOCX guidance and cannot be parsed", async ({ page, request }) => {
+  const user = await registerUser(request);
+  await signInWithToken(page, user, "/cv-studio");
+  await consent(page);
+  await page.getByTestId("studio-file-input").setInputFiles(`${FIXTURES}cv-legacy.doc`);
+  await expect(page.getByTestId("source-picker").getByRole("alert")).toContainText("DOCX");
+  await expect(page.getByTestId("parse-button")).toBeDisabled();
 });
 
 test.describe("JD", () => {

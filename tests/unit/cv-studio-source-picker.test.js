@@ -40,7 +40,7 @@ test("upload: unsupported, empty and too large are reported once capabilities ar
 test("library: an unsupported extension is reported only after capabilities load", () => {
   const doc = { id: 2, name: "old.doc" };
   assert.deepEqual(library(doc, undefined), { problem: null, ready: false, unavailable: false });
-  assert.deepEqual(library(doc, loaded), { problem: "unsupported", ready: false, unavailable: false });
+  assert.deepEqual(library(doc, loaded), { problem: "legacy_doc", ready: false, unavailable: false });
 });
 
 test("library: a problem found after download blocks parse; none selected is not ready", () => {
