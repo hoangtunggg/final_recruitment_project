@@ -147,6 +147,7 @@ test("4. second tab gets 409, other user gets 404, revoke blocks parse but delet
   const url = a.url();
   const b = await (await browser.newContext()).newPage();
   await signInWithToken(b, user, url.replace(/^https?:\/\/[^/]+/, ""));
+  await expect(b.getByTestId("field-basics-headline")).toBeVisible(); // B has loaded the document before A saves
   await edit(a, "Tab A");
   await a.getByTestId("save-button").click();
   await expect(a.getByTestId("save-button")).toBeDisabled(); // saved: the new revision is on screen

@@ -4,7 +4,7 @@ import { FiUpload } from "react-icons/fi";
 import { Button, Card } from "../ui";
 import useStudioLibrary from "../../hooks/useStudioLibrary";
 import { resumeService } from "../../services/resumeService";
-import { acceptAttribute, allowedExtensions, checkFile, formatBytes } from "../../utils/resume-studio/source-model";
+import { acceptAttribute, allowedExtensions, checkFile, formatBytes, uploadState } from "../../utils/resume-studio/source-model";
 import LibraryPicker from "./LibraryPicker";
 import StudioError from "./StudioError";
 
@@ -17,11 +17,13 @@ const SourcePicker = ({ capabilities, quota, parsing, error, onParse, onRetry, p
   const library = useStudioLibrary();
   const [mode, setMode] = useState(preselectResumeId ? "library" : "upload");
   const [file, setFile] = useState(null);
-  const [fileProblem, setFileProblem] = useState(null);
+  const [libraryProblem, setFileProblem] = useState(null);
   const [picked, setPicked] = useState(null);
   const [fetching, setFetching] = useState(false);
   const [fetchError, setFetchError] = useState(null);
 
+  const upload = uploadState(file, capabilities);
+  const fileProblem = mode === "upload" ? upload.problem : libraryProblem;
   const formats = allowedExtensions(capabilities).join(", ");
   const size = formatBytes(capabilities?.max_file_bytes);
   const selected = picked ?? library.resumes.find((r) => r.id === preselectResumeId) ?? null;
@@ -30,7 +32,7 @@ const SourcePicker = ({ capabilities, quota, parsing, error, onParse, onRetry, p
 
   const onFile = (event) => {
     const next = event.target.files?.[0] ?? null;
-    setFileProblem(next ? checkFile(next, capabilities) : null);
+    setFileProblem(null);
     setFile(next);
   };
 
@@ -50,7 +52,7 @@ const SourcePicker = ({ capabilities, quota, parsing, error, onParse, onRetry, p
     }
   };
 
-  const ready = mode === "upload" ? file && !fileProblem : Boolean(selected);
+  const ready = mode === "upload" ? upload.ready : Boolean(selected);
   const tabClass = (active) => `rounded-pill border px-4 py-2 text-sm font-semibold ${active ? "border-primary-600 bg-primary-600 text-white" : "border-line bg-surface text-ink hover:bg-tint"}`;
 
   return (

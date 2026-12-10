@@ -34,6 +34,7 @@ const Form = ({ suggestion, inputs, setInputs, ticked, setTicked }) => {
             const value = inputs[p.key] ?? "";
             return (
               <Input
+                type="text"
                 key={p.key}
                 label={p.label}
                 value={value}

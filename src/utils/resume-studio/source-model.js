@@ -24,3 +24,13 @@ export function checkFile(file, capabilities) {
   if (Number.isFinite(max) && file.size > max) return "too_large";
   return null;
 }
+
+/**
+ * Problem and readiness of the chosen upload, derived from the capabilities loaded now.
+ * While capabilities are still loading there is no format error, but nothing can be sent either.
+ */
+export function uploadState(file, capabilities) {
+  if (!file || allowedExtensions(capabilities).length === 0) return { problem: null, ready: false };
+  const problem = checkFile(file, capabilities);
+  return { problem, ready: !problem };
+}
