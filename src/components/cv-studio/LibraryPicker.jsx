@@ -6,7 +6,7 @@ import { allowedExtensions, extensionOf } from "../../utils/resume-studio/source
 const LibraryPicker = ({ resumes, loading, capabilities, selectedId, onSelect }) => {
   const { t } = useTranslation("cvStudio");
   const allowed = allowedExtensions(capabilities);
-  if (loading) return <Spinner />;
+  if (loading || capabilities == null) return <Spinner />;
   if (resumes.length === 0) return <p className="text-sm text-muted">{t("source.libraryEmpty")}</p>;
   return (
     <fieldset className="space-y-2">

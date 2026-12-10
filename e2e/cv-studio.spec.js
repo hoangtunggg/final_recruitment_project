@@ -152,7 +152,7 @@ test("4. second tab gets 409, other user gets 404, revoke blocks parse but delet
   await expect(b.getByTestId("field-basics-headline")).toBeVisible(); // B has loaded the document before A saves
   await edit(a, "Tab A");
   await a.getByTestId("save-button").click();
-  await expect(a.getByTestId("save-button")).toBeDisabled(); // saved: the new revision is on screen
+  await expect(a.getByTestId("save-state")).toContainText(/bản 2|version 2/); // A's save finished: revision 2 is on screen
   await edit(b, "Tab B");
   await b.getByTestId("save-button").click();
   await expect(b.getByTestId("conflict-banner")).toBeVisible();

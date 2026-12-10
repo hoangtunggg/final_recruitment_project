@@ -26,11 +26,22 @@ export function checkFile(file, capabilities) {
 }
 
 /**
- * Problem and readiness of the chosen upload, derived from the capabilities loaded now.
- * While capabilities are still loading there is no format error, but nothing can be sent either.
+ * What the "choose a CV" step shows and allows, derived from the capabilities loaded now. Same rules for both paths:
+ * - capabilities still loading: no error, nothing can be sent;
+ * - loaded but unusable (no formats, or parse switched off): `unavailable`, nothing can be sent;
+ * - loaded: the chosen upload (or library resume, by extension; `downloadProblem` is what the downloaded file showed) is checked.
  */
-export function uploadState(file, capabilities) {
-  if (!file || allowedExtensions(capabilities).length === 0) return { problem: null, ready: false };
-  const problem = checkFile(file, capabilities);
-  return { problem, ready: !problem };
+export function sourceState({ mode, file, resume, capabilities, downloadProblem = null }) {
+  const none = { problem: null, ready: false, unavailable: false };
+  if (capabilities == null) return none;
+  const allowed = allowedExtensions(capabilities);
+  if (allowed.length === 0 || capabilities.features?.parse !== true) return { ...none, unavailable: true };
+  if (mode === "upload") {
+    if (!file) return none;
+    const problem = checkFile(file, capabilities);
+    return { problem, ready: !problem, unavailable: false };
+  }
+  if (!resume) return none;
+  const problem = allowed.includes(extensionOf(resume.name)) ? downloadProblem : "unsupported";
+  return { problem, ready: !problem, unavailable: false };
 }
