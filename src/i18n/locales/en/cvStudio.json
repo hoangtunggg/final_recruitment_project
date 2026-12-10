@@ -332,6 +332,7 @@
     "revisionConflictUnknown": "This CV was changed elsewhere and a newer version exists.",
     "cvTooLarge": "The file is too large. Choose a smaller file.",
     "cvTooManyPages": "The file has too many pages. Choose a shorter file.",
+    "cvTooMuchText": "The file has too much text or too many lines. Shorten it or choose another file.",
     "cvInvalidFormat": {
       "unsupported": "This file format is not supported or its content was not recognised. Use one of the listed formats, or export to PDF.",
       "password_protected": "The file is password protected. Remove the password and upload it again.",

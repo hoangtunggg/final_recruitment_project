@@ -115,8 +115,9 @@ export function describeStudioError(error) {
     return make(`errors.cvInvalidFormat.${known}`, ACTIONS.CHOOSE_OTHER_FILE);
   }
   if (code === "cv_too_large") {
-    const limit = error?.details?.limit; // "bytes" | "pages"
-    return make(limit === "pages" ? "errors.cvTooManyPages" : "errors.cvTooLarge", ACTIONS.CHOOSE_OTHER_FILE);
+    const limit = error?.details?.limit; // "bytes" | "pages" | "lines" | "text" (text formats)
+    const key = limit === "pages" ? "errors.cvTooManyPages" : limit === "lines" || limit === "text" ? "errors.cvTooMuchText" : "errors.cvTooLarge";
+    return make(key, ACTIONS.CHOOSE_OTHER_FILE);
   }
   if (BY_CODE[code]) return make(...BY_CODE[code]);
 

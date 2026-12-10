@@ -4,7 +4,7 @@ import { FiUpload } from "react-icons/fi";
 import { Button, Card } from "../ui";
 import useStudioLibrary from "../../hooks/useStudioLibrary";
 import { resumeService } from "../../services/resumeService";
-import { acceptAttribute, allowedExtensions, checkFile, formatBytes, sourceState } from "../../utils/resume-studio/source-model";
+import { acceptAttribute, allowedExtensions, checkFile, formatBytes, problemKey, sourceState } from "../../utils/resume-studio/source-model";
 import LibraryPicker from "./LibraryPicker";
 import StudioError from "./StudioError";
 
@@ -33,6 +33,7 @@ const SourcePicker = ({ capabilities, quota, parsing, error, onParse, onRetry, p
   const onFile = (event) => {
     const next = event.target.files?.[0] ?? null;
     setFile(next);
+    if (error) onRetry?.(); // a stale server error belongs to the previous file
   };
 
   const start = async () => {
@@ -85,7 +86,7 @@ const SourcePicker = ({ capabilities, quota, parsing, error, onParse, onRetry, p
         )}
         {fileProblem && (
           <p role="alert" className="mt-2 text-sm font-medium text-danger">
-            {fileProblem === "too_large" ? t("source.tooLarge", { size }) : fileProblem === "empty" ? t("source.emptyFile") : fileProblem === "legacy_doc" ? t("source.legacyDoc") : t("source.unsupportedFile", { formats })}
+            {t(problemKey(fileProblem), { size, formats })}
           </p>
         )}
       </div>

@@ -7,6 +7,14 @@ export const extensionOf = (name) => {
 /** [".pdf", ".docx"] from capabilities.formats (empty until capabilities load). */
 export const allowedExtensions = (capabilities) => (capabilities?.formats ?? []).flatMap((f) => f.extensions ?? []).map((e) => e.toLowerCase());
 
+/** The CV library only ever holds PDF and DOCX (resume-service trusts the client MIME, so the extension is checked here). */
+const LIBRARY_EXTENSIONS = [".pdf", ".docx"];
+export const libraryExtensions = (capabilities) => allowedExtensions(capabilities).filter((e) => LIBRARY_EXTENSIONS.includes(e));
+
+/** i18n key of the message for a checkFile problem. */
+export const problemKey = (problem) =>
+  problem === "too_large" ? "source.tooLarge" : problem === "empty" ? "source.emptyFile" : problem === "legacy_doc" ? "source.legacyDoc" : "source.unsupportedFile";
+
 // MIME types the browser file dialog may use per extension. Only for extensions capabilities lists; .doc is never here.
 const MIME_BY_EXTENSION = {
   ".pdf": ["application/pdf"],
@@ -53,6 +61,6 @@ export function sourceState({ mode, file, resume, capabilities, downloadProblem 
   }
   if (!resume) return none;
   const ext = extensionOf(resume.name);
-  const problem = allowed.includes(ext) ? downloadProblem : ext === ".doc" ? "legacy_doc" : "unsupported";
+  const problem = libraryExtensions(capabilities).includes(ext) ? downloadProblem : ext === ".doc" ? "legacy_doc" : "unsupported";
   return { problem, ready: !problem, unavailable: false };
 }

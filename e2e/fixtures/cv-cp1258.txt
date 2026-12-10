@@ -1,0 +1,15 @@
+Nguy?n Vãn M?u
+L?p tr?nh viên Backend
+mau.nguyen@example.com | 0900 000 000 | Hà N?i
+
+KINH NGHI?M
+Công ty Ví D? - L?p tr?nh viên Backend (03/2022 - nay)
+- Xây d?ng API ðõn hàng b?ng Java và Spring Boot
+- T?i ýu truy v?n SQL, gi?m th?i gian ph?n h?i c?a h? th?ng ðõn hàng
+- Vi?t ki?m th? ðõn v? và tích h?p liên t?c b?ng Jenkins
+
+H?C V?N
+Ð?i h?c Ví D? - K? sý Công ngh? thông tin (2018 - 2022)
+
+K? NÃNG
+Java, SQL

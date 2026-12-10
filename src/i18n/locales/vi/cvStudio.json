@@ -332,6 +332,7 @@
     "revisionConflictUnknown": "CV đã được sửa ở nơi khác và có bản mới hơn.",
     "cvTooLarge": "File quá lớn. Hãy chọn file nhỏ hơn.",
     "cvTooManyPages": "File có quá nhiều trang. Hãy chọn file ngắn hơn.",
+    "cvTooMuchText": "File có quá nhiều chữ hoặc quá nhiều dòng. Hãy rút gọn hoặc chọn file khác.",
     "cvInvalidFormat": {
       "unsupported": "Định dạng file chưa được hỗ trợ hoặc không nhận ra nội dung. Hãy dùng một trong các định dạng được liệt kê, hoặc xuất ra PDF.",
       "password_protected": "File đang đặt mật khẩu. Hãy bỏ mật khẩu rồi tải lại.",
