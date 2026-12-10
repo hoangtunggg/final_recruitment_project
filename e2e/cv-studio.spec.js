@@ -217,8 +217,10 @@ test("8. TXT, MD, ODT and RTF reach the save step without adding a file to the C
   const before = await libraryCount(request, user);
   await signInWithToken(page, user, "/cv-studio");
   await consent(page);
-  const accept = await page.getByTestId("studio-file-input").getAttribute("accept");
-  for (const ext of [".txt", ".md", ".odt", ".rtf"]) expect(accept).toContain(ext);
+  const input = page.getByTestId("studio-file-input");
+  await expect(input).toHaveAttribute("accept", /\.rtf/); // capabilities loaded
+  const accept = await input.getAttribute("accept");
+  for (const ext of [".txt", ".md", ".odt"]) expect(accept).toContain(ext);
   expect(accept).not.toContain(".doc,");
   for (const ext of ["txt", "md", "odt", "rtf"]) {
     await createDocument(page, `cv-vi.${ext}`, `Nguyen Format ${ext}`);
