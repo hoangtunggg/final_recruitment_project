@@ -126,10 +126,10 @@ test.describe("handoff", () => {
     try {
       await page.getByTestId("review-interview-handoff").click();
       const reviewId = new URL(page.url()).searchParams.get("reviewId");
+      await settleTrackDetection(page);
       await page.getByTestId("handoff-consent-checkbox").check();
       await page.getByTestId("handoff-consent-accept").click();
       await expect(page.getByTestId("interview-handoff-summary")).toBeVisible();
-      await settleTrackDetection(page);
       await ensureTrack(page);
       await page.getByTestId("interview-setup-next").click();
       await expect(page.getByTestId("interview-permission")).toBeVisible({ timeout: 90_000 });
