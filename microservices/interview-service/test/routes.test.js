@@ -19,7 +19,19 @@ test("history paths are served by their own router, never by the AI passthrough"
   assert.equal(resolveRoute("history", "GET", "x"), null);
 });
 
-test("session endpoints are never reachable through the passthrough (encoded-path bypass)", () => {
-  // Express decodes /ai/st%61rt to params "start": it must NOT resolve, or quota + ownership checks are skipped.
+test("session endpoints and CV Studio AI routes are not in the allowlist map", () => {
+  // The encoded-path bypass (/ai/st%61rt, /ai/resume/p%61rse) is tested through HTTP in server-passthrough.test.js:
+  // here only the plain lookups, which must stay null.
   for (const step of ["start", "next-turn", "finalize"]) assert.equal(resolveRoute("ai", "POST", step), null);
+  assert.equal(resolveRoute("ai", "GET", "resume/capabilities"), "/api/resume/capabilities");
+  assert.equal(resolveRoute("ai", "POST", "resume/capabilities"), null);
+  for (const step of ["parse", "review", "rewrite", "generate"]) {
+    for (const method of ["GET", "POST"]) assert.equal(resolveRoute("ai", method, `resume/${step}`), null);
+  }
+});
+
+test("UPSTREAMS is exported for the CV Studio clients", () => {
+  const { UPSTREAMS } = require("../src/upstream-proxy");
+  assert.equal(typeof UPSTREAMS.ai.url, "function");
+  assert.equal(typeof UPSTREAMS.ai.token, "function");
 });

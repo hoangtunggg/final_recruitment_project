@@ -15,6 +15,8 @@ const { resolveRoute, forward } = require("./upstream-proxy");
 const store = require("./session-store");
 const { SESSION_ID } = store;
 const { historyRouter } = require("./history-routes");
+const { cvStudioRouter } = require("./cv-studio/studio-routes");
+const { cvStudioJsonErrors } = require("./cv-studio/json-errors");
 const { saveFinalized } = require("./history-store");
 const { sanitizeAnswers, sanitizeDuration, sanitizeEndReason, parseReport } = require("./history-answers");
 const { buildFinalizeUpstream } = require("./previous-roadmap");
@@ -92,6 +94,8 @@ function router(pool) {
   }));
 
   r.use(historyRouter(pool)); // before the passthrough below, or /history/<id> would be looked up as an AI route
+  // CV Studio: parse / review / rewrite have their own consent + quota checks and are NOT in the allowlist below.
+  r.use("/cv-studio", cvStudioRouter(pool));
 
   // Stateless paid helpers (CV / JD parsing, STT phrases, speech): allowlisted passthrough with a daily budget.
   r.all("/:target/*path", asyncHandler(async (req, res) => {
@@ -102,8 +106,13 @@ function router(pool) {
     }
     await forward(req, res, req.params.target, upstreamPath);
   }));
-  return r;
+  return [cvStudioJsonErrors, r]; // app.use() takes the array: the error handler is the first layer (json-errors.js)
 }
 
-const service = createService({ name: "interview-service", mount: "/api/interviews", router });
-service.start().catch((error) => { service.logger.fatal({ err: error }, "startup failed"); process.exit(1); });
+module.exports = { router };
+
+// Required by the tests without starting the service (no database, no port).
+if (require.main === module) {
+  const service = createService({ name: "interview-service", mount: "/api/interviews", router });
+  service.start().catch((error) => { service.logger.fatal({ err: error }, "startup failed"); process.exit(1); });
+}
