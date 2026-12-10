@@ -31,8 +31,9 @@ function validResume(name = "Nguyen Van A") {
 }
 const EXTRACTION = { source_format: "pdf", extraction_method: "text", ocr_used: false };
 
-// Creates an isolated schema (migrations 001 + 002) in the database named by TEST_DATABASE_URL.
-async function createSchema() {
+// Creates an isolated schema in the database named by TEST_DATABASE_URL: every top-level migration, or only those up to
+// `through` (a 3-digit prefix such as "002"), so a migration test can seed data before applying the next file.
+async function createSchema({ through } = {}) {
   const schema = `cvs_${crypto.randomBytes(6).toString("hex")}`;
   process.env.DATABASE_URL = process.env.TEST_DATABASE_URL;
   process.env.DB_POOL_MAX = "10";
@@ -45,12 +46,28 @@ async function createSchema() {
     await admin.query(`CREATE SCHEMA ${schema}`);
     await admin.query(`SET search_path TO ${schema}, public`);
     const dir = path.join(__dirname, "..", "migrations");
-    for (const file of fs.readdirSync(dir).filter((f) => f.endsWith(".sql")).sort()) await admin.query(fs.readFileSync(path.join(dir, file), "utf8"));
+    for (const file of fs.readdirSync(dir).filter((f) => f.endsWith(".sql") && (!through || f.slice(0, 3) <= through)).sort()) await admin.query(fs.readFileSync(path.join(dir, file), "utf8"));
   } finally {
     await admin.query("SELECT pg_advisory_unlock(424242)").catch(() => {});
     admin.release();
   }
   return { pool, schema, drop: async () => { await pool.query(`DROP SCHEMA ${schema} CASCADE`); await pool.end(); } };
+}
+
+// Runs one SQL file (path relative to migrations/) on the test schema. `runner: true` wraps it like shared/src/migrate.js:
+// BEGIN, file, schema_migrations row, COMMIT (ROLLBACK on error); the schema needs its own schema_migrations table.
+async function applySql(pool, relPath, { runner = false } = {}) {
+  const sql = fs.readFileSync(path.join(__dirname, "..", "migrations", relPath), "utf8");
+  const client = await pool.connect();
+  try {
+    if (!runner) return await client.query(sql);
+    await client.query("BEGIN");
+    try {
+      await client.query(sql);
+      await client.query("INSERT INTO schema_migrations(version) VALUES ($1)", [path.basename(relPath)]);
+      await client.query("COMMIT");
+    } catch (error) { await client.query("ROLLBACK"); throw error; }
+  } finally { client.release(); }
 }
 
 async function insertResume(pool, userId) {
@@ -97,4 +114,4 @@ async function withEnv(vars, fn) {
   try { return await fn(); } finally { for (const [k, v] of Object.entries(saved)) { if (v === undefined) delete process.env[k]; else process.env[k] = v; } }
 }
 
-module.exports = { HAS_DB, uuid, token, user, validResume, EXTRACTION, createSchema, insertResume, startApp, captureLogger, withEnv, INTERNAL_TOKEN };
+module.exports = { HAS_DB, uuid, token, user, validResume, EXTRACTION, createSchema, applySql, insertResume, startApp, captureLogger, withEnv, INTERNAL_TOKEN };
