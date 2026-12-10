@@ -12,6 +12,7 @@ const { latestReview } = require("./review-latest");
 const { parseJdInput, resolveJd } = require("./jd-selection");
 const { postJd } = require("./jd-flow");
 const jdStoreModule = require("./jd-extraction-store");
+const workerUsageModule = require("./jd-worker-usage");
 const jobClient = require("./job-client");
 const { failure, success, consentRequired, consentUnavailable, send } = require("./failure");
 
@@ -35,7 +36,7 @@ function abortSignal(res) {
   return controller.signal;
 }
 
-function cvStudioRouter(pool, { usage = usageStore, jdStore = jdStoreModule, jobs = jobClient } = {}) {
+function cvStudioRouter(pool, { usage = usageStore, jdStore = jdStoreModule, jobs = jobClient, workerUsage = workerUsageModule } = {}) {
   const r = express.Router();
   const log = (req) => req.log;
   const ctxOf = (req) => ({ requestId: req.id, log: req.log });
@@ -77,7 +78,7 @@ function cvStudioRouter(pool, { usage = usageStore, jdStore = jdStoreModule, job
 
   r.post("/jd", asyncHandler(async (req, res) => {
     const reply = await postJd({
-      pool, usage, store: jdStore, jobs, userId: req.user.id, body: req.body, signal: abortSignal(res), ctx: ctxOf(req), consentFailure,
+      pool, usage, store: jdStore, jobs, workerUsage, userId: req.user.id, body: req.body, signal: abortSignal(res), ctx: ctxOf(req), consentFailure,
     });
     if (reply && !res.destroyed) send(res, reply);
   }));

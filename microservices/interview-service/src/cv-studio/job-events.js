@@ -8,20 +8,29 @@ const { peekJdExtractorVersion } = require("./ai-json-client");
 const SOURCE = "job-service";
 const sameId = (event, id) => !event.aggregateId || String(event.aggregateId).toLowerCase() === String(id).toLowerCase();
 
-function jobEventHandlers({ store: jdStore = store, peekVersion = peekJdExtractorVersion } = {}) {
-  const upsert = async (client, event) => {
-    const payload = event?.payload;
-    if (event?.source !== SOURCE || !payload || typeof payload !== "object" || !isUuid(payload.id) || !sameId(event, payload.id)) return;
-    const facts = jobFacts(payload);
-    if (!facts.updatedAt) return;
-    await jdStore.applyJobEvent(client, { ...facts, version: peekVersion() });
+function jobEventHandlers({ store: jdStore = store, peekVersion = peekJdExtractorVersion, logger } = {}) {
+  // Reading the event never throws: a bad one is skipped and only its type is logged (no payload, no message). A database
+  // error is NOT swallowed: it must roll the consumer's transaction back so the event is retried.
+  const skip = (type, error) => logger?.warn?.({ event: "job_event_skipped", eventType: type, error: error?.name }, "job event skipped");
+  const upsert = (type) => async (client, event) => {
+    let facts = null;
+    try {
+      const payload = event?.payload;
+      if (event?.source !== SOURCE || !payload || typeof payload !== "object" || !isUuid(payload.id) || !sameId(event, payload.id)) return;
+      const read = jobFacts(payload);
+      if (read.updatedAt) facts = { ...read, version: peekVersion() };
+    } catch (error) { skip(type, error); return; }
+    if (facts) await jdStore.applyJobEvent(client, facts);
   };
   const remove = async (client, event) => {
-    const id = event?.payload?.jobId;
-    if (event?.source !== SOURCE || !isUuid(id) || !sameId(event, id)) return;
-    await jdStore.deleteRow(client, id);
+    let id = null;
+    try {
+      const candidate = event?.payload?.jobId;
+      if (event?.source === SOURCE && isUuid(candidate) && sameId(event, candidate)) id = candidate;
+    } catch (error) { skip("job.deleted", error); return; }
+    if (id) await jdStore.deleteRow(client, id);
   };
-  return { "job.created": upsert, "job.updated": upsert, "job.deleted": remove };
+  return { "job.created": upsert("job.created"), "job.updated": upsert("job.updated"), "job.deleted": remove };
 }
 
 module.exports = { jobEventHandlers };

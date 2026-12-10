@@ -1,6 +1,6 @@
 // job-content.js: which job fields feed the extractor, how they are normalised, and the content hash.
 const test = require("node:test");
-const assert = require("node:assert");
+const assert = require("node:assert/strict");
 const jc = require("../src/cv-studio/job-content");
 
 const JOB = {

@@ -5,7 +5,7 @@ const crypto = require("node:crypto");
 
 const MIGRATIONS = path.join(__dirname, "../migrations");
 
-async function createTestSchema(url, { files = ["004_cv_studio_usage.sql", "005_job_skill_extractions.sql"], max = 12 } = {}) {
+async function createTestSchema(url, { files = ["004_cv_studio_usage.sql", "005_job_skill_extractions.sql", "006_job_skill_extractions_failed_version.sql"], max = 12 } = {}) {
   const { Pool } = require(require.resolve("pg", { paths: [require.resolve("@jobportal/service-kit")] }));
   const schema = `cvs_${crypto.randomBytes(6).toString("hex")}`;
   const admin = new Pool({ connectionString: url, max: 1 });

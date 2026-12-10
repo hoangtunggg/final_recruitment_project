@@ -80,7 +80,10 @@ function canonicalJd(input) {
   };
 }
 
+/** A stored result (jsonb returns its keys in its own order) in canonical form; null when it is not a valid JD. */
+const storedJd = (result) => { const canonical = canonicalJd(result); return canonical.error ? null : canonical.value; };
+
 const jdHash = ({ source, extractorVersion, jd }) =>
   crypto.createHash("sha256").update(JSON.stringify([source, extractorVersion, jd]), "utf8").digest("hex");
 
-module.exports = { PASTED, jobSource, canonicalJd, jdHash };
+module.exports = { PASTED, jobSource, canonicalJd, storedJd, jdHash };

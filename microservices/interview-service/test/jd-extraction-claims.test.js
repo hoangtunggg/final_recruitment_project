@@ -1,6 +1,6 @@
 // claimJob (request path) and the worker daily cap against a real Postgres (own schema); skipped without TEST_DATABASE_URL.
 const test = require("node:test");
-const assert = require("node:assert");
+const assert = require("node:assert/strict");
 const crypto = require("node:crypto");
 
 const skip = !process.env.TEST_DATABASE_URL;

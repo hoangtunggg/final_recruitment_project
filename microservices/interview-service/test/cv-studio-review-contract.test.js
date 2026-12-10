@@ -1,6 +1,6 @@
 // POST /cv-studio/documents/:id/review: capabilities cache on version change, the stored row wins, request ids, logs.
 const test = require("node:test");
-const assert = require("node:assert");
+const assert = require("node:assert/strict");
 const { startHarness, deadUrl, DOC, REVIEW_VERSION, REVIEW_ID } = require("../test-support/cv-studio-harness");
 
 const REVIEW = { fit_score: 71, flags: { degraded: false }, review_version: REVIEW_VERSION, issues: [] };

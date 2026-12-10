@@ -108,6 +108,7 @@ async function fakeAiService(state) {
     const path = new URL(req.url, "http://x").pathname;
     state.calls.ai.push({ method: req.method, path, token: req.headers["x-internal-token"], requestId: req.headers["x-request-id"], contentType: req.headers["content-type"], raw });
     if (path === "/api/resume/capabilities") {
+      if (state.capabilitiesHang) return;
       if (state.capabilitiesStatus !== 200) return send(res, state.capabilitiesStatus, { error: "misconfigured" });
       return send(res, 200, { contract_version: "1.0", review_version: state.reviewVersion, jd_extractor_version: state.jdVersion });
     }
@@ -139,7 +140,10 @@ async function deadUrl() {
   return `http://127.0.0.1:${port}`;
 }
 
-async function startHarness({ usage = fakeUsage(), enabled = true, jd = true, store = fakeJdStore(), pool = {} } = {}) {
+// Stand-in for jd-worker-usage.js on the request path: only the reclaim counter is used there.
+const fakeWorkerUsage = () => { const usage = { reclaims: 0 }; usage.countReclaim = async () => { usage.reclaims += 1; }; return usage; };
+
+async function startHarness({ usage = fakeUsage(), enabled = true, jd = true, store = fakeJdStore(), pool = {}, workerUsage = fakeWorkerUsage() } = {}) {
   const state = newState();
   const resume = await fakeResumeService(state);
   const ai = await fakeAiService(state);
@@ -157,7 +161,7 @@ async function startHarness({ usage = fakeUsage(), enabled = true, jd = true, st
   const record = (...args) => state.logs.push(require("node:util").inspect(args, { depth: 8, maxStringLength: null }));
   const log = { warn: record, error: record, info: record, debug: record };
   app.use((req, _res, next) => { req.user = { id: USER, role: "jobseeker" }; req.id = "req-test-1"; req.log = log; next(); });
-  app.use("/cv-studio", cvStudioRouter(pool, { usage, jdStore: store }));
+  app.use("/cv-studio", cvStudioRouter(pool, { usage, jdStore: store, workerUsage }));
   const server = http.createServer(app);
   const base = `http://127.0.0.1:${await listen(server)}/cv-studio`;
   const post = (path, body) => fetch(base + path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
@@ -168,7 +172,7 @@ async function startHarness({ usage = fakeUsage(), enabled = true, jd = true, st
   };
   const aiCalls = (path) => state.calls.ai.filter((c) => c.path === path);
   return {
-    state, usage, store, base, post, upload, aiCalls, get: (path) => fetch(base + path),
+    state, usage, store, workerUsage, base, post, upload, aiCalls, get: (path) => fetch(base + path),
     async stop() { await close(server); await close(resume.server); await close(ai.server); await close(job.server); },
   };
 }

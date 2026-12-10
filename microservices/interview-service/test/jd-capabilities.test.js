@@ -1,6 +1,6 @@
 // ai-json-client: jd_extractor_version from capabilities (cached, never fetched by peek) and a per-call timeout.
 const test = require("node:test");
-const assert = require("node:assert");
+const assert = require("node:assert/strict");
 const http = require("node:http");
 
 test("capabilities carry jd_extractor_version; peek never fetches; callAi accepts timeoutMs", async (t) => {

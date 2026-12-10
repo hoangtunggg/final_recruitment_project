@@ -1,6 +1,6 @@
 // Review and rewrite with a JD (job_id or pasted jd_structured): validation, job fetch on every path, jd_hash keying.
 const test = require("node:test");
-const assert = require("node:assert");
+const assert = require("node:assert/strict");
 const { startHarness, DOC, USER, RESUME, REVIEW_VERSION, JD_VERSION } = require("../test-support/cv-studio-harness");
 const { jobFixture, JOB_ID, OTHER_JOB_ID } = require("../test-support/fake-job-service");
 const { seedReadyJob, hashOf } = require("../test-support/jd-fixtures");
@@ -30,7 +30,8 @@ test("review: job_id together with jd_structured, or malformed JD input -> 400 b
       { jd_structured: { ...PASTED_JD, skills_required: [{ name: "" }] } }, { jd_structured: [] }];
     for (const extra of bad) {
       const result = await json(await review(h, extra));
-      assert.deepStrictEqual([result.status, result.code], [400, "invalid_request"], JSON.stringify(extra));
+      const code = extra.job_id === undefined ? "invalid_jd" : "invalid_request"; // a bad jd_structured has its own code
+      assert.deepStrictEqual([result.status, result.code], [400, code], JSON.stringify(extra));
     }
     assert.match((await json(await review(h, { jd_structured: { ...PASTED_JD, seniority: "god" } }))).error, /seniority/);
     assert.equal(h.state.calls.ai.length + h.state.calls.jobs.length + h.state.calls.resume.length, 0);
@@ -96,9 +97,9 @@ test("review with a job: canonical jd_structured upstream, PUT carries jd_hash +
   });
 });
 
-test("review with a pasted jd_structured: canonical (unknown keys dropped), pasted hash, job_id null, job-service untouched", async () => {
+test("review with a pasted jd_structured: canonical, pasted hash, job_id null, job-service untouched", async () => {
   await withHarness(async (h) => {
-    const result = await json(await review(h, { jd_structured: { ...PASTED_JD, extra: "dropped" } }));
+    const result = await json(await review(h, { jd_structured: PASTED_JD }));
     assert.equal(result.status, 200);
     assert.deepStrictEqual(upstream(h).jd_structured, PASTED_JD);
     const expected = jdHash({ source: "pasted", extractorVersion: JD_VERSION, jd: PASTED_JD });
@@ -157,7 +158,7 @@ test("rewrite: job_id / jd_structured give the same JD upstream; not ready -> 40
     const { jd } = seedReadyJob(h);
     assert.equal((await rewrite(h, { job_id: JOB_ID })).status, 200);
     assert.deepStrictEqual(upstream(h, REWRITE_PATH), { resume: RESUME, target: TARGET, jd_structured: jd, ui_language: "en" });
-    assert.equal((await rewrite(h, { jd_structured: { ...PASTED_JD, extra: 1 } })).status, 200);
+    assert.equal((await rewrite(h, { jd_structured: PASTED_JD })).status, 200);
     assert.deepStrictEqual(upstream(h, REWRITE_PATH).jd_structured, PASTED_JD);
     assert.equal((await rewrite(h)).status, 200);
     assert.strictEqual(upstream(h, REWRITE_PATH).jd_structured, null);

@@ -1,7 +1,7 @@
 // /api/interviews/cv-studio: rewrite: input checks, consent, quota, refund rule.
 // Fake resume-service + ai-service on 127.0.0.1; "no AI call" means the fake ai-service saw no parse/review/rewrite.
 const test = require("node:test");
-const assert = require("node:assert");
+const assert = require("node:assert/strict");
 const { startHarness, fakeUsage, deadUrl, DOC, RESUME } = require("../test-support/cv-studio-harness");
 
 const AI_PATHS = ["/api/resume/parse", "/api/resume/review", "/api/resume/rewrite"];

@@ -1,6 +1,6 @@
 // review-freshness: pure classify() and jdStatus() with a resolver that may fail; it never throws.
 const test = require("node:test");
-const assert = require("node:assert");
+const assert = require("node:assert/strict");
 const { classify, jdStatus } = require("../src/cv-studio/review-freshness");
 
 const A = "a".repeat(64);

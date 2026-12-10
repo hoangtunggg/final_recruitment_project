@@ -1,5 +1,14 @@
 // In-memory twin of src/cv-studio/jd-extraction-store.js (request-path subset) for route tests without a database.
 // Every method is synchronous inside, so each is atomic like the SQL version.
+// What a jsonb column does to an object: JSON round trip with keys by length, then bytes (Postgres order), at every level.
+const bytes = (a, b) => (a.length - b.length) || (a < b ? -1 : a > b ? 1 : 0);
+function jsonb(value) {
+  if (Array.isArray(value)) return value.map(jsonb);
+  if (value === null || typeof value !== "object") return value;
+  return Object.fromEntries(Object.keys(value).sort(bytes).map((key) => [key, jsonb(value[key])]));
+}
+const roundTrip = (value) => (value === undefined || value === null ? null : jsonb(JSON.parse(JSON.stringify(value))));
+
 function fakeJdStore() {
   const rows = new Map();
   const store = { rows };
@@ -8,8 +17,8 @@ function fakeJdStore() {
 
   store.getRow = async (_db, jobId) => rows.get(jobId) || null;
   store.seed = (jobId, over = {}) => rows.set(jobId, {
-    job_id: jobId, content_hash: "0".repeat(64), extractor_version: null, source_updated_at: null, status: "pending", result: null,
-    error_code: null, attempts: 0, lease_token: null, lease_until: null, ...over,
+    job_id: jobId, content_hash: "0".repeat(64), extractor_version: null, source_updated_at: null, status: "pending",
+    error_code: null, attempts: 0, lease_token: null, lease_until: null, ...over, result: roundTrip(over.result), // stored like jsonb
   }).get(jobId);
   store.claimJob = async (_db, { jobId, hash, version, updatedAt, token, leaseSeconds = 60 }) => {
     const row = rows.get(jobId) || store.seed(jobId, { content_hash: hash, source_updated_at: updatedAt });
@@ -29,10 +38,14 @@ function fakeJdStore() {
     row.attempts += 1;
     return row.attempts;
   };
+  store.undoAttempt = async (_db, { jobId, token, hash }) => {
+    const row = rows.get(jobId);
+    if (mine(row, jobId, token, hash)) row.attempts = Math.max(row.attempts - 1, 0);
+  };
   store.saveReady = async (_db, { jobId, token, hash, version, result }) => {
     const row = rows.get(jobId);
     if (!mine(row, jobId, token, hash)) return false;
-    Object.assign(row, { status: "ready", result, extractor_version: version, lease_token: null, lease_until: null });
+    Object.assign(row, { status: "ready", result: roundTrip(result), extractor_version: version, lease_token: null, lease_until: null });
     return true;
   };
   store.afterFailure = async (_db, { jobId, token, hash, maxAttempts = 3, code = "extraction_failed" }) => {

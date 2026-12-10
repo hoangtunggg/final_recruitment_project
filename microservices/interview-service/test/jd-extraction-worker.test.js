@@ -1,6 +1,6 @@
 // The JD extraction worker. Flags and boot order need no database; the rest runs on a real Postgres (own schema).
 const test = require("node:test");
-const assert = require("node:assert");
+const assert = require("node:assert/strict");
 
 const skip = !process.env.TEST_DATABASE_URL;
 const SKILLS = "/api/jd/skills";

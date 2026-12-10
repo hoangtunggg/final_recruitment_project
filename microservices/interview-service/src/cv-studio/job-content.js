@@ -39,10 +39,13 @@ function lengthError(text) {
 
 const isUsableJob = (job) => USABLE_STATUS.includes(job?.status) && job?.approvalStatus === "approved";
 
+// Only years 0001..9999 (UTC): extended years ("+010000-...", "-000001-...") and year 0 parse in JS but Postgres rejects them.
 function validIso(value) {
   if (typeof value !== "string") return null;
   const time = Date.parse(value);
-  return Number.isNaN(time) ? null : new Date(time).toISOString();
+  if (Number.isNaN(time)) return null;
+  const year = new Date(time).getUTCFullYear();
+  return year >= 1 && year <= 9999 ? new Date(time).toISOString() : null;
 }
 
 function jobFacts(job) {

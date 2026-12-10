@@ -5,7 +5,7 @@ const { jobEventHandlers } = require("./cv-studio/job-events");
 
 const SERVICE = "interview-service";
 
-const handlerModules = (deps = {}) => [jobEventHandlers(deps.jobEvents)];
+const handlerModules = (deps = {}, logger) => [jobEventHandlers({ logger, ...deps.jobEvents })];
 
 function buildHandlers(modules) {
   const merged = {};
@@ -19,7 +19,7 @@ function buildHandlers(modules) {
 }
 
 function createInterviewConsumer({ pool, logger, createEventConsumer = kit.createEventConsumer, deps = {} }) {
-  return createEventConsumer({ service: SERVICE, pool, logger, handlers: buildHandlers(handlerModules(deps)) });
+  return createEventConsumer({ service: SERVICE, pool, logger, handlers: buildHandlers(handlerModules(deps, logger)) });
 }
 
 module.exports = { SERVICE, handlerModules, buildHandlers, createInterviewConsumer };

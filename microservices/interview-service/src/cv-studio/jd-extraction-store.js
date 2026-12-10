@@ -21,7 +21,7 @@ async function deleteRow(db, jobId) {
 async function applyJobEvent(client, facts) {
   const { jobId, hash, updatedAt, version } = facts;
   const { rows } = await client.query(
-    `SELECT content_hash, status, extractor_version, (source_updated_at > $2::timestamptz) AS newer
+    `SELECT content_hash, status, extractor_version, error_code, (source_updated_at > $2::timestamptz) AS newer
        FROM job_skill_extractions WHERE job_id = $1 FOR UPDATE`, [jobId, updatedAt]);
   const row = rows[0];
   if (!row && !facts.usable) return "skipped_unusable";
@@ -34,7 +34,9 @@ async function applyJobEvent(client, facts) {
     return rowCount ? (facts.lengthError ? "failed" : "inserted") : applyJobEvent(client, facts); // raced: now it exists
   }
   const changed = row.content_hash !== hash;
-  const staleVersion = row.status === "ready" && version && row.extractor_version !== version;
+  // A new extractor version re-queues ready rows and rows that failed in the AI (not those that failed on the job's length).
+  const redoable = row.status === "ready" || (row.status === "failed" && row.error_code === "extraction_failed");
+  const staleVersion = redoable && version && row.extractor_version !== version;
   if (facts.lengthError) {
     await client.query(
       `UPDATE job_skill_extractions SET content_hash = $2, source_updated_at = GREATEST(source_updated_at, $3), status = 'failed',
@@ -98,6 +100,13 @@ async function recordAttempt(db, { jobId, token, hash }) {
   return rows[0]?.attempts ?? null;
 }
 
+/** A request or worker call that never reached ai-service did no work: give the attempt back. */
+async function undoAttempt(db, { jobId, token, hash }) {
+  await db.query(
+    `UPDATE job_skill_extractions SET attempts = GREATEST(attempts - 1, 0), updated_at = now()
+      WHERE job_id = $1 AND lease_token = $2 AND content_hash = $3`, [jobId, token, hash]);
+}
+
 async function saveReady(db, { jobId, token, hash, version, result }) {
   const { rowCount } = await db.query(
     `UPDATE job_skill_extractions SET status = 'ready', result = $5, extractor_version = $4, error_code = NULL,
@@ -107,15 +116,16 @@ async function saveReady(db, { jobId, token, hash, version, result }) {
 }
 
 /** Retry later with backoff 30 s * 4^(attempts-1), or failed for good after maxAttempts. */
-async function afterFailure(db, { jobId, token, hash, maxAttempts = 3, code = "extraction_failed" }) {
+async function afterFailure(db, { jobId, token, hash, maxAttempts = 3, code = "extraction_failed", version = null }) {
   const { rows } = await db.query(
     `UPDATE job_skill_extractions SET
        status = CASE WHEN attempts >= $4 THEN 'failed' ELSE 'pending' END,
        error_code = CASE WHEN attempts >= $4 THEN $5 ELSE NULL END,
+       extractor_version = CASE WHEN attempts >= $4 THEN $6::text ELSE extractor_version END, -- the version it failed under
        lease_token = NULL,
        lease_until = CASE WHEN attempts >= $4 THEN NULL ELSE now() + make_interval(secs => 30 * power(4, GREATEST(attempts - 1, 0))) END,
        updated_at = now()
-     WHERE job_id = $1 AND lease_token = $2 AND content_hash = $3 RETURNING status`, [jobId, token, hash, maxAttempts, code]);
+     WHERE job_id = $1 AND lease_token = $2 AND content_hash = $3 RETURNING status`, [jobId, token, hash, maxAttempts, code, version]);
   if (rows[0]) return rows[0].status;
   await release(db, { jobId, token });
   return "lost";
@@ -137,19 +147,20 @@ async function repoint(db, { jobId, token, hash, updatedAt }) {
   return rowCount === 1;
 }
 
-/** Worker: the live content is too long / too short. */
-async function markFailed(db, { jobId, token, hash, code }) {
+/** Worker: the live content (liveHash) is too long / too short. `hash` is the CLAIMED one: a row an event re-pointed since is left alone. */
+async function markFailed(db, { jobId, token, hash, liveHash, code }) {
   const { rowCount } = await db.query(
-    `UPDATE job_skill_extractions SET content_hash = $3, status = 'failed', error_code = $4, result = NULL, extractor_version = NULL,
-       attempts = 0, lease_token = NULL, lease_until = NULL, updated_at = now() WHERE job_id = $1 AND lease_token = $2`, [jobId, token, hash, code]);
+    `UPDATE job_skill_extractions SET content_hash = $5, status = 'failed', error_code = $4, result = NULL, extractor_version = NULL,
+       attempts = 0, lease_token = NULL, lease_until = NULL, updated_at = now() WHERE job_id = $1 AND lease_token = $2 AND content_hash = $3`,
+    [jobId, token, hash, code, liveHash]);
   return rowCount === 1;
 }
 
-async function deleteLeased(db, { jobId, token }) {
-  const { rowCount } = await db.query("DELETE FROM job_skill_extractions WHERE job_id = $1 AND lease_token = $2", [jobId, token]);
+async function deleteLeased(db, { jobId, token, hash }) {
+  const { rowCount } = await db.query("DELETE FROM job_skill_extractions WHERE job_id = $1 AND lease_token = $2 AND content_hash = $3", [jobId, token, hash]);
   return rowCount === 1;
 }
 
 module.exports = {
-  getRow, deleteRow, applyJobEvent, claimNext, claimJob, recordAttempt, saveReady, afterFailure, release, repoint, markFailed, deleteLeased,
+  getRow, deleteRow, applyJobEvent, claimNext, claimJob, recordAttempt, undoAttempt, saveReady, afterFailure, release, repoint, markFailed, deleteLeased,
 };

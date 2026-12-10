@@ -1,6 +1,6 @@
 // GET /cv-studio/documents/:id/reviews/latest: validation, owner, document_stale, jd_status; never an LLM call, consent or quota.
 const test = require("node:test");
-const assert = require("node:assert");
+const assert = require("node:assert/strict");
 const { startHarness, DOC, USER } = require("../test-support/cv-studio-harness");
 const { jobFixture, JOB_ID } = require("../test-support/fake-job-service");
 const { seedReadyJob } = require("../test-support/jd-fixtures");

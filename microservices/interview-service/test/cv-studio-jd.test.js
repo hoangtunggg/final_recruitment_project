@@ -1,7 +1,7 @@
 // POST /api/interviews/cv-studio/jd: validation, flag, consent, quota, pasted vs job, free ready results, failures.
 // Fake resume-service, ai-service and job-service on 127.0.0.1; the job-extraction store is the in-memory twin.
 const test = require("node:test");
-const assert = require("node:assert");
+const assert = require("node:assert/strict");
 const { startHarness, fakeUsage, jdAnswer, JD_VERSION } = require("../test-support/cv-studio-harness");
 const { jobFixture, JOB_ID } = require("../test-support/fake-job-service");
 const { buildJobContent, jobFacts } = require("../src/cv-studio/job-content");
@@ -184,7 +184,7 @@ test("job: AI refusals release the lease; degraded answers are returned once and
     assert.equal(degraded.status, 200);
     assert.equal(degraded.data.degraded, true);
     const row = h.store.rows.get(JOB_ID);
-    assert.deepStrictEqual([row.status, row.result, row.lease_token, row.attempts], ["pending", null, null, 2]); // the refused attempt counted too
+    assert.deepStrictEqual([row.status, row.result, row.lease_token, row.attempts], ["pending", null, null, 1]); // the refused attempt did not count
     assert.equal(h.usage.used, 1);
     await h.post("/jd", { job_id: JOB_ID });
     assert.equal(h.aiCalls(SKILLS).length, 3); // not cached: every request asks again

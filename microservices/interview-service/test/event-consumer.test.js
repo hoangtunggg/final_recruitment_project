@@ -1,6 +1,6 @@
 // The single event consumer of interview-service and the job.* handlers (DB only, never throw).
 const test = require("node:test");
-const assert = require("node:assert");
+const assert = require("node:assert/strict");
 
 process.env.JWT_SECRET = "y".repeat(40);
 const { createInterviewConsumer, buildHandlers, handlerModules } = require("../src/event-consumer");

@@ -40,23 +40,31 @@ function createJdWorker({ pool, logger, deps = {} }) {
       return "job_unavailable";
     }
     const facts = fetched.notFound ? null : jobFacts(fetched.job);
-    if (!facts?.usable) { await store.deleteLeased(pool, { jobId, token }); return "deleted"; }
-    if (facts.lengthError) { await store.markFailed(pool, { ...lease, hash: facts.hash, code: facts.lengthError }); return "failed"; }
+    if (!facts?.usable) return (await store.deleteLeased(pool, lease)) ? "deleted" : discard(lease);
+    if (facts.lengthError) return (await store.markFailed(pool, { ...lease, liveHash: facts.hash, code: facts.lengthError })) ? "failed" : discard(lease);
     if (facts.hash !== contentHash) { await store.repoint(pool, { ...lease, hash: facts.hash, updatedAt: facts.updatedAt }); return "repointed"; }
     if (attempts >= MAX_ATTEMPTS) return (await store.afterFailure(pool, { ...lease, maxAttempts: MAX_ATTEMPTS })) === "lost" ? "lost" : "failed";
     return extractRow({ token, lease, facts });
   }
 
+  // The row changed under the holder (an event re-pointed it): leave it as it is and free the lease.
+  async function discard(lease) {
+    await store.release(pool, lease);
+    return "discarded";
+  }
+
   async function extractRow({ token, lease, facts }) {
     const later = { jobId: lease.jobId, token, retryInSeconds: RETRY_LATER_SECONDS };
-    const loaded = await getVersion();
+    const budget = Number(process.env.CV_STUDIO_JD_TIMEOUT_MS || 12000);
+    const loaded = await getVersion(undefined, undefined, budget);
     if (loaded.failure || loaded.aborted) { await store.release(pool, later); return "version_unavailable"; }
     if (!(await usage.take(pool, usage.dailyLimit()))) { await store.release(pool, { jobId: lease.jobId, token }); return "daily_limit"; }
     if ((await store.recordAttempt(pool, lease)) === null) { await usage.refund(pool); return "lost"; }
-    const out = await extract(facts.text, { expectedVersion: loaded.version, timeoutMs: Number(process.env.CV_STUDIO_JD_TIMEOUT_MS || 12000) });
-    if (out.refundable) { await usage.refund(pool); await store.release(pool, later); return "not_sent"; }
-    if (out.failure) return (await store.afterFailure(pool, { ...lease, maxAttempts: MAX_ATTEMPTS })) === "failed" ? "failed" : "retry";
-    if (out.degraded) { await store.afterFailure(pool, { ...lease, maxAttempts: MAX_ATTEMPTS }); return "degraded"; } // never stored as ready
+    const out = await extract(facts.text, { expectedVersion: loaded.version, timeoutMs: budget });
+    const failing = { ...lease, maxAttempts: MAX_ATTEMPTS, version: loaded.version };
+    if (out.refundable) { await usage.refund(pool); await store.undoAttempt(pool, lease); await store.release(pool, later); return "not_sent"; } // no work done: not an attempt
+    if (out.failure) return (await store.afterFailure(pool, failing)) === "failed" ? "failed" : "retry";
+    if (out.degraded) { await store.afterFailure(pool, failing); return "degraded"; } // never stored as ready
     if (peekVersion() !== loaded.version) { await store.release(pool, { jobId: lease.jobId, token }); return "discarded"; }
     if (!(await store.saveReady(pool, { ...lease, version: loaded.version, result: out.jd }))) {
       await store.release(pool, { jobId: lease.jobId, token });

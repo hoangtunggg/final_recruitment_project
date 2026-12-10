@@ -1,6 +1,6 @@
 // Races between requests, the worker and job events (R1-R5, R9) on a real Postgres. Skipped without TEST_DATABASE_URL.
 const test = require("node:test");
-const assert = require("node:assert");
+const assert = require("node:assert/strict");
 
 const skip = !process.env.TEST_DATABASE_URL;
 const SKILLS = "/api/jd/skills";

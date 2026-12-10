@@ -16,7 +16,7 @@ function parseInput(body) {
   if (!Number.isInteger(revision) || revision < 1) return { error: "revision must be a positive integer" };
   if (!UI_LANGUAGES.has(body?.ui_language)) return { error: "ui_language must be vi or en" };
   const jd = parseJdInput(body);
-  if (jd.failure) return { error: jd.failure.body.error };
+  if (jd.failure) return { failure: jd.failure };
   return { revision, uiLanguage: body.ui_language, jd };
 }
 
@@ -41,6 +41,7 @@ function relaySaveError(saved) {
 async function reviewDocument({ usage, pool, store, jobs, userId, documentId, body, signal, log, requestId }) {
   const ctx = { requestId, log };
   const input = parseInput(body);
+  if (input.failure) return input.failure;
   if (input.error) return failure(400, "invalid_request", input.error);
   const loaded = await loadDocument(userId, documentId, input.revision, ctx);
   if (loaded.failure) return loaded.failure;

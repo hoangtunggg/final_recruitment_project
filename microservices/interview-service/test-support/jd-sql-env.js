@@ -47,4 +47,4 @@ async function startSqlEnv() {
   return env;
 }
 
-module.exports = { startSqlEnv, jobId, waitFor };
+module.exports = { startSqlEnv, jobId, waitFor, facts: { jobFacts } };

@@ -77,8 +77,8 @@ const resetCapabilitiesCache = () => { capabilities = { reviewVersion: null, jdV
 const fresh = () => capabilities.reviewVersion && Date.now() - capabilities.at < CAPABILITIES_TTL_MS;
 
 /** Fills the capabilities cache (60 s) from GET /api/resume/capabilities. Resolves null or { aborted } / { failure }. */
-async function loadCapabilities(signal, requestId) {
-  const result = await callAi("/api/resume/capabilities", { method: "GET", signal, requestId });
+async function loadCapabilities(signal, requestId, budgetMs) {
+  const result = await callAi("/api/resume/capabilities", { method: "GET", signal, requestId, timeoutMs: budgetMs });
   if (result.error === "aborted") return { aborted: true };
   if (result.error || result.status !== 200) return { failure: aiFailure(result.error ? result : { ...result, status: 503 }) };
   const reviewVersion = result.json?.review_version;
@@ -99,10 +99,10 @@ async function getReviewVersion(signal, requestId) {
   return { version: capabilities.reviewVersion };
 }
 
-/** jd_extractor_version from the same call. Missing -> 503 contract_version_mismatch (JD routes only). */
-async function getJdExtractorVersion(signal, requestId) {
+/** jd_extractor_version from the same call (budgetMs bounds the capabilities call). Missing -> 503 contract_version_mismatch (JD routes only). */
+async function getJdExtractorVersion(signal, requestId, budgetMs) {
   if (!fresh()) {
-    const problem = await loadCapabilities(signal, requestId);
+    const problem = await loadCapabilities(signal, requestId, budgetMs);
     if (problem) return problem;
   }
   if (!capabilities.jdVersion) {

@@ -1,6 +1,6 @@
 // jd-hash.js: canonical jd_structured (as strict as ai-service JdStructured) and the jd_hash formula.
 const test = require("node:test");
-const assert = require("node:assert");
+const assert = require("node:assert/strict");
 const crypto = require("node:crypto");
 const { canonicalJd, jdHash, jobSource, PASTED } = require("../src/cv-studio/jd-hash");
 
@@ -65,4 +65,15 @@ test("two sources never share a hash", () => {
   const c = jdHash({ source: PASTED, extractorVersion: "v1", jd });
   assert.equal(new Set([a, b, c]).size, 3);
   assert.notEqual(jdHash({ source: PASTED, extractorVersion: "v2", jd }), c);
+});
+
+test("canonical defaults are real nulls: no key disappears when the value is sent as JSON", () => {
+  const { value } = canonicalJd({ skills_required: [{ name: "Go" }] });
+  assert.equal(
+    JSON.stringify(value),
+    '{"title":null,"seniority":null,"skills_required":[{"name":"Go","slug":null}],"skills_nice_to_have":[],"responsibilities":[],"years_experience":{"min":null,"max":null}}',
+  );
+  assert.strictEqual(value.title, null);
+  assert.strictEqual(value.years_experience.min, null);
+  assert.strictEqual(value.years_experience.max, null);
 });

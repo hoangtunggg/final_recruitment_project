@@ -1,6 +1,6 @@
 // POST /cv-studio/documents/:id/review: cache, revision, contract version, save rules, consent races.
 const test = require("node:test");
-const assert = require("node:assert");
+const assert = require("node:assert/strict");
 const { startHarness, fakeUsage, deadUrl, DOC, USER, RESUME, REVIEW_VERSION } = require("../test-support/cv-studio-harness");
 
 const REVIEW = { fit_score: 71, flags: { degraded: false }, review_version: REVIEW_VERSION, issues: [] };

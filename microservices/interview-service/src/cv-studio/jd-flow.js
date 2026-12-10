@@ -6,7 +6,7 @@ const { isUuid } = require("@jobportal/service-kit");
 const { getJdExtractorVersion } = require("./ai-json-client");
 const { extractJdSkills } = require("./jd-skills-client");
 const { jobFacts, MIN_CHARS, MAX_CHARS } = require("./job-content");
-const { jdHash, jobSource, PASTED } = require("./jd-hash");
+const { jdHash, jobSource, storedJd, PASTED } = require("./jd-hash");
 const { JobUnavailable } = require("./job-client");
 const usageStore = require("./usage-store");
 const { failure, success } = require("./failure");
@@ -27,16 +27,16 @@ function parseBody(body) {
 
 const payload = (jd, jobId, source, version, degraded) => success({ jd_structured: jd, job_id: jobId, jd_hash: jdHash({ source, extractorVersion: version, jd }), degraded });
 
-async function postJd({ pool, usage, store, jobs, userId, body, signal, ctx, consentFailure }) {
+async function postJd({ pool, usage, store, jobs, workerUsage, userId, body, signal, ctx, consentFailure }) {
   if (process.env.CV_STUDIO_JD_ENABLED !== "true") return failure(404, "cv_studio_jd_disabled", "JD analysis is not available");
   const input = parseBody(body);
   if (input.status) return input;
   const denied = await consentFailure(userId, ctx);
   if (denied) return denied;
-  const loaded = await getJdExtractorVersion(signal, ctx.requestId);
+  const loaded = await getJdExtractorVersion(signal, ctx.requestId, waitMs());
   if (loaded.aborted) return null;
   if (loaded.failure) return loaded.failure;
-  const run = { pool, usage, store, jobs, userId, signal, ctx, consentFailure, version: loaded.version };
+  const run = { pool, usage, store, jobs, workerUsage, userId, signal, ctx, consentFailure, version: loaded.version };
   return input.text !== undefined ? pasted(run, input.text) : fromJob(run, input.jobId);
 }
 
@@ -45,6 +45,11 @@ async function refund({ pool, usage, userId, ctx }) {
 }
 
 const ask = (run, text) => extractJdSkills(text, { expectedVersion: run.version, signal: run.signal, requestId: run.ctx.requestId, timeoutMs: waitMs() });
+
+async function countReclaim({ pool, workerUsage, ctx }, jobId) {
+  try { await workerUsage.countReclaim(pool); } catch (error) { ctx.log?.error({ err: error }, "jd lease reclaim count failed"); }
+  ctx.log?.warn({ event: "jd_lease_reclaimed", jobId, by: "request" }, "jd extraction lease reclaimed");
+}
 
 async function pasted(run, text) {
   const { pool, usage, userId, ctx } = run;
@@ -68,20 +73,22 @@ async function fromJob(run, jobId) {
   if (facts.lengthError) return failure(422, facts.lengthError, "The job description cannot be analysed");
   const done = (jd, degraded = false) => payload(jd, jobId, jobSource(jobId), run.version, degraded);
   const row = await store.getRow(pool, jobId);
-  if (row?.status === "ready" && row.content_hash === facts.hash && row.extractor_version === run.version) return done(row.result);
+  const free = row?.status === "ready" && row.content_hash === facts.hash && row.extractor_version === run.version ? storedJd(row.result) : null;
+  if (free) return done(free);
 
   const token = crypto.randomUUID();
   const claim = await store.claimJob(pool, { jobId, hash: facts.hash, version: run.version, updatedAt: facts.updatedAt, token });
-  if (claim.state === "ready") return done(claim.result);
+  if (claim.state === "ready") return storedJd(claim.result) ? done(storedJd(claim.result)) : processing();
   if (claim.state !== "claimed") return processing();
+  if (claim.reclaimed) await countReclaim(run, jobId);
   const lease = { jobId, token, hash: facts.hash };
   if (!(await usage.take(pool, userId, usageStore.dailyLimit()))) { await store.release(pool, lease); return quotaExceeded(); }
-  if ((await store.recordAttempt(pool, lease)) === null) return processing();
+  if ((await store.recordAttempt(pool, lease)) === null) { await refund(run); await store.release(pool, lease); return processing(); }
   const out = await ask(run, facts.text);
-  if (out.refundable) await refund(run);
+  if (out.refundable) { await refund(run); await store.undoAttempt(pool, lease); } // ai-service did no work: not one of the 3 attempts
   if (out.aborted || out.refundable) { await store.release(pool, lease); return out.aborted ? null : out.failure; }
-  if (out.failure) { await store.afterFailure(pool, lease); return out.failure; }
-  if (out.degraded) { await store.afterFailure(pool, lease); return done(out.jd, true); } // used once, never stored as ready
+  if (out.failure) { await store.afterFailure(pool, { ...lease, version: run.version }); return out.failure; }
+  if (out.degraded) { await store.afterFailure(pool, { ...lease, version: run.version }); return (await run.consentFailure(userId, ctx)) || done(out.jd, true); } // used once, never stored as ready
   if (!(await store.saveReady(pool, { ...lease, version: run.version, result: out.jd }))) { await store.release(pool, lease); return processing(); }
   return (await run.consentFailure(userId, ctx)) || done(out.jd);
 }

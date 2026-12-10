@@ -4,21 +4,25 @@
 const { isUuid } = require("@jobportal/service-kit");
 const { getJdExtractorVersion } = require("./ai-json-client");
 const { jobFacts } = require("./job-content");
-const { canonicalJd, jdHash, jobSource, PASTED } = require("./jd-hash");
+const { clientJd } = require("./jd-client-input");
+const { storedJd, jdHash, jobSource, PASTED } = require("./jd-hash");
 const { JobUnavailable } = require("./job-client");
 const { failure } = require("./failure");
 
 const present = (value) => value !== undefined && value !== null;
 const invalid = (message) => failure(400, "invalid_request", message);
+const disabled = () => failure(404, "cv_studio_jd_disabled", "JD analysis is not available");
 
-/** Pure shape check of the browser body: { none: true } | { jobId } | { pasted } | { failure }. */
+/** Shape check of the browser body: { none: true } | { jobId } | { pasted } | { failure }. With the JD flag off any JD input is
+ * 404 cv_studio_jd_disabled (before it is looked at); a bad jd_structured is 400 invalid_jd, nothing is spent. */
 function parseJdInput(body) {
   const { job_id: jobId, jd_structured: structured } = body || {};
   if (!present(jobId) && !present(structured)) return { none: true };
+  if (process.env.CV_STUDIO_JD_ENABLED !== "true") return { failure: disabled() };
   if (present(jobId) && present(structured)) return { failure: invalid("Send job_id or jd_structured, not both") };
   if (present(jobId)) return isUuid(jobId) ? { jobId: jobId.toLowerCase() } : { failure: invalid("job_id must be a uuid") };
-  const canonical = canonicalJd(structured);
-  return canonical.error ? { failure: invalid(`jd_structured: ${canonical.error}`) } : { pasted: canonical.value };
+  const canonical = clientJd(structured);
+  return canonical.error ? { failure: failure(400, "invalid_jd", `jd_structured: ${canonical.error}`) } : { pasted: canonical.value };
 }
 
 /** The job's stored JD if it is ready and current. Never extracts. Resolves { state: "ready", jd, jdHash, version } |
@@ -37,7 +41,9 @@ async function currentJobJd({ store, jobs, pool, jobId, ctx, signal }) {
   if (facts.lengthError) return { state: "too_long", code: facts.lengthError };
   const row = await store.getRow(pool, jobId);
   if (row?.status !== "ready" || row.content_hash !== facts.hash || row.extractor_version !== loaded.version) return { state: "not_ready" };
-  return { state: "ready", jd: row.result, jdHash: jdHash({ source: jobSource(jobId), extractorVersion: loaded.version, jd: row.result }), version: loaded.version };
+  const jd = storedJd(row.result); // jsonb key order is not ours: always hash the canonical form
+  if (!jd) return { state: "not_ready" };
+  return { state: "ready", jd, jdHash: jdHash({ source: jobSource(jobId), extractorVersion: loaded.version, jd }), version: loaded.version };
 }
 
 const NOT_AVAILABLE = {
@@ -48,7 +54,7 @@ const NOT_AVAILABLE = {
 /** Resolves { jd: null, jdHash: "", jobId: null } | { jd, jdHash, jobId } | { failure } | { aborted }. `input` = parseJdInput(body). */
 async function resolveJd({ store, jobs, pool, input, ctx, signal }) {
   if (input.none) return { jd: null, jdHash: "", jobId: null };
-  if (process.env.CV_STUDIO_JD_ENABLED !== "true") return { failure: failure(404, "cv_studio_jd_disabled", "JD analysis is not available") };
+  if (process.env.CV_STUDIO_JD_ENABLED !== "true") return { failure: disabled() };
   if (input.pasted) {
     const loaded = await getJdExtractorVersion(signal, ctx.requestId);
     if (loaded.aborted) return { aborted: true };

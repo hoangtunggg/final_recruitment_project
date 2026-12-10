@@ -1,7 +1,7 @@
 // job_skill_extractions against a real Postgres (own schema): event rules, constraints, claims, holder writes, backoff.
 // Skipped without TEST_DATABASE_URL, e.g. TEST_DATABASE_URL=postgres://postgres:pg@127.0.0.1:55433/postgres
 const test = require("node:test");
-const assert = require("node:assert");
+const assert = require("node:assert/strict");
 const crypto = require("node:crypto");
 
 const skip = !process.env.TEST_DATABASE_URL;
@@ -173,14 +173,14 @@ test("job_skill_extractions store", { skip }, async (t) => {
     token = crypto.randomUUID();
     const claim = await store.claimNext(pool, { token });
     assert.equal(await store.repoint(pool, { jobId: ID, token, hash: claim.contentHash, updatedAt: T2 }), false); // same hash: not a repoint
-    assert.equal(await store.markFailed(pool, { jobId: ID, token, hash: "c".repeat(64), code: "job_description_too_long" }), true);
+    assert.equal(await store.markFailed(pool, { jobId: ID, token, hash: claim.contentHash, liveHash: "c".repeat(64), code: "job_description_too_long" }), true);
     r = await row();
     assert.equal([r.status, r.error_code, r.content_hash[0], r.lease_token].join(), "failed,job_description_too_long,c,");
     await apply(job({ updatedAt: "2026-03-01T00:00:00.000Z", description: "Fresh content long enough to extract skills from." }));
     token = crypto.randomUUID();
-    await store.claimNext(pool, { token });
-    assert.equal(await store.deleteLeased(pool, { jobId: ID, token: crypto.randomUUID() }), false);
-    assert.equal(await store.deleteLeased(pool, { jobId: ID, token }), true);
+    const fresh = await store.claimNext(pool, { token });
+    assert.equal(await store.deleteLeased(pool, { jobId: ID, token: crypto.randomUUID(), hash: fresh.contentHash }), false);
+    assert.equal(await store.deleteLeased(pool, { jobId: ID, token, hash: fresh.contentHash }), true);
     await apply(job());
     assert.equal(await store.deleteRow(pool, ID), true);
     assert.equal(await store.deleteRow(pool, ID), false);
