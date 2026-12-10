@@ -1,0 +1,25 @@
+// The ONE event consumer of interview-service (consumer group interview-service.v1, shared by all replicas).
+// A later phase adds its handler module to handlerModules(); it never creates a second consumer.
+const kit = require("@jobportal/service-kit");
+const { jobEventHandlers } = require("./cv-studio/job-events");
+
+const SERVICE = "interview-service";
+
+const handlerModules = (deps = {}) => [jobEventHandlers(deps.jobEvents)];
+
+function buildHandlers(modules) {
+  const merged = {};
+  for (const module of modules) {
+    for (const [type, handler] of Object.entries(module)) {
+      if (merged[type]) throw new Error(`duplicate event handler: ${type}`);
+      merged[type] = handler;
+    }
+  }
+  return merged;
+}
+
+function createInterviewConsumer({ pool, logger, createEventConsumer = kit.createEventConsumer, deps = {} }) {
+  return createEventConsumer({ service: SERVICE, pool, logger, handlers: buildHandlers(handlerModules(deps)) });
+}
+
+module.exports = { SERVICE, handlerModules, buildHandlers, createInterviewConsumer };

@@ -12,12 +12,12 @@ const NOT_SENT_CODES = new Set(["ECONNREFUSED", "ENOTFOUND", "EAI_AGAIN"]);
 
 /** Resolves { status, json } (json null when the body is not JSON) or { error: aborted|timeout|unreachable|too_large };
  * unreachable carries notSent: true when the request provably never reached ai-service. */
-async function callAi(path, { method = "POST", body, signal, requestId } = {}) {
+async function callAi(path, { method = "POST", body, signal, requestId, timeoutMs: callTimeoutMs } = {}) {
   const base = UPSTREAMS.ai.url();
   if (!base) return { error: "unreachable", notSent: true };
   const controller = new AbortController();
   const stop = () => controller.abort();
-  const timer = setTimeout(stop, timeoutMs());
+  const timer = setTimeout(stop, callTimeoutMs || timeoutMs());
   signal?.addEventListener("abort", stop);
   try {
     const response = await fetch(`${base.replace(/\/$/, "")}${path}`, {
@@ -72,21 +72,46 @@ function aiFailure(result) {
   return failure(502, status < 300 ? "ai_bad_response" : "ai_error", "ai-service returned an unexpected answer");
 }
 
-let capabilities = { version: null, at: 0 };
-const resetCapabilitiesCache = () => { capabilities = { version: null, at: 0 }; };
+let capabilities = { reviewVersion: null, jdVersion: null, at: 0 };
+const resetCapabilitiesCache = () => { capabilities = { reviewVersion: null, jdVersion: null, at: 0 }; };
+const fresh = () => capabilities.reviewVersion && Date.now() - capabilities.at < CAPABILITIES_TTL_MS;
 
-/** review_version from GET /api/resume/capabilities, cached 60 s. Resolves { version } or { failure }. */
-async function getReviewVersion(signal, requestId) {
-  if (capabilities.version && Date.now() - capabilities.at < CAPABILITIES_TTL_MS) return { version: capabilities.version };
+/** Fills the capabilities cache (60 s) from GET /api/resume/capabilities. Resolves null or { aborted } / { failure }. */
+async function loadCapabilities(signal, requestId) {
   const result = await callAi("/api/resume/capabilities", { method: "GET", signal, requestId });
   if (result.error === "aborted") return { aborted: true };
   if (result.error || result.status !== 200) return { failure: aiFailure(result.error ? result : { ...result, status: 503 }) };
-  const version = result.json?.review_version;
-  if (typeof version !== "string" || !version) {
+  const reviewVersion = result.json?.review_version;
+  if (typeof reviewVersion !== "string" || !reviewVersion) {
     return { failure: failure(503, "contract_version_mismatch", "ai-service did not report a review version") };
   }
-  capabilities = { version, at: Date.now() };
-  return { version };
+  const jd = result.json?.jd_extractor_version;
+  capabilities = { reviewVersion, jdVersion: typeof jd === "string" && jd ? jd : null, at: Date.now() };
+  return null;
 }
 
-module.exports = { callAi, aiFailure, isResumeBusy, isRefundable, refundIfBusy, getReviewVersion, resetCapabilitiesCache, MAX_RESPONSE_BYTES };
+/** review_version from GET /api/resume/capabilities, cached 60 s. Resolves { version } or { failure }. */
+async function getReviewVersion(signal, requestId) {
+  if (!fresh()) {
+    const problem = await loadCapabilities(signal, requestId);
+    if (problem) return problem;
+  }
+  return { version: capabilities.reviewVersion };
+}
+
+/** jd_extractor_version from the same call. Missing -> 503 contract_version_mismatch (JD routes only). */
+async function getJdExtractorVersion(signal, requestId) {
+  if (!fresh()) {
+    const problem = await loadCapabilities(signal, requestId);
+    if (problem) return problem;
+  }
+  if (!capabilities.jdVersion) {
+    return { failure: failure(503, "contract_version_mismatch", "ai-service did not report a JD extractor version") };
+  }
+  return { version: capabilities.jdVersion };
+}
+
+/** Last jd_extractor_version this process saw (null when none yet); never calls ai-service. */
+const peekJdExtractorVersion = () => capabilities.jdVersion;
+
+module.exports = { callAi, aiFailure, isResumeBusy, isRefundable, refundIfBusy, getReviewVersion, getJdExtractorVersion, peekJdExtractorVersion, resetCapabilitiesCache, MAX_RESPONSE_BYTES };
