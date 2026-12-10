@@ -3,7 +3,7 @@
 CREATE TABLE IF NOT EXISTS job_skill_extractions (
   job_id uuid PRIMARY KEY,
   content_hash char(64) NOT NULL CHECK (content_hash ~ '^[0-9a-f]{64}$'),
-  extractor_version varchar(128),                 -- version of `result`; NULL unless ready
+  extractor_version varchar(128),                 -- version of `result` (ready); 006: a failed row keeps the one it failed under
   source_updated_at timestamptz,                  -- newest job updatedAt seen (event or live fetch)
   status varchar(16) NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'ready', 'failed')),
   result jsonb,                                   -- canonical jd_structured (jd-hash.js), only when ready

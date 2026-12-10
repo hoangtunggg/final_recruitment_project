@@ -119,7 +119,7 @@ function cvStudioRouter(pool, { usage = usageStore, jdStore = jdStoreModule, job
     const result = await callAi("/api/resume/rewrite", {
       body: { resume: loaded.document.content, target, jd_structured: picked.jd, ui_language: uiLanguage }, signal, requestId: req.id,
     });
-    await refundIfBusy(usage, pool, userId, result, log(req));
+    await refundIfBusy(usage, pool, userId, result, log(req), { unprocessable: true });
     const failed = aiFailure(result);
     if (failed || result.error === "aborted") return failed && !res.destroyed ? send(res, failed) : undefined;
     const revoked = await consentFailure(userId, ctxOf(req));

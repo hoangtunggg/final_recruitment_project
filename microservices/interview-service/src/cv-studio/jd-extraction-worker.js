@@ -43,7 +43,10 @@ function createJdWorker({ pool, logger, deps = {} }) {
     if (!facts?.usable) return (await store.deleteLeased(pool, lease)) ? "deleted" : discard(lease);
     if (facts.lengthError) return (await store.markFailed(pool, { ...lease, liveHash: facts.hash, code: facts.lengthError })) ? "failed" : discard(lease);
     if (facts.hash !== contentHash) { await store.repoint(pool, { ...lease, hash: facts.hash, updatedAt: facts.updatedAt }); return "repointed"; }
-    if (attempts >= MAX_ATTEMPTS) return (await store.afterFailure(pool, { ...lease, maxAttempts: MAX_ATTEMPTS })) === "lost" ? "lost" : "failed";
+    if (attempts >= MAX_ATTEMPTS) {
+      // Stays failed under the version it was tried with: only a version change or a content change re-queues it.
+      return (await store.afterFailure(pool, { ...lease, maxAttempts: MAX_ATTEMPTS, version: peekVersion() || null })) === "lost" ? "lost" : "failed";
+    }
     return extractRow({ token, lease, facts });
   }
 

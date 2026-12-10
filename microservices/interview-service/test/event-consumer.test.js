@@ -46,11 +46,12 @@ test("boot starts the service, then the consumer", async () => {
   assert.deepEqual(order, ["service", "consumer"]);
 });
 
+const CLIENT = { query: async () => ({ rows: [] }) }; // a transaction client (the handlers use savepoints)
 test("created / updated hand facts (with the cached extractor version) to the store; deleted removes the row", async () => {
   const { calls, handlers } = recorder();
-  await handlers["job.created"]({}, event("job.created", job()));
-  await handlers["job.updated"]({}, event("job.updated", job({ title: "Other" })));
-  await handlers["job.deleted"]({}, event("job.deleted", { jobId: ID }));
+  await handlers["job.created"](CLIENT, event("job.created", job()));
+  await handlers["job.updated"](CLIENT, event("job.updated", job({ title: "Other" })));
+  await handlers["job.deleted"](CLIENT, event("job.deleted", { jobId: ID }));
   assert.deepEqual(calls.map((c) => c[0]), ["apply", "apply", "delete"]);
   assert.equal(calls[0][1].jobId, ID);
   assert.equal(calls[0][1].version, "v-seen");

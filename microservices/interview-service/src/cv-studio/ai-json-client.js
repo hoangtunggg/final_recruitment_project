@@ -49,8 +49,9 @@ const isResumeBusy = (result) => result.status === 503 && result.json?.error ===
 /** No work was done: 503 resume_busy, 404 (feature/flag disabled), or the request never reached ai-service. */
 const isRefundable = (result) => isResumeBusy(result) || result.status === 404 || result.notSent === true;
 
-async function refundIfBusy(usage, pool, userId, result, log) {
-  if (!isRefundable(result)) return;
+/** `unprocessable`: also refund a 422 (review / rewrite: ai-service refused the input before doing any work). */
+async function refundIfBusy(usage, pool, userId, result, log, { unprocessable = false } = {}) {
+  if (!isRefundable(result) && !(unprocessable && result.status === 422)) return;
   try { await usage.refund(pool, userId); } catch (error) { log?.error({ err: error }, "cv studio quota refund failed"); }
 }
 

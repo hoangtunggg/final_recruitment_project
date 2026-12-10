@@ -11,6 +11,7 @@ test("JD extraction races", { skip }, async (t) => {
   const { jdAnswer } = require("../test-support/cv-studio-harness");
   const { jobFixture } = require("../test-support/fake-job-service");
   const { jobFacts } = require("../src/cv-studio/job-content");
+  const { withTransaction } = require("@jobportal/service-kit");
   const { jobEventHandlers } = require("../src/cv-studio/job-events");
   const env = await startSqlEnv();
   t.after(() => env.stop());
@@ -21,7 +22,7 @@ test("JD extraction races", { skip }, async (t) => {
   const calls = () => h.aiCalls(SKILLS).length;
   const event = (type, payload, extra = {}) => ({ id: "e", type, source: "job-service", aggregateId: payload.id || payload.jobId, payload, ...extra });
   const handlers = jobEventHandlers({ peekVersion: () => null });
-  const fire = (type, payload) => handlers[type](env.pool, event(type, payload));
+  const fire = (type, payload) => withTransaction(env.pool, (client) => handlers[type](client, event(type, payload))); // as the consumer runs it
 
   await t.test("R1: two requests for one job -> one AI call, 409 for the other, then the result is free", async () => {
     await env.reset();

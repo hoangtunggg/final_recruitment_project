@@ -71,7 +71,7 @@ async function reviewDocument({ usage, pool, store, jobs, userId, documentId, bo
   const result = await callAi("/api/resume/review", {
     body: { resume: document.content, extraction_info: document.extraction_info, ui_language: input.uiLanguage, ...(jd ? { jd_structured: jd } : {}) }, signal, requestId,
   });
-  await refundIfBusy(usage, pool, userId, result, log);
+  await refundIfBusy(usage, pool, userId, result, log, { unprocessable: true });
   const review = result.json;
   const failed = aiFailure(result);
   if (failed || result.error === "aborted") return failed; // aborted -> null: the browser is gone

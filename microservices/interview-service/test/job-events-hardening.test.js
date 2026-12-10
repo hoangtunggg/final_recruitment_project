@@ -10,6 +10,7 @@ const job = (over = {}) => ({
   id: ID, title: "Backend Engineer", description: "Build APIs for the platform team and more.", requirements: "Node.js, three years",
   skills: "node", status: "active", approvalStatus: "approved", updatedAt: "2026-01-01T00:00:00.000Z", ...over,
 });
+const CLIENT = { query: async () => ({ rows: [] }) };
 const event = (payload) => ({ id: "e1", type: "job.updated", source: "job-service", aggregateId: ID, payload });
 function setup() {
   const calls = [];
@@ -22,14 +23,14 @@ function setup() {
 test("updatedAt: only 4-digit years Postgres accepts; extended, negative and year-0 dates are skipped without throwing", async () => {
   const { calls, handlers } = setup();
   for (const updatedAt of ["+010000-01-01T00:00:00Z", "-000001-01-01T00:00:00Z", "0000-01-01T00:00:00Z", "9999-12-31T23:59:59-05:00", "0001-01-01T00:00:00+05:00"]) {
-    await handlers["job.updated"]({}, event(job({ updatedAt })));
+    await handlers["job.updated"](CLIENT, event(job({ updatedAt })));
     assert.equal(calls.length, 0, updatedAt);
     assert.equal(jobFacts(job({ updatedAt })).updatedAt, null, updatedAt);
   }
   for (const updatedAt of ["0001-01-01T00:00:00Z", "9999-12-31T23:59:59Z", "2026-01-01T00:00:00.000Z"]) {
     assert.equal(jobFacts(job({ updatedAt })).updatedAt, new Date(updatedAt).toISOString(), updatedAt);
   }
-  await handlers["job.updated"]({}, event(job()));
+  await handlers["job.updated"](CLIENT, event(job()));
   assert.equal(calls.length, 1);
 });
 
@@ -37,10 +38,10 @@ test("a handler never throws on a malformed event; it logs the event type only",
   const { calls, logs, handlers } = setup();
   const secret = "SECRET-JOB-TEXT";
   const hostile = { type: "job.created", get source() { throw new Error(secret); } };
-  await assert.doesNotReject(handlers["job.created"]({}, hostile));
-  await assert.doesNotReject(handlers["job.deleted"]({}, { type: "job.deleted", get payload() { throw new Error(secret); } }));
+  await assert.doesNotReject(handlers["job.created"](CLIENT, hostile));
+  await assert.doesNotReject(handlers["job.deleted"](CLIENT, { type: "job.deleted", get payload() { throw new Error(secret); } }));
   for (const bad of [null, undefined, 5, "x", {}, { source: "job-service", payload: [] }, { source: "job-service", payload: { id: ID, updatedAt: {} } }]) {
-    await assert.doesNotReject(handlers["job.updated"]({}, bad));
+    await assert.doesNotReject(handlers["job.updated"](CLIENT, bad));
   }
   assert.equal(calls.length, 0);
   assert.equal(logs.length, 2);
