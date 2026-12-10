@@ -57,7 +57,9 @@ async function claimSession(pool, { sessionId, userId, track, level, jobId, jobT
     if (!existing.refunded) return { status: "retry", kind: existing.session_kind };
     if (await usedToday(client, userId) >= DAILY_LIMIT) return { status: "quota" };
     // A refunded id starts again: charged again, refundable again (flag off: back to a legacy row).
-    const reset = on ? "" : ", session_kind=NULL, handoff_review_id=NULL, handoff_document_id=NULL";
+    // flag off: back to a legacy row, every handoff column cleared (ids, consent stamps, revoke / reconcile marks)
+    const reset = on ? "" : `, session_kind=NULL, handoff_review_id=NULL, handoff_document_id=NULL, cv_studio_notice_version=NULL, cv_studio_granted_at=NULL,
+      handoff_notice_version=NULL, handoff_granted_at=NULL, handoff_revoked_at=NULL, handoff_reconciled_at=NULL`;
     const { rows } = await client.query(`UPDATE interview_sessions SET refunded_at=NULL, started_at=now()${reset} WHERE session_id=$1 RETURNING session_kind`, [sessionId]);
     return { status: "new", kind: rows[0].session_kind };
   });

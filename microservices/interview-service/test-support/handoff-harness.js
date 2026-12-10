@@ -29,7 +29,7 @@ const consent = (granted) => ({ granted, notice_version: granted ? "v1" : null, 
 
 function newState() {
   return {
-    cv: true, handoffConsent: true, consentStatus: 200, reviewStatus: 200, revision: 2, current: 2, jobId: null, jdHash: "", reviewVersion: "rv1|handoff=on",
+    owner: USER, cvRaw: null, cv: true, handoffConsent: true, consentStatus: 200, reviewStatus: 200, revision: 2, current: 2, jobId: null, jdHash: "", reviewVersion: "rv1|handoff=on",
     interviewHandoff: HANDOFF, caps: { status: 200, version: "rv1|handoff=on", feature: true }, startAnswer: null, jobJd: { state: "ready", jdHash: "h1" },
     resumeGate: null, capsGate: null, startGate: null, calls: { resume: [], ai: [] }, logs: [],
   };
@@ -43,9 +43,13 @@ async function startHandoffHarness({ handoff = true, studio = true, limit = 3, p
     state.calls.resume.push({ path: url.pathname, query: url.search });
     if (url.pathname.includes("/consents/")) {
       if (state.consentStatus !== 200) return json(res, state.consentStatus, { success: false });
-      return json(res, 200, { success: true, data: { cv_studio: consent(state.cv), interview_handoff: consent(state.handoffConsent) } });
+      return json(res, 200, { success: true, data: { cv_studio: state.cvRaw || consent(state.cv), interview_handoff: consent(state.handoffConsent) } });
     }
     await state.resumeGate?.();
+    // Like the real route: no user_id = 400, a review of another user = the same 404 as an unknown one.
+    const asked = url.searchParams.get("user_id");
+    if (!asked) return json(res, 400, { success: false, code: "invalid_request" });
+    if (asked !== state.owner) return json(res, 404, { success: false, code: "review_not_found" });
     if (state.reviewStatus !== 200) return json(res, state.reviewStatus, { success: false, code: "review_not_found" });
     json(res, 200, { success: true, data: {
       review_id: REVIEW, document_id: DOC, document_revision: state.revision, current_revision: state.current, jd_hash: state.jdHash, job_id: state.jobId,
@@ -86,7 +90,7 @@ async function startHandoffHarness({ handoff = true, studio = true, limit = 3, p
     method: "POST", headers: { Authorization: `Bearer ${token()}`, "Content-Type": "application/json" }, ...init,
     body: JSON.stringify({ session_id: `sess-handoff-${n += 1}`, track: "backend", ...body }),
   });
-  const startFixed = (id, body = {}) => start({ session_id: id, ...body });
+  const startFixed = (id, body = {}, headers = {}) => start({ session_id: id, ...body }, { headers: { Authorization: `Bearer ${token()}`, "Content-Type": "application/json", ...headers } });
   const aiStarts = () => state.calls.ai.filter((c) => c.path === "/api/start");
   const sentBody = (i = 0) => JSON.parse(aiStarts()[i].raw);
   return {
@@ -97,4 +101,6 @@ async function startHandoffHarness({ handoff = true, studio = true, limit = 3, p
   };
 }
 
-module.exports = { startHandoffHarness, USER, DOC, REVIEW, OTHER_REVIEW, JOB, MARKER, HANDOFF };
+const VICTIM = "99999999-9999-4999-8999-999999999999";
+
+module.exports = { startHandoffHarness, VICTIM, USER, DOC, REVIEW, OTHER_REVIEW, JOB, MARKER, HANDOFF };

@@ -19,6 +19,7 @@ function setup({ rows = [], answers = () => consents(), intervalMs = 600000, cla
     claimReconcileBatch: async (_db, args) => { calls.claim.push(args); if (claimError) throw claimError; return rows; },
     revokeSessions: async (_db, ids) => { calls.revoke.push(ids); return ids.length; },
     closeRefs: async (_db, ids) => { calls.close.push(ids); return ids.length; },
+    closeEnded: async () => 0,
   };
   const logs = [];
   const logger = { info: (...a) => logs.push(a), warn: (...a) => logs.push(a), error: (...a) => logs.push(a) };
@@ -87,7 +88,7 @@ test("one run at a time: a second runOnce while one is running shares it", async
   let release;
   const gate = new Promise((resolve) => { release = resolve; });
   const { reconciler, calls } = setup({ answers: () => consents() });
-  const slow = createHandoffReconciler({ pool: {}, logger: {}, deps: { store: { claimReconcileBatch: async () => { calls.claim.push(1); await gate; return []; }, revokeSessions: async () => 0, closeRefs: async () => 0 }, getConsents: async () => consents(), intervalMs: 1000 } });
+  const slow = createHandoffReconciler({ pool: {}, logger: {}, deps: { store: { claimReconcileBatch: async () => { calls.claim.push(1); await gate; return []; }, revokeSessions: async () => 0, closeRefs: async () => 0, closeEnded: async () => 0 }, getConsents: async () => consents(), intervalMs: 1000 } });
   const first = slow.runOnce();
   const second = slow.runOnce();
   release();

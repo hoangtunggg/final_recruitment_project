@@ -36,7 +36,7 @@ function createFakeSessionStore({ limit = 3, now = () => new Date() } = {}) {
     if (live(row)) return { status: "retry", kind: row.session_kind };
     if (await usedToday(null, a.userId) >= limit) return { status: "quota" };
     Object.assign(row, { refunded_at: null, started_at: now() });
-    if (!on) Object.assign(row, { session_kind: null, handoff_review_id: null, handoff_document_id: null });
+    if (!on) Object.assign(row, blank({ sessionId: row.session_id, userId: row.user_id }, null, null), { started_at: row.started_at, track: row.track, level: row.level, job_id: row.job_id, job_title: row.job_title });
     return { status: "new", kind: row.session_kind };
   }
 
@@ -71,8 +71,18 @@ function createFakeSessionStore({ limit = 3, now = () => new Date() } = {}) {
     return count;
   }
 
+  async function closeEnded() {
+    let count = 0;
+    for (const row of rows.values()) {
+      if (!row.handoff_review_id || row.handoff_revoked_at || !(row.finalized_at || now() - row.started_at >= 24 * 3600 * 1000)) continue;
+      Object.assign(row, { handoff_review_id: null, handoff_document_id: null, handoff_revoked_at: row.session_kind === "focus" ? now() : null });
+      count += 1;
+    }
+    return count;
+  }
+
   const age = (sessionId, ms) => { rows.get(sessionId).started_at = new Date(now().getTime() - ms); };
-  return { rows, usedToday, claimSession, ownsSession, refundSession, lockKind, markRevoked, age };
+  return { rows, usedToday, claimSession, ownsSession, refundSession, lockKind, markRevoked, closeEnded, age };
 }
 
 module.exports = { createFakeSessionStore };

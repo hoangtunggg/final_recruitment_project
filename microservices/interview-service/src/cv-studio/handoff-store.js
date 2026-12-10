@@ -49,6 +49,9 @@ async function revokeSessions(db, sessionIds) {
   return rowCount;
 }
 
+// A session older than this is over (interviews last minutes): its link is no longer checked, it is closed.
+const ENDED_AFTER = "24 hours";
+
 /**
  * Reconciliation batch: the live sessions that still hold a review link, least recently checked first. Claimed and stamped in ONE
  * statement (FOR UPDATE SKIP LOCKED), so concurrent reconcilers (replicas) get different rows; a row is not offered again before
@@ -59,7 +62,8 @@ async function claimReconcileBatch(db, { limit = 50, intervalMs = 600000 } = {})
     `UPDATE interview_sessions SET handoff_reconciled_at = now()
       WHERE session_id IN (
         SELECT session_id FROM interview_sessions
-         WHERE handoff_review_id IS NOT NULL AND handoff_revoked_at IS NULL AND started_at < now() - interval '2 minutes'
+         WHERE handoff_review_id IS NOT NULL AND handoff_revoked_at IS NULL AND refunded_at IS NULL AND finalized_at IS NULL
+           AND started_at < now() - interval '2 minutes' AND started_at > now() - interval '${ENDED_AFTER}'
            AND (handoff_reconciled_at IS NULL OR handoff_reconciled_at < now() - ($2::int * interval '1 millisecond'))
          ORDER BY handoff_reconciled_at NULLS FIRST, started_at LIMIT $1 FOR UPDATE SKIP LOCKED)
       RETURNING user_id, session_id, session_kind, cv_studio_granted_at, handoff_granted_at, started_at`,
@@ -78,4 +82,14 @@ async function closeRefs(db, sessionIds) {
   return rowCount;
 }
 
-module.exports = { lockKind, markRevoked, revokeSessions, claimReconcileBatch, closeRefs };
+/** Links of sessions that ended (finalized) or expired (older than 24 h): ids removed, kind and consent stamps kept; a focus row is stamped
+ * `handoff_revoked_at` like a revocation (its CHECK needs the ids otherwise). Keeps the live set bounded. */
+async function closeEnded(db) {
+  const { rowCount } = await db.query(
+    `UPDATE interview_sessions SET handoff_review_id = NULL, handoff_document_id = NULL, handoff_revoked_at = CASE WHEN session_kind = 'focus' THEN now() END
+      WHERE handoff_review_id IS NOT NULL AND handoff_revoked_at IS NULL AND (finalized_at IS NOT NULL OR started_at <= now() - interval '${ENDED_AFTER}')`
+  );
+  return rowCount;
+}
+
+module.exports = { closeEnded, lockKind, markRevoked, revokeSessions, claimReconcileBatch, closeRefs };

@@ -46,6 +46,8 @@ async function startInterview({ pool, req, res, deps: injected = {} }) {
   }
   const { job_id: _j, job_title: _t, handoff_review_id: askedReview, handoff: _h, interview_handoff: _ih, ...upstreamBody } = req.body;
   const on = handoffEnabled();
+  // Flag off: the old flow, but a browser that asked for a review is told it will not be used (nothing is added for other requests).
+  if (!on && askedReview !== undefined && askedReview !== null) exposeHandoffStatus(res);
   let reviewId = null;
   if (on && askedReview !== undefined && askedReview !== null) {
     if (typeof askedReview !== "string" || !isUuid(askedReview)) {
@@ -83,9 +85,12 @@ async function startInterview({ pool, req, res, deps: injected = {} }) {
     } catch (thrown) { await refund(); throw thrown; }
     if (checked.aborted || controller.signal.aborted) return refund();
     if (checked.failure) return refuse(checked.failure);
-    const lock = checked.ok
-      ? await deps.handoffStore.lockKind(pool, { sessionId, userId, kind: "focus", reviewId, documentId: checked.ok.documentId, consents: checked.ok.consents })
-      : kind === "focus" ? null : await deps.handoffStore.lockKind(pool, { sessionId, userId, kind: "none", reviewId });
+    let lock;
+    try {
+      lock = checked.ok
+        ? await deps.handoffStore.lockKind(pool, { sessionId, userId, kind: "focus", reviewId, documentId: checked.ok.documentId, consents: checked.ok.consents })
+        : kind === "focus" ? null : await deps.handoffStore.lockKind(pool, { sessionId, userId, kind: "none", reviewId });
+    } catch (thrown) { await refund(); throw thrown; } // no AI call was made: the slot goes back, the error is the usual 500
     if (!lock) return refuse(checkUnavailable()); // a focus session whose check cannot be made is never downgraded
     if (lock.status === "revoked") return refuse(consentRevoked());
     if (lock.status !== "ok") return refuse(retryMismatch());

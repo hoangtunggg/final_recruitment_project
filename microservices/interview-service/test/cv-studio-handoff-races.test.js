@@ -17,7 +17,7 @@ const body = (res) => res.json();
 // The refund runs after the answer was relayed: wait until the quota shows it.
 const usedBecomes = async (h, expected) => { await waitFor(async () => (await h.used()) === expected); return h.used(); };
 
-test("R1 revocation between the check and the lock: 403, the row is gone, no AI call, quota free", { skip }, async () => {
+test("R1 revocation between the check and the lock: 403, the row is gone, no AI call, quota free", { skip, timeout: 30000 }, async () => {
   await withSql(async (h, pool) => {
     const gate = latch();
     h.state.capsGate = gate.hold;
@@ -34,7 +34,7 @@ test("R1 revocation between the check and the lock: 403, the row is gone, no AI 
   });
 });
 
-test("R2 revocation after the lock: the AI call goes out once, the links are removed, a retry is 403", { skip }, async () => {
+test("R2 revocation after the lock: the AI call goes out once, the links are removed, a retry is 403", { skip, timeout: 30000 }, async () => {
   await withSql(async (h, pool) => {
     const gate = latch();
     h.state.startGate = gate.hold;
@@ -56,7 +56,7 @@ test("R2 revocation after the lock: the AI call goes out once, the links are rem
   });
 });
 
-test("R3 two concurrent starts with the same id: same review -> one charge, one focus row; other review -> exactly one 409", { skip }, async () => {
+test("R3 two concurrent starts with the same id: same review -> one charge, one focus row; other review -> exactly one 409", { skip, timeout: 30000 }, async () => {
   await withSql(async (h) => {
     const same = await Promise.all([1, 2].map(() => h.startFixed("race-r3-same", { handoff_review_id: REVIEW })));
     assert.deepEqual(same.map((r) => r.status), [200, 200]);
@@ -70,7 +70,7 @@ test("R3 two concurrent starts with the same id: same review -> one charge, one 
   });
 });
 
-test("R4 a plain start and a handoff start with the same id: one wins, the other is 409, one charge", { skip }, async () => {
+test("R4 a plain start and a handoff start with the same id: one wins, the other is 409, one charge", { skip, timeout: 30000 }, async () => {
   await withSql(async (h) => {
     const res = await Promise.all([h.startFixed("race-r4-session", {}), h.startFixed("race-r4-session", { handoff_review_id: REVIEW })]);
     assert.deepEqual(res.map((r) => r.status).sort(), [200, 409]);
@@ -81,7 +81,7 @@ test("R4 a plain start and a handoff start with the same id: one wins, the other
   });
 });
 
-test("R5 refunded rows do not count: with 3 refunded sessions 3 more start, the 4th is 429", { skip }, async () => {
+test("R5 refunded rows do not count: with 3 refunded sessions 3 more start, the 4th is 429", { skip, timeout: 30000 }, async () => {
   await withSql(async (h, pool) => {
     h.state.startAnswer = { status: 422, body: { detail: "invalid_handoff" } };
     for (const n of [1, 2, 3]) {
@@ -97,7 +97,7 @@ test("R5 refunded rows do not count: with 3 refunded sessions 3 more start, the 
   });
 });
 
-test("R6 AI timeout after the lock: soft refund (row kept, kind locked), the event still marks it", { skip }, async () => {
+test("R6 AI timeout after the lock: soft refund (row kept, kind locked), the event still marks it", { skip, timeout: 30000 }, async () => {
   await withSql(async (h, pool) => {
     const gate = latch();
     h.state.startGate = gate.hold;
@@ -115,7 +115,7 @@ test("R6 AI timeout after the lock: soft refund (row kept, kind locked), the eve
   });
 });
 
-test("R8 privacy: the skills of the review are in no row of any interview table and in no log", { skip }, async () => {
+test("R8 privacy: the skills of the review are in no row of any interview table and in no log", { skip, timeout: 30000 }, async () => {
   await withSql(async (h, pool) => {
     assert.equal((await h.startFixed("race-r8-session", { handoff_review_id: REVIEW })).status, 200);
     assert.ok(h.aiStarts()[0].raw.includes(MARKER), "the marker did travel to ai-service");

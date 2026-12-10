@@ -5,7 +5,15 @@
 const handoffStore = require("./handoff-store");
 const resumeClient = require("./resume-client");
 
-const num = (value, fallback) => (Number.isFinite(Number(value)) && value !== "" && value !== undefined ? Number(value) : fallback);
+// Whole numbers only. MS: 0 (off) or 1 s..24 h (above 2^31-1 a timer fires every ms). BATCH: 1..1000. Bad value: default + one warning (name only).
+function setting(name, { min, max, off = false }, fallback, logger) {
+  const raw = process.env[name];
+  if (raw === undefined) return fallback;
+  const value = /^\d+$/.test(raw) ? Number(raw) : NaN;
+  if ((off && value === 0) || (value >= min && value <= max)) return value;
+  logger?.warn?.({ event: "handoff_reconcile_config_invalid", name, fallback }, "invalid reconciler setting, default used");
+  return fallback;
+}
 const sameInstant = (stored, current) => new Date(stored).getTime() === Date.parse(current);
 
 // A focus session stays linked only while both consents are still the ones it was started with (ms precision on both sides).
@@ -18,12 +26,14 @@ function outOfConsent(row, consents) {
 function createHandoffReconciler({ pool, logger, deps = {} }) {
   const store = deps.store || handoffStore;
   const getConsents = deps.getConsents || resumeClient.getConsents;
-  const intervalMs = deps.intervalMs ?? num(process.env.INTERVIEW_HANDOFF_RECONCILE_MS, 600000);
-  const limit = deps.batch ?? num(process.env.INTERVIEW_HANDOFF_RECONCILE_BATCH, 50);
+  const intervalMs = deps.intervalMs ?? setting("INTERVIEW_HANDOFF_RECONCILE_MS", { min: 1000, max: 86400000, off: true }, 600000, logger);
+  const limit = deps.batch ?? setting("INTERVIEW_HANDOFF_RECONCILE_BATCH", { min: 1, max: 1000 }, 50, logger);
   let timer = null;
   let running = null;
 
   async function pass() {
+    const ended = await store.closeEnded(pool); // finalized / 24 h old sessions leave the live set (also when nothing is due)
+    if (ended) logger?.info?.({ event: "handoff_links_ended", ended });
     const rows = await store.claimReconcileBatch(pool, { limit, intervalMs });
     if (!rows.length) return "idle";
     const out = { checked: rows.length, revoked: 0, closed: 0, skipped: 0 };
