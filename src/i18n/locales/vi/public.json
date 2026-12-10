@@ -60,7 +60,9 @@
       "description": "Làm quen với câu hỏi sát vị trí này, trả lời bằng giọng nói như phỏng vấn thật và nhận nhận xét chi tiết.",
       "cta": "Bắt đầu phỏng vấn thử"
     },
-    "postedAgo": "Đăng {{when}}"
+    "postedAgo": "Đăng {{when}}",
+    "checkCv": "Kiểm tra CV với job này",
+    "checkCvHint": "Xem CV của bạn có bằng chứng cho các kỹ năng job này yêu cầu không."
   },
   "apply": {
     "title": "Ứng tuyển vị trí này",

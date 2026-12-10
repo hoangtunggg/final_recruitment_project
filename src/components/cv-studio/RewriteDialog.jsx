@@ -9,7 +9,7 @@ import StudioError from "./StudioError";
  * Rewrite of one SAVED bullet: ask the server, show before/after; "apply" hands the variant to the shared apply flow,
  * which opens the same SuggestionDialog when inputs or confirmations are needed. `target` = null closes it.
  */
-const RewriteDialog = ({ target, rewrite, rewriting, rewriteError, contractVersion, onApply, onClose }) => {
+const RewriteDialog = ({ withJd, target, rewrite, rewriting, rewriteError, contractVersion, onApply, onClose }) => {
   const { t } = useTranslation("cvStudio");
   const [answer, setAnswer] = useState(null); // {target, result}: an answer counts only for the target it was asked for
   const asked = useRef(null);
@@ -73,6 +73,7 @@ const RewriteDialog = ({ target, rewrite, rewriting, rewriteError, contractVersi
               <dd className="mt-1 whitespace-pre-wrap break-words text-ink">{typeof variant.value === "string" ? variant.value : ""}</dd>
             </div>
           </dl>
+          {withJd && <p className="mt-2 text-xs text-muted">{t("rewrite.withJd")}</p>}
           {!supported && <p className="text-sm text-warning">{t("review.versionUnsupported", { version: contractVersion ?? "?" })}</p>}
         </>
       ) : (

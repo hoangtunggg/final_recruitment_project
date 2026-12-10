@@ -8,6 +8,7 @@ import {
   FaCalendarAlt,
   FaPaperPlane,
   FaMicrophoneAlt,
+  FaFileAlt,
 } from "react-icons/fa";
 import CompanyLogo from "../../../components/common/CompanyLogo";
 import { Badge, Button } from "../../../components/ui";
@@ -35,7 +36,7 @@ const Fact = ({ icon, label, value }) => (
  * one row of key facts (location, level, salary, deadline) and the two primary actions
  * (apply + practise an AI interview for this exact job).
  */
-const JobDetailHeader = ({ job, companyLogoUrl, coverFailed, onCoverError, onApply }) => {
+const JobDetailHeader = ({ job, companyLogoUrl, coverFailed, onCoverError, onApply, cvCheckTo = null }) => {
   const { t } = useTranslation("public");
   const enumLabel = useEnumLabel();
   const locale = useLocale();
@@ -110,6 +111,11 @@ const JobDetailHeader = ({ job, companyLogoUrl, coverFailed, onCoverError, onApp
           >
             {t("jobDetail.practiceInterview")}
           </Button>
+          {cvCheckTo && (
+            <Button as={Link} to={cvCheckTo} variant="outline" leftIcon={<FaFileAlt />} data-testid="job-cv-check-cta" title={t("jobDetail.checkCvHint")}>
+              {t("jobDetail.checkCv")}
+            </Button>
+          )}
           <p className="text-sm text-muted sm:min-w-0 sm:flex-1 sm:basis-56">{t("jobDetail.practiceHint")}</p>
         </div>
       </div>

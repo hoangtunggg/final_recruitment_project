@@ -285,7 +285,8 @@
       "apply_failed": "Không áp dụng được gợi ý này vào CV.",
       "over_limit": "Gợi ý dài quá mức cho phép nên đã bị bỏ."
     },
-    "featureOff": "Tính năng viết lại gạch đầu dòng chưa mở."
+    "featureOff": "Tính năng viết lại gạch đầu dòng chưa mở.",
+    "withJd": "Gợi ý viết lại có tham chiếu JD đang chọn."
   },
   "print": {
     "button": "In / Lưu PDF",
@@ -360,5 +361,61 @@
     "jdDisabled": "Tính năng kiểm tra CV với job hiện chưa mở.",
     "jobDescriptionTooLong": "JD của job này quá dài để phân tích. Hãy dán một bản JD ngắn hơn.",
     "jobDescriptionTooShort": "JD của job này quá ngắn để phân tích. Hãy dán một bản JD đầy đủ hơn."
+  },
+  "jd": {
+    "source": {
+      "title": "Nguồn JD",
+      "none": "Không dùng JD",
+      "job": "Job đang xem",
+      "jobMissing": "Job này",
+      "pasted": "Dán JD",
+      "pastePlaceholder": "Dán nội dung mô tả công việc (50 đến 20.000 ký tự)",
+      "counter": "{{size}}/{{max}} ký tự",
+      "analyze": "Phân tích JD",
+      "analyzing": "Đang phân tích…",
+      "quotaNote": "Phân tích JD dán vào tốn 1 lượt. Job có sẵn thì miễn phí nếu đã phân tích.",
+      "privacyNote": "JD dán vào chỉ nằm trong trang này, không lưu trong trình duyệt và sẽ mất khi tải lại.",
+      "detected": "Kỹ năng nhận diện được từ JD (hãy kiểm tra lại):",
+      "noneDetected": "Không nhận diện được kỹ năng nào.",
+      "degraded": "Chưa phân tích được JD này. Hãy thử lại hoặc dán JD khác.",
+      "off": "Kiểm tra CV với job hiện chưa mở, nên chỉ chấm CV không theo JD.",
+      "tooShort": "JD quá ngắn (tối thiểu 50 ký tự).",
+      "tooLong": "JD quá dài (tối đa 20.000 ký tự).",
+      "invalidChars": "JD có ký tự không hợp lệ.",
+      "jobDegraded": "Chưa phân tích được JD của job này. Hãy thử lại hoặc chọn \"Dán JD\".",
+      "retry": "Thử lại"
+    },
+    "context": "Đang kiểm tra CV với job: {{title}} — {{company}}",
+    "contextNoTitle": "Đang kiểm tra CV với một job",
+    "waiting": "JD của job đang được phân tích, thử lại sau {{seconds}} giây (lần {{attempt}}/{{max}})",
+    "runWithJob": "Kiểm tra với job",
+    "table": {
+      "title": "Kỹ năng theo JD",
+      "caption": "Mức độ phù hợp của từng kỹ năng trong JD với CV của bạn",
+      "skill": "Kỹ năng",
+      "importance": "Mức",
+      "status": "Trạng thái",
+      "score": "Điểm",
+      "evidence": "Bằng chứng",
+      "required": "Bắt buộc",
+      "nice": "Ưu tiên",
+      "strong": "Có bằng chứng",
+      "weak": "Chỉ nhắc tới",
+      "missing": "Không thấy trong CV",
+      "bullet": "Bullet {{n}}",
+      "related": "liên quan (chưa phải bằng chứng)",
+      "edited": "(đã sửa/xóa)",
+      "confirm": "Tôi đã dùng kỹ năng này…",
+      "seeIssue": "Xem gợi ý",
+      "missingNote": "Không thấy trong CV. Chỉ thêm nếu bạn thật sự có kỹ năng này.",
+      "noSkills": "JD không có kỹ năng nhận diện được; điểm tính không theo JD.",
+      "degraded": "Chưa xác nhận được bằng chứng; kỹ năng có dấu hiệu tạm xếp \"Chỉ nhắc tới\"."
+    },
+    "notice": {
+      "documentStale": "Kết quả này chấm cho bản cũ của CV.",
+      "jdStale": "Job đã thay đổi từ lúc chấm. Hãy kiểm tra lại.",
+      "jdUnknown": "Chưa kiểm được JD của job này — điểm theo JD có thể không còn đúng.",
+      "reviewAgain": "Kiểm tra lại"
+    }
   }
 }

@@ -1,10 +1,13 @@
 // One saved CV: editor (left), review + apply + undo (right), print view. The draft lives in memory only.
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import ApplyNotice from "../../components/cv-studio/ApplyNotice";
 import ConfirmDialog from "../../components/cv-studio/ConfirmDialog";
+import { CV_STUDIO_JD_ENABLED } from "../../components/cv-studio/cv-studio-flag";
 import ConflictBanner from "../../components/cv-studio/ConflictBanner";
 import DocumentToolbar from "../../components/cv-studio/DocumentToolbar";
+import JobSourcePicker from "../../components/cv-studio/JobSourcePicker";
 import PrintView from "../../components/cv-studio/PrintView";
 import ResumeEditor from "../../components/cv-studio/ResumeEditor";
 import ReviewPanel from "../../components/cv-studio/ReviewPanel";
@@ -17,11 +20,13 @@ import useLeaveGuard from "../../hooks/useLeaveGuard";
 import useStudioDocument from "../../hooks/useStudioDocument";
 import { useStudioCapabilities, useStudioConsent } from "../../hooks/useStudioQueries";
 import useStudioReview from "../../hooks/useStudioReview";
+import useStudioJob from "../../hooks/useStudioJob";
 import useSuggestionFlow from "../../hooks/useSuggestionFlow";
 import useInterviewUnauthorizedRedirect from "../../hooks/useInterviewUnauthorizedRedirect";
 import { featureOn, isContractSupported } from "../../utils/resume-studio/apply-flow";
 import { bulletIdsOf } from "../../utils/resume-studio/editor-model";
 import { invalidFieldRef, isTitleValid } from "../../utils/resume-studio/invalid-field";
+import { jdAvailableFrom, parseJobIdParam } from "../../utils/resume-studio/jd-model";
 import { validateResume } from "../../utils/resume-studio/validate-resume";
 
 const StudioDocumentPage = ({ documentId }) => {
@@ -31,7 +36,11 @@ const StudioDocumentPage = ({ documentId }) => {
   const capabilities = useStudioCapabilities().data;
   const consent = useStudioConsent().consent;
   const uiLanguage = i18n.resolvedLanguage?.startsWith("en") ? "en" : "vi";
-  const rev = useStudioReview({ documentId, revision: doc.revision, uiLanguage });
+  const [params, setParams] = useSearchParams();
+  const [jobId] = useState(() => parseJobIdParam(params.get("jobId"))); // the only JD data allowed in the URL
+  const source = useStudioJob({ jobId, jdAvailable: jdAvailableFrom({ flag: CV_STUDIO_JD_ENABLED, capabilities }) });
+  const rev = useStudioReview({ documentId, revision: doc.revision, uiLanguage, jd: source.jd });
+  const jdOn = source.selection.kind !== "none";
   const contractVersion = capabilities?.contract_version;
   const rewriteOn = capabilities ? featureOn(capabilities, "rewrite") : undefined; // undefined while loading
   const flow = useSuggestionFlow({ applyToDraft: doc.applyToDraft, markApplied: rev.markApplied, contractOk: isContractSupported(contractVersion) });
@@ -39,6 +48,16 @@ const StudioDocumentPage = ({ documentId }) => {
   const [rewriteTarget, setRewriteTarget] = useState(null);
   const [confirm, setConfirm] = useState(null);
   const [message, setMessage] = useState(null);
+
+  // The URL mirrors a job selection (and only that); pasted text never goes there.
+  const wantsJob = source.selection.kind === "job";
+  useEffect(() => {
+    if (!capabilities || !jobId || params.has("jobId") === wantsJob) return;
+    const next = new URLSearchParams(params);
+    if (wantsJob) next.set("jobId", jobId);
+    else next.delete("jobId");
+    setParams(next, { replace: true });
+  }, [capabilities, jobId, wantsJob, params, setParams]);
 
   useLeaveGuard(doc.dirty, t("editor.leave"));
   const savedIds = useMemo(() => bulletIdsOf(doc.document?.content), [doc.document]);
@@ -84,8 +103,11 @@ const StudioDocumentPage = ({ documentId }) => {
             notice={flow.notice} message={message} canUndo={doc.undoStatus !== "empty"} onUndo={undo}
             canReviewAgain={!doc.dirty} reviewing={rev.running} onReviewAgain={() => { flow.clearNotice(); rev.runReview(); }}
           />
+          {CV_STUDIO_JD_ENABLED && (
+            <JobSourcePicker source={source} hasJobId={Boolean(jobId)} reviewError={rev.reviewError} busy={rev.running || rev.rewriting || source.analyzing} onRetry={rev.runReview} onRelogin={relogin} />
+          )}
           <ReviewPanel
-            review={rev.review} reviewStatus={rev.reviewStatus} running={rev.running} error={rev.reviewError} dirty={doc.dirty}
+            review={rev.review} docFresh={rev.docFresh} revision={doc.revision} resume={doc.document?.content} runLabel={jdOn ? t("jd.runWithJob") : undefined} running={rev.running} error={rev.reviewError} dirty={doc.dirty}
             canReview={consent?.granted !== false} featureEnabled={capabilities ? featureOn(capabilities, "review") : undefined} contractVersion={contractVersion} needsRecheck={rev.needsRecheck}
             isConflictDisabled={rev.isConflictDisabled} onRun={rev.runReview} onApply={requestApply} onRelogin={relogin} onReload={doc.reload}
           />
@@ -93,7 +115,7 @@ const StudioDocumentPage = ({ documentId }) => {
       </div>
       <SuggestionDialog suggestion={flow.pending} onConfirm={flow.confirm} onCancel={flow.cancel} />
       <RewriteDialog
-        target={rewriteTarget} rewrite={rev.rewrite} rewriting={rev.rewriting} rewriteError={rev.rewriteError}
+        withJd={jdOn} target={rewriteTarget} rewrite={rev.rewrite} rewriting={rev.rewriting} rewriteError={rev.rewriteError}
         contractVersion={contractVersion} onApply={requestApply} onClose={() => setRewriteTarget(null)}
       />
       <ConfirmDialog request={confirm} onCancel={() => setConfirm(null)} />

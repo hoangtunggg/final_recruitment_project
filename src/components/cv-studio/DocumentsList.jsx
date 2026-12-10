@@ -3,10 +3,11 @@ import { useTranslation } from "react-i18next";
 import { FiTrash2 } from "react-icons/fi";
 import { Button, Card, Spinner } from "../ui";
 import { useLocale } from "../../i18n/helpers";
+import { studioJobUrl } from "../../utils/resume-studio/jd-model";
 import StudioError from "./StudioError";
 
 /** Saved documents: open or delete (delete asks first). Works with or without consent, so data can always be removed. */
-const DocumentsList = ({ documents, loading, error, onRetry, onDelete }) => {
+const DocumentsList = ({ jobId, documents, loading, error, onRetry, onDelete }) => {
   const { t } = useTranslation("cvStudio");
   const locale = useLocale();
   return (
@@ -27,7 +28,7 @@ const DocumentsList = ({ documents, loading, error, onRetry, onDelete }) => {
                 {stamp && <p className="text-xs text-muted">{t("documents.updated", { date: new Date(stamp).toLocaleDateString(locale) })}</p>}
               </div>
               <div className="flex gap-2">
-                <Button size="sm" variant="outline" as={Link} to={`/cv-studio/${encodeURIComponent(d.id)}`} aria-label={t("documents.openAria", { title: d.title })}>
+                <Button size="sm" variant="outline" as={Link} to={studioJobUrl(jobId, d.id)} aria-label={t("documents.openAria", { title: d.title })}>
                   {t("documents.open")}
                 </Button>
                 <Button size="sm" variant="ghost" leftIcon={<FiTrash2 aria-hidden="true" />} onClick={() => onDelete(d)} aria-label={t("documents.deleteAria", { title: d.title })}>

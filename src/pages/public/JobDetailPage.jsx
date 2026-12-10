@@ -3,6 +3,8 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { FaArrowLeft } from "react-icons/fa";
 import useAuth from "../../hooks/useAuth";
+import { CV_STUDIO_JD_ENABLED } from "../../components/cv-studio/cv-studio-flag";
+import { studioJobUrl } from "../../utils/resume-studio/jd-model";
 import JobMatchAnalysis from "../../components/candidate/JobMatchAnalysis";
 import useJobDetail from "./job-detail/useJobDetail";
 import useJobApplication from "./job-detail/useJobApplication";
@@ -29,6 +31,8 @@ const JobDetailPage = () => {
   const [copied, setCopied] = useState(false);
   const [coverFailed, setCoverFailed] = useState(false);
 
+  // "Check my CV against this job": signed-in jobseekers only, behind both CV Studio flags.
+  const cvCheckTo = CV_STUDIO_JD_ENABLED && isAuthenticated && user?.role === "jobseeker" ? studioJobUrl(job?.id ?? id) : null;
   const goBack = () => navigate(backTarget(user?.role));
   const backLabel = isAuthenticated ? t("jobDetail.backToDashboard") : t("jobDetail.backToJobs");
 
@@ -95,6 +99,7 @@ const JobDetailPage = () => {
           coverFailed={coverFailed}
           onCoverError={() => setCoverFailed(true)}
           onApply={handleApply}
+          cvCheckTo={cvCheckTo}
         />
 
         <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">

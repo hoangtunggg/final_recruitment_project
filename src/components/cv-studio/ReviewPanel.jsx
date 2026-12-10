@@ -2,7 +2,9 @@ import { useTranslation } from "react-i18next";
 import { Button, Card, Spinner } from "../ui";
 import { isContractSupported } from "../../utils/resume-studio/apply-flow";
 import IssueCard from "./IssueCard";
+import ReviewFreshness from "./ReviewFreshness";
 import ScoreBreakdown from "./ScoreBreakdown";
+import SkillMatchTable from "./SkillMatchTable";
 import StudioError from "./StudioError";
 
 /**
@@ -11,11 +13,10 @@ import StudioError from "./StudioError";
  * disabled with a note while the AI service reports `features.review` off.
  */
 const ReviewPanel = ({
-  review, reviewStatus, running, error, dirty, canReview, featureEnabled, contractVersion, needsRecheck, isConflictDisabled, onRun, onApply, onRelogin, onReload,
+  review, docFresh, revision, resume, runLabel, running, error, dirty, canReview, featureEnabled, contractVersion, needsRecheck, isConflictDisabled, onRun, onApply, onRelogin, onReload,
 }) => {
   const { t } = useTranslation("cvStudio");
   const contractOk = isContractSupported(contractVersion);
-  const fresh = reviewStatus === "fresh";
   const issues = review?.result?.issues ?? [];
 
   return (
@@ -25,7 +26,7 @@ const ReviewPanel = ({
           {t("review.title")}
         </h2>
         <Button size="sm" variant={review ? "outline" : "primary"} onClick={onRun} disabled={dirty || !canReview || featureEnabled !== true} loading={running} data-testid="review-run">
-          {running ? t("review.running") : review ? t("review.rerun") : t("review.run")}
+          {running ? t("review.running") : review ? t("review.rerun") : (runLabel ?? t("review.run"))}
         </Button>
       </div>
       {featureEnabled === false && <p className="mt-2 text-sm text-muted" data-testid="review-feature-off">{t("review.featureOff")}</p>}
@@ -34,7 +35,11 @@ const ReviewPanel = ({
       {running && !review && <Spinner />}
       {review && (
         <div className="mt-4 space-y-4">
-          <ScoreBreakdown review={review} needsRecheck={needsRecheck} stale={!fresh} />
+          <ScoreBreakdown review={review} needsRecheck={needsRecheck} />
+          <ReviewFreshness review={review} revision={revision} disabled={dirty || !canReview || featureEnabled !== true} running={running} onReviewAgain={onRun} />
+          {review.jdHash || review.jobId ? (
+            <SkillMatchTable result={review.result} resume={resume} applyAllowed={docFresh && contractOk} isConflictDisabled={isConflictDisabled} onApply={onApply} />
+          ) : null}
           {!contractOk && issues.some((i) => i.suggestion) && (
             <p role="status" className="rounded-control bg-tint p-2.5 text-sm text-ink" data-testid="contract-unsupported">
               {t("review.versionUnsupported", { version: contractVersion ?? "?" })}
@@ -51,7 +56,7 @@ const ReviewPanel = ({
                     key={issue.id}
                     issue={issue}
                     apply={{
-                      allowed: fresh && contractOk,
+                      allowed: docFresh && contractOk,
                       disabledByConflict: isConflictDisabled(issue.suggestion?.conflict_key),
                       onApply,
                     }}

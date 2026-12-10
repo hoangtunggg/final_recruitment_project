@@ -8,7 +8,7 @@ const round = (n) => Math.round(n * 10) / 10;
  * The fit score and its groups, with the facts that decide how far it can be trusted: which basis it was computed on,
  * whether the fallback ran (degraded) and whether the CV changed since. It never compares with another basis or run.
  */
-const ScoreBreakdown = ({ review, needsRecheck, stale }) => {
+const ScoreBreakdown = ({ review, needsRecheck }) => {
   const { t } = useTranslation("cvStudio");
   const { result } = review;
   const groups = scoreGroups(result);
@@ -29,7 +29,6 @@ const ScoreBreakdown = ({ review, needsRecheck, stale }) => {
       {!hasJobBasis(result) && <p className="text-sm text-muted">{t("review.noJd")}</p>}
       {isDegraded(review) && <p className="text-sm text-warning">{t("review.degraded")}</p>}
       {needsRecheck && <p className="text-sm text-muted">{t("review.needsRecheckHint")}</p>}
-      {stale && <p className="text-sm text-muted" data-testid="review-stale">{t("review.stale")}</p>}
       <div>
         <h3 className="text-sm font-bold text-ink">{t("review.groups")}</h3>
         <ul className="mt-1 divide-y divide-line text-sm">

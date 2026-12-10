@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import { CV_STUDIO_JD_ENABLED } from "../../components/cv-studio/cv-studio-flag";
 import ConfirmDialog from "../../components/cv-studio/ConfirmDialog";
 import ConsentPanel, { ConsentStatus } from "../../components/cv-studio/ConsentPanel";
 import DocumentsList from "../../components/cv-studio/DocumentsList";
@@ -13,7 +14,9 @@ import { Spinner } from "../../components/ui";
 import { useStudioCapabilities, useStudioConsent, useStudioDocuments, useStudioQuota } from "../../hooks/useStudioQueries";
 import useInterviewUnauthorizedRedirect from "../../hooks/useInterviewUnauthorizedRedirect";
 import useLeaveGuard from "../../hooks/useLeaveGuard";
+import useStudioJob from "../../hooks/useStudioJob";
 import useStudioParse from "../../hooks/useStudioParse";
+import { parseJobIdParam, studioJobUrl } from "../../utils/resume-studio/jd-model";
 
 const StudioHomePage = () => {
   const { t } = useTranslation("cvStudio");
@@ -26,6 +29,8 @@ const StudioHomePage = () => {
   const quota = useStudioQuota(granted);
   const documents = useStudioDocuments();
   const flow = useStudioParse();
+  const jobId = CV_STUDIO_JD_ENABLED ? parseJobIdParam(params.get("jobId")) : null;
+  const { job } = useStudioJob({ jobId, jdAvailable: Boolean(jobId) }); // title for the banner only
   const [parsed, setParsed] = useState(null); // {response, sourceResumeId, name}
   const [confirm, setConfirm] = useState(null);
   useLeaveGuard(Boolean(parsed), t("confirm.leave")); // a parse used quota: do not lose it silently
@@ -43,7 +48,7 @@ const StudioHomePage = () => {
   const save = async ({ title, content }) => {
     try {
       const created = await flow.createDocument({ title, sourceResumeId: parsed.sourceResumeId, content, extractionInfo: parsed.response.extraction_info });
-      navigate(`/cv-studio/${encodeURIComponent(created.id)}`);
+      navigate(studioJobUrl(jobId, created.id));
     } catch {
       /* createError is shown below the form */
     }
@@ -53,6 +58,11 @@ const StudioHomePage = () => {
   return (
     <div>
       <StudioHeader title={t("page.title")} lead={t("page.lead")} />
+      {jobId && (
+        <p role="status" className="mb-4 rounded-control bg-tint p-3 text-sm text-ink" data-testid="studio-job-context">
+          {job?.title ? t("jd.context", { title: job.title, company: job.company ?? "" }) : t("jd.contextNoTitle")}
+        </p>
+      )}
       <div className="space-y-5">
         {consent.isLoading ? (
           <Spinner />
@@ -83,6 +93,7 @@ const StudioHomePage = () => {
         )}
         {!parsed && (
           <DocumentsList
+            jobId={jobId}
             documents={documents.documents} loading={documents.isLoading} error={documents.error ?? documents.deleteError} onRetry={documents.refetch}
             onDelete={(d) => ask({ title: t("documents.delete"), text: t("documents.deleteConfirm"), okLabel: t("documents.delete"), danger: true, run: () => documents.deleteOne(d.id) })}
           />

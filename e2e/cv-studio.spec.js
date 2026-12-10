@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { API_URL, registerUser, signInWithToken } from "./support/test-users.js";
+import { createJob, deleteJob } from "./support/test-jobs.js";
 
 /**
  * CV Studio against the REAL stack with EVERY CV Studio agent in MOCK mode (no paid LLM calls).
@@ -18,8 +19,13 @@ import { API_URL, registerUser, signInWithToken } from "./support/test-users.js"
  * The mock review always offers at least one suggestion (fixed rule, still passing the grounding check). Scenarios 2
  * and 5 rely on the spec: the FIRST suggestion has a placeholder (so the dialog opens). Scenario 3 relies on a
  * suggestion that targets a bullet of the document (data-target-bullet on the issue card).
+ *
+ * Scenarios 6-7 (check a CV against a job / a pasted JD) also need E2E_CV_STUDIO_JD=1 and the backend flag
+ * CV_STUDIO_JD_ENABLED=true (worker off, every agent mock; capabilities features.job_check = true). The mock extractor
+ * is an alias scan and the mock reviewer marks every pair "used", so a skill named in a bullet is "strong".
  */
 const ENABLED = process.env.E2E_CV_STUDIO === "1";
+const JD_ENABLED = process.env.E2E_CV_STUDIO_JD === "1";
 const LOCAL = /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d+)?(\/|$)/.test(API_URL);
 const FIXTURES = new URL("./fixtures/", import.meta.url).pathname;
 
@@ -195,4 +201,96 @@ test("5. English, keyboard dialog, print media hides controls", async ({ page, r
   await expect(page.getByTestId("print-button")).toBeHidden();
   await expect(page.getByRole("navigation")).toBeHidden();
   await expect(page.getByTestId("printable-resume")).toBeVisible();
+});
+
+test.describe("JD", () => {
+  test.skip(!JD_ENABLED, "set E2E_CV_STUDIO_JD=1 (backend CV_STUDIO_JD_ENABLED=true, mock agents)");
+
+  test("6. check a CV against a job: strong / weak / missing, evidence link, confirm, stale JD", async ({ browser, request }) => {
+    const employer = await registerUser(request, { role: "employer", name: "E2E Employer" });
+    const job = await createJob(request, employer, {
+      skills: "Node.js, Docker, Kafka",
+      description: "Build backend services with Node.js, Docker and Kafka.",
+      requirements: "Node.js\nDocker\nKafka",
+      responsibilities: "Build services",
+    });
+    try {
+      const seeker = await registerUser(request);
+      const page = await (await browser.newContext()).newPage();
+      await signInWithToken(page, seeker, `/jobs/${job.id}`);
+      await page.getByTestId("job-cv-check-cta").click();
+      await expect(page).toHaveURL(/\/cv-studio\?jobId=/);
+      await consent(page);
+      await createDocument(page, "cv-vi.pdf");
+      await expect(page).toHaveURL(new RegExp(`/cv-studio/.+\\?jobId=${job.id}`));
+      await expect(page.getByTestId("jd-source-job")).toBeChecked();
+
+      // One experience item with exactly one bullet naming Node.js and the tech stack Docker; Kafka stays missing.
+      await page.getByTestId("add-experience").click();
+      const item = page.getByTestId("item-experience").last();
+      await item.getByTestId("add-bullet").click();
+      await item.locator("textarea").first().fill("Phát triển REST API bằng Node.js cho hệ thống tuyển dụng");
+      await item.getByLabel(/Công nghệ|Technologies/).fill("Docker");
+      await item.getByLabel(/Công nghệ|Technologies/).press("Enter");
+      await page.getByTestId("save-button").click();
+      await expect(page.getByTestId("save-state")).toContainText(/bản 2|version 2/);
+
+      await page.getByTestId("review-run").click();
+      await expect(page.getByTestId("skill-match-table")).toBeVisible({ timeout: 60_000 });
+      const row = (name) => page.getByTestId("skill-row").filter({ hasText: name });
+      await expect(row("Node.js")).toHaveAttribute("data-status", "strong");
+      await row("Node.js").getByTestId("skill-evidence-link").first().click();
+      await expect(item.locator("textarea").first()).toBeFocused();
+      await expect(row("Docker")).toHaveAttribute("data-status", "weak");
+      await expect(row("Kafka")).toHaveAttribute("data-status", "missing");
+      await expect(row("Kafka").getByRole("button")).toHaveCount(0);
+
+      await row("Docker").getByTestId("skill-confirm").click();
+      const dialog = page.getByTestId("suggestion-dialog");
+      await expect(dialog).toBeVisible();
+      await expect(dialog.getByTestId("apply-confirm")).toBeDisabled();
+      await fillAndConfirm(dialog);
+      await expect(page.getByTestId("needs-recheck")).toBeVisible();
+
+      await page.reload();
+      await expect(page.getByTestId("skill-match-table")).toBeVisible({ timeout: 30_000 });
+      await expect(page.getByTestId("jd-unknown")).toHaveCount(0);
+
+      await request.put(`${API_URL}/api/jobs/${job.id}`, {
+        headers: { Authorization: `Bearer ${employer.token}` },
+        data: { ...job, requirements: "Node.js\nDocker\nKafka\nRust" },
+      });
+      await page.reload();
+      await expect(page.getByTestId("jd-stale").or(page.getByTestId("jd-unknown"))).toBeVisible({ timeout: 30_000 });
+      await expect(page.getByTestId("freshness-review-again")).toBeVisible();
+
+      // An employer does not get the candidate button.
+      const other = await (await browser.newContext()).newPage();
+      await signInWithToken(other, employer, `/jobs/${job.id}`);
+      await expect(other.getByTestId("job-detail")).toBeVisible();
+      await expect(other.getByTestId("job-cv-check-cta")).toHaveCount(0);
+    } finally {
+      await deleteJob(request, employer, job.id);
+    }
+  });
+
+  test("7. pasted JD never reaches the URL or browser storage", async ({ page, request }) => {
+    const marker = `zq${Date.now()}marker`;
+    const jd = `Backend engineer for ${marker}. Requirements: Node.js, Docker and REST APIs. Responsibilities: build services.`;
+    const user = await registerUser(request);
+    await signInWithToken(page, user, "/cv-studio");
+    await consent(page);
+    await createDocument(page, "cv-vi.pdf");
+    await page.getByTestId("jd-source-pasted").check();
+    await page.getByTestId("jd-paste-input").fill("quá ngắn");
+    await expect(page.getByTestId("jd-analyze")).toBeDisabled();
+    await page.getByTestId("jd-paste-input").fill(jd);
+    await page.getByTestId("jd-analyze").click();
+    await expect(page.getByTestId("jd-detected")).toBeVisible({ timeout: PARSE_TIMEOUT });
+    await page.getByTestId("review-run").click();
+    await expect(page.getByTestId("skill-match-table")).toBeVisible({ timeout: 60_000 });
+    expect(page.url()).not.toContain(marker);
+    const stored = await page.evaluate(() => JSON.stringify({ ...localStorage }) + JSON.stringify({ ...sessionStorage }));
+    expect(stored).not.toContain(marker);
+  });
 });
