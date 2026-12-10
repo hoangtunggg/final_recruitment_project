@@ -8,6 +8,9 @@ const usageStore = require("./usage-store");
 const { callAi, aiFailure, refundIfBusy } = require("./ai-json-client");
 const { getConsent, loadDocument, ResumeUnavailable } = require("./resume-client");
 const { reviewDocument } = require("./review-flow");
+const { postJd } = require("./jd-flow");
+const jdStoreModule = require("./jd-extraction-store");
+const jobClient = require("./job-client");
 const { failure, success, consentRequired, consentUnavailable, send } = require("./failure");
 
 const PARSE_OPTIONS = { buffer: true, abortOnClose: true, maxResponseBytes: 524288, send: false };
@@ -30,7 +33,7 @@ function abortSignal(res) {
   return controller.signal;
 }
 
-function cvStudioRouter(pool, { usage = usageStore } = {}) {
+function cvStudioRouter(pool, { usage = usageStore, jdStore = jdStoreModule, jobs = jobClient } = {}) {
   const r = express.Router();
   const log = (req) => req.log;
   const ctxOf = (req) => ({ requestId: req.id, log: req.log });
@@ -68,6 +71,13 @@ function cvStudioRouter(pool, { usage = usageStore } = {}) {
     const revoked = await consentFailure(userId, ctxOf(req));
     if (revoked) return send(res, revoked);
     send(res, success(json));
+  }));
+
+  r.post("/jd", asyncHandler(async (req, res) => {
+    const reply = await postJd({
+      pool, usage, store: jdStore, jobs, userId: req.user.id, body: req.body, signal: abortSignal(res), ctx: ctxOf(req), consentFailure,
+    });
+    if (reply && !res.destroyed) send(res, reply);
   }));
 
   r.post("/documents/:id/review", asyncHandler(async (req, res) => {
