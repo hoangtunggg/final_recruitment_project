@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { API_URL, registerUser, signInWithToken } from "./support/test-users.js";
 import { deleteJob } from "./support/test-jobs.js";
+import { settleTrackDetection } from "./support/track-detection.js";
 import { fakeMicLaunch, recordAnswer, startVoiceInterview } from "./support/voice-interview.js";
 
 test.use(fakeMicLaunch("voice-answer.wav"));
@@ -54,25 +55,6 @@ async function openInterviewAsCandidate(page, request) {
   await expect(page.getByTestId("interview-setup")).toBeVisible();
   await settleTrackDetection(page);
   return candidate;
-}
-
-/**
- * The job's track is detected by ai-service (real LLM call). Wait for it; when it was unsure it opens a modal popup
- * that would make the page inert, so accept the Python track there. A sure answer just locks the select.
- */
-async function settleTrackDetection(page) {
-  await expect(page.getByTestId("interview-job-title")).toBeVisible();
-  await expect(page.getByTestId("interview-track-detecting")).toHaveCount(0, { timeout: LLM_TIMEOUT });
-  const popup = page.getByTestId("interview-track-dialog");
-  const opened = await popup.waitFor({ state: "visible", timeout: 2_000 }).then(
-    () => true,
-    () => false
-  );
-  if (opened) {
-    await page.getByTestId("interview-track-dialog-select").selectOption("python_backend");
-    await page.getByTestId("interview-track-dialog-ok").click();
-    await expect(popup).toBeHidden();
-  }
 }
 
 test.describe("AI interview page", () => {

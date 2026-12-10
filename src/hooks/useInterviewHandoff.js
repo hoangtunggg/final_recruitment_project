@@ -3,6 +3,7 @@
 import { useCallback, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { handoffBlocking, handoffNoticeState } from "../utils/interview-handoff/handoff-setup";
+import { handoffQueriesEnabled, startHandoffState } from "../utils/interview-handoff/handoff-wiring";
 import useHandoffConsent from "./useHandoffConsent";
 import useStudioKeys from "./useStudioKeys";
 import { useStudioCapabilities, useStudioConsent } from "./useStudioQueries";
@@ -12,13 +13,13 @@ import { useStudioCapabilities, useStudioConsent } from "./useStudioQueries";
  *   `removeParam` drops `reviewId` from the URL (replace, no history entry).
  */
 export default function useInterviewHandoff({ reviewId, removeParam }) {
-  const enabled = Boolean(reviewId);
   const queryClient = useQueryClient();
   const studioKeys = useStudioKeys();
   const [removed, setRemoved] = useState(false);
-  const caps = useStudioCapabilities(enabled && !removed);
-  const studio = useStudioConsent(enabled && !removed);
-  const handoff = useHandoffConsent(enabled && !removed);
+  const enabled = handoffQueriesEnabled({ reviewId, removed });
+  const caps = useStudioCapabilities(enabled);
+  const studio = useStudioConsent(enabled);
+  const handoff = useHandoffConsent(enabled);
 
   const state = handoffNoticeState({
     reviewId,
@@ -40,13 +41,14 @@ export default function useInterviewHandoff({ reviewId, removeParam }) {
   return {
     state,
     blocking: handoffBlocking(state),
-    reviewId: state === "ready" ? reviewId : null,
+    reviewId: startHandoffState({ state, reviewId }),
     consent: handoff.consent,
     grant: handoff.grant,
     revoke: handoff.revoke,
     granting: handoff.granting,
     revoking: handoff.revoking,
     error: handoff.mutationError,
+    revokeError: handoff.revokeError,
     remove,
     refresh,
   };

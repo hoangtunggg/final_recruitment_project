@@ -13,6 +13,7 @@ import {
   parseCv,
   parseJd,
 } from "../services/interviewService";
+import { handoffJobFailed } from "../utils/interview-handoff/handoff-wiring";
 import useInterviewTrackDetection from "./useInterviewTrackDetection";
 
 const JOB_ID_PATTERN = /^[0-9a-f-]{36}$/i; // same check as interview-service before it stores job_id
@@ -85,7 +86,7 @@ export default function useInterviewSetup({ jobId, active, onReady, onUnauthoriz
       setStatus({ key: "handoff.decide", tone: "warn" }); // agree to the review or remove it: never a silent start without it
       return;
     }
-    if (handoff && !["removed", "unavailable"].includes(handoff?.state) && jobId && jobState === "failed") {
+    if (handoffJobFailed({ state: handoff?.state, jobId, jobState })) {
       setStatus({ key: "handoff.jobFailed", tone: "warn" }); // the start would be a job mismatch (409)
       return;
     }

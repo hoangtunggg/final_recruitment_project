@@ -402,6 +402,7 @@
     "remove": "Không dùng kết quả review",
     "revoke": "Rút đồng ý",
     "revokeConfirm": "Rút đồng ý dùng kết quả review cho phỏng vấn? Bạn có thể đồng ý lại sau.",
+    "revokeFailed": "Không rút được đồng ý lúc này. Hãy thử lại.",
     "keep": "Giữ nguyên",
     "retry": "Thử lại",
     "unavailable": "Hiện chưa dùng được kết quả review cho phỏng vấn; buổi phỏng vấn sẽ diễn ra bình thường.",

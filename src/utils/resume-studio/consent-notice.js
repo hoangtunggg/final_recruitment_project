@@ -21,3 +21,12 @@ export function handoffNoticeStatus(consent, grantError) {
   if (typeof version !== "string" || version === "") return "unknown";
   return version === INTERVIEW_HANDOFF_NOTICE_VERSION ? "current" : "outdated";
 }
+
+/** Accept is enabled only when the box is ticked, the server has a notice to agree to and no request is running. */
+export const canAcceptConsent = ({ ticked, busy, version }) => ticked === true && !busy && Boolean(version);
+
+/** Body of the handoff grant: the version of the text on screen (an empty one is a bug, not a request). */
+export function handoffGrantBody(noticeVersion) {
+  if (typeof noticeVersion !== "string" || !noticeVersion) throw new TypeError("notice_version is required");
+  return { notice_version: noticeVersion };
+}

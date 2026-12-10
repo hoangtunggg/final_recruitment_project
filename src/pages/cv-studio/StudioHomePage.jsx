@@ -17,6 +17,7 @@ import useInterviewUnauthorizedRedirect from "../../hooks/useInterviewUnauthoriz
 import useLeaveGuard from "../../hooks/useLeaveGuard";
 import useStudioJob from "../../hooks/useStudioJob";
 import useStudioParse from "../../hooks/useStudioParse";
+import { homeHandoffEnabled, homeHandoffGranted } from "../../utils/interview-handoff/handoff-wiring";
 import { jdAvailableFrom, jobIdIfAvailable, parseJobIdParam, studioJobUrl } from "../../utils/resume-studio/jd-model";
 
 const StudioHomePage = () => {
@@ -27,8 +28,8 @@ const StudioHomePage = () => {
   const consent = useStudioConsent();
   const granted = consent.consent?.granted === true;
   const capabilities = useStudioCapabilities(granted);
-  const handoffConsent = useHandoffConsent(INTERVIEW_HANDOFF_ENABLED && granted);
-  const handoffGranted = INTERVIEW_HANDOFF_ENABLED && handoffConsent.consent?.granted === true;
+  const handoffConsent = useHandoffConsent(homeHandoffEnabled({ flag: INTERVIEW_HANDOFF_ENABLED, granted }));
+  const handoffGranted = homeHandoffGranted({ flag: INTERVIEW_HANDOFF_ENABLED, consent: handoffConsent.consent });
   const quota = useStudioQuota(granted);
   const documents = useStudioDocuments();
   const flow = useStudioParse();
@@ -82,6 +83,7 @@ const StudioHomePage = () => {
               handoff={handoffGranted ? { consent: handoffConsent.consent, revoking: handoffConsent.revoking, onRevoke: () => ask({ title: t("consent.handoffRevoke"), text: t("handoff.consent.points.withdraw"), okLabel: t("consent.handoffRevoke"), run: () => handoffConsent.revoke().catch(() => {}) }) } : null}
               onDeleteAll={() => ask({ title: t("consent.deleteAll"), text: t("consent.deleteAllConfirm"), okLabel: t("consent.deleteAll"), danger: true, run: documents.deleteAll })}
             />
+            <StudioError error={handoffConsent.revokeError} />
             {parsed ? (
               <ParseConfirmation
                 parsed={parsed.response} defaultTitle={parsed.name} saving={flow.creating} error={flow.createError}

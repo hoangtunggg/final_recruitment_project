@@ -402,6 +402,7 @@
     "remove": "Do not use the review",
     "revoke": "Withdraw consent",
     "revokeConfirm": "Withdraw consent to use the review for interviews? You can agree again later.",
+    "revokeFailed": "Could not withdraw consent right now. Please try again.",
     "keep": "Keep it",
     "retry": "Try again",
     "unavailable": "The review result cannot be used for interviews right now; the interview will run as usual.",

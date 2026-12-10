@@ -3,6 +3,7 @@
 // following one (next-turn).
 import { useCallback, useEffect, useRef, useState } from "react";
 import { findTopicTitle } from "../components/interview/interview-format";
+import { responseHandlerForKind } from "../utils/interview-handoff/handoff-wiring";
 import { nextTurnStream, startInterviewStream } from "../services/interviewService";
 
 export default function useInterviewQuestionStream({ sRef, chat }) {
@@ -55,7 +56,7 @@ export default function useInterviewQuestionStream({ sRef, chat }) {
             if (name === "replace") chat.patch(id, { text: data.question });
           },
           getSignal(),
-          kind === "start" ? onResponse : undefined
+          responseHandlerForKind(kind, onResponse)
         );
       } catch (error) {
         chat.remove(id); // half-written question: drop it, a retry writes it again

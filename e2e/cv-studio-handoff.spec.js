@@ -1,6 +1,8 @@
+import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 import { API_URL, registerUser, signInWithToken } from "./support/test-users.js";
 import { createJob, deleteJob } from "./support/test-jobs.js";
+import { ensureTrack, settleTrackDetection } from "./support/track-detection.js";
 import { fakeMicLaunch } from "./support/voice-interview.js";
 
 /**
@@ -21,6 +23,7 @@ const START = process.env.E2E_HANDOFF_START === "1";
 const LOCAL = /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d+)?(\/|$)/.test(API_URL);
 const FIXTURES = new URL("./fixtures/", import.meta.url).pathname;
 const PARSE_TIMEOUT = 30_000;
+const VI = JSON.parse(readFileSync(new URL("../src/i18n/locales/vi/interview.json", import.meta.url), "utf8"));
 const UUID = "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}";
 
 test.use(fakeMicLaunch("voice-answer.wav"));
@@ -91,9 +94,9 @@ test.describe("handoff", () => {
     expect(page.url()).not.toMatch(/Kafka|Node/);
     await expect(page.getByTestId("interview-handoff-notice")).toBeVisible();
     await expect(page.getByTestId("handoff-consent-checkbox")).not.toBeChecked();
-    await page.getByTestId("interview-track").selectOption("nodejs_backend");
+    await settleTrackDetection(page); // ?jobId= makes setup detect the job's track: wait until the select is settled
     await page.getByTestId("interview-setup-next").click();
-    await expect(page.getByTestId("interview-setup-status")).not.toBeEmpty();
+    await expect(page.getByTestId("interview-setup-status")).toContainText(VI.handoff.decide);
     await expect(page.getByTestId("interview-setup")).toBeVisible(); // still on setup
 
     await page.getByTestId("handoff-consent-checkbox").check();
@@ -111,6 +114,7 @@ test.describe("handoff", () => {
     await page.getByTestId("interview-handoff-remove").click();
     await expect(page).not.toHaveURL(/reviewId=/);
     await expect(page.getByTestId("interview-handoff-notice")).toHaveCount(0);
+    await ensureTrack(page);
     await page.getByTestId("interview-setup-next").click();
     await expect(page.getByTestId("interview-permission")).toBeVisible({ timeout: 90_000 });
   });
@@ -125,7 +129,8 @@ test.describe("handoff", () => {
       await page.getByTestId("handoff-consent-checkbox").check();
       await page.getByTestId("handoff-consent-accept").click();
       await expect(page.getByTestId("interview-handoff-summary")).toBeVisible();
-      await page.getByTestId("interview-track").selectOption("nodejs_backend");
+      await settleTrackDetection(page);
+      await ensureTrack(page);
       await page.getByTestId("interview-setup-next").click();
       await expect(page.getByTestId("interview-permission")).toBeVisible({ timeout: 90_000 });
       await page.getByTestId("interview-mic-enable").click();
@@ -142,6 +147,10 @@ test.describe("handoff", () => {
       expect(revoked.ok()).toBe(true);
       await page.goto(new URL(page.url()).pathname + `?jobId=${fresh.job.id}&reviewId=${reviewId}`);
       await expect(page.getByTestId("handoff-consent-checkbox")).toBeVisible();
+      await expect(page.getByTestId("handoff-consent-checkbox")).not.toBeChecked();
+      await settleTrackDetection(page);
+      await page.getByTestId("interview-setup-next").click();
+      await expect(page.getByTestId("interview-setup-status")).toContainText(VI.handoff.decide);
     } finally {
       await deleteJob(request, fresh.employer, fresh.job.id);
     }

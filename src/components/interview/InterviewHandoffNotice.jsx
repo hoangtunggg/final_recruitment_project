@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Button, Spinner } from "../ui";
 import InterviewHandoffConsent from "../cv-studio/InterviewHandoffConsent";
+import { refreshAfterStartError, startErrorStudioLink } from "../../utils/interview-handoff/handoff-wiring";
 
 const REASONS = ["document_changed", "review_version", "no_handoff", "jd_changed"];
 
@@ -24,6 +25,7 @@ const Summary = ({ handoff }) => {
       ) : (
         <Button size="sm" variant="link" onClick={() => setConfirming(true)} data-testid="interview-handoff-revoke">{t("handoff.revoke")}</Button>
       )}
+      {handoff.revokeError && <p role="alert" className="text-sm text-danger" data-testid="interview-handoff-revoke-error">{t("handoff.revokeFailed")}</p>}
     </>
   );
 };
@@ -38,7 +40,7 @@ const InterviewHandoffNotice = ({ handoff, error, onRetry }) => {
   const { state, refresh } = handoff ?? {};
   const action = error?.action;
   useEffect(() => {
-    if (action === "consent") refresh?.(); // consent was withdrawn or missing: show the consent step again
+    if (refreshAfterStartError(error)) refresh?.(); // consent was withdrawn or missing: show the consent step again
   }, [action, error, refresh]);
   if (!handoff || state === "removed") return null;
 
@@ -59,7 +61,7 @@ const InterviewHandoffNotice = ({ handoff, error, onRetry }) => {
       {body}
       {error && REASONS.includes(error.reason) && <p className="text-sm text-muted" data-testid="interview-handoff-reason">{t(`handoff.reason.${error.reason}`)}</p>}
       <div className="flex flex-wrap items-center gap-2">
-        {action === "review_again" && state !== "needs_studio_consent" && studio}
+        {startErrorStudioLink(error) && state !== "needs_studio_consent" && studio}
         {action === "retry" && onRetry && <Button size="sm" variant="outline" onClick={onRetry} data-testid="interview-handoff-retry">{t("handoff.retry")}</Button>}
         {remove}
       </div>

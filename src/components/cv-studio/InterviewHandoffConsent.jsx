@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button, Card } from "../ui";
-import { handoffNoticeStatus } from "../../utils/resume-studio/consent-notice";
+import { canAcceptConsent, handoffNoticeStatus } from "../../utils/resume-studio/consent-notice";
 import StudioError from "./StudioError";
 
 const POINTS = ["data", "sent", "retention", "copies", "withdraw", "optional"];
@@ -51,7 +51,7 @@ const InterviewHandoffConsent = ({ consent, grant, granting, error, onRefresh })
         <>
           {error?.code !== "consent_required" && <StudioError error={error} onRetry={onRefresh} className="mt-3" />}
           <div className="mt-3">
-            <Button size="sm" onClick={accept} disabled={!agreed || !consent?.notice_version} loading={granting} data-testid="handoff-consent-accept">
+            <Button size="sm" onClick={accept} disabled={!agreed || !canAcceptConsent({ ticked: agreed, busy: granting, version: consent?.notice_version })} loading={granting} data-testid="handoff-consent-accept">
               {granting ? t("handoff.consent.accepting") : t("handoff.consent.accept")}
             </Button>
           </div>

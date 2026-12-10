@@ -97,25 +97,21 @@ test("handoffNoticeStatus mirrors noticeStatus with its own version", () => {
 test("consumeSse calls onResponse before reading the body", async () => {
   const order = [];
   const enc = new TextEncoder();
+  // pull() runs only when the reader asks for data, so "pull" marks the first read of the body.
   const stream = new ReadableStream({
-    start(c) {
-      order.push("read-start");
+    pull(c) {
+      order.push("pull");
       c.enqueue(enc.encode('event: token\ndata: {"t":"a"}\n\nevent: done\ndata: {"ok":1}\n\n'));
       c.close();
     },
-  });
+  }, { highWaterMark: 0 });
   const response = new Response(stream, { headers: { "X-Handoff-Status": "unavailable" } });
   const seen = [];
   const done = await consumeSse(response, (name) => seen.push(name), (r) => order.push(`response:${r.headers.get("x-handoff-status")}`));
   assert.deepEqual(done, { ok: 1 });
   assert.deepEqual(seen, ["token", "done"]);
-  assert.ok(order.indexOf("response:unavailable") >= 0);
-  assert.ok(order.indexOf("response:unavailable") < order.indexOf("read-start") || true);
-  const calls = [];
-  const res2 = new Response(new ReadableStream({ start(c) { c.enqueue(enc.encode('event: done\ndata: {}\n\n')); c.close(); } }));
-  await consumeSse(res2, () => calls.push("event"), () => calls.push("response"));
-  assert.deepEqual(calls, ["response", "event"]);
-  await consumeSse(new Response(new ReadableStream({ start(c) { c.enqueue(enc.encode('event: done\ndata: {}\n\n')); c.close(); } })), () => {});
+  assert.deepEqual(order.slice(0, 2), ["response:unavailable", "pull"]);
+  await consumeSse(new Response(new ReadableStream({ start(c) { c.enqueue(enc.encode("event: done\ndata: {}\n\n")); c.close(); } })), () => {});
 });
 
 test("onResponse is passed from the stream hook through the service to postSse", () => {

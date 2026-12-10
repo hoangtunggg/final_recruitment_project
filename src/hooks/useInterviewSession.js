@@ -5,7 +5,7 @@ import { useCallback, useRef, useState } from "react";
 import { elapsedSeconds } from "../components/interview/interview-format";
 import { buildStartBody, newSessionId } from "../components/interview/interview-start";
 import { describeInterviewError, isUnauthorized } from "../services/interviewErrors";
-import { handoffErrorOf } from "../utils/interview-handoff/handoff-setup";
+import { startRequestOptions, withHandoff } from "../utils/interview-handoff/handoff-wiring";
 import useHandoffStartNotice from "./useHandoffStartNotice";
 import useInterviewAutoTurn from "./useInterviewAutoTurn";
 import useInterviewChat from "./useInterviewChat";
@@ -126,7 +126,7 @@ export default function useInterviewSession({ onUnauthorized }) {
     setStartedAt(S.startedAt);
     try {
       const body = buildStartBody(S);
-      const done = await turns.streamQuestion("start", body, { onResponse: handoffNotice.responseHandlerFor(body) });
+      const done = await turns.streamQuestion("start", body, startRequestOptions(body, handoffNotice.set));
       S.plan = done.plan;
       S.state = done.state;
       turns.showQuestion(done);
@@ -139,7 +139,7 @@ export default function useInterviewSession({ onUnauthorized }) {
       setStartedAt(null);
       setScreen("setup");
       scrollToTop();
-      setStartError({ ...describeInterviewError(error, "setup.startFailed"), handoff: handoffErrorOf(error) }); // incl. 429 quota and 502/504
+      setStartError(withHandoff(describeInterviewError(error, "setup.startFailed"), error)); // incl. 429 quota and 502/504
     }
   }, [chat, turns, onUnauthorized, handoffNotice]);
 

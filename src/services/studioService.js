@@ -13,6 +13,8 @@ import {
   putJson,
   studioResumeUrl,
 } from "./interviewApiClient";
+import { handoffGrantBody } from "../utils/resume-studio/consent-notice.js";
+import { isHandoffUnavailable } from "./studio-errors.js";
 import { latestJdQuery, prepareJdBody } from "../utils/resume-studio/jd-model";
 
 export const CONSENT_PURPOSE = "cv_studio";
@@ -36,12 +38,12 @@ export const studioService = {
     try {
       return unwrap(await getJson(studioResumeUrl(`consents/${HANDOFF_PURPOSE}`), signal));
     } catch (error) {
-      if (error?.status === 404 && error?.code === "consent_purpose_unavailable") return { available: false };
+      if (isHandoffUnavailable(error)) return { available: false };
       throw error;
     }
   },
   grantHandoffConsent: async (noticeVersion, signal) =>
-    unwrap(await putJson(studioResumeUrl(`consents/${HANDOFF_PURPOSE}`), { notice_version: noticeVersion }, signal)),
+    unwrap(await putJson(studioResumeUrl(`consents/${HANDOFF_PURPOSE}`), handoffGrantBody(noticeVersion), signal)),
   revokeHandoffConsent: async (signal) => unwrap(await deleteJson(studioResumeUrl(`consents/${HANDOFF_PURPOSE}`), signal)),
 
   /** {limit, used, remaining} */

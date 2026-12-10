@@ -3,6 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { studioService } from "../services/studioService";
 import { INTERVIEW_HANDOFF_NOTICE_VERSION } from "../utils/resume-studio/consent-notice";
+import { shouldRefreshHandoffConsent } from "../utils/interview-handoff/handoff-wiring";
 import useStudioKeys from "./useStudioKeys";
 
 /** {consent: {granted, notice_version}|{available:false}|undefined, grant(), revoke(), granting, revoking, mutationError, ...} */
@@ -19,13 +20,13 @@ export default function useHandoffConsent(enabled = true) {
   const grant = useMutation({
     mutationFn: () => studioService.grantHandoffConsent(INTERVIEW_HANDOFF_NOTICE_VERSION),
     retry: false,
-    onSuccess: refresh,
-    onError: refresh, // 409 notice_version_outdated: read the server's current notice again
+    onSuccess: () => shouldRefreshHandoffConsent("grant", "success") && refresh(),
+    onError: () => shouldRefreshHandoffConsent("grant", "error") && refresh(), // 409 notice_version_outdated: read the current notice again
   });
   const revoke = useMutation({
     mutationFn: () => studioService.revokeHandoffConsent(),
     retry: false,
-    onSuccess: refresh,
+    onSuccess: () => shouldRefreshHandoffConsent("revoke", "success") && refresh(),
   });
   return {
     consent: query.data,
@@ -36,5 +37,6 @@ export default function useHandoffConsent(enabled = true) {
     granting: grant.isPending,
     revoking: revoke.isPending,
     mutationError: grant.error || revoke.error || null,
+    revokeError: revoke.error || null,
   };
 }

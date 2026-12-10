@@ -54,7 +54,7 @@ test("InterviewPage: parseHandoffParams, replace-only param removal, flag guards
   const src = read("pages/interview/InterviewPage.jsx");
   assert.match(src, /parseHandoffParams\(/);
   assert.match(src, /replace: true/);
-  assert.match(src, /INTERVIEW_HANDOFF_ENABLED \? .*reviewId : null/);
+  assert.match(src, /handoffReviewIdFor\(\{ flag: INTERVIEW_HANDOFF_ENABLED, reviewId: parseHandoffParams/);
   assert.match(src, /useInterviewHandoff\(/);
   assert.match(src, /jobId: searchParams\.get\("jobId"\)/); // unchanged for the core flow
   assert.match(src, /InterviewHandoffStartLine/);
@@ -79,10 +79,10 @@ test("session: sid is assigned only in begin, start body via buildStartBody, hea
   assert.equal([...src.matchAll(/sid:\s*newSessionId\(\)/g)].length, 1);
   assert.equal([...src.matchAll(/\bsid\s*=[^=]/g)].length, 0);
   assert.match(src, /buildStartBody\(S\)/);
-  assert.match(src, /handoffErrorOf\(error\)/);
-  assert.match(src, /onResponse/);
+  assert.match(src, /withHandoff\(describeInterviewError\(error, "setup\.startFailed"\), error\)/);
+  assert.match(src, /startRequestOptions\(body, handoffNotice\.set\)/);
   const hook = read("hooks/useHandoffStartNotice.js");
-  assert.match(hook, /handoffStatusOf\(/);
+  assert.match(hook, /startNoticeVisible\(/);
   const line = read("components/interview/InterviewHandoffStartLine.jsx");
   assert.match(line, /role="status"/);
   assert.match(line, /data-testid="interview-handoff-unavailable"/);
@@ -113,4 +113,23 @@ test("core interview without reviewId: the setup hook only gains an optional han
   assert.match(src, /handoff\?\./); // every use is optional-chained: no handoff object = old behaviour
   assert.doesNotMatch(src, /handoff\.(blocking|state|reviewId)/);
   assert.match(src, /setup\.pickTrack/);
+});
+
+test("a failed withdraw shows an error (setup summary and CV Studio home)", () => {
+  const notice = read("components/interview/InterviewHandoffNotice.jsx");
+  assert.match(notice, /handoff\.revokeError &&/);
+  assert.match(notice, /data-testid="interview-handoff-revoke-error"/);
+  assert.match(notice, /t\("handoff\.revokeFailed"\)/);
+  assert.match(read("pages/cv-studio/StudioHomePage.jsx"), /<StudioError error=\{handoffConsent\.revokeError\}/);
+  assert.match(read("hooks/useInterviewHandoff.js"), /revokeError: handoff\.revokeError/);
+  assert.match(read("hooks/useHandoffConsent.js"), /revokeError: revoke\.error/);
+});
+
+test("404 handoff_review_not_found links to CV Studio", async () => {
+  const { startErrorStudioLink } = await import("../../src/utils/interview-handoff/handoff-wiring.js");
+  assert.equal(startErrorStudioLink({ code: "handoff_review_not_found", action: "remove" }), true);
+  assert.equal(startErrorStudioLink({ code: "review_stale", action: "review_again" }), true);
+  assert.equal(startErrorStudioLink({ code: "handoff_job_mismatch", action: "remove" }), false);
+  assert.equal(startErrorStudioLink(null), false);
+  assert.match(read("components/interview/InterviewHandoffNotice.jsx"), /startErrorStudioLink\(error\)/);
 });

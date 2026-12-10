@@ -42,9 +42,10 @@ test("vi and en have the same handoff keys", () => {
 
 test("the consent notice states data, retention, providers and the copies the app cannot delete", () => {
   const vi = JSON.stringify(locale("vi", "cvStudio").handoff.consent);
-  for (const fact of ["7 ngày", "nhà cung cấp", "không xóa được", "mã kỹ năng", "tối đa 5", "không bắt buộc", "rút đồng ý"]) assert.ok(vi.toLowerCase().includes(fact), `vi: ${fact}`);
+  for (const fact of ["7 ngày", "nhà cung cấp", "không xóa được", "mã kỹ năng", "tối đa 5", "không bắt buộc", "rút đồng ý", "24 giờ", "tùy điều kiện nào đến trước"]) assert.ok(vi.toLowerCase().includes(fact), `vi: ${fact}`);
   const en = JSON.stringify(locale("en", "cvStudio").handoff.consent);
-  for (const fact of ["7 days", "providers", "cannot delete", "skill codes", "at most 5", "optional", "withdraw"]) assert.ok(en.toLowerCase().includes(fact), `en: ${fact}`);
+  for (const fact of ["7 days", "providers", "cannot delete", "skill codes", "at most 5", "optional", "withdraw", "24 hours", "whichever comes first"]) assert.ok(en.toLowerCase().includes(fact), `en: ${fact}`);
+  assert.doesNotMatch(vi + en, /until you withdraw consent or delete your account|hoặc xóa tài khoản/i);
   for (const key of ["data", "sent", "retention", "copies", "withdraw", "optional"]) {
     assert.equal(typeof locale("vi", "cvStudio").handoff.consent.points[key], "string");
     assert.equal(typeof locale("en", "cvStudio").handoff.consent.points[key], "string");

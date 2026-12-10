@@ -18,6 +18,7 @@ import useInterviewSession from "../../hooks/useInterviewSession";
 import useInterviewSetup from "../../hooks/useInterviewSetup";
 import useInterviewUnauthorizedRedirect from "../../hooks/useInterviewUnauthorizedRedirect";
 import { parseHandoffParams } from "../../utils/interview-handoff/handoff-setup";
+import { handoffReviewIdFor } from "../../utils/interview-handoff/handoff-wiring";
 
 /** One interview visit. Remounted (key) for "New interview", which resets every hook and releases the devices. */
 const InterviewRun = ({ onRestart }) => {
@@ -33,13 +34,13 @@ const InterviewRun = ({ onRestart }) => {
 
   const session = useInterviewSession({ onUnauthorized: handleUnauthorized });
   // `?reviewId=` (CV Studio handoff): only with the build flag; "do not use the review" drops it from the URL (no history entry).
-  const { reviewId } = parseHandoffParams(searchParams);
+  const reviewId = handoffReviewIdFor({ flag: INTERVIEW_HANDOFF_ENABLED, reviewId: parseHandoffParams(searchParams).reviewId });
   const removeParam = useCallback(() => {
     const next = new URLSearchParams(searchParams);
     next.delete("reviewId");
     setSearchParams(next, { replace: true });
   }, [searchParams, setSearchParams]);
-  const handoff = useInterviewHandoff({ reviewId: INTERVIEW_HANDOFF_ENABLED ? reviewId : null, removeParam });
+  const handoff = useInterviewHandoff({ reviewId, removeParam });
   const setup = useInterviewSetup({
     handoff,
     jobId: searchParams.get("jobId"),
