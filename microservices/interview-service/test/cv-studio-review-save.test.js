@@ -39,7 +39,7 @@ test("review: other save error, consent and revision still valid -> review retur
     h.state.putStatus = { status: 500, body: { success: false } };
     const response = await review(h);
     assert.equal(response.status, 200);
-    assert.deepEqual((await response.json()).data, { review_id: null, document_revision: 2, review: REVIEW });
+    assert.deepEqual((await response.json()).data, { review_id: null, document_revision: 2, review: REVIEW, jd_hash: "", job_id: null });
   });
   await withHarness(async (h) => {
     h.state.putNetworkError = true;

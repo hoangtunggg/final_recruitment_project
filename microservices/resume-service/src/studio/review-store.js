@@ -57,4 +57,19 @@ async function latestReview(pool, { userId, documentId, jdHash, uiLanguage }) {
   return { documentFound: true, review: rows[0] || null, currentRevision: doc.rows[0].revision };
 }
 
-module.exports = { saveReview, findReviewByKey, latestReview };
+// Internal latest review of a document for one JD: by job_id (any jd_hash of that job) or by exact jd_hash. Reading needs no
+// consent (no AI call). Same order as the public route: newest revision, complete before degraded, newest first.
+async function latestReviewForJd(pool, { userId, documentId, jdHash, jobId, uiLanguage }) {
+  const doc = await pool.query("SELECT revision FROM resume_documents WHERE id = $1 AND user_id = $2 AND deleted_at IS NULL", [documentId, userId]);
+  if (!doc.rowCount) return { documentFound: false };
+  const byJob = jobId !== null;
+  const { rows } = await pool.query(
+    `SELECT id, document_revision, jd_hash, job_id, review_version, ui_language, degraded, result, created_at
+       FROM resume_document_reviews WHERE document_id = $1 AND ${byJob ? "job_id = $2" : "jd_hash = $2"} AND ($3::text IS NULL OR ui_language = $3)
+      ORDER BY document_revision DESC, degraded ASC, created_at DESC LIMIT 1`,
+    [documentId, byJob ? jobId : jdHash, uiLanguage],
+  );
+  return { documentFound: true, review: rows[0] || null, currentRevision: doc.rows[0].revision };
+}
+
+module.exports = { saveReview, findReviewByKey, latestReview, latestReviewForJd };

@@ -102,6 +102,7 @@ function parseReviewBody(body) {
   if (!Number.isInteger(b.document_revision) || b.document_revision < 1) bad("document_revision must be a positive integer");
   if (typeof b.jd_hash !== "string" || !HASH.test(b.jd_hash)) bad("jd_hash is invalid");
   if (b.job_id !== null && b.job_id !== undefined && !isUuid(b.job_id)) bad("job_id must be a uuid or null");
+  if (b.job_id && !b.jd_hash) bad("job_id needs a non-empty jd_hash");
   if (typeof b.review_version !== "string" || !b.review_version || b.review_version.length > 128) bad("review_version is invalid");
   if (!LANGUAGES.includes(b.ui_language)) bad("ui_language is invalid");
   if (typeof b.degraded !== "boolean") bad("degraded must be a boolean");
@@ -136,6 +137,20 @@ function internalRouter(pool) {
     const found = await reviews.findReviewByKey(pool, key);
     if (!found) fail(404, "review_not_found", "Review not found");
     ok(res, found);
+  }));
+  r.get("/reviews/latest", asyncHandler(async (req, res) => {
+    const { user_id: userId, document_id: documentId, job_id: jobId, jd_hash: jdHash, ui_language: language } = req.query;
+    if (!isUuid(userId) || !isUuid(documentId) || (language !== undefined && !LANGUAGES.includes(language))) bad("invalid user_id, document_id or ui_language");
+    if ((jobId === undefined) === (jdHash === undefined)) bad("send exactly one of job_id or jd_hash");
+    if (jobId !== undefined ? !isUuid(jobId) : typeof jdHash !== "string" || !HASH.test(jdHash)) bad("invalid job_id or jd_hash");
+    const found = await reviews.latestReviewForJd(pool, { userId, documentId, jdHash, jobId: jobId ?? null, uiLanguage: language ?? null });
+    if (!found.documentFound) fail(404, "document_not_found", "Document not found");
+    if (!found.review) fail(404, "review_not_found", "No review yet");
+    const { review: x } = found;
+    ok(res, {
+      review_id: x.id, document_revision: x.document_revision, current_revision: found.currentRevision, jd_hash: x.jd_hash, job_id: x.job_id,
+      review_version: x.review_version, ui_language: x.ui_language, degraded: x.degraded, created_at: x.created_at, result: x.result,
+    });
   }));
   r.put("/reviews", asyncHandler(async (req, res) => {
     const review = parseReviewBody(req.body);

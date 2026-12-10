@@ -8,6 +8,8 @@ const usageStore = require("./usage-store");
 const { callAi, aiFailure, refundIfBusy } = require("./ai-json-client");
 const { getConsent, loadDocument, ResumeUnavailable } = require("./resume-client");
 const { reviewDocument } = require("./review-flow");
+const { latestReview } = require("./review-latest");
+const { parseJdInput, resolveJd } = require("./jd-selection");
 const { postJd } = require("./jd-flow");
 const jdStoreModule = require("./jd-extraction-store");
 const jobClient = require("./job-client");
@@ -83,9 +85,16 @@ function cvStudioRouter(pool, { usage = usageStore, jdStore = jdStoreModule, job
   r.post("/documents/:id/review", asyncHandler(async (req, res) => {
     if (!isUuid(req.params.id)) return send(res, failure(404, "document_not_found", "Document not found"));
     const reply = await reviewDocument({
-      usage, pool, userId: req.user.id, documentId: req.params.id, body: req.body, signal: abortSignal(res), log: log(req), requestId: req.id,
+      usage, pool, store: jdStore, jobs, userId: req.user.id, documentId: req.params.id, body: req.body, signal: abortSignal(res), log: log(req), requestId: req.id,
     });
     if (reply && !res.destroyed) send(res, reply);
+  }));
+
+  r.get("/documents/:id/reviews/latest", asyncHandler(async (req, res) => {
+    const reply = await latestReview({
+      pool, store: jdStore, jobs, userId: req.user.id, documentId: req.params.id, query: req.query, ctx: ctxOf(req), signal: abortSignal(res),
+    });
+    if (!res.destroyed) send(res, reply);
   }));
 
   r.post("/documents/:id/rewrite", asyncHandler(async (req, res) => {
@@ -96,12 +105,18 @@ function cvStudioRouter(pool, { usage = usageStore, jdStore = jdStoreModule, job
       || !["vi", "en"].includes(uiLanguage)) {
       return send(res, failure(400, "invalid_request", "revision, target and ui_language are required"));
     }
+    const input = parseJdInput(req.body);
+    if (input.failure) return send(res, input.failure);
+    const signal = abortSignal(res);
     const loaded = await loadDocument(userId, req.params.id, revision, ctxOf(req));
     if (loaded.failure) return send(res, loaded.failure);
+    const picked = await resolveJd({ store: jdStore, jobs, pool, input, ctx: ctxOf(req), signal });
+    if (picked.aborted) return;
+    if (picked.failure) return send(res, picked.failure);
     if (!(await usage.take(pool, userId, usageStore.dailyLimit()))) return send(res, quotaExceeded());
 
     const result = await callAi("/api/resume/rewrite", {
-      body: { resume: loaded.document.content, target, jd_structured: null, ui_language: uiLanguage }, signal: abortSignal(res), requestId: req.id,
+      body: { resume: loaded.document.content, target, jd_structured: picked.jd, ui_language: uiLanguage }, signal, requestId: req.id,
     });
     await refundIfBusy(usage, pool, userId, result, log(req));
     const failed = aiFailure(result);

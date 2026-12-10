@@ -42,6 +42,7 @@ function newState() {
     granted: true, consentStatus: 200, docStatus: 200, revision: 2, cached: null, putStatus: null, putNetworkError: false,
     reviewVersion: REVIEW_VERSION, capabilitiesStatus: 200,
     jdVersion: JD_VERSION, jobs: {}, jobStatus: null, jdDegraded: false, jdStructured: null,
+    persist: false, saved: new Map(), latest: null, latestStatus: 200, latestDoc404: false, // persist: PUT stores, GET /reviews looks up by key
     ai: {}, // path -> (body, raw) => ({status, body}) | undefined for the default
     onAi: null,
     calls: { resume: [], ai: [], puts: [], jobs: [] },
@@ -72,6 +73,16 @@ async function fakeResumeService(state) {
       if (!state.granted) return send(res, 403, { success: false, code: "consent_required" });
       return send(res, 200, { success: true, data: { id: DOC, revision: state.revision, title: "CV", content: RESUME, extraction_info: { source: "parsed" }, source_resume_id: null } });
     }
+    if (url.pathname.endsWith("/reviews/latest")) { // internal latest-review lookup (phase 08)
+      if (state.latestStatus !== 200) return send(res, state.latestStatus, { success: false });
+      if (state.latestDoc404) return send(res, 404, { success: false, code: "document_not_found" });
+      return state.latest ? send(res, 200, { success: true, data: state.latest }) : send(res, 404, { success: false, code: "review_not_found" });
+    }
+    if (req.method === "GET" && state.persist) { // a store keyed like resume-service's UNIQUE key
+      const q = url.searchParams;
+      const hit = state.saved.get([q.get("jd_hash"), q.get("document_revision"), q.get("review_version"), q.get("ui_language")].join("|"));
+      return hit ? send(res, 200, { success: true, data: hit }) : send(res, 404, { success: false, code: "review_not_found" });
+    }
     if (req.method === "GET") { // review cache lookup
       return state.cached ? send(res, 200, { success: true, data: state.cached }) : send(res, 404, { success: false, code: "review_not_found" });
     }
@@ -81,6 +92,11 @@ async function fakeResumeService(state) {
     if (state.putStatus) return send(res, state.putStatus.status, state.putStatus.body);
     if (!state.granted) return send(res, 403, { success: false, code: "consent_required" });
     if (body.document_revision !== state.revision) return send(res, 409, { success: false, code: "document_revision_conflict" });
+    if (state.persist) {
+      const id = `33333333-3333-4333-8333-${String(state.saved.size + 1).padStart(12, "0")}`;
+      state.saved.set([body.jd_hash, body.document_revision, body.review_version, body.ui_language].join("|"), { review_id: id, document_revision: body.document_revision, degraded: body.degraded, result: body.result });
+      return send(res, 200, { success: true, data: { review_id: id } });
+    }
     send(res, 200, { success: true, data: { review_id: REVIEW_ID } });
   });
   return { server, port: await listen(server) };

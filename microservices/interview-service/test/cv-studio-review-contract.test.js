@@ -38,7 +38,7 @@ test("review: another request already saved a better review -> the stored one is
     h.state.putStatus = { status: 200, body: { success: true, data: { review_id: REVIEW_ID, replaced: false, degraded: false, result: stored } } };
     const response = await review(h);
     assert.equal(response.status, 200);
-    assert.deepEqual((await response.json()).data, { review_id: REVIEW_ID, document_revision: 2, review: stored });
+    assert.deepEqual((await response.json()).data, { review_id: REVIEW_ID, document_revision: 2, review: stored, jd_hash: "", job_id: null });
   });
 });
 

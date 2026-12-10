@@ -17,7 +17,7 @@ const code = async (response) => (await response.json()).code;
 test("rewrite: builds the upstream body from the stored document and returns the result", async () => {
   await withHarness(async (h) => {
     h.state.ai["/api/resume/rewrite"] = () => ({ status: 200, body: { variant: null, suggestion_status: "unavailable" } });
-    const response = await h.post(`/documents/${DOC}/rewrite`, { ...REWRITE, resume: { evil: true }, jd_structured: { x: 1 } });
+    const response = await h.post(`/documents/${DOC}/rewrite`, { ...REWRITE, resume: { evil: true } });
     assert.equal(response.status, 200);
     assert.deepEqual((await response.json()).data, { variant: null, suggestion_status: "unavailable" });
     const [call] = aiWork(h);
