@@ -1,0 +1,10 @@
+{
+  "repo": "ai-recruitment-platform",
+  "path": "apps/ai-service/contracts/resume/v1",
+  "commit": "50b6b3c536715b4de06a798c653b168a08bd329d",
+  "contract_version": "1.0",
+  "files": {
+    "apply-suggestion-cases.v1.json": { "sha256": "155df8a5147e62116cbc17d4432ceb56b76b5d390a983c06d4d499dcb38678c9" },
+    "resume-studio.schema.json": { "sha256": "fdb4647fc5c89e3de6ef98f716402ad24cf76858f986feda82bcc20bc7036c18" }
+  }
+}

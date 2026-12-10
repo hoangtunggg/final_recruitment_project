@@ -1,0 +1,195 @@
+import { expect, test } from "@playwright/test";
+import { API_URL, registerUser, signInWithToken } from "./support/test-users.js";
+
+/**
+ * CV Studio against the REAL stack with EVERY CV Studio agent in MOCK mode (no paid LLM calls).
+ *
+ * !! Run this ONLY against a mock-agent backend, NEVER against staging or production. !!
+ * The file is skipped unless E2E_CV_STUDIO=1, and it refuses to run when E2E_API_URL is not localhost
+ * (unless E2E_ALLOW_PAID=1, which is meant for a deliberate, paid manual run with fake CVs only).
+ *
+ *   E2E_CV_STUDIO=1 E2E_API_URL=http://localhost:8088 npx playwright test e2e/cv-studio.spec.js
+ *
+ * playwright.config.js passes VITE_CV_STUDIO_ENABLED=true to the dev server when E2E_CV_STUDIO=1 and does not reuse
+ * a server that is already running (it might have been started with the flag off).
+ * CVs are the fake documents in e2e/fixtures (no real person). Selectors use test ids, not copy.
+ * The mock stack must report capabilities features.review = true and features.rewrite = true: with M5 the Review and
+ * Rewrite buttons stay disabled otherwise and every scenario here times out.
+ * The mock review always offers at least one suggestion (fixed rule, still passing the grounding check). Scenarios 2
+ * and 5 rely on the spec: the FIRST suggestion has a placeholder (so the dialog opens). Scenario 3 relies on a
+ * suggestion that targets a bullet of the document (data-target-bullet on the issue card).
+ */
+const ENABLED = process.env.E2E_CV_STUDIO === "1";
+const LOCAL = /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d+)?(\/|$)/.test(API_URL);
+const FIXTURES = new URL("./fixtures/", import.meta.url).pathname;
+
+test.skip(!ENABLED, "set E2E_CV_STUDIO=1 (mock-agent backend only)");
+test.skip(ENABLED && !LOCAL && process.env.E2E_ALLOW_PAID !== "1", "E2E_API_URL must be localhost unless E2E_ALLOW_PAID=1");
+test.describe.configure({ mode: "serial" });
+
+const PARSE_TIMEOUT = 30_000;
+
+async function consent(page) {
+  await page.getByTestId("consent-checkbox").check();
+  await page.getByTestId("consent-accept").click();
+  await expect(page.getByTestId("source-picker")).toBeVisible();
+}
+
+/** Upload a fake CV, confirm what was read (type a name, pick a language when asked) and save. Lands on the document page. */
+async function createDocument(page, file, name = "Nguyen Van Mau E2E") {
+  await page.getByTestId("studio-file-input").setInputFiles(`${FIXTURES}${file}`);
+  await page.getByTestId("parse-button").click();
+  await expect(page.getByTestId("parse-confirmation")).toBeVisible({ timeout: PARSE_TIMEOUT });
+  await page.getByTestId("field-basics-full_name").fill(name);
+  const language = page.getByTestId("resume-language");
+  if ((await language.inputValue()) === "") await language.selectOption("vi");
+  await page.getByTestId("confirm-reviewed").check();
+  await page.getByTestId("confirm-save").click();
+  await expect(page.getByTestId("document-toolbar")).toBeVisible();
+  await expect(page).toHaveURL(/\/cv-studio\/.+/);
+}
+
+/** Fills every input of the open suggestion dialog, ticks every confirmation and applies. */
+async function fillAndConfirm(dialog) {
+  for (const box of await dialog.locator('input[type="text"]').all()) await box.fill("5");
+  for (const box of await dialog.locator('input[type="checkbox"]').all()) await box.check();
+  await dialog.getByTestId("apply-confirm").click();
+  await expect(dialog).toBeHidden();
+}
+
+const edit = (page, value) => page.getByTestId("field-basics-headline").fill(value);
+
+test("1. consent, two-column PDF, confirm, save, reload keeps the data", async ({ page, request }) => {
+  const user = await registerUser(request);
+  await signInWithToken(page, user, "/cv-studio");
+  await expect(page.getByTestId("consent-panel")).toBeVisible();
+  await expect(page.getByTestId("consent-checkbox")).not.toBeChecked();
+  await expect(page.getByTestId("studio-file-input")).toHaveCount(0); // no file choice before consent
+  await consent(page);
+  await createDocument(page, "cv-en-two-columns.pdf");
+  await page.reload();
+  await expect(page.getByTestId("field-basics-full_name")).toHaveValue("Nguyen Van Mau E2E");
+});
+
+test("2. review, apply with input, undo, apply again, save, re-check badge", async ({ page, request }) => {
+  const user = await registerUser(request);
+  await signInWithToken(page, user, "/cv-studio");
+  await consent(page);
+  await createDocument(page, "cv-vi.pdf");
+  await page.getByTestId("review-run").click();
+  await expect(page.getByTestId("fit-score")).toBeVisible({ timeout: PARSE_TIMEOUT });
+  await expect(page.getByTestId("review-panel")).toContainText(/\/100/);
+  const dialog = page.getByTestId("suggestion-dialog");
+  await page.getByTestId("apply-button").first().click();
+  await expect(dialog).toBeVisible(); // the suggestion has a placeholder: the dialog is required
+  await fillAndConfirm(dialog);
+  await expect(page.getByTestId("needs-recheck")).toBeVisible();
+  await page.getByTestId("undo-button").click();
+  await expect(page.getByTestId("needs-recheck")).toHaveCount(0); // nothing applied any more
+  const again = page.getByTestId("apply-button").first();
+  await expect(again).toBeEnabled(); // undo released the suggestion's conflict_key
+  await again.click(); // apply again
+  await expect(dialog).toBeVisible();
+  await fillAndConfirm(dialog);
+  await expect(page.getByTestId("needs-recheck")).toBeVisible();
+  await page.getByTestId("save-button").click();
+  await expect(page.getByTestId("save-button")).toBeDisabled(); // saved: nothing left to save
+  await expect(page.getByTestId("review-stale")).toBeVisible(); // the review belongs to the revision before the save
+  await page.getByTestId("review-run").click(); // review the saved revision again
+  await expect(page.getByTestId("review-stale")).toHaveCount(0, { timeout: PARSE_TIMEOUT });
+  await expect(page.getByTestId("needs-recheck")).toHaveCount(0);
+});
+
+test("3. DOCX flow, rewrite one bullet, stale suggestion changes nothing", async ({ page, request }) => {
+  const user = await registerUser(request);
+  await signInWithToken(page, user, "/cv-studio");
+  await consent(page);
+  await createDocument(page, "cv-vi.docx");
+  await page.getByTestId("rewrite-button").first().click();
+  await expect(page.getByTestId("rewrite-dialog").getByTestId("before-after")).toBeVisible({ timeout: PARSE_TIMEOUT });
+  await page.getByRole("button", { name: /Hủy|Cancel/ }).click();
+  await page.getByTestId("review-run").click();
+  await expect(page.getByTestId("fit-score")).toBeVisible({ timeout: PARSE_TIMEOUT });
+  // Edit the bullets WITHOUT saving: the review still belongs to the saved revision, so Apply stays available,
+  // but the suggestion was made for the old text.
+  const rows = page.getByTestId("bullet-row");
+  const bullets = rows.locator("textarea");
+  const count = await bullets.count();
+  expect(count).toBeGreaterThan(0);
+  const texts = [];
+  for (let i = 0; i < count; i += 1) {
+    await bullets.nth(i).fill(`${await bullets.nth(i).inputValue()} (da sua)`);
+    texts.push(await bullets.nth(i).inputValue());
+  }
+  const dialog = page.getByTestId("suggestion-dialog");
+  const notice = page.getByTestId("apply-notice");
+  // The issue card that targets the bullet edited above (not just the first card: it may be about the summary).
+  const bulletId = await rows.first().getAttribute("data-bullet-id");
+  const card = page.locator(`[data-testid="issue-card"][data-target-bullet="${bulletId}"]`);
+  await expect(card).not.toHaveCount(0);
+  await card.first().getByTestId("apply-button").click();
+  await Promise.race([dialog.waitFor({ state: "visible" }), notice.waitFor({ state: "visible" })]);
+  if (await dialog.isVisible()) {
+    for (const box of await dialog.locator('input[type="text"]').all()) await box.fill("5");
+    for (const box of await dialog.locator('input[type="checkbox"]').all()) await box.check();
+    await dialog.getByTestId("apply-confirm").click();
+  }
+  await expect(notice).toHaveAttribute("data-type", "stale");
+  for (let i = 0; i < count; i += 1) await expect(bullets.nth(i)).toHaveValue(texts[i]); // the CV did not change
+});
+
+test("4. second tab gets 409, other user gets 404, revoke blocks parse but delete works", async ({ browser, request }) => {
+  const user = await registerUser(request);
+  const a = await (await browser.newContext()).newPage();
+  await signInWithToken(a, user, "/cv-studio");
+  await consent(a);
+  await createDocument(a, "cv-vi.pdf");
+  const url = a.url();
+  const b = await (await browser.newContext()).newPage();
+  await signInWithToken(b, user, url.replace(/^https?:\/\/[^/]+/, ""));
+  await edit(a, "Tab A");
+  await a.getByTestId("save-button").click();
+  await expect(a.getByTestId("save-button")).toBeDisabled(); // saved: the new revision is on screen
+  await edit(b, "Tab B");
+  await b.getByTestId("save-button").click();
+  await expect(b.getByTestId("conflict-banner")).toBeVisible();
+  await expect(b.getByTestId("conflict-banner")).toContainText(/\d/); // current revision shown
+  const other = await registerUser(request);
+  const c = await (await browser.newContext()).newPage();
+  await signInWithToken(c, other, url.replace(/^https?:\/\/[^/]+/, ""));
+  await expect(c.getByTestId("studio-error")).toBeVisible();
+  await a.goto("/cv-studio");
+  await a.getByTestId("consent-revoke").click();
+  await a.getByTestId("studio-confirm-ok").click();
+  await expect(a.getByTestId("consent-panel")).toBeVisible();
+  await expect(a.getByTestId("studio-file-input")).toHaveCount(0);
+  await expect(a.getByTestId("document-row")).toHaveCount(1);
+  await a.getByRole("button", { name: /Xóa|Delete/ }).first().click();
+  await a.getByTestId("studio-confirm-ok").click();
+  await expect(a.getByTestId("document-row")).toHaveCount(0);
+});
+
+test("5. English, keyboard dialog, print media hides controls", async ({ page, request }) => {
+  const user = await registerUser(request);
+  await signInWithToken(page, user, "/cv-studio");
+  await page.evaluate(() => localStorage.setItem("lang", "en"));
+  await page.reload();
+  await consent(page);
+  await createDocument(page, "cv-vi.pdf");
+  await page.getByTestId("review-run").click();
+  await expect(page.getByTestId("fit-score")).toBeVisible({ timeout: PARSE_TIMEOUT });
+  const apply = page.getByTestId("apply-button").first();
+  await apply.focus();
+  await page.keyboard.press("Enter");
+  const dialog = page.getByTestId("suggestion-dialog");
+  await expect(dialog).toBeVisible(); // the first suggestion has a placeholder
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  await expect(apply).toBeFocused();
+  await page.getByTestId("open-print").click();
+  await expect(page.getByTestId("printable-resume")).toBeVisible();
+  await page.emulateMedia({ media: "print" });
+  await expect(page.getByTestId("print-button")).toBeHidden();
+  await expect(page.getByRole("navigation")).toBeHidden();
+  await expect(page.getByTestId("printable-resume")).toBeVisible();
+});

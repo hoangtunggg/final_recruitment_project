@@ -23,11 +23,13 @@ export default defineConfig({
   webServer: {
     command: "npx vite --port 5173 --strictPort",
     url: "http://localhost:5173",
-    reuseExistingServer: true,
+    // CV Studio runs need the flag baked into the dev server: never reuse one started with a different config.
+    reuseExistingServer: process.env.E2E_CV_STUDIO !== "1",
     timeout: 120_000,
     env: {
       VITE_API_URL: API_URL,
       VITE_CVJD_MATCHING_ENABLED: "false",
+      VITE_CV_STUDIO_ENABLED: process.env.E2E_CV_STUDIO === "1" ? "true" : "false",
     },
   },
 });

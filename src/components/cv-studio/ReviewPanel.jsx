@@ -1,0 +1,69 @@
+import { useTranslation } from "react-i18next";
+import { Button, Card, Spinner } from "../ui";
+import { isContractSupported } from "../../utils/resume-studio/apply-flow";
+import IssueCard from "./IssueCard";
+import ScoreBreakdown from "./ScoreBreakdown";
+import StudioError from "./StudioError";
+
+/**
+ * "Mức độ phù hợp": runs on the SAVED revision only, shows the last result and its issues. Apply buttons exist only
+ * when the result belongs to the saved revision and the suggestion contract version is supported. The run button is
+ * disabled with a note while the AI service reports `features.review` off.
+ */
+const ReviewPanel = ({
+  review, reviewStatus, running, error, dirty, canReview, featureEnabled, contractVersion, needsRecheck, isConflictDisabled, onRun, onApply, onRelogin, onReload,
+}) => {
+  const { t } = useTranslation("cvStudio");
+  const contractOk = isContractSupported(contractVersion);
+  const fresh = reviewStatus === "fresh";
+  const issues = review?.result?.issues ?? [];
+
+  return (
+    <Card as="section" padding="sm" aria-labelledby="review-title" data-testid="review-panel">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 id="review-title" className="text-xl font-bold text-ink">
+          {t("review.title")}
+        </h2>
+        <Button size="sm" variant={review ? "outline" : "primary"} onClick={onRun} disabled={dirty || !canReview || featureEnabled !== true} loading={running} data-testid="review-run">
+          {running ? t("review.running") : review ? t("review.rerun") : t("review.run")}
+        </Button>
+      </div>
+      {featureEnabled === false && <p className="mt-2 text-sm text-muted" data-testid="review-feature-off">{t("review.featureOff")}</p>}
+      {dirty && <p className="mt-2 text-sm text-muted">{t("review.onlySaved")}</p>}
+      <StudioError error={error} onRelogin={onRelogin} onReload={onReload} className="mt-3" />
+      {running && !review && <Spinner />}
+      {review && (
+        <div className="mt-4 space-y-4">
+          <ScoreBreakdown review={review} needsRecheck={needsRecheck} stale={!fresh} />
+          {!contractOk && issues.some((i) => i.suggestion) && (
+            <p role="status" className="rounded-control bg-tint p-2.5 text-sm text-ink" data-testid="contract-unsupported">
+              {t("review.versionUnsupported", { version: contractVersion ?? "?" })}
+            </p>
+          )}
+          <div>
+            <h3 className="font-bold text-ink">{t("review.issues")}</h3>
+            {issues.length === 0 ? (
+              <p className="mt-1 text-sm text-muted">{t("review.noIssues")}</p>
+            ) : (
+              <ul className="mt-2 space-y-3">
+                {issues.map((issue) => (
+                  <IssueCard
+                    key={issue.id}
+                    issue={issue}
+                    apply={{
+                      allowed: fresh && contractOk,
+                      disabledByConflict: isConflictDisabled(issue.suggestion?.conflict_key),
+                      onApply,
+                    }}
+                  />
+                ))}
+              </ul>
+            )}
+          </div>
+        </div>
+      )}
+    </Card>
+  );
+};
+
+export default ReviewPanel;

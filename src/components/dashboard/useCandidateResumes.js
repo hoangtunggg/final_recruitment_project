@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { resumeService } from "../../services/resumeService";
 
 const MAX_SIZE_BYTES = 5 * 1024 * 1024;
-const VALID_EXTENSIONS = ["pdf", "doc", "docx"];
+const VALID_EXTENSIONS = ["pdf", "docx"]; // legacy .doc is rejected by resume-service: tell the user how to convert it
 
 /**
  * Resume list + upload / default / download / delete actions of the candidate dashboard.
@@ -45,6 +45,10 @@ const useCandidateResumes = (showFeedback) => {
       return;
     }
     const extension = file.name.split(".").pop()?.toLowerCase();
+    if (extension === "doc") {
+      showFeedback("error", t("resumes.feedback.docNotSupported"));
+      return;
+    }
     if (!extension || !VALID_EXTENSIONS.includes(extension)) {
       showFeedback("error", t("resumes.feedback.badFormat"));
       return;

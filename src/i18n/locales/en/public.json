@@ -79,7 +79,7 @@
     "coverLetterPlaceholder": "Briefly introduce yourself and explain why you fit this role...",
     "resume": "Resume (PDF or DOCX, max 5 MB)",
     "resumeDrop": "Click to attach your resume",
-    "resumeHint": "Supports .pdf, .doc, .docx",
+    "resumeHint": "Supports .pdf, .docx (for a .doc file, save it as DOCX or PDF first)",
     "cancel": "Cancel",
     "submit": "Submit application",
     "submitting": "Submitting...",
@@ -92,7 +92,8 @@
       "skills": "Key skills are required",
       "coverLetter": "Cover letter is required",
       "fileTooLarge": "File size exceeds the 5 MB limit. Please choose a smaller PDF or DOCX file.",
-      "submitFailed": "Could not submit your application right now. Please try again."
+      "submitFailed": "Could not submit your application right now. Please try again.",
+      "docNotSupported": "Legacy .doc files are not supported. Open the file, save it as DOCX or PDF, then upload it."
     }
   },
   "home": {

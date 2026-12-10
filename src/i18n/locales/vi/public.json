@@ -79,7 +79,7 @@
     "coverLetterPlaceholder": "Giới thiệu ngắn gọn về bạn và lý do bạn phù hợp với vị trí này...",
     "resume": "CV (PDF hoặc DOCX, tối đa 5 MB)",
     "resumeDrop": "Nhấn để đính kèm CV của bạn",
-    "resumeHint": "Hỗ trợ .pdf, .doc, .docx",
+    "resumeHint": "Hỗ trợ .pdf, .docx (file .doc: hãy lưu lại thành DOCX hoặc PDF)",
     "cancel": "Hủy",
     "submit": "Gửi hồ sơ",
     "submitting": "Đang gửi...",
@@ -92,7 +92,8 @@
       "skills": "Vui lòng nhập kỹ năng chính",
       "coverLetter": "Vui lòng viết thư giới thiệu",
       "fileTooLarge": "Tệp vượt quá 5 MB. Vui lòng chọn tệp PDF hoặc DOCX nhỏ hơn.",
-      "submitFailed": "Không thể gửi hồ sơ lúc này. Vui lòng thử lại."
+      "submitFailed": "Không thể gửi hồ sơ lúc này. Vui lòng thử lại.",
+      "docNotSupported": "Chưa hỗ trợ file .doc. Hãy mở file rồi lưu lại thành DOCX hoặc PDF, sau đó tải lên."
     }
   },
   "home": {

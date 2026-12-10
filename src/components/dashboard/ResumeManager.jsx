@@ -1,11 +1,13 @@
 import React, { useRef } from "react";
+import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { FiAlertCircle, FiCheck, FiClock, FiDownload, FiFileText, FiInfo, FiTrash2, FiUpload } from "react-icons/fi";
+import { FiAlertCircle, FiCheck, FiClock, FiDownload, FiEdit3, FiFileText, FiInfo, FiTrash2, FiUpload } from "react-icons/fi";
 import { Badge, Button, Card, Spinner, cx } from "../ui";
 import CompactEmptyState from "../common/CompactEmptyState";
 import { useLocale } from "../../i18n/helpers";
+import { CV_STUDIO_ENABLED } from "../cv-studio/cv-studio-flag";
 
-const ACCEPT = ".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+const ACCEPT = ".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document";
 
 /** Upload button: a real <label> for the hidden file input, so it is keyboard and screen-reader friendly. */
 const UploadButton = ({ inputId, uploading, label, busyLabel }) => (
@@ -64,6 +66,17 @@ const ResumeRow = ({ resume, locale, busy, uploading, onSetDefault, onDownload, 
           <Button variant="outline" size="sm" disabled={busy || uploading} onClick={() => onSetDefault(resume.id)}>
             {busy ? t("resumes.updating") : t("resumes.setDefault")}
           </Button>
+        )}
+        {CV_STUDIO_ENABLED && (
+          <Link
+            to={`/cv-studio?resumeId=${encodeURIComponent(resume.id)}`}
+            title={t("resumes.cvStudioLink")}
+            aria-label={t("resumes.cvStudioLinkAria", { name: resume.name })}
+            data-testid="resume-cv-studio-link"
+            className={cx(iconButton, "hover:border-primary-500 hover:text-primary-text")}
+          >
+            <FiEdit3 aria-hidden="true" />
+          </Link>
         )}
         <button type="button" disabled={busy} title={t("resumes.download")} aria-label={t("resumes.downloadAria", { name: resume.name })} onClick={() => onDownload(resume.id, resume.name)} className={cx(iconButton, "hover:border-primary-500 hover:text-primary-text")}>
           <FiDownload aria-hidden="true" />

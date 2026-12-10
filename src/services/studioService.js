@@ -1,0 +1,89 @@
+// CV Studio API calls. Everything goes through the shared interview client (same auth + error type):
+//   resume-service  ${API_URL}/resumes/studio/*          consent, documents, stored reviews
+//   interview-service ${API_URL}/interviews/cv-studio/*  parse, review, rewrite, quota
+//   ai-service (allowlisted) ${API_URL}/interviews/ai/resume/capabilities
+// Successful bodies are {success:true, data}; `unwrap` returns `data` (or the body itself when not wrapped).
+import {
+  aiUrl,
+  cvStudioUrl,
+  deleteJson,
+  getJson,
+  postForm,
+  postJson,
+  putJson,
+  studioResumeUrl,
+} from "./interviewApiClient";
+
+export const CONSENT_PURPOSE = "cv_studio";
+
+const unwrap = (body) => (body && typeof body === "object" && "data" in body ? body.data : body);
+const id = (value) => encodeURIComponent(value);
+
+export const studioService = {
+  /** {contract_version, review_version, max_file_bytes, max_pages, formats:[{id, extensions, ocr}], features} */
+  getCapabilities: async (signal) => unwrap(await getJson(aiUrl("resume/capabilities"), signal)),
+
+  /** {purpose, notice_version, granted, granted_at} */
+  getConsent: async (signal) => unwrap(await getJson(studioResumeUrl(`consents/${CONSENT_PURPOSE}`), signal)),
+  grantConsent: async (noticeVersion, signal) =>
+    unwrap(await putJson(studioResumeUrl(`consents/${CONSENT_PURPOSE}`), { notice_version: noticeVersion }, signal)),
+  revokeConsent: async (signal) => unwrap(await deleteJson(studioResumeUrl(`consents/${CONSENT_PURPOSE}`), signal)),
+
+  /** {limit, used, remaining} */
+  getQuota: async (signal) => unwrap(await getJson(cvStudioUrl("quota"), signal)),
+
+  /** Documents of the user, without `content`. */
+  listDocuments: async (signal) => unwrap(await getJson(studioResumeUrl("documents"), signal)),
+  getDocument: async (documentId, signal) => unwrap(await getJson(studioResumeUrl(`documents/${id(documentId)}`), signal)),
+  /** Confirmed parse result -> new document (revision 1). */
+  createDocument: async ({ title, sourceResumeId, content, extractionInfo }, signal) =>
+    unwrap(
+      await postJson(
+        studioResumeUrl("documents"),
+        {
+          title,
+          ...(sourceResumeId ? { source_resume_id: sourceResumeId } : {}),
+          content,
+          extraction_info: extractionInfo,
+        },
+        signal
+      )
+    ),
+  /** Save an edit on top of `revision`; a stale revision fails with 409 document_revision_conflict. */
+  updateDocument: async (documentId, { revision, title, content }, signal) =>
+    unwrap(await putJson(studioResumeUrl(`documents/${id(documentId)}`), { revision, title, content }, signal)),
+  deleteDocument: async (documentId, signal) => deleteJson(studioResumeUrl(`documents/${id(documentId)}`), signal),
+  deleteAllDocuments: async (signal) => deleteJson(studioResumeUrl("documents"), signal),
+
+  /** Stored review of the saved document: {review..., document_stale, jd_status} or null when none. */
+  getLatestReview: async (documentId, { uiLanguage, jdHash = "" } = {}, signal) => {
+    const query = new URLSearchParams({ jd_hash: jdHash, ui_language: uiLanguage });
+    try {
+      return unwrap(await getJson(studioResumeUrl(`documents/${id(documentId)}/reviews/latest?${query}`), signal));
+    } catch (error) {
+      if (error?.code === "review_not_found" || (error?.status === 404 && !error?.code)) return null;
+      throw error;
+    }
+  },
+
+  /** multipart `file` -> {resume, extraction_info, field_confidence, warnings, unassigned_lines, flags, metadata} */
+  parseResume: async (file, signal) => {
+    const form = new FormData();
+    form.append("file", file);
+    return unwrap(await postForm(cvStudioUrl("parse"), form, signal));
+  },
+  /** Runs (or returns the cached) review of the SAVED revision: {review_id, document_revision, review}. */
+  reviewDocument: async (documentId, { revision, uiLanguage }, signal) =>
+    unwrap(await postJson(cvStudioUrl(`documents/${id(documentId)}/review`), { revision, ui_language: uiLanguage }, signal)),
+  /** One bullet rewrite of the SAVED revision: {variant, suggestion_status, reason_code, message, metadata}. */
+  rewriteBullet: async (documentId, { revision, target, uiLanguage }, signal) =>
+    unwrap(
+      await postJson(
+        cvStudioUrl(`documents/${id(documentId)}/rewrite`),
+        { revision, target, ui_language: uiLanguage },
+        signal
+      )
+    ),
+};
+
+export default studioService;
