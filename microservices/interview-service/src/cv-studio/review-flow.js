@@ -8,15 +8,16 @@ const { loadDocument, findReview, saveReview, ResumeUnavailable } = require("./r
 const { failure, success, consentUnavailable } = require("./failure");
 const { dailyLimit } = require("./usage-store");
 const { parseJdInput, resolveJd } = require("./jd-selection");
+const { parseScope, itemExists } = require("./review-scope");
 
 const UI_LANGUAGES = new Set(["vi", "en"]);
 
-function parseInput(body) {
+function parseInput(body, sectionScope) {
   const revision = body?.revision;
   if (!Number.isInteger(revision) || revision < 1) return { error: "revision must be a positive integer" };
   if (!UI_LANGUAGES.has(body?.ui_language)) return { error: "ui_language must be vi or en" };
-  const jd = parseJdInput(body);
-  if (jd.failure) return { failure: jd.failure };
+  const jd = sectionScope ? null : parseJdInput(body); // a section review has no JD: its keys are ignored, not validated
+  if (jd?.failure) return { failure: jd.failure };
   return { revision, uiLanguage: body.ui_language, jd };
 }
 
@@ -24,6 +25,7 @@ function parseInput(body) {
 async function cachedReview(key, ctx) {
   try {
     const found = await findReview(key, ctx);
+    if (found && key.scope_key && found.scope_key !== key.scope_key) return null; // an older resume-service ignores scope_key
     return found && !found.degraded ? found : null; // a degraded one may be replaced by a better review
   } catch (error) {
     if (!(error instanceof ResumeUnavailable)) throw error;
@@ -40,27 +42,37 @@ function relaySaveError(saved) {
 /** Resolves { status, body }, or null when the browser left during the AI call (nothing to answer). */
 async function reviewDocument({ usage, pool, store, jobs, userId, documentId, body, signal, log, requestId }) {
   const ctx = { requestId, log };
-  const input = parseInput(body);
+  const parsedScope = parseScope(body?.scope);
+  if (parsedScope.error) return failure(400, "invalid_request", parsedScope.error);
+  const { scope, key: scopeKey } = parsedScope;
+  const section = scope !== "resume";
+  if (section && process.env.CV_STUDIO_SECTION_REVIEW_ENABLED !== "true") {
+    return failure(404, "cv_studio_section_review_disabled", "Section review is not available");
+  }
+  const input = parseInput(body, section);
   if (input.failure) return input.failure;
   if (input.error) return failure(400, "invalid_request", input.error);
   const loaded = await loadDocument(userId, documentId, input.revision, ctx);
   if (loaded.failure) return loaded.failure;
   const { document } = loaded;
+  if (scope.item_id && !itemExists(document.content, scope.section, scope.item_id)) {
+    return failure(422, "item_not_found", "The item does not exist in this document");
+  }
 
   const caps = await getReviewVersion(signal, requestId);
   if (caps.aborted) return null;
   if (caps.failure) return caps.failure;
   const reviewVersion = caps.version;
 
-  const picked = await resolveJd({ store, jobs, pool, input: input.jd, ctx, signal });
+  const picked = section ? { jd: null, jdHash: "", jobId: null } : await resolveJd({ store, jobs, pool, input: input.jd, ctx, signal });
   if (picked.aborted) return null;
   if (picked.failure) return picked.failure;
   const { jd, jdHash, jobId } = picked;
-  const jdAnswer = { jd_hash: jdHash, job_id: jobId };
+  const jdAnswer = { jd_hash: jdHash, job_id: jobId, ...(section ? { scope_key: scopeKey } : {}) };
 
   const key = {
     user_id: userId, document_id: documentId, document_revision: input.revision, jd_hash: jdHash,
-    review_version: reviewVersion, ui_language: input.uiLanguage,
+    review_version: reviewVersion, ui_language: input.uiLanguage, ...(section ? { scope_key: scopeKey } : {}),
   };
   const cached = await cachedReview(key, ctx);
   if (cached) return success({ review_id: cached.review_id, document_revision: cached.document_revision, review: cached.result, ...jdAnswer });
@@ -69,7 +81,7 @@ async function reviewDocument({ usage, pool, store, jobs, userId, documentId, bo
     return failure(429, "cv_studio_quota_exceeded", "Daily CV Studio limit reached");
   }
   const result = await callAi("/api/resume/review", {
-    body: { resume: document.content, extraction_info: document.extraction_info, ui_language: input.uiLanguage, ...(jd ? { jd_structured: jd } : {}) }, signal, requestId,
+    body: { resume: document.content, extraction_info: document.extraction_info, ui_language: input.uiLanguage, ...(section ? { scope } : {}), ...(jd ? { jd_structured: jd } : {}) }, signal, requestId,
   });
   await refundIfBusy(usage, pool, userId, result, log, { unprocessable: true });
   const review = result.json;
@@ -80,11 +92,16 @@ async function reviewDocument({ usage, pool, store, jobs, userId, documentId, bo
     return failure(503, "contract_version_mismatch", "ai-service review version changed; try again");
   }
 
+  // The answer must be of the scope that was asked: a section answer carries no score, a whole-CV answer has one.
+  const sectionAnswer = review.score_basis === "not_scored" && review.fit_score === null && !review.interview_handoff;
+  if (section ? !sectionAnswer : review.score_basis === "not_scored") return failure(502, "ai_bad_response", "ai-service returned an unexpected answer");
+
   let saved = null;
   try {
     saved = await saveReview({
       user_id: userId, document_id: documentId, document_revision: input.revision, jd_hash: jdHash, job_id: jobId,
       review_version: reviewVersion, ui_language: input.uiLanguage, degraded: review.flags?.degraded === true, result: review,
+      ...(section ? { scope_key: scopeKey } : {}),
     }, ctx);
   } catch (error) {
     if (!(error instanceof ResumeUnavailable)) throw error;
