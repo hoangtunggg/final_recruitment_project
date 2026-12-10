@@ -5,13 +5,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { jobService } from "../services/jobService";
-import { isJdDisabled } from "../services/studio-errors";
 import { studioService } from "../services/studioService";
-import { jdRequestBody, jdSelectionKey, prepareWithBackoff } from "../utils/resume-studio/jd-model";
+import {
+  initialJdSelection, isJdDisabledError, jdRequestBody, jdSelectionKey, jobIdIfAvailable, prepareWithBackoff, selectJdKind,
+} from "../utils/resume-studio/jd-model";
 import useStudioKeys from "./useStudioKeys";
 
-const NONE = { kind: "none" };
-const initial = (jobId, available) => (jobId && available ? { kind: "job", jobId } : NONE);
 
 /**
  * @param {{jobId: string|null, jdAvailable: boolean}} options `jdAvailable` = build flag + capabilities.features.job_check
@@ -22,7 +21,7 @@ export default function useStudioJob({ jobId = null, jdAvailable = false }) {
   const studioKeys = useStudioKeys();
   const [serverOff, setServerOff] = useState(false);
   const available = jdAvailable && !serverOff;
-  const [selection, setSelection] = useState(() => initial(jobId, available));
+  const [selection, setSelection] = useState(() => initialJdSelection(jobId, available));
   const [waiting, setWaiting] = useState(null);
   const [error, setError] = useState(null);
   const controller = useRef(null);
@@ -36,15 +35,26 @@ export default function useStudioJob({ jobId = null, jdAvailable = false }) {
   useEffect(() => {
     cancel();
     setError(null);
-    setSelection(initial(jobId, available));
+    setSelection(initialJdSelection(jobId, available));
     return cancel;
   }, [jobId, available, cancel]);
 
-  const fail = useCallback((caught) => {
-    if (caught?.name === "AbortError") return;
-    if (isJdDisabled(caught)) setServerOff(true);
-    setError(caught);
+  // A 404 cv_studio_jd_disabled from ANY JD call (also review / rewrite / latest, via useStudioReview) turns JD off for this view.
+  const markServerOff = useCallback((caught) => {
+    if (!isJdDisabledError(caught)) return false;
+    setServerOff(true);
+    return true;
   }, []);
+
+  // `show`: the picker shows the error (paste analysis). Prepare errors reach the review panel through the caller instead.
+  const fail = useCallback(
+    (caught, show = true) => {
+      if (caught?.name === "AbortError") return;
+      markServerOff(caught);
+      if (show) setError(caught);
+    },
+    [markServerOff]
+  );
 
   const jobQuery = useQuery({
     queryKey: studioKeys.job(jobId),
@@ -52,7 +62,7 @@ export default function useStudioJob({ jobId = null, jdAvailable = false }) {
       const body = await jobService.getJobById(jobId);
       return body?.data ?? body ?? null;
     },
-    enabled: Boolean(jobId) && available,
+    enabled: Boolean(jobIdIfAvailable(jobId, available)),
     retry: false,
     staleTime: 5 * 60 * 1000,
   });
@@ -61,7 +71,7 @@ export default function useStudioJob({ jobId = null, jdAvailable = false }) {
     (kind) => {
       cancel();
       setError(null);
-      setSelection(kind === "job" && jobId && available ? { kind: "job", jobId } : NONE);
+      setSelection(selectJdKind(kind, { jobId, available }));
     },
     [available, cancel, jobId]
   );
@@ -69,17 +79,20 @@ export default function useStudioJob({ jobId = null, jdAvailable = false }) {
   const prepareJob = useCallback(
     async (outer) => {
       cancel();
+      setError(null);
       const own = new AbortController();
       controller.current = own;
       const signal = outer ? AbortSignal.any([outer, own.signal]) : own.signal;
       try {
-        return await prepareWithBackoff({
+        const out = await prepareWithBackoff({
           request: (s) => studioService.prepareJd({ jobId }, s),
           signal,
           onWaiting: setWaiting,
         });
+        setError(null);
+        return out;
       } catch (caught) {
-        fail(caught);
+        fail(caught, false);
         throw caught;
       } finally {
         if (controller.current === own) controller.current = null;
@@ -123,6 +136,7 @@ export default function useStudioJob({ jobId = null, jdAvailable = false }) {
     jdAvailable: available,
     jd: { key, body: jdRequestBody(selection), latest, prepare: selection.kind === "job" ? () => prepareJob() : null },
     prepareJob,
+    markServerOff,
     analyzePasted,
     analyzing: pasted.isPending,
     waiting,

@@ -39,7 +39,7 @@ const StudioDocumentPage = ({ documentId }) => {
   const [params, setParams] = useSearchParams();
   const [jobId] = useState(() => parseJobIdParam(params.get("jobId"))); // the only JD data allowed in the URL
   const source = useStudioJob({ jobId, jdAvailable: jdAvailableFrom({ flag: CV_STUDIO_JD_ENABLED, capabilities }) });
-  const rev = useStudioReview({ documentId, revision: doc.revision, uiLanguage, jd: source.jd });
+  const rev = useStudioReview({ documentId, revision: doc.revision, uiLanguage, jd: source.jd, onJdError: source.markServerOff });
   const jdOn = source.selection.kind !== "none";
   const contractVersion = capabilities?.contract_version;
   const rewriteOn = capabilities ? featureOn(capabilities, "rewrite") : undefined; // undefined while loading
@@ -107,7 +107,7 @@ const StudioDocumentPage = ({ documentId }) => {
             <JobSourcePicker source={source} hasJobId={Boolean(jobId)} reviewError={rev.reviewError} busy={rev.running || rev.rewriting || source.analyzing} onRetry={rev.runReview} onRelogin={relogin} />
           )}
           <ReviewPanel
-            review={rev.review} docFresh={rev.docFresh} revision={doc.revision} resume={doc.document?.content} runLabel={jdOn ? t("jd.runWithJob") : undefined} running={rev.running} error={rev.reviewError} dirty={doc.dirty}
+            review={rev.review} docFresh={rev.docFresh} revision={doc.revision} resume={doc.document?.content} runLabel={jdOn ? t("jd.runWithJob") : undefined} running={rev.running} error={rev.reviewError ?? rev.latestError} dirty={doc.dirty}
             canReview={consent?.granted !== false} featureEnabled={capabilities ? featureOn(capabilities, "review") : undefined} contractVersion={contractVersion} needsRecheck={rev.needsRecheck}
             isConflictDisabled={rev.isConflictDisabled} onRun={rev.runReview} onApply={requestApply} onRelogin={relogin} onReload={doc.reload}
           />

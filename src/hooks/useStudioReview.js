@@ -5,7 +5,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { studioService } from "../services/studioService";
-import { reviewFreshness, runWithJd } from "../utils/resume-studio/jd-model";
+import { latestRoute, reviewFreshness, runWithJd, visibleError } from "../utils/resume-studio/jd-model";
 import { normalizeReview } from "../services/studio-review-shape";
 import { applyKey, createStaleGuard, emptyApplied, isKeyDisabled, releaseKey, scopeOf } from "./studio-guards";
 import useStudioKeys from "./useStudioKeys";
@@ -22,7 +22,7 @@ const NO_JD = { key: "none", body: {}, latest: null, prepare: null };
  *  appliedConflictKeys: Set<string>, markApplied(conflictKey?), unmarkApplied(conflictKey?), needsRecheck, isConflictDisabled(conflictKey)
  * }}
  */
-export default function useStudioReview({ documentId, revision, uiLanguage, enabled = true, jd = NO_JD }) {
+export default function useStudioReview({ documentId, revision, uiLanguage, enabled = true, jd = NO_JD, onJdError }) {
   const queryClient = useQueryClient();
   const studioKeys = useStudioKeys();
   const guard = useRef(createStaleGuard());
@@ -40,18 +40,24 @@ export default function useStudioReview({ documentId, revision, uiLanguage, enab
     queryKey: key,
     queryFn: async ({ signal }) =>
       normalizeReview(
-        jd.latest
+        latestRoute(jd) === "jd"
           ? await studioService.getLatestJdReview(documentId, { ...jd.latest, uiLanguage }, signal)
           : await studioService.getLatestReview(documentId, { uiLanguage }, signal)
       ),
     enabled: Boolean(documentId) && enabled,
     // JD freshness is re-checked server side on every read.
-    ...(jd.latest ? { staleTime: 0, refetchOnWindowFocus: true } : {}),
+    ...(latestRoute(jd) === "jd" ? { staleTime: 0, refetchOnWindowFocus: true } : {}),
     retry: (count, error) => (error?.status ?? 500) >= 500 && count < 1,
   });
 
+  // A 404 cv_studio_jd_disabled from the JD latest GET or either POST turns JD off (useStudioJob.markServerOff).
+  useEffect(() => {
+    if (latest.error) onJdError?.(latest.error);
+  }, [latest.error, onJdError]);
+
   const runMutation = useMutation({
     retry: false,
+    onError: (error) => onJdError?.(error),
     mutationFn: async () => {
       const ticket = guard.current.ticket();
       const language = uiLanguage; // the answer is cached under the language it was requested with
@@ -69,6 +75,7 @@ export default function useStudioReview({ documentId, revision, uiLanguage, enab
 
   const rewriteMutation = useMutation({
     retry: false,
+    onError: (error) => onJdError?.(error),
     mutationFn: async (target) => {
       const ticket = guard.current.ticket();
       const call = () => studioService.rewriteBullet(ticket.id, { revision: ticket.revision, target, uiLanguage }, jd.body);
@@ -125,10 +132,11 @@ export default function useStudioReview({ documentId, revision, uiLanguage, enab
     jdFresh,
     isLoading: latest.isLoading,
     running: runMutation.isPending,
-    reviewError: runMutation.error,
+    reviewError: visibleError(runMutation.error),
+    latestError: latest.error ?? null,
     runReview,
     rewriting: rewriteMutation.isPending,
-    rewriteError: rewriteMutation.error,
+    rewriteError: visibleError(rewriteMutation.error),
     rewrite,
     appliedConflictKeys: applied.keys,
     markApplied,

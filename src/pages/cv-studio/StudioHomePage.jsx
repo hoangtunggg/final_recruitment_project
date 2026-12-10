@@ -16,7 +16,7 @@ import useInterviewUnauthorizedRedirect from "../../hooks/useInterviewUnauthoriz
 import useLeaveGuard from "../../hooks/useLeaveGuard";
 import useStudioJob from "../../hooks/useStudioJob";
 import useStudioParse from "../../hooks/useStudioParse";
-import { parseJobIdParam, studioJobUrl } from "../../utils/resume-studio/jd-model";
+import { jdAvailableFrom, jobIdIfAvailable, parseJobIdParam, studioJobUrl } from "../../utils/resume-studio/jd-model";
 
 const StudioHomePage = () => {
   const { t } = useTranslation("cvStudio");
@@ -29,8 +29,10 @@ const StudioHomePage = () => {
   const quota = useStudioQuota(granted);
   const documents = useStudioDocuments();
   const flow = useStudioParse();
-  const jobId = CV_STUDIO_JD_ENABLED ? parseJobIdParam(params.get("jobId")) : null;
-  const { job } = useStudioJob({ jobId, jdAvailable: Boolean(jobId) }); // title for the banner only
+  // Same availability check as the document page: build flag + capabilities job_check (+ a server turn-off).
+  const linkedJobId = parseJobIdParam(params.get("jobId"));
+  const { job, jdAvailable } = useStudioJob({ jobId: linkedJobId, jdAvailable: jdAvailableFrom({ flag: CV_STUDIO_JD_ENABLED, capabilities: capabilities.data }) }); // title for the banner only
+  const jobId = jobIdIfAvailable(linkedJobId, jdAvailable);
   const [parsed, setParsed] = useState(null); // {response, sourceResumeId, name}
   const [confirm, setConfirm] = useState(null);
   useLeaveGuard(Boolean(parsed), t("confirm.leave")); // a parse used quota: do not lose it silently

@@ -9,10 +9,11 @@ const files = dirs.flatMap((d) => readdirSync(new URL(`../../src/${d}`, import.m
 
 test("SkillMatchTable decides actions with rowAction and has no add button", () => {
   const code = src("components/cv-studio/SkillMatchTable.jsx");
-  assert.match(code, /rowAction\(/);
+  assert.match(code, /skillCell\(/);
   assert.doesNotMatch(code, /skill-add/);
   assert.equal(code.match(/data-testid="skill-confirm"/g)?.length, 1);
   assert.match(code, /action === "confirm"[\s\S]*skill-confirm/);
+  assert.match(code, /kind === "note"/);
   assert.match(code, /skill-evidence-link/);
   assert.match(code, /data-testid="skill-match-table"/);
   assert.match(code, /data-testid="skill-row"/);

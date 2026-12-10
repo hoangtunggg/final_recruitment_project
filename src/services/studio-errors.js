@@ -43,7 +43,7 @@ export const isStudioRetryable = (error) =>
   (error?.status ?? 500) >= 500;
 
 /** True for 409 jd_processing (the job's JD is being analysed: wait and ask again). */
-export const isJdProcessing = (error) => error?.code === "jd_processing";
+export const isJdProcessing = (error) => error?.status === 409 && error?.code === "jd_processing";
 /** True for 409 jd_not_ready (the job's JD must be prepared with POST /jd first). */
 export const isJdNotReady = (error) => error?.code === "jd_not_ready";
 /** True for 404 cv_studio_jd_disabled (server-side JD flag is off). */

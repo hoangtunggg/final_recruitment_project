@@ -5,6 +5,7 @@ import IssueCard from "./IssueCard";
 import ReviewFreshness from "./ReviewFreshness";
 import ScoreBreakdown from "./ScoreBreakdown";
 import SkillMatchTable from "./SkillMatchTable";
+import { canApplySuggestion, showSkillTable } from "../../utils/resume-studio/skill-match-model";
 import StudioError from "./StudioError";
 
 /**
@@ -17,6 +18,7 @@ const ReviewPanel = ({
 }) => {
   const { t } = useTranslation("cvStudio");
   const contractOk = isContractSupported(contractVersion);
+  const applyAllowed = canApplySuggestion({ docFresh, contractOk });
   const issues = review?.result?.issues ?? [];
 
   return (
@@ -37,8 +39,8 @@ const ReviewPanel = ({
         <div className="mt-4 space-y-4">
           <ScoreBreakdown review={review} needsRecheck={needsRecheck} />
           <ReviewFreshness review={review} revision={revision} disabled={dirty || !canReview || featureEnabled !== true} running={running} onReviewAgain={onRun} />
-          {review.jdHash || review.jobId ? (
-            <SkillMatchTable result={review.result} resume={resume} applyAllowed={docFresh && contractOk} isConflictDisabled={isConflictDisabled} onApply={onApply} />
+          {showSkillTable(review) ? (
+            <SkillMatchTable result={review.result} resume={resume} applyAllowed={applyAllowed} isConflictDisabled={isConflictDisabled} onApply={onApply} />
           ) : null}
           {!contractOk && issues.some((i) => i.suggestion) && (
             <p role="status" className="rounded-control bg-tint p-2.5 text-sm text-ink" data-testid="contract-unsupported">
@@ -56,7 +58,7 @@ const ReviewPanel = ({
                     key={issue.id}
                     issue={issue}
                     apply={{
-                      allowed: docFresh && contractOk,
+                      allowed: applyAllowed,
                       disabledByConflict: isConflictDisabled(issue.suggestion?.conflict_key),
                       onApply,
                     }}

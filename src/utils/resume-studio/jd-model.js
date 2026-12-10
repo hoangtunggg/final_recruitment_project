@@ -1,7 +1,7 @@
 // Pure helpers of the "check CV against a job" flow (no React, no browser APIs): selection keys / request bodies,
 // pasted-JD checks, the 409 jd_processing backoff and review freshness notices.
 // Privacy: the only JD data allowed in a URL is the job uuid; pasted text and jd_structured never reach a key or URL.
-import { isJdNotReady, isJdProcessing, retryAfterMsOf } from "../../services/studio-errors.js";
+import { isJdDisabled, isJdNotReady, isJdProcessing, retryAfterMsOf } from "../../services/studio-errors.js";
 
 export const MAX_JD_RETRIES = 5;
 export const PASTED_MIN = 50;
@@ -81,6 +81,9 @@ export function abortableDelay(ms, signal) {
   });
 }
 
+/** Request body of POST /jd: a job id (free when ready) or pasted text. */
+export const prepareJdBody = ({ jobId, jdText }) => (jobId ? { job_id: jobId } : { jd_text: jdText });
+
 /** Runs `request` and repeats it only on 409 jd_processing; any other error is thrown at once. */
 export async function prepareWithBackoff({ request, signal, wait = abortableDelay, onWaiting }) {
   for (let attempt = 0; ; attempt += 1) {
@@ -127,3 +130,26 @@ export function reviewFreshness(review, revision) {
 /** JD checks are on only with the build flag, `features.job_check` and no 404 cv_studio_jd_disabled seen. */
 export const jdAvailableFrom = ({ flag, capabilities, disabledByServer = false }) =>
   Boolean(flag) && capabilities?.features?.job_check === true && !disabledByServer;
+
+/** 404 cv_studio_jd_disabled from ANY JD route (POST /jd, review, rewrite, GET latest): the server has JD off. */
+export const isJdDisabledError = (error) => error?.status === 404 && isJdDisabled(error);
+
+/** The `?jobId` only counts while JD checks are available (banner, job fetch, links, first selection). */
+export const jobIdIfAvailable = (jobId, available) => (jobId && available ? jobId : null);
+
+export const initialJdSelection = (jobId, available) => {
+  const job = jobIdIfAvailable(jobId, available);
+  return job ? { kind: "job", jobId: job } : { kind: "none" };
+};
+
+/** Picker choice "none" | "job" -> selection (job only while available and arrived with a job id). */
+export const selectJdKind = (kind, { jobId, available }) => (kind === "job" ? initialJdSelection(jobId, available) : { kind: "none" });
+
+/** Which "latest review" route a selection reads: the JD route or the phase-07 (no JD) route. */
+export const latestRoute = (jd) => (jd?.latest ? "jd" : "plain");
+
+/** A cancelled wait is not an error to show. */
+export const visibleError = (error) => (error?.name === "AbortError" ? null : (error ?? null));
+
+/** "Check my CV against this job" button: signed-in jobseeker, JD flag on. */
+export const canShowJobCta = ({ flag, isAuthenticated, role }) => Boolean(flag) && Boolean(isAuthenticated) && role === "jobseeker";

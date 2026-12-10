@@ -13,7 +13,7 @@ import {
   putJson,
   studioResumeUrl,
 } from "./interviewApiClient";
-import { latestJdQuery } from "../utils/resume-studio/jd-model";
+import { latestJdQuery, prepareJdBody } from "../utils/resume-studio/jd-model";
 
 export const CONSENT_PURPOSE = "cv_studio";
 
@@ -80,7 +80,7 @@ export const studioService = {
 
   /** Prepares a JD: {jobId} (free when ready) or {jdText} (1 quota unit) -> {jd_structured, job_id, jd_hash, degraded}. */
   prepareJd: async ({ jobId, jdText }, signal) =>
-    unwrap(await postJson(cvStudioUrl("jd"), jobId ? { job_id: jobId } : { jd_text: jdText }, signal)),
+    unwrap(await postJson(cvStudioUrl("jd"), prepareJdBody({ jobId, jdText }), signal)),
 
   /** multipart `file` -> {resume, extraction_info, field_confidence, warnings, unassigned_lines, flags, metadata} */
   parseResume: async (file, signal) => {

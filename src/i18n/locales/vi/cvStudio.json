@@ -383,6 +383,7 @@
       "tooLong": "JD quá dài (tối đa 20.000 ký tự).",
       "invalidChars": "JD có ký tự không hợp lệ.",
       "jobDegraded": "Chưa phân tích được JD của job này. Hãy thử lại hoặc chọn \"Dán JD\".",
+      "cancelWait": "Hủy chờ",
       "retry": "Thử lại"
     },
     "context": "Đang kiểm tra CV với job: {{title}} — {{company}}",

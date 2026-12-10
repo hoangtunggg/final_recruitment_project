@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { evidenceTargets, rowAction, skillRows } from "../../utils/resume-studio/skill-match-model";
+import { evidenceLinks, skillCell, skillRows } from "../../utils/resume-studio/skill-match-model";
 import { Badge } from "../ui";
 
 const TONE = { strong: "success", weak: "warning", missing: "neutral" };
@@ -31,22 +31,20 @@ const SkillMatchTable = ({ result, resume, applyAllowed, isConflictDisabled, onA
   if (result?.flags?.jd_no_skills || rows.length === 0) return <p className="text-sm text-muted" data-testid="jd-no-skills">{t("jd.table.noSkills")}</p>;
 
   const links = (ids, related) =>
-    evidenceTargets(resume, ids)
-      .filter((tg) => tg.exists || !related)
-      .map((tg) =>
-        tg.exists ? (
-          <button key={tg.id} type="button" onClick={() => goToBullet(tg.id)} className="mr-2 min-h-8 cursor-pointer text-sm font-semibold text-primary-text underline" data-testid="skill-evidence-link">
-            {t("jd.table.bullet", { n: tg.label })}{related ? ` ${t("jd.table.related")}` : ""}
-          </button>
-        ) : (
-          <span key={tg.id} className="mr-2 text-sm text-muted">{t("jd.table.edited")}</span>
-        )
-      );
+    evidenceLinks(resume, ids, related).map((tg) =>
+      tg.exists ? (
+        <button key={tg.id} type="button" onClick={() => goToBullet(tg.id)} className="mr-2 min-h-8 cursor-pointer text-sm font-semibold text-primary-text underline" data-testid="skill-evidence-link">
+          {t("jd.table.bullet", { n: tg.label })}{related ? ` ${t("jd.table.related")}` : ""}
+        </button>
+      ) : (
+        <span key={tg.id} className="mr-2 text-sm text-muted">{t("jd.table.edited")}</span>
+      )
+    );
 
   const cell = (row) => {
-    const action = rowAction(row, { applyAllowed, conflictDisabled: isConflictDisabled(row.suggestion?.conflict_key) });
-    if (row.status === "strong") return links(row.evidenceIds, false);
-    if (row.status === "missing") return <span className="text-sm text-muted">{t("jd.table.missingNote")}</span>;
+    const { kind, action } = skillCell(row, { applyAllowed, conflictDisabled: isConflictDisabled(row.suggestion?.conflict_key) });
+    if (kind === "evidence") return links(row.evidenceIds, false);
+    if (kind === "note") return <span className="text-sm text-muted">{t("jd.table.missingNote")}</span>;
     return (
       <>
         {links(row.relatedIds, true)}

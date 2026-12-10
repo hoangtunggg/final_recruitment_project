@@ -51,3 +51,19 @@ export function evidenceTargets(resume, ids) {
     return { id, section: null, itemId: null, label: null, exists: false };
   });
 }
+
+/** Cell of the evidence column: strong -> evidence links, missing -> a note (never an action), weak -> links + action. */
+export function skillCell(row, opts) {
+  if (row.status === "strong") return { kind: "evidence", action: "none" };
+  if (row.status === "missing") return { kind: "note", action: "none" };
+  return { kind: "weak", action: rowAction(row, opts) };
+}
+
+/** Evidence links want every id (a removed bullet shows "edited"); related links only the ids that still exist. */
+export const evidenceLinks = (resume, ids, related) => evidenceTargets(resume, ids).filter((target) => target.exists || !related);
+
+/** Apply buttons: only on a review of the saved revision and a supported suggestion contract. */
+export const canApplySuggestion = ({ docFresh, contractOk }) => Boolean(docFresh) && Boolean(contractOk);
+
+/** The skill table belongs to reviews that were run against a JD. */
+export const showSkillTable = (review) => Boolean(review?.jdHash || review?.jobId);

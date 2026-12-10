@@ -383,6 +383,7 @@
       "tooLong": "The JD is too long (at most 20,000 characters).",
       "invalidChars": "The JD has invalid characters.",
       "jobDegraded": "This job's JD could not be analyzed. Try again or choose \"Paste a JD\".",
+      "cancelWait": "Stop waiting",
       "retry": "Try again"
     },
     "context": "Checking your CV against: {{title}} — {{company}}",
