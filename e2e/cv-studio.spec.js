@@ -46,6 +46,8 @@ async function createDocument(page, file, name = "Nguyen Van Mau E2E") {
   await page.getByTestId("confirm-reviewed").check();
   await page.getByTestId("confirm-save").click();
   await expect(page.getByTestId("document-toolbar")).toBeVisible();
+  // the title field keeps a usable width next to the toolbar buttons (it was squeezed to ~25px)
+  expect((await page.getByTestId("doc-title").boundingBox()).width).toBeGreaterThan(200);
   await expect(page).toHaveURL(/\/cv-studio\/.+/);
 }
 

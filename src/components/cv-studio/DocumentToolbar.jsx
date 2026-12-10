@@ -7,8 +7,8 @@ import { invalidFieldText } from "./invalid-field-text";
 const DocumentToolbar = ({ title, onTitle, revision, dirty, saving, invalid, invalidRef, titleMissing, onSave, onPrint }) => {
   const { t } = useTranslation("cvStudio");
   return (
-    <Card padding="sm" className="flex flex-col gap-3 sm:flex-row sm:items-end" data-testid="document-toolbar">
-      <Input className="flex-1" label={t("confirm.docTitle")} value={title} maxLength={200} required error={titleMissing ? t("errors.titleRequired") : undefined} onChange={(e) => onTitle(e.target.value)} data-testid="doc-title" />
+    <Card padding="sm" className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end" data-testid="document-toolbar">
+      <Input className="min-w-0 sm:min-w-[16rem] sm:flex-1" label={t("confirm.docTitle")} value={title} maxLength={200} required error={titleMissing ? t("errors.titleRequired") : undefined} onChange={(e) => onTitle(e.target.value)} data-testid="doc-title" />
       <div className="flex flex-wrap items-center gap-2">
         <Button onClick={onSave} disabled={!dirty || invalid} loading={saving} leftIcon={<FiSave aria-hidden="true" />} data-testid="save-button">
           {saving ? t("editor.saving") : t("editor.save")}
