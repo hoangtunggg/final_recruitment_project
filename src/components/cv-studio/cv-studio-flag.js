@@ -3,3 +3,6 @@ export const CV_STUDIO_ENABLED = import.meta.env.VITE_CV_STUDIO_ENABLED === "tru
 // VITE_CV_STUDIO_JD_ENABLED=true (together with the flag above) turns "check my CV against a job" on.
 // Runtime checks on top: capabilities `features.job_check` and a 404 `cv_studio_jd_disabled` (see jd-model.js).
 export const CV_STUDIO_JD_ENABLED = CV_STUDIO_ENABLED && import.meta.env.VITE_CV_STUDIO_JD_ENABLED === "true";
+// VITE_INTERVIEW_HANDOFF_ENABLED=true (together with the CV Studio flag) shows "Luyện phỏng vấn từ kết quả này" and lets
+// /interview use `?reviewId=`. Runtime checks on top: capabilities `features.interview_handoff` and the consent purpose.
+export const INTERVIEW_HANDOFF_ENABLED = CV_STUDIO_ENABLED && import.meta.env.VITE_INTERVIEW_HANDOFF_ENABLED === "true";

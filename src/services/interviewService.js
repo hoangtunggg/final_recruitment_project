@@ -66,8 +66,8 @@ export const fetchSttPhrases = async (track) => {
 };
 
 /** First question. SSE events: meta, token, replace, done. Resolves with the `done` payload. */
-export const startInterviewStream = (body, onEvent, signal) =>
-  postSse(aiUrl("start"), body, onEvent, signal);
+export const startInterviewStream = (body, onEvent, signal, onResponse) =>
+  postSse(aiUrl("start"), body, onEvent, signal, onResponse);
 
 /** Evaluate an answer and stream the next question. */
 export const nextTurnStream = (body, onEvent, signal) =>

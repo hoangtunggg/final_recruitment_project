@@ -9,3 +9,15 @@ export function noticeStatus(consent, grantError) {
   if (typeof version !== "string" || version === "") return "unknown";
   return version === CV_STUDIO_NOTICE_VERSION ? "current" : "outdated";
 }
+
+// Interview handoff consent (purpose interview_handoff): own text, own version; must equal the resume-service env
+// INTERVIEW_HANDOFF_NOTICE_VERSION. Any change to the consent text bumps it on both sides.
+export const INTERVIEW_HANDOFF_NOTICE_VERSION = "handoff-v1";
+
+/** Same as noticeStatus, against the handoff text version. */
+export function handoffNoticeStatus(consent, grantError) {
+  if (grantError?.code === "notice_version_outdated") return "outdated";
+  const version = consent?.notice_version;
+  if (typeof version !== "string" || version === "") return "unknown";
+  return version === INTERVIEW_HANDOFF_NOTICE_VERSION ? "current" : "outdated";
+}

@@ -3,6 +3,7 @@
 // live in their own hook (useInterviewVoice / Turns / VoiceAnswer / Result) and are composed below.
 import { useCallback, useRef, useState } from "react";
 import { elapsedSeconds } from "../components/interview/interview-format";
+import { buildStartBody, newSessionId } from "../components/interview/interview-start";
 import { describeInterviewError, isUnauthorized } from "../services/interviewErrors";
 import useInterviewAutoTurn from "./useInterviewAutoTurn";
 import useInterviewChat from "./useInterviewChat";
@@ -12,10 +13,6 @@ import useInterviewResult from "./useInterviewResult";
 import useInterviewTurns from "./useInterviewTurns";
 import useInterviewVoice from "./useInterviewVoice";
 import useInterviewVoiceAnswer from "./useInterviewVoiceAnswer";
-
-// ai-service wants 8-128 chars of [A-Za-z0-9_-]; randomUUID is only missing on insecure origins.
-const newSessionId = () =>
-  `web-${globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`}`;
 
 const scrollToTop = () => window.scrollTo(0, 0);
 
@@ -124,16 +121,7 @@ export default function useInterviewSession({ onUnauthorized }) {
     S.startedAt = Date.now();
     setStartedAt(S.startedAt);
     try {
-      const done = await turns.streamQuestion("start", {
-        session_id: S.sid,
-        track: S.track,
-        level: S.level,
-        duration_minutes: S.duration,
-        cv_profile: S.cv,
-        jd_profile: S.jd,
-        // The FSD job (id + title for the history list); interview-service keeps both, ai-service never sees them.
-        ...(S.jobId ? { job_id: S.jobId, job_title: S.jobTitle } : {}),
-      });
+      const done = await turns.streamQuestion("start", buildStartBody(S));
       S.plan = done.plan;
       S.state = done.state;
       turns.showQuestion(done);
