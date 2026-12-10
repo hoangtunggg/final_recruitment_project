@@ -44,18 +44,18 @@ export function createSnapshotStack(max = MAX_SNAPSHOTS) {
 }
 
 /**
- * Drops responses that belong to another document or revision than the one on screen.
+ * Drops responses that belong to another document, revision or JD selection (`jdKey`) than the one on screen.
  * `setCurrent` is called whenever the screen's document/revision changes; a request takes a `ticket` when it starts
  * and checks `isCurrent(ticket)` when it finishes.
  */
 export function createStaleGuard() {
-  let current = { id: null, revision: null };
+  let current = { id: null, revision: null, jdKey: "none" };
   return {
-    setCurrent(id, revision) {
-      current = { id, revision };
+    setCurrent(id, revision, jdKey = "none") {
+      current = { id, revision, jdKey };
     },
     ticket: () => ({ ...current }),
-    isCurrent: (ticket) => ticket.id === current.id && ticket.revision === current.revision,
+    isCurrent: (ticket) => ticket.id === current.id && ticket.revision === current.revision && ticket.jdKey === current.jdKey,
     sameDocument: (ticket) => ticket.id === current.id,
   };
 }

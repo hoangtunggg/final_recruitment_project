@@ -350,6 +350,15 @@
     "fieldNames": {
       "language": "Ngôn ngữ CV",
       "id": "Mã mục"
-    }
+    },
+    "jdProcessing": "JD của job này đang được phân tích. Hãy thử lại sau ít phút.",
+    "jdNotReady": "JD của job này chưa sẵn sàng. Hãy thử lại.",
+    "jobNotAvailable": "Job này không còn khả dụng. Hãy chọn nguồn JD khác.",
+    "jobUnavailable": "Chưa lấy được thông tin job lúc này. Hãy thử lại.",
+    "reviewUnavailable": "Chưa lấy được kết quả kiểm tra đã lưu lúc này. Hãy thử lại.",
+    "invalidJd": "Nội dung JD không hợp lệ. Hãy chọn nguồn JD khác hoặc dán một JD ngắn gọn hơn.",
+    "jdDisabled": "Tính năng kiểm tra CV với job hiện chưa mở.",
+    "jobDescriptionTooLong": "JD của job này quá dài để phân tích. Hãy dán một bản JD ngắn hơn.",
+    "jobDescriptionTooShort": "JD của job này quá ngắn để phân tích. Hãy dán một bản JD đầy đủ hơn."
   }
 }

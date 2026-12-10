@@ -16,6 +16,7 @@ export const ACTIONS = Object.freeze({
   WAIT: "wait", // daily quota: nothing to retry today
   BACK_TO_LIST: "back_to_list", // document gone / not yours
   REVIEW_AGAIN: "review_again",
+  CHOOSE_JD_SOURCE: "choose_jd_source", // the job / pasted JD is the problem: pick another source
   NONE: "none",
 });
 
@@ -41,6 +42,19 @@ export const isStudioRetryable = (error) =>
   error?.code === "consent_unavailable" ||
   (error?.status ?? 500) >= 500;
 
+/** True for 409 jd_processing (the job's JD is being analysed: wait and ask again). */
+export const isJdProcessing = (error) => error?.code === "jd_processing";
+/** True for 409 jd_not_ready (the job's JD must be prepared with POST /jd first). */
+export const isJdNotReady = (error) => error?.code === "jd_not_ready";
+/** True for 404 cv_studio_jd_disabled (server-side JD flag is off). */
+export const isJdDisabled = (error) => error?.code === "cv_studio_jd_disabled";
+
+/** Server's `details.retry_after_ms` as an integer 0..60000, else null. */
+export function retryAfterMsOf(error) {
+  const value = error?.details?.retry_after_ms;
+  return Number.isInteger(value) && value >= 0 && value <= 60000 ? value : null;
+}
+
 // code -> [i18n key, action]; checked after the status-specific rules below.
 const BY_CODE = {
   cv_studio_disabled: ["errors.disabled", ACTIONS.NONE],
@@ -62,6 +76,15 @@ const BY_CODE = {
   invalid_request: ["errors.invalidRequest", ACTIONS.NONE],
   invalid_document: ["errors.invalidDocument", ACTIONS.NONE],
   review_not_found: ["errors.reviewMissing", ACTIONS.REVIEW_AGAIN],
+  jd_processing: ["errors.jdProcessing", ACTIONS.RETRY],
+  jd_not_ready: ["errors.jdNotReady", ACTIONS.RETRY],
+  job_not_available: ["errors.jobNotAvailable", ACTIONS.CHOOSE_JD_SOURCE],
+  job_unavailable: ["errors.jobUnavailable", ACTIONS.RETRY],
+  review_unavailable: ["errors.reviewUnavailable", ACTIONS.RETRY],
+  invalid_jd: ["errors.invalidJd", ACTIONS.CHOOSE_JD_SOURCE],
+  cv_studio_jd_disabled: ["errors.jdDisabled", ACTIONS.NONE],
+  job_description_too_long: ["errors.jobDescriptionTooLong", ACTIONS.CHOOSE_JD_SOURCE],
+  job_description_too_short: ["errors.jobDescriptionTooShort", ACTIONS.CHOOSE_JD_SOURCE],
 };
 
 /**

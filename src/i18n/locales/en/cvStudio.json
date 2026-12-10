@@ -350,6 +350,15 @@
     "fieldNames": {
       "language": "CV language",
       "id": "Item id"
-    }
+    },
+    "jdProcessing": "This job's description is still being analysed. Please try again in a few minutes.",
+    "jdNotReady": "This job's description is not ready yet. Please try again.",
+    "jobNotAvailable": "This job is no longer available. Choose another job description source.",
+    "jobUnavailable": "The job could not be loaded right now. Please try again.",
+    "reviewUnavailable": "The saved review could not be loaded right now. Please try again.",
+    "invalidJd": "The job description is not valid. Choose another source or paste a shorter one.",
+    "jdDisabled": "Checking a CV against a job is not available yet.",
+    "jobDescriptionTooLong": "This job's description is too long to analyse. Paste a shorter version.",
+    "jobDescriptionTooShort": "This job's description is too short to analyse. Paste a fuller version."
   }
 }

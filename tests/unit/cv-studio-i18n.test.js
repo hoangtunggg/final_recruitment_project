@@ -21,6 +21,8 @@ test("every error descriptor key exists in both languages", () => {
     [415, "cv_invalid_format", { reason: "macro_enabled" }], [422, "not_a_resume"], [422, "cv_unreadable"], [422, "invalid_request"],
     [429, "cv_studio_quota_exceeded"], [503, "consent_unavailable"], [503, "contract_version_mismatch"], [503, "resume_busy"], [502, "upstream_response_too_large"],
     [504], [404], [500], [404, "document_not_found"], [404, "review_not_found"], [400, "invalid_document"], [404, "document_limit_reached"],
+    [409, "jd_processing"], [409, "jd_not_ready"], [404, "job_not_available"], [503, "job_unavailable"], [503, "review_unavailable"], [400, "invalid_jd"],
+    [404, "cv_studio_jd_disabled"], [422, "job_description_too_long"], [422, "job_description_too_short"],
   ];
   const valid = new Set(Object.values(ACTIONS));
   const keys = new Set(flat(vi));
