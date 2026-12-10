@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { CV_STUDIO_JD_ENABLED } from "../../components/cv-studio/cv-studio-flag";
+import { CV_STUDIO_JD_ENABLED, INTERVIEW_HANDOFF_ENABLED } from "../../components/cv-studio/cv-studio-flag";
 import ConfirmDialog from "../../components/cv-studio/ConfirmDialog";
 import ConsentPanel, { ConsentStatus } from "../../components/cv-studio/ConsentPanel";
 import DocumentsList from "../../components/cv-studio/DocumentsList";
@@ -12,6 +12,7 @@ import StudioError from "../../components/cv-studio/StudioError";
 import StudioHeader from "../../components/cv-studio/StudioHeader";
 import { Spinner } from "../../components/ui";
 import { useStudioCapabilities, useStudioConsent, useStudioDocuments, useStudioQuota } from "../../hooks/useStudioQueries";
+import useHandoffConsent from "../../hooks/useHandoffConsent";
 import useInterviewUnauthorizedRedirect from "../../hooks/useInterviewUnauthorizedRedirect";
 import useLeaveGuard from "../../hooks/useLeaveGuard";
 import useStudioJob from "../../hooks/useStudioJob";
@@ -26,6 +27,8 @@ const StudioHomePage = () => {
   const consent = useStudioConsent();
   const granted = consent.consent?.granted === true;
   const capabilities = useStudioCapabilities(granted);
+  const handoffConsent = useHandoffConsent(INTERVIEW_HANDOFF_ENABLED && granted);
+  const handoffGranted = INTERVIEW_HANDOFF_ENABLED && handoffConsent.consent?.granted === true;
   const quota = useStudioQuota(granted);
   const documents = useStudioDocuments();
   const flow = useStudioParse();
@@ -76,6 +79,7 @@ const StudioHomePage = () => {
               consent={consent.consent}
               revoking={consent.revoking}
               onRevoke={() => ask({ title: t("consent.revoke"), text: t("consent.revokeConfirm"), okLabel: t("consent.revoke"), run: () => consent.revoke().then(() => setParsed(null)) })}
+              handoff={handoffGranted ? { consent: handoffConsent.consent, revoking: handoffConsent.revoking, onRevoke: () => ask({ title: t("consent.handoffRevoke"), text: t("handoff.consent.points.withdraw"), okLabel: t("consent.handoffRevoke"), run: () => handoffConsent.revoke().catch(() => {}) }) } : null}
               onDeleteAll={() => ask({ title: t("consent.deleteAll"), text: t("consent.deleteAllConfirm"), okLabel: t("consent.deleteAll"), danger: true, run: documents.deleteAll })}
             />
             {parsed ? (

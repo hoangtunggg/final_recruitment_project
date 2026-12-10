@@ -4,7 +4,7 @@ import { useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import ApplyNotice from "../../components/cv-studio/ApplyNotice";
 import ConfirmDialog from "../../components/cv-studio/ConfirmDialog";
-import { CV_STUDIO_JD_ENABLED } from "../../components/cv-studio/cv-studio-flag";
+import { CV_STUDIO_JD_ENABLED, INTERVIEW_HANDOFF_ENABLED } from "../../components/cv-studio/cv-studio-flag";
 import ConflictBanner from "../../components/cv-studio/ConflictBanner";
 import DocumentToolbar from "../../components/cv-studio/DocumentToolbar";
 import JobSourcePicker from "../../components/cv-studio/JobSourcePicker";
@@ -26,6 +26,7 @@ import useInterviewUnauthorizedRedirect from "../../hooks/useInterviewUnauthoriz
 import { featureOn, isContractSupported } from "../../utils/resume-studio/apply-flow";
 import { bulletIdsOf } from "../../utils/resume-studio/editor-model";
 import { invalidFieldRef, isTitleValid } from "../../utils/resume-studio/invalid-field";
+import { handoffEntry } from "../../utils/interview-handoff/handoff-entry";
 import { jdAvailableFrom, parseJobIdParam } from "../../utils/resume-studio/jd-model";
 import { validateResume } from "../../utils/resume-studio/validate-resume";
 
@@ -40,6 +41,7 @@ const StudioDocumentPage = ({ documentId }) => {
   const [jobId] = useState(() => parseJobIdParam(params.get("jobId"))); // the only JD data allowed in the URL
   const source = useStudioJob({ jobId, jdAvailable: jdAvailableFrom({ flag: CV_STUDIO_JD_ENABLED, capabilities }) });
   const rev = useStudioReview({ documentId, revision: doc.revision, uiLanguage, jd: source.jd, onJdError: source.markServerOff });
+  const handoff = handoffEntry({ flag: INTERVIEW_HANDOFF_ENABLED, capabilities, review: rev.review, docFresh: rev.docFresh, dirty: doc.dirty, running: rev.running });
   const jdOn = source.selection.kind !== "none";
   const contractVersion = capabilities?.contract_version;
   const rewriteOn = capabilities ? featureOn(capabilities, "rewrite") : undefined; // undefined while loading
@@ -109,7 +111,7 @@ const StudioDocumentPage = ({ documentId }) => {
           <ReviewPanel
             review={rev.review} docFresh={rev.docFresh} revision={doc.revision} resume={doc.document?.content} runLabel={jdOn ? t("jd.runWithJob") : undefined} running={rev.running} error={rev.reviewError ?? rev.latestError} dirty={doc.dirty}
             canReview={consent?.granted !== false} featureEnabled={capabilities ? featureOn(capabilities, "review") : undefined} contractVersion={contractVersion} needsRecheck={rev.needsRecheck}
-            isConflictDisabled={rev.isConflictDisabled} onRun={rev.runReview} onApply={requestApply} onRelogin={relogin} onReload={doc.reload}
+            isConflictDisabled={rev.isConflictDisabled} handoff={handoff} onRun={rev.runReview} onApply={requestApply} onRelogin={relogin} onReload={doc.reload}
           />
         </div>
       </div>

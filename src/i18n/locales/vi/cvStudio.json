@@ -30,7 +30,9 @@
     "deleteAll": "Xóa tất cả tài liệu",
     "deleteAllConfirm": "Xóa vĩnh viễn tất cả tài liệu và kết quả chấm CV đã lưu? Không thể khôi phục.",
     "noticeUpdated": "Thông báo đã cập nhật, tải lại trang",
-    "reloadPage": "Tải lại trang"
+    "reloadPage": "Tải lại trang",
+    "handoffGranted": "Dùng kết quả review cho phỏng vấn: đã đồng ý {{date}}",
+    "handoffRevoke": "Rút"
   },
   "source": {
     "title": "Chọn CV",
@@ -417,6 +419,34 @@
       "jdStale": "Job đã thay đổi từ lúc chấm. Hãy kiểm tra lại.",
       "jdUnknown": "Chưa kiểm được JD của job này — điểm theo JD có thể không còn đúng.",
       "reviewAgain": "Kiểm tra lại"
+    }
+  },
+  "handoff": {
+    "button": "Luyện phỏng vấn từ kết quả này",
+    "reason": {
+      "running": "Đang review, chờ xong rồi luyện phỏng vấn.",
+      "dirty": "Hãy lưu thay đổi rồi review lại để luyện phỏng vấn.",
+      "document_stale": "CV đã đổi sau lần review này. Hãy review lại.",
+      "jd_stale": "Mô tả job đã đổi sau lần review này. Hãy review lại.",
+      "jd_unknown": "Chưa kiểm tra được mô tả job lúc này nên chưa dùng được kết quả. Thử lại sau hoặc review lại.",
+      "review_again": "Bản review này có trước tính năng này. Hãy review lại để luyện phỏng vấn."
+    },
+    "consent": {
+      "title": "Dùng kết quả review CV cho phỏng vấn (không bắt buộc)",
+      "intro": "Đây là sự đồng ý riêng, tách khỏi đồng ý dùng CV Studio. Bạn vẫn dùng được CV Studio và phỏng vấn bình thường nếu không đồng ý.",
+      "points": {
+        "data": "Chỉ dùng mã kỹ năng và trạng thái của chúng (có bằng chứng / chỉ nhắc tới / không thấy) trong bản review CV đã lưu, cùng mã của bản review và của CV. Không gửi nội dung CV. Hệ thống tự chọn tối đa 5 chủ đề phỏng vấn từ các kỹ năng còn yếu hoặc còn thiếu.",
+        "sent": "Dữ liệu này được gửi tới dịch vụ AI khi buổi phỏng vấn bắt đầu. Nội dung buổi phỏng vấn này không được ghi vào hệ thống theo dõi (trace); nhật ký chỉ ghi mã.",
+        "retention": "Ứng dụng lưu mã bản review, mã CV, phiên bản thông báo và thời điểm bạn đồng ý cùng phiên phỏng vấn, cho tới khi bạn rút đồng ý hoặc xóa tài khoản. Kế hoạch phỏng vấn (các chủ đề) được lưu như mọi buổi phỏng vấn khác.",
+        "copies": "Như mọi buổi phỏng vấn, câu hỏi, câu trả lời và kế hoạch (gồm các chủ đề chọn từ review) được gửi tới nhà cung cấp mô hình ngôn ngữ, embedding và chuyển giọng nói thành văn bản, và được họ giữ theo chính sách của họ. Bản sao lưu cơ sở dữ liệu và ảnh chụp đĩa có thể giữ bản sao tới 7 ngày. Ứng dụng không xóa được các bản sao này, kể cả khi bạn rút đồng ý.",
+        "withdraw": "Rút đồng ý: buổi phỏng vấn mới sẽ không dùng kết quả review và liên kết giữa review với phiên phỏng vấn bị xóa; buổi đang diễn ra vẫn tiếp tục với các chủ đề đã chọn. Rút đồng ý CV Studio cũng rút đồng ý này.",
+        "optional": "Bạn vẫn có thể phỏng vấn bình thường mà không dùng kết quả review."
+      },
+      "checkbox": "Tôi đồng ý cho dùng mã kỹ năng và trạng thái trong bản review CV để chọn chủ đề phỏng vấn, như mô tả ở trên.",
+      "accept": "Đồng ý dùng kết quả review",
+      "accepting": "Đang lưu...",
+      "outdated": "Nội dung thông báo đã thay đổi, hãy tải lại trang để xem bản mới.",
+      "reload": "Tải lại trang"
     }
   }
 }

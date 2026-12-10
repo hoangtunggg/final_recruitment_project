@@ -5,6 +5,8 @@ import { useCallback, useRef, useState } from "react";
 import { elapsedSeconds } from "../components/interview/interview-format";
 import { buildStartBody, newSessionId } from "../components/interview/interview-start";
 import { describeInterviewError, isUnauthorized } from "../services/interviewErrors";
+import { handoffErrorOf } from "../utils/interview-handoff/handoff-setup";
+import useHandoffStartNotice from "./useHandoffStartNotice";
 import useInterviewAutoTurn from "./useInterviewAutoTurn";
 import useInterviewChat from "./useInterviewChat";
 import useInterviewClock from "./useInterviewClock";
@@ -26,6 +28,7 @@ export default function useInterviewSession({ onUnauthorized }) {
   const [startedAt, setStartedAt] = useState(null);
   const [duration, setDuration] = useState(0); // minutes of the current session (for the countdown)
 
+  const handoffNotice = useHandoffStartNotice();
   const chat = useInterviewChat();
   const voice = useInterviewVoice();
   const confirm = useInterviewConfirm();
@@ -88,12 +91,13 @@ export default function useInterviewSession({ onUnauthorized }) {
       };
       setDuration(config.duration);
       setStartError(null);
+      handoffNotice.reset();
       setPermissionStatus(null);
       setScreen("permission");
       scrollToTop();
       voice.checkService();
     },
-    [voice]
+    [voice, handoffNotice]
   );
 
   const backToSetup = useCallback(() => {
@@ -121,7 +125,8 @@ export default function useInterviewSession({ onUnauthorized }) {
     S.startedAt = Date.now();
     setStartedAt(S.startedAt);
     try {
-      const done = await turns.streamQuestion("start", buildStartBody(S));
+      const body = buildStartBody(S);
+      const done = await turns.streamQuestion("start", body, { onResponse: handoffNotice.responseHandlerFor(body) });
       S.plan = done.plan;
       S.state = done.state;
       turns.showQuestion(done);
@@ -134,9 +139,9 @@ export default function useInterviewSession({ onUnauthorized }) {
       setStartedAt(null);
       setScreen("setup");
       scrollToTop();
-      setStartError(describeInterviewError(error, "setup.startFailed")); // incl. 429 quota and 502/504
+      setStartError({ ...describeInterviewError(error, "setup.startFailed"), handoff: handoffErrorOf(error) }); // incl. 429 quota and 502/504
     }
-  }, [chat, turns, onUnauthorized]);
+  }, [chat, turns, onUnauthorized, handoffNotice]);
 
   /** "End and see results" button, with a confirmation. */
   const endByButton = useCallback(async () => {
@@ -168,6 +173,7 @@ export default function useInterviewSession({ onUnauthorized }) {
     begin,
     backToSetup,
     startError,
+    handoffNotice,
     permissionStatus,
     enableMic,
     startInterview,

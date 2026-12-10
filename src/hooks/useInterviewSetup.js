@@ -24,10 +24,10 @@ const composeJobDescription = (job, requirementsHeading) =>
     .join("\n\n");
 
 /**
- * @param {{jobId: string|null, active: boolean, onReady: Function, onUnauthorized: Function}} options
+ * @param {{jobId: string|null, active: boolean, onReady: Function, onUnauthorized: Function, handoff?: object|null}} options
  *   active = the setup screen is showing (quota is re-read every time the user comes back to it)
  */
-export default function useInterviewSetup({ jobId, active, onReady, onUnauthorized }) {
+export default function useInterviewSetup({ jobId, active, onReady, onUnauthorized, handoff = null }) {
   const { t } = useTranslation("interview");
   const [track, setTrack] = useState("");
   const [level, setLevel] = useState(DEFAULT_LEVEL);
@@ -81,6 +81,14 @@ export default function useInterviewSetup({ jobId, active, onReady, onUnauthoriz
   const quotaExhausted = quota !== null && quota.remaining <= 0;
 
   const submit = useCallback(async () => {
+    if (handoff?.blocking) {
+      setStatus({ key: "handoff.decide", tone: "warn" }); // agree to the review or remove it: never a silent start without it
+      return;
+    }
+    if (handoff && !["removed", "unavailable"].includes(handoff?.state) && jobId && jobState === "failed") {
+      setStatus({ key: "handoff.jobFailed", tone: "warn" }); // the start would be a job mismatch (409)
+      return;
+    }
     if (!track) {
       setStatus({ key: "setup.pickTrack", tone: "warn" });
       return;
@@ -127,6 +135,7 @@ export default function useInterviewSetup({ jobId, active, onReady, onUnauthoriz
         phrases,
         jobId: jobState === "ready" ? job.id : null,
         jobTitle: jobState === "ready" ? job.title : null,
+        handoffReviewId: handoff?.reviewId,
       });
     } catch (error) {
       if (isUnauthorized(error)) onUnauthorized();
@@ -146,6 +155,8 @@ export default function useInterviewSetup({ jobId, active, onReady, onUnauthoriz
     reviewCvTrack,
     onReady,
     onUnauthorized,
+    handoff,
+    jobId,
   ]);
 
   return {
