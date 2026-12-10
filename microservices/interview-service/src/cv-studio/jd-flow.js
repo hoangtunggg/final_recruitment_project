@@ -10,6 +10,7 @@ const { jdHash, jobSource, storedJd, PASTED } = require("./jd-hash");
 const { JobUnavailable } = require("./job-client");
 const usageStore = require("./usage-store");
 const { failure, success } = require("./failure");
+const { pastedTextUnsafe, stripBom } = require("./jd-text-safety");
 
 const waitMs = () => Number(process.env.CV_STUDIO_JD_TIMEOUT_MS || 12000);
 const processing = () => failure(409, "jd_processing", "This job is being analysed; try again shortly", { retry_after_ms: 2000 });
@@ -21,8 +22,10 @@ function parseBody(body) {
   const { job_id: jobId, jd_text: text } = body || {};
   if (present(jobId) === present(text)) return invalid("Send exactly one of job_id or jd_text");
   if (present(jobId)) return isUuid(jobId) ? { jobId } : invalid("job_id must be a uuid");
-  const size = typeof text === "string" ? [...text].length : 0;
-  return size >= MIN_CHARS && size <= MAX_CHARS ? { text } : invalid(`jd_text must be a text of ${MIN_CHARS}..${MAX_CHARS} characters`);
+  if (typeof text === "string" && pastedTextUnsafe(text)) return failure(400, "invalid_jd", "jd_text has control or invalid characters");
+  const clean = typeof text === "string" ? stripBom(text) : "";
+  const size = [...clean].length;
+  return size >= MIN_CHARS && size <= MAX_CHARS ? { text: clean } : invalid(`jd_text must be a text of ${MIN_CHARS}..${MAX_CHARS} characters`);
 }
 
 const payload = (jd, jobId, source, version, degraded) => success({ jd_structured: jd, job_id: jobId, jd_hash: jdHash({ source, extractorVersion: version, jd }), degraded });
@@ -44,7 +47,7 @@ async function refund({ pool, usage, userId, ctx }) {
   try { await usage.refund(pool, userId); } catch (error) { ctx.log?.error({ err: error }, "cv studio quota refund failed"); }
 }
 
-const ask = (run, text) => extractJdSkills(text, { expectedVersion: run.version, signal: run.signal, requestId: run.ctx.requestId, timeoutMs: waitMs() });
+const ask = (run, text, unprocessable = false) => extractJdSkills(text, { unprocessable, expectedVersion: run.version, signal: run.signal, requestId: run.ctx.requestId, timeoutMs: waitMs() });
 
 async function countReclaim({ pool, workerUsage, ctx }, jobId) {
   try { await workerUsage.countReclaim(pool); } catch (error) { ctx.log?.error({ err: error }, "jd lease reclaim count failed"); }
@@ -54,7 +57,7 @@ async function countReclaim({ pool, workerUsage, ctx }, jobId) {
 async function pasted(run, text) {
   const { pool, usage, userId, ctx } = run;
   if (!(await usage.take(pool, userId, usageStore.dailyLimit()))) return quotaExceeded();
-  const out = await ask(run, text);
+  const out = await ask(run, text, true); // a 422 is ai-service refusing the text before any work: refunded
   if (out.refundable) await refund(run);
   if (out.aborted) return null;
   if (out.failure) return out.failure;

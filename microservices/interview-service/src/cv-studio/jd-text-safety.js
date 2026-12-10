@@ -12,4 +12,10 @@ function forbiddenText(jd) {
   return found ? found[0] : null;
 }
 
-module.exports = { forbiddenText };
+// Pasted jd_text: only \t \n \r may be control characters (C0, DEL, C1 are not); no surrogate halves. U+FEFF (BOM) is dropped.
+// eslint-disable-next-line no-control-regex -- the control range is the point
+const PASTED_FORBIDDEN = /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f-\u009f]|[\ud800-\udbff](?![\udc00-\udfff])|(?<![\ud800-\udbff])[\udc00-\udfff]/;
+const pastedTextUnsafe = (text) => PASTED_FORBIDDEN.test(text);
+const stripBom = (text) => text.replace(/\ufeff/g, "");
+
+module.exports = { forbiddenText, pastedTextUnsafe, stripBom };

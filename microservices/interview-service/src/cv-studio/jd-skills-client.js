@@ -5,11 +5,11 @@ const { canonicalJd } = require("./jd-hash");
 const { failure } = require("./failure");
 
 /** Resolves { ok: true, jd, degraded } or { failure, refundable } or { aborted: true } (the browser left).
- * refundable = no AI work was done (resume_busy, 404, request never sent). */
-async function extractJdSkills(text, { expectedVersion, signal, requestId, timeoutMs } = {}) {
+ * refundable = no AI work was done (resume_busy, 404, request never sent; a 422 when `unprocessable`). */
+async function extractJdSkills(text, { expectedVersion, signal, requestId, timeoutMs, unprocessable = false } = {}) {
   const result = await callAi("/api/jd/skills", { body: { jd_text: text }, signal, requestId, timeoutMs });
   if (result.error === "aborted") return { aborted: true };
-  const refundable = isRefundable(result);
+  const refundable = isRefundable(result) || (unprocessable && result.status === 422);
   const failed = aiFailure(result);
   if (failed) return { failure: failed, refundable };
   const json = result.json;
