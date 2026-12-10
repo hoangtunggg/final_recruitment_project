@@ -248,7 +248,7 @@ for (const ext of ["txt", "odt"]) {
     await page.getByTestId("parse-button").click();
     await expect(page.getByTestId("parse-confirmation")).toBeVisible({ timeout: PARSE_TIMEOUT });
     await expect(page.getByTestId("field-basics-full_name")).toHaveValue("Nguyễn Văn Mẫu");
-    await expect(page.getByTestId("parse-confirmation")).toContainText("Công ty Ví Dụ");
+    await expect(page.getByTestId("parse-confirmation")).toContainText("Tối ưu truy vấn SQL, giảm thời gian phản hồi");
   });
 }
 
