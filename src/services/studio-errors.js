@@ -129,9 +129,14 @@ export function describeStudioError(error) {
     return make(`errors.cvInvalidFormat.${known}`, ACTIONS.CHOOSE_OTHER_FILE);
   }
   if (code === "cv_too_large") {
-    const limit = error?.details?.limit; // "bytes" | "pages" | "lines" | "text" (text formats)
-    const key = limit === "pages" ? "errors.cvTooManyPages" : limit === "lines" || limit === "text" ? "errors.cvTooMuchText" : "errors.cvTooLarge";
+    const limit = error?.details?.limit; // "bytes" | "pages" | "lines" | "text" (text formats) | "pixels" (image)
+    const key = limit === "pixels" ? "errors.cvImageTooLarge" : limit === "pages" ? "errors.cvTooManyPages" : limit === "lines" || limit === "text" ? "errors.cvTooMuchText" : "errors.cvTooLarge";
     return make(key, ACTIONS.CHOOSE_OTHER_FILE);
+  }
+  if (code === "cv_unreadable") {
+    const reason = error?.details?.reason; // "ocr_failed" | "ocr_timeout" (images / scans); other reasons keep the generic text
+    if (reason === "ocr_failed") return make("errors.cvUnreadableOcr.failed", ACTIONS.CHOOSE_OTHER_FILE);
+    if (reason === "ocr_timeout") return make("errors.cvUnreadableOcr.timeout", ACTIONS.CHOOSE_OTHER_FILE);
   }
   if (BY_CODE[code]) return make(...BY_CODE[code]);
 

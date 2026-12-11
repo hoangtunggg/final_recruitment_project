@@ -23,7 +23,24 @@ const MIME_BY_EXTENSION = {
   ".md": ["text/markdown"],
   ".odt": ["application/vnd.oasis.opendocument.text"],
   ".rtf": ["application/rtf", "text/rtf"],
+  ".jpg": ["image/jpeg"],
+  ".jpeg": ["image/jpeg"],
+  ".png": ["image/png"],
+  ".webp": ["image/webp"],
 };
+const IMAGE_EXTENSIONS = [".jpg", ".jpeg", ".png", ".webp"];
+
+/** True when the server offers OCR (some format has `ocr === true`): image upload and the OCR guidance depend on it. */
+export const ocrOffered = (capabilities) => (capabilities?.formats ?? []).some((f) => f.ocr === true);
+
+/** True for an image file (by extension) of a format that capabilities list. */
+export const isImageFile = (file, capabilities) => {
+  const ext = extensionOf(file?.name);
+  return IMAGE_EXTENSIONS.includes(ext) && allowedExtensions(capabilities).includes(ext);
+};
+
+// A declared type that is not the image type of the extension means a renamed file; an empty type is allowed (some browsers send none).
+const imageTypeMismatch = (file) => Boolean(file.type) && !(MIME_BY_EXTENSION[extensionOf(file.name)] ?? []).includes(file.type);
 
 /** Value for <input accept>: each capabilities extension followed by its MIME types. */
 export const acceptAttribute = (capabilities) => allowedExtensions(capabilities).flatMap((e) => [e, ...(MIME_BY_EXTENSION[e] ?? [])]).join(",");
@@ -38,6 +55,7 @@ export function formatBytes(bytes) {
 export function checkFile(file, capabilities) {
   if (!file || file.size === 0) return "empty";
   if (!allowedExtensions(capabilities).includes(extensionOf(file.name))) return extensionOf(file.name) === ".doc" ? "legacy_doc" : "unsupported";
+  if (isImageFile(file, capabilities) && imageTypeMismatch(file)) return "unsupported";
   const max = capabilities?.max_file_bytes;
   if (Number.isFinite(max) && file.size > max) return "too_large";
   return null;
