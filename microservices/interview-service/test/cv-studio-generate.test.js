@@ -9,10 +9,7 @@ const FACT = { id: "f1", text: "Reduced build time" };
 const BULLET = { section: "experience", item_id: "exp_1", bullet_id: null, field: "bullets" };
 const SUMMARY = { section: "basics", item_id: null, bullet_id: null, field: "summary" };
 const BODY = { revision: 2, task: "bullet", target: BULLET, user_facts: [FACT], ui_language: "en" };
-const READY = {
-  variant: { text: "x" }, sources: [{ ref: "f1" }], suggestion_status: "ready", reason_code: null, message: "ok", metadata: { generation_version: "g1" },
-};
-const NOT_SUPPORTED = { variant: null, sources: [], suggestion_status: "not_supported", reason_code: "insufficient_facts", message: "no", metadata: {} };
+const { READY, NOT_SUPPORTED, TOKENS } = require("../test-support/generate-fixtures");
 
 async function withHarness(run, { flag = "true", usage } = {}) {
   process.env.CV_STUDIO_GENERATE_ENABLED = flag;
@@ -67,7 +64,7 @@ test("generate: validation table -> 400, no calls", async () => {
       { revision: 0 }, { revision: "2" }, { task: "rewrite" }, { ui_language: "fr" }, { resume: {} }, { jd_structured: {} }, { job_id: "x" },
       { target: { ...BULLET, section: "education" } }, { target: { ...BULLET, item_id: null } }, { target: { ...BULLET, bullet_id: "b1" } },
       { target: { ...BULLET, field: "summary" } }, { target: { ...BULLET, extra: 1 } }, { target: "x" },
-      { user_facts: [] }, { user_facts: facts(6) }, { user_facts: [FACT, FACT] }, { user_facts: [{ id: "f1", text: "   " }] },
+      { user_facts: [] }, { task: "summary", target: SUMMARY, user_facts: [FACT] }, { user_facts: facts(6) }, { user_facts: [FACT, FACT] }, { user_facts: [{ id: "f1", text: "   " }] },
       { user_facts: [{ id: "f1", text: "a".repeat(501) }] }, { user_facts: [{ id: "F 1", text: "x" }] }, { user_facts: [{ id: "f1", text: "x", extra: 1 }] },
       { user_facts: "x" }, { task: "summary", target: BULLET }, { task: "summary", target: { ...SUMMARY, item_id: "exp_1" } },
     ];
@@ -168,7 +165,7 @@ test("generate: a bad AI shape -> 502 ai_bad_response, no refund", async () => {
   await withHarness(async (h) => {
     const bad = [
       { ...READY, variant: null }, { ...READY, sources: [] }, { ...NOT_SUPPORTED, variant: { text: "x" } }, { ...READY, suggestion_status: "weird" },
-      { ...READY, message: 3 }, { ...READY, metadata: null }, { ...NOT_SUPPORTED, sources: [{ ref: "f1" }] },
+      { ...READY, message: 3 }, { ...READY, metadata: null }, { ...NOT_SUPPORTED, sources: [READY.sources[0]] },
     ];
     for (const body of bad) {
       h.state.ai[PATH] = () => ({ status: 200, body });

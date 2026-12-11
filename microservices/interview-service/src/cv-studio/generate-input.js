@@ -26,6 +26,7 @@ function parseFacts(task, facts) {
     ids.add(fact.id);
     if (typeof fact.text !== "string" || !fact.text.trim() || [...fact.text].length > MAX_FACT_CHARS) return "each user fact text must be 1 to 500 characters";
   }
+  if (task === "summary" && facts.length > 0) return "a summary takes no user facts";
   return task === "bullet" && facts.length === 0 ? "a bullet needs at least one user fact" : null;
 }
 

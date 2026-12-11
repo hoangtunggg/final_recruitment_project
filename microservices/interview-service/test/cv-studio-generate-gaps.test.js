@@ -5,8 +5,7 @@ const { startHarness, DOC } = require("../test-support/cv-studio-harness");
 
 const PATH = "/api/resume/generate";
 const BODY = { revision: 2, task: "bullet", target: { section: "experience", item_id: "exp_1", bullet_id: null, field: "bullets" }, user_facts: [{ id: "f1", text: "Cut build time" }], ui_language: "en" };
-const READY = { variant: { text: "x" }, sources: [{ ref: "f1" }], suggestion_status: "ready", reason_code: null, message: "ok", metadata: {} };
-const NOT_SUPPORTED = { variant: null, sources: [], suggestion_status: "not_supported", reason_code: "insufficient_facts", message: "no", metadata: {} };
+const { READY, NOT_SUPPORTED } = require("../test-support/generate-fixtures");
 
 async function withHarness(run, env = {}) {
   Object.assign(process.env, { CV_STUDIO_GENERATE_ENABLED: "true", CV_STUDIO_DAILY_LIMIT: "50", ...env });

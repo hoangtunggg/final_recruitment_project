@@ -8,8 +8,11 @@ const MARK = "ZXQ-SECRET-MARKER-91";
 const CONTENT = { schema_version: "1.0", basics: { full_name: "Test User" }, experience: [{ id: "exp_1", bullets: [] }] };
 const BULLET = { section: "experience", item_id: "exp_1", bullet_id: null, field: "bullets" };
 const BODY = { revision: 2, task: "bullet", target: BULLET, user_facts: [{ id: "f1", text: `Led ${MARK}` }], ui_language: "en" };
-const READY = { variant: { text: `Did ${MARK}` }, sources: [{ ref: "f1", quote: MARK }], suggestion_status: "ready", reason_code: null, message: "ok", metadata: {} };
-const REJECTED = { variant: null, sources: [], suggestion_status: "rejected", reason_code: "unsafe_value", message: "no", metadata: {} };
+const { READY: BASE, refused } = require("../test-support/generate-fixtures");
+const TEXT = `Did ${MARK}`;
+const READY = { ...BASE, variant: { grounding: "generated", value: { id: "b1", text: TEXT } }, sources: [{ ...BASE.sources[0], quote: MARK }],
+  tokens: [{ text: "Did ", origin: "allowlist" }, { text: MARK, origin: "source" }] };
+const REJECTED = refused("rejected", "invalid_plan");
 
 const scenarios = [
   ["ready", (h) => { h.state.ai[PATH] = () => ({ status: 200, body: READY }); }, {}, 200],

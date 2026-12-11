@@ -6,10 +6,9 @@ const { failure, success } = require("./failure");
 const { dailyLimit } = require("./usage-store");
 const { parseGenerateInput } = require("./generate-input");
 const { itemExists } = require("./review-scope");
+const { validShape } = require("./generate-shape");
 
 const MAX_BODY_BYTES = 16384;
-const STATUSES = new Set(["ready", "not_supported", "rejected", "unavailable", "over_limit"]);
-const isObject = (value) => value !== null && typeof value === "object" && !Array.isArray(value);
 const timeoutMs = () => Number(process.env.CV_STUDIO_GENERATE_TIMEOUT_MS || 15000);
 
 const disabled = () => failure(404, "cv_studio_generate_disabled", "Text generation is not available");
@@ -29,13 +28,6 @@ function generateFailure(result) {
   if (status === 401 || status === 403) return failure(502, "upstream_misconfigured", "ai-service rejected the gateway credentials");
   if (status >= 200 && status < 300) return result.json ? undefined : badResponse();
   return failure(502, "ai_error", "ai-service returned an unexpected answer");
-}
-
-function validShape(json) {
-  if (!isObject(json) || !STATUSES.has(json.suggestion_status) || typeof json.message !== "string" || !isObject(json.metadata)) return false;
-  if (!Array.isArray(json.sources)) return false;
-  const ready = json.suggestion_status === "ready";
-  return ready === isObject(json.variant) && ready === (json.sources.length > 0) && (ready || json.variant === null);
 }
 
 /** Resolves { status, body }, or null when the browser left during the AI call. */
@@ -61,11 +53,11 @@ async function generateText({ usage, pool, userId, documentId, body, contentLeng
   await refundIfBusy(usage, pool, userId, result, ctx.log, { unprocessable: true });
   const failed = generateFailure(result);
   if (failed !== undefined) return failed;
-  if (!validShape(result.json)) return badResponse();
+  if (!validShape(result.json, input.task)) return badResponse();
   const revoked = await consentFailure(userId, ctx);
   if (revoked) return revoked;
-  const { variant, sources, suggestion_status: status, reason_code: reason, message, metadata } = result.json;
-  return success({ document_revision: input.revision, variant, sources, suggestion_status: status, reason_code: reason ?? null, message, metadata });
+  const { variant, sources, tokens, suggestion_status: status, reason_code: reason, message, metadata } = result.json;
+  return success({ document_revision: input.revision, variant, sources, tokens: tokens ?? [], suggestion_status: status, reason_code: reason ?? null, message, metadata });
 }
 
 module.exports = { generateText };
