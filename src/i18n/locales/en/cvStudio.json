@@ -285,7 +285,8 @@
       "apply_failed": "This suggestion could not be applied to the CV.",
       "over_limit": "The suggestion was longer than allowed and was dropped."
     },
-    "featureOff": "Bullet rewriting is not available yet."
+    "featureOff": "Bullet rewriting is not available yet.",
+    "withJd": "This rewrite takes the selected JD into account."
   },
   "print": {
     "button": "Print / Save PDF",
@@ -350,6 +351,72 @@
     "fieldNames": {
       "language": "CV language",
       "id": "Item id"
+    },
+    "jdProcessing": "This job's description is still being analysed. Please try again in a few minutes.",
+    "jdNotReady": "This job's description is not ready yet. Please try again.",
+    "jobNotAvailable": "This job is no longer available. Choose another job description source.",
+    "jobUnavailable": "The job could not be loaded right now. Please try again.",
+    "reviewUnavailable": "The saved review could not be loaded right now. Please try again.",
+    "invalidJd": "The job description is not valid. Choose another source or paste a shorter one.",
+    "jdDisabled": "Checking a CV against a job is not available yet.",
+    "jobDescriptionTooLong": "This job's description is too long to analyse. Paste a shorter version.",
+    "jobDescriptionTooShort": "This job's description is too short to analyse. Paste a fuller version."
+  },
+  "jd": {
+    "source": {
+      "title": "JD source",
+      "none": "No JD",
+      "job": "This job",
+      "jobMissing": "This job",
+      "pasted": "Paste a JD",
+      "pastePlaceholder": "Paste the job description (50 to 20,000 characters)",
+      "counter": "{{size}}/{{max}} characters",
+      "analyze": "Analyze JD",
+      "analyzing": "Analyzing…",
+      "quotaNote": "Analyzing a pasted JD costs 1 use. A job that was already analyzed is free.",
+      "privacyNote": "A pasted JD stays on this page only, is not stored in the browser and is lost on reload.",
+      "detected": "Skills detected in the JD (please check them):",
+      "noneDetected": "No skills detected.",
+      "degraded": "This JD could not be analyzed. Try again or paste another one.",
+      "off": "Checking a CV against a job is not available yet, so the CV is reviewed without a JD.",
+      "tooShort": "The JD is too short (at least 50 characters).",
+      "tooLong": "The JD is too long (at most 20,000 characters).",
+      "invalidChars": "The JD has invalid characters.",
+      "jobDegraded": "This job's JD could not be analyzed. Try again or choose \"Paste a JD\".",
+      "cancelWait": "Stop waiting",
+      "retry": "Try again"
+    },
+    "context": "Checking your CV against: {{title}} — {{company}}",
+    "contextNoTitle": "Checking your CV against a job",
+    "waiting": "The job's JD is being analyzed, retrying in {{seconds}} s (attempt {{attempt}}/{{max}})",
+    "runWithJob": "Check against job",
+    "table": {
+      "title": "Skills from the JD",
+      "caption": "How well each skill in the JD is backed by your CV",
+      "skill": "Skill",
+      "importance": "Level",
+      "status": "Status",
+      "score": "Score",
+      "evidence": "Evidence",
+      "required": "Required",
+      "nice": "Nice to have",
+      "strong": "Backed by evidence",
+      "weak": "Only mentioned",
+      "missing": "Not found in CV",
+      "bullet": "Bullet {{n}}",
+      "related": "related (not evidence yet)",
+      "edited": "(edited/removed)",
+      "confirm": "I have used this skill…",
+      "seeIssue": "See suggestion",
+      "missingNote": "Not found in your CV. Only add it if you really have this skill.",
+      "noSkills": "The JD lists no recognizable skills; the score is not based on the JD.",
+      "degraded": "Evidence could not be confirmed; skills with a hint are shown as \"Only mentioned\"."
+    },
+    "notice": {
+      "documentStale": "This result was scored on an older version of your CV.",
+      "jdStale": "The job changed since this check. Check again.",
+      "jdUnknown": "Could not verify this job's JD — the JD-based score may be out of date.",
+      "reviewAgain": "Check again"
     }
   }
 }

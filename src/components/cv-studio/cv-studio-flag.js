@@ -1,2 +1,5 @@
 // VITE_CV_STUDIO_ENABLED=true turns the CV Studio routes and links on; any other value hides them.
 export const CV_STUDIO_ENABLED = import.meta.env.VITE_CV_STUDIO_ENABLED === "true";
+// VITE_CV_STUDIO_JD_ENABLED=true (together with the flag above) turns "check my CV against a job" on.
+// Runtime checks on top: capabilities `features.job_check` and a 404 `cv_studio_jd_disabled` (see jd-model.js).
+export const CV_STUDIO_JD_ENABLED = CV_STUDIO_ENABLED && import.meta.env.VITE_CV_STUDIO_JD_ENABLED === "true";

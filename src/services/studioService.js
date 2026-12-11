@@ -13,6 +13,7 @@ import {
   putJson,
   studioResumeUrl,
 } from "./interviewApiClient";
+import { latestJdQuery, prepareJdBody } from "../utils/resume-studio/jd-model";
 
 export const CONSENT_PURPOSE = "cv_studio";
 
@@ -66,21 +67,38 @@ export const studioService = {
     }
   },
 
+  /** Stored review for one JD (job_id or jd_hash): {review..., document_stale, jd_status} or null when none. */
+  getLatestJdReview: async (documentId, { jobId, jdHash, uiLanguage }, signal) => {
+    const query = latestJdQuery({ jobId, jdHash, uiLanguage });
+    try {
+      return unwrap(await getJson(cvStudioUrl(`documents/${id(documentId)}/reviews/latest?${query}`), signal));
+    } catch (error) {
+      if (error?.code === "review_not_found") return null;
+      throw error;
+    }
+  },
+
+  /** Prepares a JD: {jobId} (free when ready) or {jdText} (1 quota unit) -> {jd_structured, job_id, jd_hash, degraded}. */
+  prepareJd: async ({ jobId, jdText }, signal) =>
+    unwrap(await postJson(cvStudioUrl("jd"), prepareJdBody({ jobId, jdText }), signal)),
+
   /** multipart `file` -> {resume, extraction_info, field_confidence, warnings, unassigned_lines, flags, metadata} */
   parseResume: async (file, signal) => {
     const form = new FormData();
     form.append("file", file);
     return unwrap(await postForm(cvStudioUrl("parse"), form, signal));
   },
-  /** Runs (or returns the cached) review of the SAVED revision: {review_id, document_revision, review}. */
-  reviewDocument: async (documentId, { revision, uiLanguage }, signal) =>
-    unwrap(await postJson(cvStudioUrl(`documents/${id(documentId)}/review`), { revision, ui_language: uiLanguage }, signal)),
+  /** Runs (or returns the cached) review of the SAVED revision: {review_id, document_revision, review, jd_hash?, job_id?}. `jd` = jdRequestBody(selection). */
+  reviewDocument: async (documentId, { revision, uiLanguage }, jd = {}, signal) =>
+    unwrap(
+      await postJson(cvStudioUrl(`documents/${id(documentId)}/review`), { revision, ui_language: uiLanguage, ...jd }, signal)
+    ),
   /** One bullet rewrite of the SAVED revision: {variant, suggestion_status, reason_code, message, metadata}. */
-  rewriteBullet: async (documentId, { revision, target, uiLanguage }, signal) =>
+  rewriteBullet: async (documentId, { revision, target, uiLanguage }, jd = {}, signal) =>
     unwrap(
       await postJson(
         cvStudioUrl(`documents/${id(documentId)}/rewrite`),
-        { revision, target, ui_language: uiLanguage },
+        { revision, target, ui_language: uiLanguage, ...jd },
         signal
       )
     ),

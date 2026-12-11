@@ -14,7 +14,7 @@ const IssueCard = ({ issue, apply }) => {
   const points = impactPoints(issue);
   return (
     <li
-      className="rounded-card border border-line bg-surface p-3" data-testid="issue-card"
+      id={`issue-${issue.id}`} tabIndex={-1} className="rounded-card border border-line bg-surface p-3 focus:outline-none focus-visible:shadow-focus" data-testid="issue-card"
       data-target-section={suggestion?.target?.section} data-target-item={suggestion?.target?.item_id} data-target-bullet={suggestion?.target?.bullet_id}
     >
       <div className="flex flex-wrap items-center gap-2">

@@ -12,7 +12,8 @@ export const studioKeysFor = (userId) => {
     documents: () => [...scope, "documents"],
     anyDocument: () => [...scope, "document"],
     document: (id) => [...scope, "document", id],
-    review: (id, uiLanguage) => [...scope, "review", id, uiLanguage],
+    review: (id, uiLanguage, jdKey = "none") => [...scope, "review", id, uiLanguage, jdKey],
+    job: (jobId) => [...scope, "job", jobId],
     library: () => [...scope, "library"],
   };
 };

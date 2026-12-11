@@ -60,7 +60,9 @@
       "description": "Get used to questions tailored to this role, answer out loud like a real interview, and receive detailed feedback.",
       "cta": "Start a practice interview"
     },
-    "postedAgo": "Posted {{when}}"
+    "postedAgo": "Posted {{when}}",
+    "checkCv": "Check my CV against this job",
+    "checkCvHint": "See whether your CV backs the skills this job asks for."
   },
   "apply": {
     "title": "Apply for this position",

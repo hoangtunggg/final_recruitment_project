@@ -77,7 +77,7 @@ import { normalizeReview } from "../../src/services/studio-review-shape.js";
 
 test("normalizeReview unifies run and latest bodies", () => {
   const run = normalizeReview({ review_id: "r1", document_revision: 2, review: { score: 1, degraded: true } });
-  assert.deepEqual(run, { reviewId: "r1", documentRevision: 2, result: { score: 1, degraded: true }, degraded: true, documentStale: false, jdStatus: null });
+  assert.deepEqual(run, { reviewId: "r1", documentRevision: 2, result: { score: 1, degraded: true }, degraded: true, documentStale: false, jdStatus: null, jdHash: "", jobId: null });
   const latest = normalizeReview({ review_id: "r2", document_revision: 1, degraded: false, result: { score: 2 }, document_stale: true, jd_status: null });
   assert.equal(latest.documentStale, true);
   assert.equal(latest.degraded, false);
