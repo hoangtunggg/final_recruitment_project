@@ -2,6 +2,7 @@
 // answer capped at 512 KiB (counted while reading). Parse goes through forward() because its request is a stream.
 const { UPSTREAMS, readLimited, TooLarge } = require("../upstream-proxy");
 const { failure } = require("./failure");
+const { filterAiDetails } = require("./ai-details");
 
 const MAX_RESPONSE_BYTES = 524288;
 const CAPABILITIES_TTL_MS = 60000;
@@ -68,7 +69,7 @@ function aiFailure(result) {
   const message = typeof json?.message === "string" ? json.message.slice(0, 300) : "ai-service could not process the request";
   if (status === 401 || status === 403) return failure(502, "upstream_misconfigured", "ai-service rejected the gateway credentials");
   if (status === 503) return failure(503, code || "ai_unavailable", message);
-  if (status >= 400 && status < 500) return failure(status, code || "ai_rejected", message, json?.details);
+  if (status >= 400 && status < 500) return failure(status, code || "ai_rejected", message, filterAiDetails(json?.details));
   if (status >= 200 && status < 300 && json) return null;
   return failure(502, status < 300 ? "ai_bad_response" : "ai_error", "ai-service returned an unexpected answer");
 }

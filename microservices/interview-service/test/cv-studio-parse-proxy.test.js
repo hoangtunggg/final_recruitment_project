@@ -163,15 +163,43 @@ test("an image upload answered 503 resume_busy is refunded and the code is kept"
   });
 });
 
-test("only the documented OCR keys are expected in details; whatever ai-service puts in details IS relayed (product finding)", async () => {
+test("details are filtered to the documented keys: unknown keys and non-allowed values are never relayed", async () => {
+  const secret = "SECRET-CV-LINE";
+  const cases = [
+    { sent: { reason: "ocr_failed", leaked: secret }, expected: { reason: "ocr_failed" } },
+    { sent: { reason: secret }, expected: undefined },
+    { sent: { limit: secret }, expected: undefined },
+    { sent: { reason: "bytes" }, expected: undefined },
+    { sent: { limit: "empty" }, expected: undefined },
+    { sent: { reason: { nested: secret } }, expected: undefined },
+    { sent: { leaked: secret, lines: [secret] }, expected: undefined },
+    { sent: [secret], expected: undefined },
+    { sent: secret, expected: undefined },
+    { sent: {}, expected: undefined },
+    { sent: null, expected: undefined },
+  ];
   await withHarness(async (h) => {
-    h.state.ai["/api/resume/parse"] = () => ({ status: 422, body: { error: "cv_unreadable", message: "x", details: { reason: "ocr_failed", leaked: "SECRET-CV-LINE" }, text: "SECRET-CV-LINE" } });
-    const response = await imageUpload(h);
-    const text = await response.text();
-    const json = JSON.parse(text);
-    assert.equal(json.details.reason, "ocr_failed");
-    assert.ok(!("text" in json) && !text.includes('"text"'), "top-level ai fields other than code/message/details are dropped");
-    // Characterisation: details is relayed whole (ai-client.failure(..., json?.details)); design 18 does not ask for a filter.
-    assert.equal(json.details.leaked, "SECRET-CV-LINE");
+    for (const c of cases) {
+      h.usage.used = 0; // the daily limit is 3
+      h.state.ai["/api/resume/parse"] = () => ({ status: 422, body: { error: "cv_unreadable", message: "x", details: c.sent, text: secret } });
+      const text = await (await imageUpload(h)).text();
+      assert.ok(!text.includes(secret), `no secret for ${JSON.stringify(c.sent)}`);
+      assert.deepEqual(JSON.parse(text).details, c.expected, JSON.stringify(c.sent));
+    }
+  });
+});
+
+const REASONS = ["unsupported", "password_protected", "legacy_doc", "macro_enabled", "unsupported_encoding", "embedded_object",
+  "empty", "corrupt", "too_short", "glyphs_missing", "archive_limits", "timeout", "parser_failed", "worker_output", "ocr_failed", "ocr_timeout"];
+const LIMITS = ["bytes", "pages", "text", "lines", "pixels"];
+
+test("every documented reason and limit is relayed unchanged", async () => {
+  await withHarness(async (h) => {
+    const all = [...REASONS.map((reason) => ({ reason })), ...LIMITS.map((limit) => ({ limit }))];
+    for (const details of all) {
+      h.usage.used = 0; // the daily limit is 3
+      h.state.ai["/api/resume/parse"] = () => ({ status: 422, body: { error: "cv_unreadable", message: "x", details } });
+      assert.deepEqual((await (await imageUpload(h)).json()).details, details);
+    }
   });
 });
