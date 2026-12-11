@@ -71,7 +71,7 @@ async function fakeResumeService(state) {
     if (url.pathname.includes("/documents/")) {
       if (state.docStatus !== 200) return send(res, state.docStatus, { success: false, code: "document_not_found" });
       if (!state.granted) return send(res, 403, { success: false, code: "consent_required" });
-      return send(res, 200, { success: true, data: { id: DOC, revision: state.revision, title: "CV", content: RESUME, extraction_info: { source: "parsed" }, source_resume_id: null } });
+      return send(res, 200, { success: true, data: { id: DOC, revision: state.revision, title: "CV", content: state.content || RESUME, extraction_info: { source: "parsed" }, source_resume_id: null } });
     }
     if (url.pathname.endsWith("/reviews/latest")) { // internal latest-review lookup (phase 08)
       if (state.latestStatus !== 200) return send(res, state.latestStatus, { success: false });
@@ -80,7 +80,7 @@ async function fakeResumeService(state) {
     }
     if (req.method === "GET" && state.persist) { // a store keyed like resume-service's UNIQUE key
       const q = url.searchParams;
-      const hit = state.saved.get([q.get("jd_hash"), q.get("document_revision"), q.get("review_version"), q.get("ui_language")].join("|"));
+      const hit = state.saved.get([q.get("scope_key") ?? "resume", q.get("jd_hash"), q.get("document_revision"), q.get("review_version"), q.get("ui_language")].join("|"));
       return hit ? send(res, 200, { success: true, data: hit }) : send(res, 404, { success: false, code: "review_not_found" });
     }
     if (req.method === "GET") { // review cache lookup
@@ -94,7 +94,8 @@ async function fakeResumeService(state) {
     if (body.document_revision !== state.revision) return send(res, 409, { success: false, code: "document_revision_conflict" });
     if (state.persist) {
       const id = `33333333-3333-4333-8333-${String(state.saved.size + 1).padStart(12, "0")}`;
-      state.saved.set([body.jd_hash, body.document_revision, body.review_version, body.ui_language].join("|"), { review_id: id, document_revision: body.document_revision, degraded: body.degraded, result: body.result });
+      const scope = body.scope_key ?? "resume";
+      state.saved.set([scope, body.jd_hash, body.document_revision, body.review_version, body.ui_language].join("|"), { review_id: id, document_revision: body.document_revision, degraded: body.degraded, result: body.result, ...(scope === "resume" ? {} : { scope_key: scope }) });
       return send(res, 200, { success: true, data: { review_id: id } });
     }
     send(res, 200, { success: true, data: { review_id: REVIEW_ID } });

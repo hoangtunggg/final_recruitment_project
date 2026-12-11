@@ -11,7 +11,7 @@ const ROUTES = {
     "POST cv/parse": "/api/cv/parse",
     "POST jd/parse": "/api/jd/parse",
     "POST track/detect": "/api/track/detect", // JD / CV summary -> interview track (one LLM call, counted as a helper call)
-    // CV Studio: capabilities is free metadata. parse / review / rewrite / generate and jd/skills are NEVER listed:
+    // CV Studio: capabilities is free metadata. parse / review / rewrite / hints and jd/skills are NEVER listed:
     // they have explicit routes (cv-studio/) that check consent, quota and ownership first.
     "GET resume/capabilities": "/api/resume/capabilities",
   },

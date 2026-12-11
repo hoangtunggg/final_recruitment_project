@@ -25,7 +25,7 @@ test("session endpoints and CV Studio AI routes are not in the allowlist map", (
   for (const step of ["start", "next-turn", "finalize"]) assert.equal(resolveRoute("ai", "POST", step), null);
   assert.equal(resolveRoute("ai", "GET", "resume/capabilities"), "/api/resume/capabilities");
   assert.equal(resolveRoute("ai", "POST", "resume/capabilities"), null);
-  for (const step of ["parse", "review", "rewrite", "generate"]) {
+  for (const step of ["parse", "review", "rewrite", "generate", "hints"]) {
     for (const method of ["GET", "POST"]) assert.equal(resolveRoute("ai", method, `resume/${step}`), null);
   }
 });
