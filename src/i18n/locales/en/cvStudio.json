@@ -51,7 +51,8 @@
     "legacyDoc": "Legacy .doc (old Word) files are not supported. Open it in Word, choose Save As, then pick DOCX, or export to PDF. Do not use online converters: your CV would be sent to a third party.",
     "ocrGuideTitle": "Tips for photos and scanned PDFs",
     "ocrGuide": "Shoot straight on, well lit, the whole page in frame, no shadows; export iPhone HEIC to JPG; PDF up to {{pages}} pages; a text PDF or DOCX is more accurate",
-    "imageNote": "The photo is read by OCR on our server and never sent to the AI; you will check every line.",
+    "cancel": "Cancel",
+    "imageNote": "The photo itself never leaves our server and is never sent to an AI. Only the text read from it, with personal details hidden, is used to fill the form; you will check every line.",
     "waitingOcr": "Reading the text in the image. This can take up to about a minute; keep this tab open.",
     "waitedSeconds": "Waited {{seconds}} s"
   },

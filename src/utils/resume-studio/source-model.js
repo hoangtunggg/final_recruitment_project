@@ -13,7 +13,7 @@ export const libraryExtensions = (capabilities) => allowedExtensions(capabilitie
 
 /** i18n key of the message for a checkFile problem. */
 export const problemKey = (problem) =>
-  problem === "too_large" ? "source.tooLarge" : problem === "empty" ? "source.emptyFile" : problem === "legacy_doc" ? "source.legacyDoc" : "source.unsupportedFile";
+  problem === "too_large" ? "source.tooLarge" : problem === "pixels" ? "errors.cvImageTooLarge" : problem === "empty" ? "source.emptyFile" : problem === "legacy_doc" ? "source.legacyDoc" : "source.unsupportedFile";
 
 // MIME types the browser file dialog may use per extension. Only for extensions capabilities lists; .doc is never here.
 const MIME_BY_EXTENSION = {

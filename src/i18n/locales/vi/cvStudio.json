@@ -51,7 +51,8 @@
     "legacyDoc": "File .doc (Word cũ) chưa được hỗ trợ. Hãy mở file trong Word, chọn Lưu dưới dạng (Save As) rồi chọn DOCX, hoặc xuất ra PDF. Không dùng trang chuyển đổi online vì CV của bạn sẽ bị gửi cho bên thứ ba.",
     "ocrGuideTitle": "Mẹo khi dùng ảnh hoặc PDF scan",
     "ocrGuide": "Chụp thẳng, đủ sáng, cả trang trong khung, không bóng; ảnh iPhone HEIC hãy xuất sang JPG; PDF tối đa {{pages}} trang; nếu có PDF chữ hoặc DOCX thì dùng file đó sẽ chính xác hơn",
-    "imageNote": "Ảnh sẽ được đọc bằng OCR ngay trên máy chủ, không gửi cho AI; bạn sẽ kiểm tra từng dòng.",
+    "cancel": "Hủy",
+    "imageNote": "Ảnh không bao giờ rời máy chủ của chúng tôi và không gửi cho AI; chỉ phần chữ đọc được từ ảnh, đã ẩn thông tin cá nhân, được dùng để điền biểu mẫu. Bạn sẽ kiểm tra từng dòng.",
     "waitingOcr": "Đang đọc chữ trong ảnh. Việc này có thể mất tới khoảng 1 phút, đừng đóng tab.",
     "waitedSeconds": "Đã chờ {{seconds}} giây"
   },

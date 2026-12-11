@@ -12,7 +12,7 @@ const StudioError = ({ error, onRetry, onRelogin, onReload, onRefreshConsent, cl
   if (!error) return null;
   const d = describeStudioError(error);
   return (
-    <div role="alert" data-testid="studio-error" data-code={d.code ?? ""} data-key={d.key} data-error-key={d.key} className={`rounded-control border border-danger/30 bg-danger/10 p-3 text-sm text-danger ${className}`}>
+    <div role="alert" tabIndex={-1} data-testid="studio-error" data-code={d.code ?? ""} data-key={d.key} data-error-key={d.key} className={`rounded-control border border-danger/30 bg-danger/10 p-3 text-sm text-danger focus:outline-none focus-visible:shadow-focus ${className}`}>
       <p className="font-medium">{t(d.key, d.params)}</p>
       <div className="mt-2 flex flex-wrap gap-2">
         {d.action === ACTIONS.RETRY && onRetry && (

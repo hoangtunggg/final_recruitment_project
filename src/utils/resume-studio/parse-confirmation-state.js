@@ -20,7 +20,7 @@ export function looksLikeHomeAddress(location) {
 
 const hasWarning = (warnings, code) => (warnings ?? []).some((w) => w.code === code);
 
-const isLineNumber = (n) => Number.isInteger(n) && n >= 0;
+const isLineNumber = (n) => Number.isInteger(n) && n >= 1; // source lines are numbered from 1
 
 // Low-confidence OCR places come only as warnings (the server never sends a score): target null = source lines, a string target = a field path.
 function lowOcrFrom(warnings) {
@@ -35,7 +35,7 @@ function lowOcrFrom(warnings) {
   return { lines, keys };
 }
 
-/** Warnings for the summary list: every low_ocr_confidence entry becomes one item `{code, count}` (count = marked source lines). */
+/** Warnings for the summary list: every low_ocr_confidence entry becomes one item `{code, count}` (count = marked source lines; without a document-level entry, the number of marked places). */
 export function summaryWarnings(state) {
   const out = [];
   let merged = false;
@@ -43,7 +43,7 @@ export function summaryWarnings(state) {
     if (w.code !== "low_ocr_confidence") out.push(w);
     else if (!merged) {
       merged = true;
-      out.push({ code: w.code, count: state.lowOcrLines.size });
+      out.push({ code: w.code, count: state.lowOcrLines.size || state.lowOcrKeys.size || 1 });
     }
   }
   return out;
@@ -86,8 +86,12 @@ function dropConfidence(confidence, key) {
   return Object.fromEntries(Object.entries(confidence).filter(([k]) => k !== key && !k.startsWith(`${key}/`) && !parents.has(k)));
 }
 
-// Same rule as dropConfidence for the low-OCR field marks (the user has now looked at and changed that text).
-const dropLow = (keys, key) => new Set([...keys].filter((k) => k !== key && !k.startsWith(`${key}/`)));
+// Same rule as dropConfidence for the low-OCR field marks (the user has now looked at and changed that text), parents included.
+function dropLow(keys, key) {
+  const parts = String(key).split("/");
+  const parents = new Set(parts.slice(1).map((_, i) => parts.slice(0, i + 1).join("/")));
+  return new Set([...keys].filter((k) => k !== key && !k.startsWith(`${key}/`) && !parents.has(k)));
+}
 
 /** Actions: edit_field{path,confidenceKey,value} | replace_resume{resume,confidenceKey} | set_language | set_reviewed | confirm_location. */
 export function confirmationReducer(state, action) {

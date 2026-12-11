@@ -14,7 +14,7 @@ test("OcrGuidance exists, is shown only when OCR is offered and uses the guide s
   assert.match(code, /source\.ocrGuide/);
   assert.match(code, /source\.imageNote/);
   assert.match(code, /data-testid="ocr-guidance"/);
-  assert.match(code, /max_pages/);
+  assert.match(src("utils/resume-studio/ocr-guide.js"), /max_pages/);
   const picker = src("components/cv-studio/SourcePicker.jsx");
   assert.match(picker, /ocrOffered\(capabilities\)/);
   assert.match(picker, /<OcrGuidance /);
@@ -30,7 +30,7 @@ test("ParseWaiting is a polite status with real elapsed seconds, no percentage a
   assert.match(code, /waitingState\(/);
   assert.match(code, /source\.waitingOcr/);
   assert.match(code, /source\.waitedSeconds/);
-  assert.match(code, /clearInterval\(/);
+  assert.match(src("utils/resume-studio/parse-waiting.js"), /clearIntervalFn\(timer\)/);
   assert.doesNotMatch(code, /%|progress|aria-valuenow/i);
   const picker = src("components/cv-studio/SourcePicker.jsx");
   assert.match(picker, /<ParseWaiting /);
@@ -90,12 +90,12 @@ test("fixture generator and fixtures are committed and small", () => {
   assert.match(read("e2e/fixtures/cv-mixed.pdf").slice(0, 8), /^%PDF-/);
 });
 
-test("OCR E2E spec is gated by both flags, covers scenarios 10-14 and stays under 400 lines", () => {
+test("OCR E2E spec is gated by both flags, covers scenarios 10-18 and stays under 400 lines", () => {
   const spec = read("e2e/cv-studio-ocr.spec.js");
   assert.match(spec, /E2E_CV_STUDIO_OCR/);
   assert.match(spec, /E2E_CV_STUDIO/);
   assert.match(spec, /PARSE_TIMEOUT_OCR = 90_000/);
-  for (let n = 10; n <= 14; n += 1) assert.match(spec, new RegExp(`test\\("${n}\\. `), `scenario ${n}`);
+  for (let n = 10; n <= 18; n += 1) assert.match(spec, new RegExp(`test\\("${n}\\. `), `scenario ${n}`);
   assert.ok(lines(spec) < 400);
   const cfg = read("playwright.config.js");
   assert.match(cfg, /E2E_CV_STUDIO_OCR/);
