@@ -8,7 +8,6 @@ const usageStore = require("./usage-store");
 const { callAi, aiFailure, refundIfBusy } = require("./ai-json-client");
 const { getConsent, loadDocument, ResumeUnavailable } = require("./resume-client");
 const { reviewDocument } = require("./review-flow");
-const { generateText } = require("./generate-flow");
 const { latestReview } = require("./review-latest");
 const { parseJdInput, resolveJd } = require("./jd-selection");
 const { postJd } = require("./jd-flow");
@@ -90,17 +89,6 @@ function cvStudioRouter(pool, { usage = usageStore, jdStore = jdStoreModule, job
       usage, pool, store: jdStore, jobs, userId: req.user.id, documentId: req.params.id, body: req.body, signal: abortSignal(res), log: log(req), requestId: req.id,
     });
     if (reply && !res.destroyed) send(res, reply);
-  }));
-
-  r.post("/documents/:id/generate", asyncHandler(async (req, res) => {
-    const reply = await generateText({
-      usage, pool, userId: req.user.id, documentId: isUuid(req.params.id) ? req.params.id : null, body: req.body, signal: abortSignal(res), ctx: ctxOf(req), consentFailure,
-      contentLength: Number(req.headers["content-length"] || 0),
-    });
-    if (reply && !res.destroyed) {
-      res.set("Cache-Control", "private, no-store");
-      send(res, reply);
-    }
   }));
 
   r.get("/documents/:id/reviews/latest", asyncHandler(async (req, res) => {
