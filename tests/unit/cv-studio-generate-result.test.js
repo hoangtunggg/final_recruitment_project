@@ -10,10 +10,15 @@ const load = (lang) => JSON.parse(readFileSync(new URL(`../../src/i18n/locales/$
 const get = (obj, path) => path.split(".").reduce((o, k) => o?.[k], obj);
 const GEN_CODES = [
   "target_not_found", "item_full", "insufficient_facts", "contains_pii", "injection", "language_mismatch", "llm_error", "budget", "no_candidate",
-  "unknown_ref", "missing_ref", "cross_source", "no_user_fact", "unsafe_value", "added_number", "added_skill", "skill_from_list", "added_proper_noun",
-  "added_role", "added_result", "added_cue", "lost_cue", "lost_limiter", "causal_link", "unsupported_word", "too_many_segments", "too_many_sources",
-  "invalid_suggestion", "apply_failed", "over_limit",
+  "unknown_ref", "missing_ref", "cross_source", "no_user_fact", "unsafe_value", "empty_segment", "unsupported_span", "lost_clause",
+  "too_many_segments", "too_many_sources", "invalid_suggestion", "apply_failed", "over_limit",
 ];
+const REMOVED = ["added_number", "added_skill", "skill_from_list", "added_role", "lost_limiter", "added_result", "causal_link", "added_cue", "lost_cue", "added_proper_noun", "unsupported_word"];
+const ACTIONS = {
+  edit_facts: ["insufficient_facts", "contains_pii", "injection", "language_mismatch", "no_candidate", "cross_source", "no_user_fact", "unsafe_value", "empty_segment", "unsupported_span", "lost_clause", "unknown_ref", "missing_ref", "too_many_segments", "invalid_suggestion", "apply_failed"],
+  retry: ["llm_error", "budget"],
+  none: ["item_full", "target_not_found", "over_limit", "too_many_sources", "invalid"],
+};
 const CONF = { id: "c1", type: "facts_correct", statement: "Tôi xác nhận các dữ kiện là đúng.", skill: null };
 const bTarget = bulletTarget("projects", "p1");
 const variant = (patch = {}) => ({
@@ -66,28 +71,35 @@ test("non-ready answers drop variant and sources whatever was sent", () => {
   }
 });
 
-test("every AI reason code has a key in vi and en; unlisted ones fall back to the status text", () => {
+test("every AI reason code maps to a reasons message that exists in vi and en", () => {
   const vi = load("vi");
   const en = load("en");
   for (const code of GEN_CODES) {
-    for (const [status, task] of [["rejected", "bullet"], ["rejected", "summary"], ["unavailable", "bullet"], ["over_limit", "summary"]]) {
-      const key = generateReasonKey(status, code, task);
-      assert.match(key, /^generate\.(reasons|status)\./);
-      for (const lang of [vi, en]) assert.equal(typeof get(lang, key), "string", `${key} for ${code}`);
+    for (const task of ["bullet", "summary"]) {
+      const key = generateReasonKey("rejected", code, task);
+      assert.match(key, /^generate\.reasons\./, code);
+      for (const lang of [vi, en]) assert.ok(String(get(lang, key)).trim().length > 10, `${key} for ${code}`);
     }
   }
   assert.notEqual(generateReasonKey("rejected", "insufficient_facts", "bullet"), generateReasonKey("rejected", "insufficient_facts", "summary"));
-  assert.equal(generateReasonKey("rejected", "unsafe_value", "bullet"), "generate.status.rejected");
-  assert.equal(generateReasonKey("unavailable", "llm_error", "bullet"), "generate.status.unavailable");
+});
+
+test("removed codes fall back to the status message", () => {
+  for (const code of REMOVED) assert.equal(generateReasonKey("rejected", code, "bullet"), "generate.status.rejected", code);
+  assert.equal(generateReasonKey("unavailable", "added_number", "bullet"), "generate.status.unavailable");
   assert.equal(generateReasonKey("not_supported", null, "bullet"), "generate.status.not_supported");
   assert.equal(generateReasonKey("invalid", null, "bullet"), "generate.status.invalid");
   assert.equal(generateReasonKey("rejected", "contains_pii", "bullet"), "generate.reasons.contains_pii");
 });
 
+test("reasons has no unused keys and vi/en have the same keys", () => {
+  const used = new Set(GEN_CODES.flatMap((c) => ["bullet", "summary"].map((t) => generateReasonKey("rejected", c, t).split(".").pop())));
+  for (const lang of ["vi", "en"]) assert.deepEqual(Object.keys(load(lang).generate.reasons).sort(), [...used].sort(), lang);
+});
+
 test("reasonAction", () => {
-  for (const c of ["insufficient_facts", "contains_pii", "injection", "language_mismatch", "no_candidate", "added_number", "cross_source", "unsafe_value"]) assert.equal(reasonAction(c), "edit_facts", c);
-  for (const c of ["llm_error", "budget"]) assert.equal(reasonAction(c), "retry", c);
-  for (const c of ["item_full", "target_not_found", "over_limit", "too_many_sources", "invalid"]) assert.equal(reasonAction(c), "none", c);
+  for (const [action, codes] of Object.entries(ACTIONS)) for (const c of codes) assert.equal(reasonAction(c), action, c);
+  for (const c of REMOVED) assert.equal(reasonAction(c), "edit_facts", c);
   assert.equal(reasonAction(null), "none");
 });
 

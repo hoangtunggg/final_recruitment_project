@@ -34,11 +34,11 @@ export function readGenerateResult(data, target) {
 
 // reason_code -> key under generate.reasons (several codes share one text)
 const REASON_KEY = {
-  contains_pii: "contains_pii", injection: "injection", language_mismatch: "language_mismatch", item_full: "item_full",
-  no_candidate: "no_candidate", added_number: "added_number", added_skill: "added_skill", skill_from_list: "added_skill",
-  added_role: "added_role", lost_limiter: "added_role", added_result: "added_result", cross_source: "cross_source",
-  causal_link: "cross_source", added_cue: "added_cue", lost_cue: "added_cue", over_limit: "over_limit", too_many_segments: "over_limit",
-  too_many_sources: "too_many_sources",
+  contains_pii: "contains_pii", injection: "injection", language_mismatch: "language_mismatch", item_full: "item_full", no_candidate: "no_candidate",
+  cross_source: "cross_source", no_user_fact: "no_user_fact", unsupported_span: "unsupported_span", lost_clause: "lost_clause", empty_segment: "unsupported_span",
+  unknown_ref: "invalid_suggestion", missing_ref: "invalid_suggestion", invalid_suggestion: "invalid_suggestion", unsafe_value: "invalid_suggestion",
+  too_many_segments: "over_limit", over_limit: "over_limit", too_many_sources: "too_many_sources", target_not_found: "target_not_found",
+  apply_failed: "apply_failed", llm_error: "llm_error", budget: "budget",
 };
 
 /** i18n key (cvStudio namespace) of the explanation for a non-ready answer. */
