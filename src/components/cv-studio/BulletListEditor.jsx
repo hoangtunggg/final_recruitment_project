@@ -2,14 +2,12 @@ import { useTranslation } from "react-i18next";
 import { FiEdit3, FiPlus, FiTrash2 } from "react-icons/fi";
 import { Button, Textarea } from "../ui";
 import FieldConfidenceLabel from "./FieldConfidenceLabel";
-import GenerateButton from "./GenerateButton";
 
 /**
  * Bullets (experience, projects) or text items (custom sections). `rewrite` = {enabled, savedIds, onRewrite(entryId)}:
  * the rewrite button exists only on entries that are in the saved copy, and is disabled while there are unsaved edits.
- * `generate` = {entry, onGenerate} adds "Gợi ý bullet" next to "Thêm bullet" (experience / projects only).
  */
-const BulletListEditor = ({ entries, section, itemId, itemLabel, confidence, listConfidence, keyOf, onText, onAdd, onRemove, rewrite, generate }) => {
+const BulletListEditor = ({ entries, section, itemId, itemLabel, confidence, listConfidence, keyOf, onText, onAdd, onRemove, rewrite }) => {
   const { t } = useTranslation("cvStudio");
   return (
     <div className="space-y-3">
@@ -52,12 +50,9 @@ const BulletListEditor = ({ entries, section, itemId, itemLabel, confidence, lis
           );
         })}
       </ul>
-      <div className="flex flex-wrap items-start gap-2">
-        <Button size="sm" variant="outline" leftIcon={<FiPlus aria-hidden="true" />} onClick={() => onAdd(itemId)} data-testid="add-bullet">
-          {t("editor.addBullet")}
-        </Button>
-        {generate && <GenerateButton testId="generate-bullet-button" label={t("generate.bulletButton")} id={`gen-bullet-${itemId}`} entry={generate.entry} onClick={generate.onGenerate} />}
-      </div>
+      <Button size="sm" variant="outline" leftIcon={<FiPlus aria-hidden="true" />} onClick={() => onAdd(itemId)} data-testid="add-bullet">
+        {t("editor.addBullet")}
+      </Button>
     </div>
   );
 };

@@ -5,7 +5,7 @@ import { useQueries, useQueryClient } from "@tanstack/react-query";
 import { studioService } from "../services/studioService";
 import { describeStudioError, isSectionReviewDisabled } from "../services/studio-errors";
 import { refreshQuota } from "../services/studio-query-keys";
-import { createRunSlot } from "../utils/resume-studio/generate-flow";
+import { createRunSlot } from "../utils/resume-studio/run-slot";
 import { SECTION_NAMES, normalizeSectionReview, sectionScopeKey } from "../utils/resume-studio/section-review-model";
 import { canStartSection, sectionStorePlan } from "../utils/resume-studio/section-tools-model";
 import { createStaleGuard } from "./studio-guards";

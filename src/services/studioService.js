@@ -15,7 +15,6 @@ import {
 } from "./interviewApiClient";
 import { handoffGrantBody } from "../utils/resume-studio/consent-notice.js";
 import { isHandoffUnavailable } from "./studio-errors.js";
-import { generateBody } from "../utils/resume-studio/generate-model.js";
 import { sectionReviewBody } from "../utils/resume-studio/section-review-model.js";
 import { latestJdQuery, prepareJdBody } from "../utils/resume-studio/jd-model";
 
@@ -116,9 +115,6 @@ export const studioService = {
     unwrap(
       await postJson(cvStudioUrl(`documents/${id(documentId)}/review`), sectionReviewBody({ revision, uiLanguage, section }), signal)
     ),
-  /** Text written from the user's facts: {document_revision, variant, sources, suggestion_status, reason_code, ...}. 1 quota unit. */
-  generateText: async (documentId, input, signal) =>
-    unwrap(await postJson(cvStudioUrl(`documents/${id(documentId)}/generate`), generateBody(input), signal)),
   /** One bullet rewrite of the SAVED revision: {variant, suggestion_status, reason_code, message, metadata}. */
   rewriteBullet: async (documentId, { revision, target, uiLanguage }, jd = {}, signal) =>
     unwrap(

@@ -246,9 +246,7 @@
     "stale": "Nội dung đã thay đổi từ lúc chấm nên gợi ý này không còn đúng. CV không bị đổi. Hãy chấm lại.",
     "reviewAgain": "Chấm lại",
     "invalidInput": "Không dùng dấu [ ] trong nội dung nhập.",
-    "failed": "Không áp dụng được gợi ý này. CV không bị đổi.",
-    "sources": "Gợi ý này dựa trên các nguồn dưới đây. Hãy đối chiếu với CV của bạn trước khi áp dụng.",
-    "staleGenerated": "Nguồn đã thay đổi. Hãy lưu rồi tạo lại gợi ý."
+    "failed": "Không áp dụng được gợi ý này. CV không bị đổi."
   },
   "undo": {
     "button": "Hoàn tác",
@@ -372,7 +370,6 @@
     "jobDescriptionTooLong": "JD của job này quá dài để phân tích. Hãy dán một bản JD ngắn hơn.",
     "jobDescriptionTooShort": "JD của job này quá ngắn để phân tích. Hãy dán một bản JD đầy đủ hơn.",
     "sectionReviewDisabled": "Tính năng kiểm tra từng mục hiện chưa mở.",
-    "generateDisabled": "Tính năng gợi ý viết hiện chưa mở.",
     "itemNotFound": "Không thấy mục này trong bản đã lưu. Hãy lưu CV rồi thử lại.",
     "requestTooLarge": "Dữ kiện quá dài để gửi. Hãy rút gọn rồi thử lại."
   },
@@ -459,113 +456,6 @@
       "accepting": "Đang lưu...",
       "outdated": "Nội dung thông báo đã thay đổi, hãy tải lại trang để xem bản mới.",
       "reload": "Tải lại trang"
-    }
-  },
-  "generate": {
-    "reasons": {
-      "insufficient_facts_bullet": "Chưa đủ dữ kiện để viết bullet. Hãy thêm điều bạn đã làm, cách làm hoặc kết quả thật.",
-      "insufficient_facts_summary": "CV đã lưu chưa có chức danh hoặc nhóm kỹ năng để viết phần tóm tắt. Hãy thêm chức danh trong kinh nghiệm hoặc nhóm kỹ năng rồi lưu CV.",
-      "contains_pii": "Một dữ kiện có thông tin cá nhân (tên, email, số điện thoại, nơi ở…). Hãy xóa phần đó rồi thử lại.",
-      "injection": "Một dữ kiện có nội dung không dùng được. Hãy viết lại bằng lời của bạn rồi thử lại.",
-      "language_mismatch": "Dữ kiện cần viết cùng ngôn ngữ với CV. Hãy viết lại rồi thử lại.",
-      "item_full": "Mục này đã đủ số bullet tối đa.",
-      "no_candidate": "Chưa tạo được gợi ý từ các dữ kiện này. Hãy thêm chi tiết thật rồi thử lại.",
-      "over_limit": "Gợi ý dài hơn mức cho phép nên không được hiển thị. Hãy thử với ít dữ kiện hơn.",
-      "too_many_sources": "Gợi ý dùng quá nhiều nguồn nên không được hiển thị. Hãy thử với ít dữ kiện hơn.",
-      "target_not_found": "Không tìm thấy mục này trong CV đã lưu. Hãy lưu CV rồi thử lại.",
-      "invalid_suggestion": "Gợi ý không hợp lệ nên không được hiển thị. Hãy thử lại.",
-      "apply_failed": "Không áp dụng được gợi ý này vào CV. Hãy thử tạo lại.",
-      "llm_error": "Dịch vụ gợi ý đang gặp lỗi nên chưa tạo được gợi ý. Hãy thử lại sau.",
-      "budget": "Đã hết lượt tạo gợi ý lần này. Hãy thử lại sau.",
-      "invalid_plan": "Chưa ghép được gợi ý từ các dữ kiện này. Hãy thử lại, hoặc viết mỗi dữ kiện thành một câu ngắn, rõ ràng, ít ý hơn."
-    },
-    "status": {
-      "not_supported": "Chưa hỗ trợ gợi ý cho trường hợp này.",
-      "rejected": "Không tạo được gợi ý bám sát dữ kiện của bạn. Hãy kiểm tra dữ kiện rồi thử lại.",
-      "unavailable": "Dịch vụ gợi ý tạm thời không phản hồi. Chưa có gợi ý nào được tạo.",
-      "over_limit": "Gợi ý vượt quá giới hạn cho phép nên không được tạo.",
-      "invalid": "Kết quả nhận về không dùng được nên không có gợi ý nào.",
-      "readyFill": "Gợi ý được viết từ các nguồn bên dưới. Kiểm tra từng nguồn trước khi xác nhận. Điền các ô còn trống bằng số liệu thật trước khi áp dụng."
-    },
-    "bulletButton": "Gợi ý bullet",
-    "summaryButton": "Gợi ý phần tóm tắt",
-    "bulletTitle": "Gợi ý bullet từ dữ kiện của bạn",
-    "summaryTitle": "Gợi ý phần tóm tắt",
-    "intro": "Ghi vài dữ kiện ngắn gọn về điều bạn đã làm. Gợi ý được ghép từ chính lời của bạn và nội dung đã lưu trong CV, không thêm ý mới, nên có thể đọc hơi cứng. Bạn luôn có thể sửa lại sau khi áp dụng.",
-    "language": "Viết bằng {{language}}, cùng ngôn ngữ với CV",
-    "privacy": "Không nhập tên, email, số điện thoại, địa chỉ hay thông tin của người khác",
-    "truth": "Chỉ ghi điều bạn thật sự đã làm",
-    "quotaNote": "Mỗi lần tạo gợi ý dùng một lượt trong ngày, kể cả khi không tạo được.",
-    "prompts": {
-      "what": "Bạn đã làm gì?",
-      "how": "Bạn làm bằng cách nào (công cụ, cách làm)?",
-      "result": "Kết quả là gì? (chỉ ghi nếu có, kèm số liệu thật)",
-      "other": "Dữ kiện khác"
-    },
-    "addFact": "Thêm dữ kiện",
-    "removeFact": "Bớt dữ kiện",
-    "counter": "{{count}}/{{max}} ký tự",
-    "problems": {
-      "too_long": "Dữ kiện quá dài. Hãy rút gọn.",
-      "invalid_chars": "Dữ kiện có ký tự không dùng được.",
-      "email": "Dữ kiện có địa chỉ email. Hãy xóa phần đó.",
-      "phone": "Dữ kiện có số điện thoại. Hãy xóa phần đó.",
-      "url": "Dữ kiện có đường dẫn web. Hãy xóa phần đó.",
-      "name": "Dữ kiện có họ tên của bạn. Hãy xóa phần đó."
-    },
-    "submit": "Tạo gợi ý",
-    "running": "Đang tạo gợi ý…",
-    "cancel": "Hủy",
-    "discard": "Bỏ qua kết quả",
-    "use": "Dùng gợi ý này",
-    "retry": "Thử lại",
-    "preview": "Gợi ý",
-    "newBullet": "Bullet mới",
-    "sourcesTitle": "Nguồn của gợi ý",
-    "sourcesIntro": "Gợi ý được viết từ các nguồn này.",
-    "quoted": "Đoạn được trích:",
-    "kinds": {
-      "user_fact": "Dữ kiện bạn nhập",
-      "title": "Chức danh / tên dự án",
-      "skills": "Kỹ năng",
-      "dates": "Thời gian làm việc"
-    },
-    "place": "{{section}} {{item}}",
-    "placeBullet": "{{section}} {{item}}, bullet {{bullet}}",
-    "missing": "(đã sửa hoặc xóa)",
-    "reason": {
-      "consent": "Cần đồng ý sử dụng CV Studio trước.",
-      "contract": "Phiên bản gợi ý chưa được hỗ trợ ở màn này.",
-      "dirty": "Lưu CV trước: chỉ gợi ý dựa trên bản đã lưu.",
-      "unsaved_item": "Mục này chưa được lưu. Hãy lưu CV rồi thử lại.",
-      "item_full": "Mục này đã đủ số bullet tối đa.",
-      "no_sources": "CV đã lưu chưa có chức danh hoặc nhóm kỹ năng nào để ghép thành phần tóm tắt. Hãy thêm chức danh trong kinh nghiệm hoặc một nhóm kỹ năng (ví dụ Kỹ năng, Công nghệ) rồi lưu CV.",
-      "running": "Đang tạo gợi ý."
-    },
-    "revisionChanged": "CV đã thay đổi trong lúc tạo gợi ý nên kết quả không còn phù hợp. Hãy thử lại.",
-    "summaryNote": "Phần tóm tắt được ghép từ chức danh và kỹ năng trong CV đã lưu, không dùng dữ kiện nhập thêm",
-    "diff": {
-      "legend": "Cách đọc: chữ gạch ngang là phần đã bỏ khỏi lời bạn, chữ in đậm là từ được thay, chữ nghiêng là từ nối thêm, ô nét đứt là chỗ cần điền, ô viền là số tính từ ngày làm việc.",
-      "yours": "Lời bạn",
-      "suggestion": "Gợi ý",
-      "dropped": "Đã bỏ:",
-      "replaced": "Đã thay:",
-      "changedFrom": "Thay cho “{{word}}”:",
-      "added": "Từ nối thêm:",
-      "kept": "Giữ nguyên:",
-      "placeholder": "cần điền",
-      "computed": "Số năm tính từ ngày làm việc:",
-      "unused": "Không dùng: dữ kiện {{list}}",
-      "unchanged": "Giữ nguyên lời bạn"
-    },
-    "placeholder": {
-      "metric": "Con số thật (ví dụ 30%, 10.000 người dùng)",
-      "result": "Kết quả đo được, viết thành một vế câu",
-      "hint": "Điền số liệu hoặc kết quả thật vào mọi ô trước khi áp dụng. Nếu không có số thật, đừng dùng gợi ý này."
-    },
-    "planner": {
-      "rules": "Gợi ý dựng theo luật từ lời của bạn",
-      "llm": "Gợi ý do AI chọn từ lời của bạn"
     }
   },
   "newCv": {

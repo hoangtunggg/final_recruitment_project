@@ -246,9 +246,7 @@
     "stale": "The content changed since the review, so this suggestion no longer fits. Your CV was not changed. Review again.",
     "reviewAgain": "Review again",
     "invalidInput": "Do not use [ ] in the text.",
-    "failed": "This suggestion could not be applied. Your CV is unchanged.",
-    "sources": "This suggestion is based on the sources below. Compare them with your CV before applying.",
-    "staleGenerated": "The sources have changed. Save, then generate the suggestion again."
+    "failed": "This suggestion could not be applied. Your CV is unchanged."
   },
   "undo": {
     "button": "Undo",
@@ -372,7 +370,6 @@
     "jobDescriptionTooLong": "This job's description is too long to analyse. Paste a shorter version.",
     "jobDescriptionTooShort": "This job's description is too short to analyse. Paste a fuller version.",
     "sectionReviewDisabled": "Section checks are not available right now.",
-    "generateDisabled": "Writing suggestions are not available right now.",
     "itemNotFound": "This item is not in the saved version. Save your CV and try again.",
     "requestTooLarge": "The facts are too long to send. Shorten them and try again."
   },
@@ -459,113 +456,6 @@
       "accepting": "Saving...",
       "outdated": "The notice text has changed. Reload the page to see the new one.",
       "reload": "Reload page"
-    }
-  },
-  "generate": {
-    "reasons": {
-      "insufficient_facts_bullet": "Not enough facts to write a bullet. Add what you did, how you did it or a real result.",
-      "insufficient_facts_summary": "The saved CV has no job title or skill group to write a summary from. Add a job title in experience or a skill group and save the CV.",
-      "contains_pii": "A fact contains personal information (name, email, phone number, address…). Remove it and try again.",
-      "injection": "A fact has content that cannot be used. Rewrite it in your own words and try again.",
-      "language_mismatch": "Facts must be written in the same language as the CV. Rewrite them and try again.",
-      "item_full": "This item already has the maximum number of bullets.",
-      "no_candidate": "No suggestion could be written from these facts. Add real detail and try again.",
-      "over_limit": "The suggestion was longer than allowed, so it was not shown. Try with fewer facts.",
-      "too_many_sources": "The suggestion used too many sources, so it was not shown. Try with fewer facts.",
-      "target_not_found": "This item was not found in your saved CV. Save your CV and try again.",
-      "invalid_suggestion": "The suggestion was not valid, so it was not shown. Try again.",
-      "apply_failed": "This suggestion could not be applied to your CV. Try generating again.",
-      "llm_error": "The suggestion service had an error and could not write a suggestion. Try again later.",
-      "budget": "No suggestion attempts are left for now. Try again later.",
-      "invalid_plan": "The suggestion could not be put together from these facts. Try again, or write each fact as one short, plain sentence with fewer ideas."
-    },
-    "status": {
-      "not_supported": "Suggestions are not supported for this case yet.",
-      "rejected": "No suggestion close to your facts could be written. Check your facts and try again.",
-      "unavailable": "The suggestion service is not responding for now. No suggestion was created.",
-      "over_limit": "The suggestion went over the allowed limit, so none was created.",
-      "invalid": "The answer could not be used, so there is no suggestion.",
-      "readyFill": "This text was written from the sources below. Check each source before you confirm. Fill in the blanks with real figures before you apply."
-    },
-    "bulletButton": "Suggest a bullet",
-    "summaryButton": "Suggest a summary",
-    "bulletTitle": "Suggest a bullet from your facts",
-    "summaryTitle": "Suggest a summary",
-    "intro": "Write a few short facts about what you did. The suggestion is assembled from your own words and what is saved in your CV, with no new ideas added, so it may read a little stiffly. You can always edit it after you apply it.",
-    "language": "Written in {{language}}, the same language as the CV",
-    "privacy": "Do not enter names, emails, phone numbers, addresses or other people's details",
-    "truth": "Only write what you really did",
-    "quotaNote": "Each suggestion uses one daily use, even when none could be created.",
-    "prompts": {
-      "what": "What did you do?",
-      "how": "How did you do it (tools, approach)?",
-      "result": "What was the result? (only if there is one, with real figures)",
-      "other": "Another fact"
-    },
-    "addFact": "Add a fact",
-    "removeFact": "Remove a fact",
-    "counter": "{{count}}/{{max}} characters",
-    "problems": {
-      "too_long": "This fact is too long. Shorten it.",
-      "invalid_chars": "This fact has characters that cannot be used.",
-      "email": "This fact has an email address. Remove it.",
-      "phone": "This fact has a phone number. Remove it.",
-      "url": "This fact has a web link. Remove it.",
-      "name": "This fact has your full name. Remove it."
-    },
-    "submit": "Create suggestion",
-    "running": "Creating the suggestion…",
-    "cancel": "Cancel",
-    "discard": "Discard result",
-    "use": "Use this suggestion",
-    "retry": "Try again",
-    "preview": "Suggestion",
-    "newBullet": "New bullet",
-    "sourcesTitle": "Sources of the suggestion",
-    "sourcesIntro": "The suggestion was written from these sources.",
-    "quoted": "Quoted text:",
-    "kinds": {
-      "user_fact": "A fact you entered",
-      "title": "Job title / project name",
-      "skills": "Skills",
-      "dates": "Employment dates"
-    },
-    "place": "{{section}} {{item}}",
-    "placeBullet": "{{section}} {{item}}, bullet {{bullet}}",
-    "missing": "(edited or removed)",
-    "reason": {
-      "consent": "Agree to use CV Studio first.",
-      "contract": "This suggestion version is not supported on this screen.",
-      "dirty": "Save the CV first: suggestions use the saved version.",
-      "unsaved_item": "This item is not saved yet. Save the CV and try again.",
-      "item_full": "This item already has the maximum number of bullets.",
-      "no_sources": "The saved CV has no job title or skill group to build a summary from. Add a job title in experience or a skill group (for example Skills, Technologies) and save the CV.",
-      "running": "A suggestion is being created."
-    },
-    "revisionChanged": "The CV changed while the suggestion was being written, so the result no longer fits. Please try again.",
-    "summaryNote": "The summary is assembled from the job titles and skills in your saved CV; it does not use extra facts",
-    "diff": {
-      "legend": "How to read: struck-through text was dropped from your words, bold text is a replaced word, italic text is a joining word that was added, a dashed box is a blank to fill in, a boxed number is computed from your work dates.",
-      "yours": "Your words",
-      "suggestion": "Suggestion",
-      "dropped": "Dropped:",
-      "replaced": "Replaced:",
-      "changedFrom": "Replaces “{{word}}”:",
-      "added": "Added joining word:",
-      "kept": "Kept:",
-      "placeholder": "to fill in",
-      "computed": "Years computed from work dates:",
-      "unused": "Not used: fact {{list}}",
-      "unchanged": "Your words, unchanged"
-    },
-    "placeholder": {
-      "metric": "A real figure (for example 30%, 10,000 users)",
-      "result": "A measured result, written as a short clause",
-      "hint": "Fill in every blank with a real figure or result before you apply. If you have no real figure, do not use this suggestion."
-    },
-    "planner": {
-      "rules": "Assembled by rules from your own words",
-      "llm": "AI picked these words from your own"
     }
   },
   "newCv": {

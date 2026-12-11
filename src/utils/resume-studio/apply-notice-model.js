@@ -11,18 +11,21 @@ export function failedNotice(error, origin) {
   return { type: isStaleCode(code) ? "stale" : "error", code, origin };
 }
 
-/** Parts of the apply notice. `staleAction` = "review" | "section" | "regenerate" (see staleActionOf). */
+/** Parts of the apply notice. `staleAction` = "review" | "section" (see staleActionOf). */
 export function noticeParts({ notice, message, canUndo, staleAction = "review", canReviewAgain = false }) {
   const stale = notice?.type === "stale";
-  const retryable = stale && staleAction !== "regenerate";
   return {
     show: Boolean(notice || canUndo || message),
-    textKey: notice ? (stale && staleAction === "regenerate" ? "apply.staleGenerated" : MESSAGE[notice.type]) : null,
-    reviewAgain: retryable,
+    textKey: notice ? MESSAGE[notice.type] : null,
+    reviewAgain: stale,
     reviewKey: staleAction === "section" ? "sectionReview.again" : "apply.reviewAgain",
-    onlySavedHint: retryable && !canReviewAgain,
+    onlySavedHint: stale && !canReviewAgain,
     undo: Boolean(canUndo),
   };
 }
 
-export const pendingOf = (state) => ({ suggestion: state?.suggestion ?? null, sources: state?.sources ?? [], tokens: state?.tokens ?? [], planner: state?.planner ?? null, origin: state?.origin ?? null });
+/** What the stale notice offers: "review" (whole CV) | "section". */
+export const staleActionOf = (origin) => (origin?.kind === "section" ? "section" : "review");
+
+/** What waits for the dialog: the suggestion and where it came from. */
+export const pendingOf = (state) => ({ suggestion: state?.suggestion ?? null, origin: state?.origin ?? null });

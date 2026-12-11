@@ -1,14 +1,14 @@
 // Apply flow of one suggestion on the draft: validate, (dialog when inputs/confirmations are needed), apply in memory.
 // Nothing here saves the CV. A stale or invalid suggestion changes nothing and only produces a notice.
-// `origin` ({kind: "review"|"section"|"generated", ...}) says where the suggestion came from; the notice keeps it so a stale
-// result offers the right next step. `sources` (generated suggestions) wait with the pending suggestion for the dialog.
+// `origin` ({kind: "review"|"section", ...}) says where the suggestion came from; the notice keeps it so a stale
+// result offers the right next step.
 import { useCallback, useState } from "react";
 import { needsDialog, runSuggestion } from "../utils/resume-studio/apply-flow";
 import { appliedNotice, failedNotice, pendingOf } from "../utils/resume-studio/apply-notice-model";
 
 /**
  * @param {{applyToDraft: Function, markApplied: Function, contractOk: boolean}} options
- * @returns {{pending, pendingSources, pendingTokens, pendingPlanner, pendingOrigin, notice, request(suggestion, {origin, sources, tokens, planner}?), confirm(inputs, confirmedIds), cancel(), clearNotice()}}
+ * @returns {{pending, pendingOrigin, notice, request(suggestion, {origin}?), confirm(inputs, confirmedIds), cancel(), clearNotice()}}
  *  notice = {type: "applied", origin} | {type: "stale"|"error", code, origin}
  */
 export default function useSuggestionFlow({ applyToDraft, markApplied, contractOk }) {
@@ -30,10 +30,10 @@ export default function useSuggestionFlow({ applyToDraft, markApplied, contractO
   );
 
   const request = useCallback(
-    (suggestion, { origin = { kind: "review" }, sources = [], tokens = [], planner = null } = {}) => {
+    (suggestion, { origin = { kind: "review" } } = {}) => {
       if (!contractOk || !suggestion) return;
       setNotice(null);
-      if (needsDialog(suggestion)) setPendingState({ suggestion, origin, sources, tokens, planner });
+      if (needsDialog(suggestion)) setPendingState({ suggestion, origin });
       else run(suggestion, {}, [], origin);
     },
     [contractOk, run]
@@ -42,9 +42,6 @@ export default function useSuggestionFlow({ applyToDraft, markApplied, contractO
   const pending = pendingOf(pendingState);
   return {
     pending: pending.suggestion,
-    pendingSources: pending.sources,
-    pendingTokens: pending.tokens,
-    pendingPlanner: pending.planner,
     pendingOrigin: pending.origin,
     notice,
     request,

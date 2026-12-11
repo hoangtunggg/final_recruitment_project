@@ -1,22 +1,16 @@
-// Decisions of the document page for "Kiểm tra mục này" and "Gợi ý bullet / summary". Pure (no React, no browser APIs).
-import { generateEntry } from "./generate-model.js";
+// Decisions of the document page for "Kiểm tra mục này". Pure (no React, no browser APIs).
 import { sectionFresh, sectionReviewEntry, sectionScopeKey } from "./section-review-model.js";
 
 /** The consent is on only when it is explicitly granted. */
 export const isGranted = (consent) => consent?.granted === true;
 
 /**
- * Entries of every AI tool of the saved document. `flags` = build flags {sectionReview, generate}; `serverOff` = {review, generate}.
- * A tool is hidden when its flag, the capabilities or the server say so; otherwise a disabled one carries the reason.
+ * Entry of the section review tool. `flags` = build flags {sectionReview}; `serverOff` = {review}.
+ * The tool is hidden when its flag, the capabilities or the server say so; otherwise a disabled one carries the reason.
  */
-export function toolEntries({ flags, capabilities, consentGranted, contractOk, dirty, savedResume, sectionRunning, generating, serverOff = {} }) {
+export function toolEntries({ flags, capabilities, consentGranted, contractOk, dirty, sectionRunning, serverOff = {} }) {
   const base = { capabilities, consentGranted, contractOk, dirty };
-  const gen = { ...base, flag: flags.generate, running: generating, serverOff: serverOff.generate, savedResume };
-  return {
-    review: sectionReviewEntry({ ...base, flag: flags.sectionReview, running: sectionRunning, serverOff: serverOff.review }),
-    bullet: (section, itemId) => generateEntry({ ...gen, task: "bullet", itemRef: { section, itemId } }),
-    summary: generateEntry({ ...gen, task: "summary" }),
-  };
+  return { review: sectionReviewEntry({ ...base, flag: flags.sectionReview, running: sectionRunning, serverOff: serverOff.review }) };
 }
 
 /** A section review starts only from an enabled entry, on a loaded revision, with no other one in flight. */
