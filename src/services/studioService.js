@@ -15,6 +15,7 @@ import {
 } from "./interviewApiClient";
 import { handoffGrantBody } from "../utils/resume-studio/consent-notice.js";
 import { isHandoffUnavailable } from "./studio-errors.js";
+import { hintsBody } from "../utils/resume-studio/hints-model.js";
 import { sectionReviewBody } from "../utils/resume-studio/section-review-model.js";
 import { latestJdQuery, prepareJdBody } from "../utils/resume-studio/jd-model";
 
@@ -115,6 +116,9 @@ export const studioService = {
     unwrap(
       await postJson(cvStudioUrl(`documents/${id(documentId)}/review`), sectionReviewBody({ revision, uiLanguage, section }), signal)
     ),
+  /** Writing hints for the SAVED revision, found by rules (no AI text, no quota, nothing stored): {document_revision, hints_version, hints}. */
+  hints: async (documentId, { revision }, signal) =>
+    unwrap(await postJson(cvStudioUrl(`documents/${id(documentId)}/hints`), hintsBody({ revision }), signal)),
   /** One bullet rewrite of the SAVED revision: {variant, suggestion_status, reason_code, message, metadata}. */
   rewriteBullet: async (documentId, { revision, target, uiLanguage }, jd = {}, signal) =>
     unwrap(

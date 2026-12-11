@@ -9,11 +9,11 @@ export function recordAiPosts(page) {
   return posts;
 }
 
-/** Every request (any method) to the review route: a tab change, typing or saving must never add one. */
+/** Every request (any method) to the review / hints routes: a tab change, typing or saving must never add one. */
 export function countAiCalls(page) {
   const calls = [];
   page.on("request", (r) => {
-    if (/\/interviews\/cv-studio\/documents\/[^/]+\/review$/.test(new URL(r.url()).pathname)) calls.push(r.url());
+    if (/\/interviews\/cv-studio\/documents\/[^/]+\/(review|hints)$/.test(new URL(r.url()).pathname)) calls.push(r.url());
   });
   return calls;
 }

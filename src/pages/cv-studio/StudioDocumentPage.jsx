@@ -4,10 +4,11 @@ import { useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import ApplyNotice from "../../components/cv-studio/ApplyNotice";
 import ConfirmDialog from "../../components/cv-studio/ConfirmDialog";
-import { CV_STUDIO_JD_ENABLED, INTERVIEW_HANDOFF_ENABLED } from "../../components/cv-studio/cv-studio-flag";
+import { CV_STUDIO_HINTS_ENABLED, CV_STUDIO_JD_ENABLED, INTERVIEW_HANDOFF_ENABLED } from "../../components/cv-studio/cv-studio-flag";
 import ConflictBanner from "../../components/cv-studio/ConflictBanner";
 import NewResumeGuide from "../../components/cv-studio/NewResumeGuide";
 import DocumentToolbar from "../../components/cv-studio/DocumentToolbar";
+import HintsBar from "../../components/cv-studio/HintsBar";
 import JobSourcePicker from "../../components/cv-studio/JobSourcePicker";
 import PrintView from "../../components/cv-studio/PrintView";
 import ResumeEditor from "../../components/cv-studio/ResumeEditor";
@@ -20,6 +21,7 @@ import { Spinner } from "../../components/ui";
 import useLeaveGuard from "../../hooks/useLeaveGuard";
 import useStudioDocument from "../../hooks/useStudioDocument";
 import { useStudioCapabilities, useStudioConsent } from "../../hooks/useStudioQueries";
+import useStudioHints from "../../hooks/useStudioHints";
 import useStudioReview from "../../hooks/useStudioReview";
 import useStudioJob from "../../hooks/useStudioJob";
 import useSectionTools from "../../hooks/useSectionTools";
@@ -28,6 +30,7 @@ import useInterviewUnauthorizedRedirect from "../../hooks/useInterviewUnauthoriz
 import { featureOn, isContractSupported } from "../../utils/resume-studio/apply-flow";
 import { isManualDocument } from "../../utils/resume-studio/create-empty-resume";
 import { staleActionOf } from "../../utils/resume-studio/apply-notice-model";
+import { hintViews, hintsEntry } from "../../utils/resume-studio/hints-model";
 import { isGranted, reviewAgainState } from "../../utils/resume-studio/section-tools-model";
 import { bulletIdsOf } from "../../utils/resume-studio/editor-model";
 import { invalidFieldRef, isTitleValid } from "../../utils/resume-studio/invalid-field";
@@ -77,6 +80,11 @@ const StudioDocumentPage = ({ documentId }) => {
     documentId, revision: doc.revision, uiLanguage, dirty: doc.dirty, capabilities, consentGranted: isGranted(consent),
     contractOk: isContractSupported(contractVersion), isConflictDisabled: rev.isConflictDisabled, onApply: requestApply,
   });
+  const hintsGate = (state) => hintsEntry({
+    flag: CV_STUDIO_HINTS_ENABLED, capabilities, consentGranted: isGranted(consent), contractOk: isContractSupported(contractVersion), dirty: doc.dirty, ...state,
+  });
+  const hints = useStudioHints({ documentId, revision: doc.revision, savedResume: doc.document?.content, enabled: hintsGate({ running: false, serverOff: false }).enabled });
+  const hintsBar = hintsGate({ running: hints.running, serverOff: hints.serverOff });
   const reviewAgain = () => {
     const origin = flow.notice?.origin;
     flow.clearNotice();
@@ -111,13 +119,14 @@ const StudioDocumentPage = ({ documentId }) => {
             title={doc.draft.title} onTitle={(title) => doc.setDraft((d) => ({ ...d, title }))} revision={doc.revision}
             dirty={doc.dirty} saving={doc.saving} invalid={invalid} invalidRef={invalidRef} titleMissing={!isTitleValid(doc.draft.title)} onSave={doc.save} onPrint={() => setView("print")}
           />
+          <HintsBar entry={hintsBar} running={hints.running} error={hints.error} result={hints.result} onRun={hints.run} onRelogin={relogin} />
           {isManualDocument(doc.document) && <NewResumeGuide content={content} onPreview={() => setView("print")} />}
           {rewriteOn === false && <p className="text-sm text-muted" data-testid="rewrite-feature-off">{t("rewrite.featureOff")}</p>}
           <ResumeEditor
             value={content}
             onChange={(next) => doc.setDraft((d) => ({ ...d, content: next }))}
             rewrite={isContractSupported(contractVersion) && rewriteOn === true ? { enabled: !doc.dirty, savedIds, onRewrite: setRewriteTarget } : null}
-            tools={tools.editorTools}
+            tools={{ ...tools.editorTools, hints: hintViews(hints.result, content) }}
           />
         </div>
         <div className="space-y-4 lg:sticky lg:top-4 lg:self-start">

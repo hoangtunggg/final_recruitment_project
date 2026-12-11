@@ -4,9 +4,12 @@ import { Button, Input, Select } from "../ui";
 import { FIELDS, LINK_TYPES, addLink, confidenceKey, removeLink, setLink, setScalar } from "../../utils/resume-studio/editor-model";
 import EditorField from "./EditorField";
 import FieldConfidenceLabel from "./FieldConfidenceLabel";
+import SummaryHints from "./SummaryHints";
 
-/** Contact block, headline, summary and links. */
-const BasicsEditor = ({ basics, confidence, edit }) => {
+const SUMMARY_HINTS_ID = "hints-summary";
+
+/** Contact block, headline, summary and links. `hints` = view of the summary hints ({hints, stale}) | null. */
+const BasicsEditor = ({ basics, confidence, edit, hints }) => {
   const { t } = useTranslation("cvStudio");
   return (
     <div className="space-y-4">
@@ -21,7 +24,9 @@ const BasicsEditor = ({ basics, confidence, edit }) => {
               value={basics[field]}
               confidence={confidence?.[confidenceKey("basics", field)]}
               onChange={(value) => edit((r) => setScalar(r, "basics", null, field, value), confidenceKey("basics", field))}
+              describedBy={field === "summary" && hints ? SUMMARY_HINTS_ID : undefined}
             />
+            {field === "summary" && <SummaryHints id={SUMMARY_HINTS_ID} view={hints} />}
           </div>
         ))}
       </div>

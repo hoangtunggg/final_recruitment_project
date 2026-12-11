@@ -33,6 +33,7 @@ export default defineConfig({
       VITE_CV_STUDIO_JD_ENABLED: process.env.E2E_CV_STUDIO_JD === "1" ? "true" : "false",
       VITE_INTERVIEW_HANDOFF_ENABLED: process.env.E2E_INTERVIEW_HANDOFF === "1" ? "true" : "false",
       VITE_CV_STUDIO_SECTION_REVIEW_ENABLED: process.env.E2E_CV_STUDIO_P13 === "1" ? "true" : "false",
+      VITE_CV_STUDIO_HINTS_ENABLED: process.env.E2E_CV_STUDIO_P13 === "1" ? "true" : "false",
     },
   },
 });

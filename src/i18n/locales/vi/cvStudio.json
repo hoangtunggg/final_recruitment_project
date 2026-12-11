@@ -371,7 +371,8 @@
     "jobDescriptionTooShort": "JD của job này quá ngắn để phân tích. Hãy dán một bản JD đầy đủ hơn.",
     "sectionReviewDisabled": "Tính năng kiểm tra từng mục hiện chưa mở.",
     "itemNotFound": "Không thấy mục này trong bản đã lưu. Hãy lưu CV rồi thử lại.",
-    "requestTooLarge": "Dữ kiện quá dài để gửi. Hãy rút gọn rồi thử lại."
+    "requestTooLarge": "Dữ kiện quá dài để gửi. Hãy rút gọn rồi thử lại.",
+    "hintsDisabled": "Gợi ý cách viết hiện chưa mở."
   },
   "jd": {
     "source": {
@@ -502,5 +503,22 @@
       "dirty": "Lưu CV trước: chỉ kiểm tra bản đã lưu.",
       "running": "Đang kiểm tra một mục khác."
     }
+  },
+  "hints": {
+    "button": "Gợi ý cách viết",
+    "again": "Gợi ý lại",
+    "running": "Đang tìm gợi ý…",
+    "note": "Gợi ý theo quy tắc cố định cho bản đã lưu. Không dùng lượt, không viết hay sửa chữ nào trong CV của bạn.",
+    "reason": {
+      "contract": "Phiên bản dữ liệu chưa được hỗ trợ.",
+      "dirty": "Lưu CV trước: gợi ý chỉ dựa trên bản đã lưu.",
+      "running": "Đang tìm gợi ý."
+    },
+    "none": "Không có gợi ý nào cho bản đã lưu.",
+    "stale": "Đã sửa, lưu rồi bấm lại",
+    "template": "Mẫu, thay phần trong [ ] bằng thông tin thật",
+    "revisionChanged": "CV đã đổi trong lúc chờ nên gợi ý bị bỏ. Hãy bấm lại.",
+    "countOne": "1 gợi ý cho bản đã lưu. Xem dưới từng bullet, mục và phần tóm tắt.",
+    "countMany": "{{count}} gợi ý cho bản đã lưu. Xem dưới từng bullet, mục và phần tóm tắt."
   }
 }

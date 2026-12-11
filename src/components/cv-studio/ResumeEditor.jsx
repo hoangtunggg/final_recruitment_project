@@ -11,7 +11,7 @@ import SectionReview from "./SectionReview";
  * Every section of the Resume schema. Controlled: `onChange(nextResume, confidenceKey)`.
  * `confidence` (optional) is the parse confirmation's label map; `rewrite` ({enabled, savedIds, onRewrite(target)}) is
  * only passed on the saved-document screen. `tools` (optional, saved-document screen) = {sectionReview(section) -> props of
- * <SectionReview> | null, ...} for the AI helpers.
+ * <SectionReview> | null, hints: hintViews(...) | null} for the AI helpers.
  */
 const ResumeEditor = ({ value, onChange, confidence, rewrite, tools }) => {
   const { t } = useTranslation("cvStudio");
@@ -29,11 +29,11 @@ const ResumeEditor = ({ value, onChange, confidence, rewrite, tools }) => {
           </div>
           {tools?.sectionReview(section) && <SectionReview {...tools.sectionReview(section)} />}
           {section === "basics" ? (
-            <BasicsEditor basics={value.basics} confidence={confidence} edit={edit} />
+            <BasicsEditor basics={value.basics} confidence={confidence} edit={edit} hints={tools?.hints?.summary ?? null} />
           ) : (
             <div className="space-y-4">
               {value[section].map((item, index) => (
-                <ResumeSectionEditor key={item.id} section={section} item={item} index={index} confidence={confidence} edit={edit} rewrite={rewrite} />
+                <ResumeSectionEditor key={item.id} section={section} item={item} index={index} confidence={confidence} edit={edit} rewrite={rewrite} tools={tools} />
               ))}
               <Button size="sm" variant="outline" leftIcon={<FiPlus aria-hidden="true" />} onClick={() => edit((r) => addItem(r, section).resume, `${section}/new`)} data-testid={`add-${section}`}>
                 {t("editor.addItem")}

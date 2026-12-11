@@ -52,6 +52,9 @@ export const isJdDisabled = (error) => error?.code === "cv_studio_jd_disabled";
 /** True for 404 cv_studio_section_review_disabled (the server-side flag is off). */
 export const isSectionReviewDisabled = (error) => error?.status === 404 && error?.code === "cv_studio_section_review_disabled";
 
+/** True for 404 cv_studio_hints_disabled (the server-side flag is off). */
+export const isHintsDisabled = (error) => error?.status === 404 && error?.code === "cv_studio_hints_disabled";
+
 /** True for 404 consent_purpose_unavailable (the interview_handoff purpose is off on the server). */
 export const isHandoffUnavailable = (error) => error?.status === 404 && error?.code === "consent_purpose_unavailable";
 
@@ -92,6 +95,8 @@ const BY_CODE = {
   job_description_too_long: ["errors.jobDescriptionTooLong", ACTIONS.CHOOSE_JD_SOURCE],
   job_description_too_short: ["errors.jobDescriptionTooShort", ACTIONS.CHOOSE_JD_SOURCE],
   cv_studio_section_review_disabled: ["errors.sectionReviewDisabled", ACTIONS.NONE],
+  cv_studio_hints_disabled: ["errors.hintsDisabled", ACTIONS.NONE],
+  hints_revision_changed: ["hints.revisionChanged", ACTIONS.NONE], // answer written for another revision (client side)
   item_not_found: ["errors.itemNotFound", ACTIONS.NONE],
   request_too_large: ["errors.requestTooLarge", ACTIONS.NONE],
   ai_bad_response: ["errors.upstream", ACTIONS.RETRY],

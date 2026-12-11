@@ -371,7 +371,8 @@
     "jobDescriptionTooShort": "This job's description is too short to analyse. Paste a fuller version.",
     "sectionReviewDisabled": "Section checks are not available right now.",
     "itemNotFound": "This item is not in the saved version. Save your CV and try again.",
-    "requestTooLarge": "The facts are too long to send. Shorten them and try again."
+    "requestTooLarge": "The facts are too long to send. Shorten them and try again.",
+    "hintsDisabled": "Writing hints are not available yet."
   },
   "jd": {
     "source": {
@@ -502,5 +503,22 @@
       "dirty": "Save the CV first: only the saved version is checked.",
       "running": "Another section is being checked."
     }
+  },
+  "hints": {
+    "button": "Writing hints",
+    "again": "Hints again",
+    "running": "Looking for hints…",
+    "note": "Hints from fixed rules for the saved version. They use no daily allowance and never write or change any text in your CV.",
+    "reason": {
+      "contract": "This data version is not supported.",
+      "dirty": "Save the CV first: hints only look at the saved version.",
+      "running": "Looking for hints."
+    },
+    "none": "No hints for the saved version.",
+    "stale": "Edited; save, then click again",
+    "template": "Template: replace the parts in [ ] with real details",
+    "revisionChanged": "The CV changed while waiting, so the hints were dropped. Click again.",
+    "countOne": "1 hint for the saved version. See it under the bullet, entry or summary.",
+    "countMany": "{{count}} hints for the saved version. See them under each bullet, entry and the summary."
   }
 }
