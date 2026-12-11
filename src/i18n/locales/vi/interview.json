@@ -270,7 +270,14 @@
       "cv_unreadable": "Không đọc được nội dung trong CV (có thể là bản scan). Hãy thử tệp PDF hoặc DOCX có chữ.",
       "session_id_reused": "Buổi phỏng vấn này đã kết thúc. Bạn bắt đầu buổi mới nhé.",
       "interview_helper_quota_exceeded": "Bạn đã dùng hết lượt xử lý giọng nói hôm nay. Bạn có thể kết thúc buổi để xem đánh giá các câu đã trả lời.",
-      "upstream_misconfigured": "Hệ thống đang bảo trì. Bạn thử lại sau ít phút nhé."
+      "upstream_misconfigured": "Hệ thống đang bảo trì. Bạn thử lại sau ít phút nhé.",
+      "handoff_review_not_found": "Không tìm thấy bản review (có thể đã bị xóa). Hãy bỏ kết quả review hoặc review lại trong CV Studio.",
+      "handoff_consent_required": "Bạn chưa đồng ý (hoặc đã rút đồng ý) dùng kết quả review cho phỏng vấn. Hãy đồng ý bên dưới hoặc bỏ kết quả review.",
+      "review_stale": "Kết quả review đã cũ, hãy review lại trong CV Studio hoặc bỏ kết quả review.",
+      "handoff_job_mismatch": "Bản review này thuộc một job khác. Hãy bỏ kết quả review hoặc mở lại từ CV Studio.",
+      "handoff_retry_mismatch": "Chưa dùng được kết quả review cho lần bắt đầu này. Bạn thử lại hoặc bỏ kết quả review.",
+      "handoff_check_unavailable": "Chưa kiểm tra được kết quả review lúc này. Bạn thử lại sau ít phút.",
+      "invalid_handoff": "Kết quả review không dùng được cho buổi này. Hãy bỏ kết quả review hoặc review lại."
     },
     "network": "Mất kết nối. Kiểm tra mạng rồi thử lại.",
     "streamCut": "AI chưa phản hồi xong. Bạn thử lại nhé.",
@@ -387,5 +394,29 @@
     "text": "Buổi phỏng vấn đang diễn ra sẽ dừng lại và không được chấm. Muốn xem đánh giá, bạn bấm Kết thúc & xem đánh giá.",
     "ok": "Rời đi",
     "cancel": "Ở lại phỏng vấn"
+  },
+  "handoff": {
+    "title": "Luyện phỏng vấn từ kết quả review CV",
+    "summary": "Buổi phỏng vấn sẽ ưu tiên tối đa 5 chủ đề từ các kỹ năng còn yếu hoặc còn thiếu trong bản review CV bạn vừa chọn. Không dùng nội dung CV. Kỹ năng không thuộc track bạn chọn sẽ bị bỏ qua.",
+    "loading": "Đang kiểm tra kết quả review...",
+    "remove": "Không dùng kết quả review",
+    "revoke": "Rút đồng ý",
+    "revokeConfirm": "Rút đồng ý dùng kết quả review cho phỏng vấn? Bạn có thể đồng ý lại sau.",
+    "revokeFailed": "Không rút được đồng ý lúc này. Hãy thử lại.",
+    "keep": "Giữ nguyên",
+    "retry": "Thử lại",
+    "unavailable": "Hiện chưa dùng được kết quả review cho phỏng vấn; buổi phỏng vấn sẽ diễn ra bình thường.",
+    "needsStudioConsent": "Bạn cần đồng ý dùng CV Studio trước khi dùng kết quả review cho phỏng vấn.",
+    "openStudio": "Mở CV Studio",
+    "decide": "Hãy đồng ý dùng kết quả review, hoặc chọn \"Không dùng kết quả review\" để phỏng vấn bình thường.",
+    "jobFailed": "Không tải được job của bản review này. Hãy thử lại sau, hoặc chọn \"Không dùng kết quả review\" để phỏng vấn bình thường.",
+    "startedWithout": "Không kiểm tra được kết quả review lúc này nên buổi phỏng vấn bắt đầu bình thường, không dùng kết quả review.",
+    "dismiss": "Đóng",
+    "reason": {
+      "document_changed": "CV đã đổi sau lần review.",
+      "review_version": "Bản review này có từ phiên bản cũ của tính năng.",
+      "no_handoff": "Bản review chưa có dữ liệu để luyện phỏng vấn.",
+      "jd_changed": "Mô tả job đã đổi sau lần review."
+    }
   }
 }

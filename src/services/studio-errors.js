@@ -49,6 +49,9 @@ export const isJdNotReady = (error) => error?.code === "jd_not_ready";
 /** True for 404 cv_studio_jd_disabled (server-side JD flag is off). */
 export const isJdDisabled = (error) => error?.code === "cv_studio_jd_disabled";
 
+/** True for 404 consent_purpose_unavailable (the interview_handoff purpose is off on the server). */
+export const isHandoffUnavailable = (error) => error?.status === 404 && error?.code === "consent_purpose_unavailable";
+
 /** Server's `details.retry_after_ms` as an integer 0..60000, else null. */
 export function retryAfterMsOf(error) {
   const value = error?.details?.retry_after_ms;

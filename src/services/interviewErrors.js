@@ -1,7 +1,7 @@
 // Turns an API / network failure into a "status descriptor" the UI translates when it renders:
 //   { key, raw?, prefixKey?, tone }   key = i18n key in the `interview` namespace
 // (descriptors, not strings, so a language switch while a message is on screen still re-translates it).
-import { InterviewApiError } from "./interviewApiClient";
+import { InterviewApiError } from "./interview-api-error.js";
 
 // Voice / provider problems: one friendly line pointing to the typing fallback.
 const VOICE_DOWN_CODES = new Set([
@@ -27,6 +27,14 @@ const TRANSLATED_CODES = new Set([
   "session_id_reused", // interview-service: the same session id was started again after the retry window
   "interview_helper_quota_exceeded", // interview-service: daily budget of paid helper calls (TTS / STT / parsing)
   "upstream_misconfigured", // interview-service: an AI service rejected the gateway credentials
+  // Interview handoff (phase 09): start refused because of the CV Studio review; see handoffErrorOf for the action.
+  "handoff_review_not_found",
+  "handoff_consent_required",
+  "review_stale",
+  "handoff_job_mismatch",
+  "handoff_retry_mismatch",
+  "handoff_check_unavailable",
+  "invalid_handoff",
 ]);
 
 // Temporary conditions where re-sending the very same turn body is safe (ai-service replays finished turns).

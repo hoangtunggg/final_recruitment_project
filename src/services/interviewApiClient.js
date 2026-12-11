@@ -4,6 +4,7 @@
 // The browser only ever sends the user's JWT; the internal tokens of the AI services stay in interview-service.
 import { API_URL } from "../utils/apiConfig";
 import { InterviewApiError, toApiError } from "./interview-api-error";
+import { consumeSse } from "./interview-sse";
 
 export { InterviewApiError }; // old callers keep importing it from here
 
@@ -84,50 +85,15 @@ export async function postForBlob(url, body, signal) {
 }
 
 /**
- * POST + read Server-Sent Events (EventSource cannot POST). Calls onEvent(name, payload) per event,
- * resolves with the payload of the `done` event and throws on an `error` event or a stream cut before `done`.
+ * POST + read Server-Sent Events (EventSource cannot POST); see consume-sse. `onResponse(response)` runs once the
+ * headers are in, before the body is read (e.g. to read X-Handoff-Status).
  */
-export async function postSse(url, body, onEvent, signal) {
+export async function postSse(url, body, onEvent, signal, onResponse) {
   const response = await request(url, {
     method: "POST",
     headers: authHeaders(true),
     body: JSON.stringify(body),
     signal,
   });
-  const reader = response.body.getReader();
-  const decoder = new TextDecoder();
-  let buffer = "";
-  let done = null;
-  try {
-    for (;;) {
-      const { value, done: finished } = await reader.read();
-      if (finished) break;
-      buffer += decoder.decode(value, { stream: true });
-      let end;
-      while ((end = buffer.indexOf("\n\n")) >= 0) {
-        const block = buffer.slice(0, end);
-        buffer = buffer.slice(end + 2);
-        let name = "";
-        let data = "{}";
-        for (const line of block.split("\n")) {
-          if (line.startsWith("event: ")) name = line.slice(7);
-          else if (line.startsWith("data: ")) data = line.slice(6);
-        }
-        const payload = JSON.parse(data);
-        if (name === "error") {
-          throw new InterviewApiError(payload.message, {
-            code: payload.errorCode,
-            stream: true,
-          });
-        }
-        if (name === "done") done = payload;
-        onEvent(name, payload);
-      }
-    }
-  } finally {
-    // Error event, bad JSON or a throwing handler: stop reading so the upstream LLM stream is cancelled too.
-    reader.cancel().catch(() => {});
-  }
-  if (!done) throw new InterviewApiError("stream_cut", { stream: true });
-  return done;
+  return consumeSse(response, onEvent, onResponse);
 }

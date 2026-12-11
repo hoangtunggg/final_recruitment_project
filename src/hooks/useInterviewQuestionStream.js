@@ -3,6 +3,7 @@
 // following one (next-turn).
 import { useCallback, useEffect, useRef, useState } from "react";
 import { findTopicTitle } from "../components/interview/interview-format";
+import { responseHandlerForKind } from "../utils/interview-handoff/handoff-wiring";
 import { nextTurnStream, startInterviewStream } from "../services/interviewService";
 
 export default function useInterviewQuestionStream({ sRef, chat }) {
@@ -35,7 +36,7 @@ export default function useInterviewQuestionStream({ sRef, chat }) {
    * Resolves with the `done` payload; a failed / cut stream removes the half-written bubble and throws.
    */
   const streamQuestion = useCallback(
-    async (kind, body) => {
+    async (kind, body, { onResponse } = {}) => {
       const S = sRef.current;
       const id = chat.add({ who: "ai", text: "", streaming: true });
       let meta = null;
@@ -54,7 +55,8 @@ export default function useInterviewQuestionStream({ sRef, chat }) {
             if (name === "token") chat.append(id, data.t);
             if (name === "replace") chat.patch(id, { text: data.question });
           },
-          getSignal()
+          getSignal(),
+          responseHandlerForKind(kind, onResponse)
         );
       } catch (error) {
         chat.remove(id); // half-written question: drop it, a retry writes it again

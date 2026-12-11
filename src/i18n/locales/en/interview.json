@@ -270,7 +270,14 @@
       "cv_unreadable": "No text could be read from the CV (it may be a scan). Please try a PDF or DOCX with real text.",
       "session_id_reused": "This interview has already ended. Please start a new session.",
       "interview_helper_quota_exceeded": "You have used today's voice processing allowance. You can end the session to see feedback on the answers so far.",
-      "upstream_misconfigured": "The system is under maintenance. Please try again in a few minutes."
+      "upstream_misconfigured": "The system is under maintenance. Please try again in a few minutes.",
+      "handoff_review_not_found": "The review was not found (it may have been deleted). Remove the review result or review again in CV Studio.",
+      "handoff_consent_required": "You have not agreed (or have withdrawn consent) to use the review for interviews. Agree below or remove the review result.",
+      "review_stale": "The review result is out of date. Review again in CV Studio or remove the review result.",
+      "handoff_job_mismatch": "This review belongs to another job. Remove the review result or reopen it from CV Studio.",
+      "handoff_retry_mismatch": "The review result could not be used for this start. Try again or remove the review result.",
+      "handoff_check_unavailable": "The review result cannot be checked right now. Try again in a few minutes.",
+      "invalid_handoff": "The review result cannot be used for this interview. Remove it or review again."
     },
     "network": "Connection lost. Check your network and try again.",
     "streamCut": "The AI did not finish responding. Please try again.",
@@ -387,5 +394,29 @@
     "text": "The running interview will stop and will not be scored. To see feedback, press End & see feedback instead.",
     "ok": "Leave",
     "cancel": "Stay in the interview"
+  },
+  "handoff": {
+    "title": "Practise from your CV review",
+    "summary": "The interview will favour up to 5 topics from the weak or missing skills in the CV review you just picked. No CV text is used. Skills outside the track you choose are ignored.",
+    "loading": "Checking the review result...",
+    "remove": "Do not use the review",
+    "revoke": "Withdraw consent",
+    "revokeConfirm": "Withdraw consent to use the review for interviews? You can agree again later.",
+    "revokeFailed": "Could not withdraw consent right now. Please try again.",
+    "keep": "Keep it",
+    "retry": "Try again",
+    "unavailable": "The review result cannot be used for interviews right now; the interview will run as usual.",
+    "needsStudioConsent": "You need to agree to CV Studio before the review can be used for interviews.",
+    "openStudio": "Open CV Studio",
+    "decide": "Agree to use the review result, or choose \"Do not use the review\" to practise as usual.",
+    "jobFailed": "The job of this review could not be loaded. Try again later, or choose \"Do not use the review\" to practise as usual.",
+    "startedWithout": "The review result could not be checked right now, so the interview started as usual without it.",
+    "dismiss": "Dismiss",
+    "reason": {
+      "document_changed": "The CV changed after the review.",
+      "review_version": "This review comes from an older version of the feature.",
+      "no_handoff": "The review has no data for interview practice yet.",
+      "jd_changed": "The job description changed after the review."
+    }
   }
 }

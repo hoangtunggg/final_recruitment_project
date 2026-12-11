@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Button, Card, PageHeader, Select, Spinner, Textarea } from "../ui";
 import InterviewCvPicker from "./InterviewCvPicker";
+import InterviewHandoffNotice from "./InterviewHandoffNotice";
 import InterviewJobBanner from "./InterviewJobBanner";
 import InterviewQuotaNotice from "./InterviewQuotaNotice";
 import InterviewStatusLine from "./InterviewStatusLine";
@@ -11,9 +12,9 @@ import { DURATIONS, LEVEL_IDS, TRACK_IDS } from "./interview-constants";
 
 /**
  * Step 1: choose track, level and length, optionally attach a CV and paste (or arrive with) a JD.
- * `setup` = useInterviewSetup(); `startError` = why the last start failed (quota, upstream ...).
+ * `setup` = useInterviewSetup(); `startError` = why the last start failed (quota, upstream ...); `handoff` = useInterviewHandoff() (null without a review id).
  */
-const InterviewSetupScreen = ({ setup, startError }) => {
+const InterviewSetupScreen = ({ setup, startError, handoff = null }) => {
   const { t } = useTranslation("interview");
   const busy = setup.submitting;
   const { detecting, locked, unlock } = setup.trackDetection;
@@ -66,6 +67,7 @@ const InterviewSetupScreen = ({ setup, startError }) => {
           {t("setup.title")}
         </h2>
         <InterviewJobBanner job={setup.job} state={setup.jobState} />
+        <InterviewHandoffNotice handoff={handoff} error={startError?.handoff} onRetry={setup.submit} />
         <InterviewQuotaNotice quota={setup.quota} />
         <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-5">
           <div className="grid gap-5 sm:grid-cols-2">

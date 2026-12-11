@@ -30,7 +30,9 @@
     "deleteAll": "Delete all documents",
     "deleteAllConfirm": "Permanently delete all stored documents and reviews? This cannot be undone.",
     "noticeUpdated": "The notice has been updated, reload the page",
-    "reloadPage": "Reload the page"
+    "reloadPage": "Reload the page",
+    "handoffGranted": "Review used for interviews: agreed on {{date}}",
+    "handoffRevoke": "Withdraw"
   },
   "source": {
     "title": "Choose a CV",
@@ -417,6 +419,34 @@
       "jdStale": "The job changed since this check. Check again.",
       "jdUnknown": "Could not verify this job's JD — the JD-based score may be out of date.",
       "reviewAgain": "Check again"
+    }
+  },
+  "handoff": {
+    "button": "Practise interviews from this result",
+    "reason": {
+      "running": "The review is running. Practise once it is done.",
+      "dirty": "Save your changes and review again to practise interviews.",
+      "document_stale": "The CV changed after this review. Review it again.",
+      "jd_stale": "The job description changed after this review. Review it again.",
+      "jd_unknown": "The job description cannot be checked right now, so this result cannot be used yet. Try again later or review again.",
+      "review_again": "This review predates this feature. Review again to practise interviews."
+    },
+    "consent": {
+      "title": "Use the CV review for interview practice (optional)",
+      "intro": "This is a separate consent from the CV Studio one. You can use CV Studio and practise interviews normally without it.",
+      "points": {
+        "data": "Only the skill codes and their status (evidence / mentioned only / not found) in the saved CV review are used, with the ids of the review and of the CV. No CV text is sent. The system picks at most 5 interview topics from the skills that are weak or missing.",
+        "sent": "This data is sent to the AI service when the interview starts. The content of this interview is not recorded in the tracing system; logs keep codes only.",
+        "retention": "The app keeps the review id and CV id with the interview session only while that interview runs: they are removed when the interview ends, after 24 hours, or when you withdraw consent, whichever comes first. The notice version and the time you agreed stay on the session record. The interview plan (the topics) is stored like any other interview.",
+        "copies": "As with every interview, questions, answers and the plan (including the topics chosen from the review) are sent to the language-model, embedding and speech-to-text providers and kept under their own policies. Database backups and disk snapshots may keep copies for up to 7 days. The app cannot delete these copies, even after you withdraw consent.",
+        "withdraw": "Withdraw: new interviews will not use the review, and the link between the review and the interview session is removed; an interview in progress continues with the topics already chosen. Withdrawing the CV Studio consent also withdraws this one.",
+        "optional": "You can still practise interviews normally without using the review."
+      },
+      "checkbox": "I agree that the skill codes and their status in my CV review are used to choose interview topics, as described above.",
+      "accept": "Agree to use the review",
+      "accepting": "Saving...",
+      "outdated": "The notice text has changed. Reload the page to see the new one.",
+      "reload": "Reload page"
     }
   }
 }

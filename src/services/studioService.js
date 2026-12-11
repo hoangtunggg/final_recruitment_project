@@ -13,9 +13,12 @@ import {
   putJson,
   studioResumeUrl,
 } from "./interviewApiClient";
+import { handoffGrantBody } from "../utils/resume-studio/consent-notice.js";
+import { isHandoffUnavailable } from "./studio-errors.js";
 import { latestJdQuery, prepareJdBody } from "../utils/resume-studio/jd-model";
 
 export const CONSENT_PURPOSE = "cv_studio";
+export const HANDOFF_PURPOSE = "interview_handoff";
 
 const unwrap = (body) => (body && typeof body === "object" && "data" in body ? body.data : body);
 const id = (value) => encodeURIComponent(value);
@@ -29,6 +32,19 @@ export const studioService = {
   grantConsent: async (noticeVersion, signal) =>
     unwrap(await putJson(studioResumeUrl(`consents/${CONSENT_PURPOSE}`), { notice_version: noticeVersion }, signal)),
   revokeConsent: async (signal) => unwrap(await deleteJson(studioResumeUrl(`consents/${CONSENT_PURPOSE}`), signal)),
+
+  /** Interview handoff consent: {purpose, notice_version, granted, granted_at}, or {available: false} (404 consent_purpose_unavailable). */
+  getHandoffConsent: async (signal) => {
+    try {
+      return unwrap(await getJson(studioResumeUrl(`consents/${HANDOFF_PURPOSE}`), signal));
+    } catch (error) {
+      if (isHandoffUnavailable(error)) return { available: false };
+      throw error;
+    }
+  },
+  grantHandoffConsent: async (noticeVersion, signal) =>
+    unwrap(await putJson(studioResumeUrl(`consents/${HANDOFF_PURPOSE}`), handoffGrantBody(noticeVersion), signal)),
+  revokeHandoffConsent: async (signal) => unwrap(await deleteJson(studioResumeUrl(`consents/${HANDOFF_PURPOSE}`), signal)),
 
   /** {limit, used, remaining} */
   getQuota: async (signal) => unwrap(await getJson(cvStudioUrl("quota"), signal)),

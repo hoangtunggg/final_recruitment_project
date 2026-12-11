@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { Button, Card, Spinner } from "../ui";
 import { isContractSupported } from "../../utils/resume-studio/apply-flow";
+import InterviewHandoffButton from "./InterviewHandoffButton";
 import IssueCard from "./IssueCard";
 import ReviewFreshness from "./ReviewFreshness";
 import ScoreBreakdown from "./ScoreBreakdown";
@@ -14,7 +15,7 @@ import StudioError from "./StudioError";
  * disabled with a note while the AI service reports `features.review` off.
  */
 const ReviewPanel = ({
-  review, docFresh, revision, resume, runLabel, running, error, dirty, canReview, featureEnabled, contractVersion, needsRecheck, isConflictDisabled, onRun, onApply, onRelogin, onReload,
+  review, docFresh, revision, resume, runLabel, running, error, dirty, canReview, featureEnabled, contractVersion, needsRecheck, isConflictDisabled, handoff, onRun, onApply, onRelogin, onReload,
 }) => {
   const { t } = useTranslation("cvStudio");
   const contractOk = isContractSupported(contractVersion);
@@ -39,6 +40,7 @@ const ReviewPanel = ({
         <div className="mt-4 space-y-4">
           <ScoreBreakdown review={review} needsRecheck={needsRecheck} />
           <ReviewFreshness review={review} revision={revision} disabled={dirty || !canReview || featureEnabled !== true} running={running} onReviewAgain={onRun} />
+          <InterviewHandoffButton entry={handoff} />
           {showSkillTable(review) ? (
             <SkillMatchTable result={review.result} resume={resume} applyAllowed={applyAllowed} isConflictDisabled={isConflictDisabled} onApply={onApply} />
           ) : null}

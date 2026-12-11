@@ -3,7 +3,10 @@
 // live in their own hook (useInterviewVoice / Turns / VoiceAnswer / Result) and are composed below.
 import { useCallback, useRef, useState } from "react";
 import { elapsedSeconds } from "../components/interview/interview-format";
+import { buildStartBody, newSessionId } from "../components/interview/interview-start";
 import { describeInterviewError, isUnauthorized } from "../services/interviewErrors";
+import { startRequestOptions, withHandoff } from "../utils/interview-handoff/handoff-wiring";
+import useHandoffStartNotice from "./useHandoffStartNotice";
 import useInterviewAutoTurn from "./useInterviewAutoTurn";
 import useInterviewChat from "./useInterviewChat";
 import useInterviewClock from "./useInterviewClock";
@@ -12,10 +15,6 @@ import useInterviewResult from "./useInterviewResult";
 import useInterviewTurns from "./useInterviewTurns";
 import useInterviewVoice from "./useInterviewVoice";
 import useInterviewVoiceAnswer from "./useInterviewVoiceAnswer";
-
-// ai-service wants 8-128 chars of [A-Za-z0-9_-]; randomUUID is only missing on insecure origins.
-const newSessionId = () =>
-  `web-${globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`}`;
 
 const scrollToTop = () => window.scrollTo(0, 0);
 
@@ -29,6 +28,7 @@ export default function useInterviewSession({ onUnauthorized }) {
   const [startedAt, setStartedAt] = useState(null);
   const [duration, setDuration] = useState(0); // minutes of the current session (for the countdown)
 
+  const handoffNotice = useHandoffStartNotice();
   const chat = useInterviewChat();
   const voice = useInterviewVoice();
   const confirm = useInterviewConfirm();
@@ -91,12 +91,13 @@ export default function useInterviewSession({ onUnauthorized }) {
       };
       setDuration(config.duration);
       setStartError(null);
+      handoffNotice.reset();
       setPermissionStatus(null);
       setScreen("permission");
       scrollToTop();
       voice.checkService();
     },
-    [voice]
+    [voice, handoffNotice]
   );
 
   const backToSetup = useCallback(() => {
@@ -124,16 +125,8 @@ export default function useInterviewSession({ onUnauthorized }) {
     S.startedAt = Date.now();
     setStartedAt(S.startedAt);
     try {
-      const done = await turns.streamQuestion("start", {
-        session_id: S.sid,
-        track: S.track,
-        level: S.level,
-        duration_minutes: S.duration,
-        cv_profile: S.cv,
-        jd_profile: S.jd,
-        // The FSD job (id + title for the history list); interview-service keeps both, ai-service never sees them.
-        ...(S.jobId ? { job_id: S.jobId, job_title: S.jobTitle } : {}),
-      });
+      const body = buildStartBody(S);
+      const done = await turns.streamQuestion("start", body, startRequestOptions(body, handoffNotice.set));
       S.plan = done.plan;
       S.state = done.state;
       turns.showQuestion(done);
@@ -146,9 +139,9 @@ export default function useInterviewSession({ onUnauthorized }) {
       setStartedAt(null);
       setScreen("setup");
       scrollToTop();
-      setStartError(describeInterviewError(error, "setup.startFailed")); // incl. 429 quota and 502/504
+      setStartError(withHandoff(describeInterviewError(error, "setup.startFailed"), error)); // incl. 429 quota and 502/504
     }
-  }, [chat, turns, onUnauthorized]);
+  }, [chat, turns, onUnauthorized, handoffNotice]);
 
   /** "End and see results" button, with a confirmation. */
   const endByButton = useCallback(async () => {
@@ -180,6 +173,7 @@ export default function useInterviewSession({ onUnauthorized }) {
     begin,
     backToSetup,
     startError,
+    handoffNotice,
     permissionStatus,
     enableMic,
     startInterview,

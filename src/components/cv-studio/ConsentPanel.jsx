@@ -57,11 +57,12 @@ const ConsentPanel = ({ consent, grant, granting, error, onRetry }) => {
   );
 };
 
-/** Granted state: since-date, withdraw and delete-all (each behind a confirm). */
-export const ConsentStatus = ({ consent, revoking, onRevoke, onDeleteAll }) => {
+/** Granted state: since-date, withdraw and delete-all (each behind a confirm). `handoff` = {consent, revoking, onRevoke} for the optional interview_handoff line, only when granted. */
+export const ConsentStatus = ({ consent, revoking, onRevoke, onDeleteAll, handoff = null }) => {
   const { t } = useTranslation("cvStudio");
   const locale = useLocale();
   const date = consent?.granted_at ? new Date(consent.granted_at).toLocaleDateString(locale) : "";
+  const handoffDate = handoff?.consent?.granted_at ? new Date(handoff.consent.granted_at).toLocaleDateString(locale) : "";
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 rounded-card border border-line bg-surface p-3 text-sm">
       <p className="text-muted">{t("consent.granted", { date })}</p>
@@ -73,6 +74,14 @@ export const ConsentStatus = ({ consent, revoking, onRevoke, onDeleteAll }) => {
           {revoking ? t("consent.revoking") : t("consent.revoke")}
         </Button>
       </div>
+      {handoff && (
+        <div className="flex w-full flex-wrap items-center justify-between gap-3 border-t border-line pt-3" data-testid="handoff-consent-status">
+          <p className="text-muted">{t("consent.handoffGranted", { date: handoffDate })}</p>
+          <Button size="sm" variant="outline" loading={handoff.revoking} onClick={handoff.onRevoke} data-testid="handoff-consent-revoke">
+            {t("consent.handoffRevoke")}
+          </Button>
+        </div>
+      )}
     </div>
   );
 };

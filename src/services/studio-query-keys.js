@@ -8,6 +8,7 @@ export const studioKeysFor = (userId) => {
   return {
     capabilities: () => [...scope, "capabilities"],
     consent: () => [...scope, "consent"],
+    handoffConsent: () => [...scope, "consent", "interview_handoff"], // under consent(): one invalidation hits both
     quota: () => [...scope, "quota"],
     documents: () => [...scope, "documents"],
     anyDocument: () => [...scope, "document"],
