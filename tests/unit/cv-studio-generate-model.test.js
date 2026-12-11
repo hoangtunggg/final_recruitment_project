@@ -51,9 +51,9 @@ const resume = (patch = {}) => ({
   skills: [{ id: "s1", group: "g", items: ["a"] }, { id: "s2", group: "h", items: ["b"] }], ...patch,
 });
 
-test("summarySourceEstimate counts titles, up to 2 bullets per item, education, one skills group and the facts", () => {
-  assert.equal(summarySourceEstimate(resume(), 0), 6);
-  assert.equal(summarySourceEstimate(resume(), 3), 9);
+test("summarySourceEstimate counts titles, up to 2 bullets per item, education, up to 2 skills groups and the facts", () => {
+  assert.equal(summarySourceEstimate(resume(), 0), 7);
+  assert.equal(summarySourceEstimate(resume(), 3), 10);
   assert.equal(summarySourceEstimate({ basics: {}, experience: [], projects: [], education: [], skills: [] }, 0), 0);
   assert.equal(summarySourceEstimate({ basics: {}, experience: [], projects: [], education: [], skills: [] }, 1), 1);
   const many = resume({ experience: Array.from({ length: 6 }, (_, i) => ({ id: `e${i}`, title: "T", bullets: [] })), projects: [], education: [], skills: [] });
@@ -95,7 +95,7 @@ test("generateEntry: hidden when off, then reasons in order", () => {
   for (const patch of [{ flag: false }, { capabilities: null }, { capabilities: { features: {} } }, { serverOff: true }]) {
     assert.equal(generateEntry({ ...base, ...patch }).show, false);
   }
-  assert.deepEqual(generateEntry(base), { show: true, enabled: true, reason: null });
+  assert.deepEqual(generateEntry(base), { show: true, enabled: true, reason: null, hint: null });
   const reason = (patch) => generateEntry({ ...base, ...patch }).reason;
   assert.equal(reason({ consentGranted: false, contractOk: false, dirty: true }), "consent");
   assert.equal(reason({ contractOk: false, dirty: true }), "contract");
@@ -109,11 +109,12 @@ test("generateEntry: hidden when off, then reasons in order", () => {
   assert.equal(reason({ running: true }), "running");
 });
 
-test("generateEntry for a summary: no_sources only when the estimate is below 2", () => {
+test("generateEntry for a summary: thin CV keeps the button enabled with a no_sources hint (facts can still be added in the dialog)", () => {
   const bare = { basics: { full_name: null }, experience: [], projects: [], education: [], skills: [] };
   const s = { ...base, task: "summary", itemRef: null };
-  assert.equal(generateEntry({ ...s, savedResume: bare }).reason, "no_sources");
-  assert.equal(generateEntry({ ...s, savedResume: bare, factCount: 2 }).enabled, true);
-  assert.equal(generateEntry(s).enabled, true);
-  assert.equal(generateEntry({ ...s, savedResume: bare, running: true }).reason, "no_sources");
+  assert.deepEqual(generateEntry({ ...s, savedResume: bare }), { show: true, enabled: true, reason: null, hint: "no_sources" });
+  assert.equal(generateEntry({ ...s, savedResume: bare, running: true }).reason, "running");
+  assert.equal(generateEntry({ ...s, savedResume: bare, running: true }).hint, "no_sources");
+  assert.equal(generateEntry({ ...s, savedResume: bare, dirty: true }).reason, "dirty");
+  assert.equal(generateEntry(s).hint, null);
 });

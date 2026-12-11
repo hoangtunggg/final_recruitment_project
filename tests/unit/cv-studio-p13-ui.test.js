@@ -16,7 +16,9 @@ const CHANGED = [
 test("home: the new-CV card is in the granted branch only and builds its input with newDocumentInput", () => {
   const home = src("pages/cv-studio/StudioHomePage.jsx");
   assert.equal(home.match(/<NewResumeStart/g)?.length, 1);
-  assert.match(home, /newDocumentInput\(/);
+  assert.match(home, /createEmptyDocument\(/);
+  assert.match(home, /homeView\(/);
+  assert.match(home, /flow\.resetCreate\(\)/, "an old card error does not follow into a parse");
   assert.ok(home.indexOf("<NewResumeStart") < home.indexOf("<ConsentPanel"), "card sits in the granted branch, before the consent panel branch");
   const start = src(`${C}NewResumeStart.jsx`);
   assert.doesNotMatch(start, /parseFile|reviewDocument|generateText|reviewSection/);
@@ -57,12 +59,19 @@ test("facts form: no autofill, every slot checked with factProblems", () => {
 test("generate dialogs cancel the call and clear facts on close; confirmation is not asked here", () => {
   for (const [file, id] of [["GenerateBulletDialog", "generate-bullet-dialog"], ["GenerateSummaryDialog", "generate-summary-dialog"]]) {
     const code = src(`${C}${file}.jsx`);
-    assert.match(code, /cancel\(\)/, file);
-    assert.match(code, /setSlots\(EMPTY_SLOTS\)/, file);
+    assert.match(code, /useGenerateDialog\(/, file);
+    assert.match(code, /generateRequest\(/, file);
     assert.match(code, new RegExp(id), file);
     assert.doesNotMatch(code, /type="checkbox"|facts_correct|confirmation-/, file);
   }
+  const hook = src("hooks/useGenerateDialog.js");
+  assert.match(hook, /finishGenerate\(gen, \(\) => setSlots\(EMPTY_SLOTS\)\)/);
+  assert.match(hook, /close: \(\) => \{ finish\(\); onClose\(\); \}/);
+  assert.match(hook, /use: \(outcome\) => \{ finish\(\); onUse\(outcome\); onClose\(\); \}/);
   const body = src(`${C}GenerateBody.jsx`);
+  assert.match(body, /onUse\(outcome\)/);
+  assert.match(body, /focusIdFor\(/);
+  assert.match(body, /onClick=\{onClose\} data-testid="generate-cancel"/);
   for (const id of ["generate-submit", "generate-preview", "generate-discard", "generate-use"]) assert.match(body, new RegExp(id));
   assert.match(body, /data-reason=/);
   assert.match(body, /<GenerationSources/);
@@ -72,10 +81,12 @@ test("generate dialogs cancel the call and clear facts on close; confirmation is
 test("SuggestionDialog shows the sources and blocks apply without one; ApplyNotice keeps the stale action", () => {
   const dialog = src(`${C}SuggestionDialog.jsx`);
   assert.match(dialog, /<GenerationSources/);
-  assert.match(dialog, /canApplyGenerated\(/);
+  assert.match(dialog, /applyReady\(/);
+  assert.match(dialog, /showsSources\(/);
   const notice = src(`${C}ApplyNotice.jsx`);
   assert.match(notice, /staleAction/);
-  assert.match(notice, /apply\.staleGenerated/);
+  assert.match(notice, /noticeParts\(/);
+  assert.match(src("utils/resume-studio/apply-notice-model.js"), /apply\.staleGenerated/);
   assert.match(src(`${C}ReviewPanel.jsx`), /review-section-note/);
   assert.match(src(`${C}GenerationSources.jsx`), /<ol/);
   assert.match(src(`${C}GenerationSources.jsx`), /sourceRows\(/);
@@ -90,8 +101,11 @@ test("buttons and page wiring", () => {
   assert.match(page, /<GenerateBulletDialog/);
   assert.match(page, /<GenerateSummaryDialog/);
   const tools = src("hooks/useSectionTools.js");
-  assert.match(tools, /sectionReviewEntry\(/);
-  assert.match(tools, /generateEntry\(/);
+  assert.match(tools, /toolEntries\(/);
+  assert.match(page, /consentGranted: isGranted\(consent\)/);
+  assert.match(page, /generatedApply\(requestApply\)/);
+  assert.match(page, /reviewAgainState\(/);
+  assert.match(tools, /entries\.review\.enabled \? sections\.run\(section\)/);
   assert.match(tools, /CV_STUDIO_SECTION_REVIEW_ENABLED/);
   assert.match(tools, /CV_STUDIO_GENERATE_ENABLED/);
   assert.doesNotMatch(tools, /useEffect\([^]*?\brun\(/);
@@ -115,4 +129,34 @@ test("flags and env files list both new flags as false by default", () => {
   assert.match(pw, /VITE_CV_STUDIO_SECTION_REVIEW_ENABLED/);
   assert.match(pw, /VITE_CV_STUDIO_GENERATE_ENABLED/);
   assert.match(pw, /E2E_CV_STUDIO_P13/);
+});
+
+test("wiring pins: the hooks and the page hand the real values to the pure decisions", () => {
+  const tools = src("hooks/useSectionTools.js");
+  assert.match(tools, /sectionReview: CV_STUDIO_SECTION_REVIEW_ENABLED, generate: CV_STUDIO_GENERATE_ENABLED/);
+  const review = src("hooks/useSectionReview.js");
+  assert.match(review, /busy: slot\.current\.active/);
+  assert.equal(review.match(/job\.live\(guard\.current\.isCurrent\(ticket\)\)/g)?.length, 2, "stored answer and error both need a current ticket");
+  assert.match(review, /sectionReview\(plan\.id, plan\.language, plan\.scopeKey\)/);
+  assert.match(review, /if \(mine\.abort\(\)\) setRunningSection\(null\)/);
+  const gen = src("hooks/useStudioGenerate.js");
+  assert.match(gen, /if \(live\(\)\) setError\(describeStudioError\(e\)\)/);
+  assert.match(gen, /run\.live\(guard\.current\.isCurrent\(ticket\)\)/);
+  assert.match(gen, /action === "changed"[^]*?setError\(REVISION_CHANGED\)/);
+  const page = src("pages/cv-studio/StudioDocumentPage.jsx");
+  assert.match(page, /savedResume: saved, dirty: doc\.dirty/);
+  assert.match(page, /sources=\{flow\.pendingSources\}/);
+  assert.match(page, /canReviewAgain=\{again\.can\} reviewing=\{again\.running\}/);
+  const home = src("pages/cv-studio/StudioHomePage.jsx");
+  assert.match(home, /\{view\.showNewCv && <NewResumeStart/);
+  assert.match(home, /\{view\.showPicker && \(/);
+  assert.match(home, /createEmptyDocument\(flow\.createDocument, values\)/);
+  const guide = src(`${C}NewResumeGuide.jsx`);
+  assert.match(guide, /useState\(\(\) => guideOpenInitially\(content\)\)/);
+  assert.match(guide, /guide\.goToStep/);
+  assert.match(src(`${C}SectionReview.jsx`), /sectionApplyAllowed\(result, revision, contractOk\)/);
+  assert.match(src(`${C}SectionReview.jsx`), /buttonLabel", \{ action, section: name \}/);
+  assert.match(src(`${C}GenerateButton.jsx`), /entry\.reason \?\? entry\.hint/);
+  assert.match(src(`${C}GenerateSummaryDialog.jsx`), /canSubmit=\{request !== null\}/);
+  assert.match(src("hooks/useSuggestionFlow.js"), /appliedNotice\(origin\)/);
 });

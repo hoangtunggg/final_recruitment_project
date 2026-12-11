@@ -7,17 +7,18 @@ const GenerateButton = ({ testId, label, id, entry, onClick }) => {
   const { t } = useTranslation("cvStudio");
   if (!entry?.show) return null;
   const hintId = `${id}-hint`;
+  const hint = entry.reason ?? entry.hint; // a disabled reason wins; a hint (summary: thin CV) leaves the button enabled
   return (
     <span className="inline-flex flex-col items-start gap-1">
       <Button
         size="sm" variant="outline" leftIcon={<FiZap aria-hidden="true" />} disabled={!entry.enabled} onClick={onClick}
-        aria-describedby={entry.reason ? hintId : undefined} data-testid={testId}
+        aria-describedby={hint ? hintId : undefined} data-testid={testId}
       >
         {label}
       </Button>
-      {entry.reason && (
+      {hint && (
         <span id={hintId} className="text-xs text-muted">
-          {t(`generate.reason.${entry.reason}`)}
+          {t(`generate.reason.${hint}`)}
         </span>
       )}
     </span>

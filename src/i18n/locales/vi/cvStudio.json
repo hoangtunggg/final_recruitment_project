@@ -540,9 +540,10 @@
       "dirty": "Lưu CV trước: chỉ gợi ý dựa trên bản đã lưu.",
       "unsaved_item": "Mục này chưa được lưu. Hãy lưu CV rồi thử lại.",
       "item_full": "Mục này đã đủ số bullet tối đa.",
-      "no_sources": "Chưa đủ nội dung trong CV để viết phần tóm tắt. Hãy bổ sung kinh nghiệm, dự án, học vấn hoặc kỹ năng rồi lưu.",
+      "no_sources": "CV đã lưu chưa đủ nội dung cho phần tóm tắt. Bạn vẫn có thể mở hộp thoại và nhập ít nhất 2 dữ kiện, hoặc bổ sung kinh nghiệm, dự án, học vấn, kỹ năng rồi lưu.",
       "running": "Đang tạo gợi ý."
-    }
+    },
+    "revisionChanged": "CV đã thay đổi trong lúc tạo gợi ý nên kết quả không còn phù hợp. Hãy thử lại."
   },
   "newCv": {
     "title": "Tạo CV mới",
@@ -567,11 +568,12 @@
     "done": "Đã có nội dung",
     "todo": "Chưa có",
     "goTo": "Đi tới",
-    "openPreview": "Mở bản in"
+    "openPreview": "Mở bản in",
+    "goToStep": "Đi tới: {{step}}"
   },
   "sectionReview": {
     "button": "Kiểm tra mục này",
-    "buttonLabel": "Kiểm tra mục {{section}}",
+    "buttonLabel": "{{action}}: {{section}}",
     "running": "Đang kiểm tra…",
     "resultTitle": "Nhận xét cho mục này",
     "noScore": "Kiểm tra từng mục không chấm điểm.",

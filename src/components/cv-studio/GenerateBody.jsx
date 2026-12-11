@@ -1,6 +1,7 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { Button, Spinner } from "../ui";
+import { focusIdFor, generatePhase } from "../../utils/resume-studio/generate-flow";
 import { generateReasonKey, reasonAction } from "../../utils/resume-studio/generate-result";
 import FactsForm from "./FactsForm";
 import GenerationSources from "./GenerationSources";
@@ -16,15 +17,20 @@ const GenerateBody = ({ task, slots, onSlot, fullName, language, resume, gen, ca
   const variant = outcome?.variant ?? null;
   const problem = outcome && !variant ? outcome : null;
   const action = problem ? reasonAction(problem.reasonCode) : null;
+  // Focus follows the phase (form -> running -> result / problem -> form) so a keyboard user is never left on <body>.
+  const phase = generatePhase({ generating, variant, problem });
+  const previous = useRef(phase);
   useEffect(() => {
-    if (action === "edit_facts") document.getElementById("fact-1")?.focus();
-  }, [action, problem]);
+    const id = focusIdFor(previous.current, phase, action);
+    previous.current = phase;
+    if (id) document.getElementById(id)?.focus();
+  }, [phase, action, problem]);
 
   if (generating) {
     return (
       <div className="space-y-3">
         <p className="flex items-center gap-2 text-muted" role="status"><Spinner size="sm" /> {t("generate.running")}</p>
-        <Button variant="outline" onClick={onClose} data-testid="generate-cancel">{t("generate.cancel")}</Button>
+        <Button id="generate-cancel" variant="outline" onClick={onClose} data-testid="generate-cancel">{t("generate.cancel")}</Button>
       </div>
     );
   }
@@ -40,7 +46,7 @@ const GenerateBody = ({ task, slots, onSlot, fullName, language, resume, gen, ca
         <GenerationSources sources={outcome.sources} resume={resume} />
         <div className="flex flex-wrap justify-end gap-3">
           <Button variant="outline" onClick={gen.discard} data-testid="generate-discard">{t("generate.discard")}</Button>
-          <Button onClick={() => onUse(variant, outcome.sources)} data-testid="generate-use">{t("generate.use")}</Button>
+          <Button id="generate-use" onClick={() => onUse(outcome)} data-testid="generate-use">{t("generate.use")}</Button>
         </div>
       </>
     );
@@ -64,7 +70,7 @@ const GenerateBody = ({ task, slots, onSlot, fullName, language, resume, gen, ca
       {noSources && <p className="text-sm text-muted" data-testid="generate-no-sources">{t("generate.reason.no_sources")}</p>}
       <div className="flex flex-wrap justify-end gap-3">
         <Button variant="outline" onClick={onClose}>{t("generate.cancel")}</Button>
-        <Button disabled={!canSubmit} onClick={onSubmit} data-testid="generate-submit">
+        <Button id="generate-submit" disabled={!canSubmit} onClick={onSubmit} data-testid="generate-submit">
           {action === "retry" ? t("generate.retry") : t("generate.submit")}
         </Button>
       </div>

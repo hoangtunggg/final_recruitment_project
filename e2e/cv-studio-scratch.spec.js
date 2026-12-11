@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { countAiCalls, recordAiPosts, save } from "./support/cv-studio-p13.js";
 import { API_URL, registerUser, signInWithToken } from "./support/test-users.js";
 
 /**
@@ -23,23 +24,9 @@ test.describe.configure({ mode: "serial" });
 let user = null;
 let docPath = null;
 
-/** Every POST to the CV Studio AI routes (parse / review / rewrite / generate). */
-function recordAiPosts(page) {
-  const posts = [];
-  page.on("request", (r) => {
-    if (r.method() === "POST" && r.url().includes("/interviews/cv-studio/")) posts.push({ url: r.url(), body: r.postData() ?? "" });
-  });
-  return posts;
-}
-
 async function open(page) {
   await signInWithToken(page, user, docPath ?? "/cv-studio");
 }
-
-const save = async (page) => {
-  await page.getByTestId("save-button").click();
-  await expect(page.getByTestId("save-button")).toBeDisabled();
-};
 
 test("11. new CV without AI: consent, create, guide, type, save, print, reload", async ({ page, request }) => {
   user = await registerUser(request);
@@ -77,6 +64,7 @@ test.describe("with section review and generation", () => {
   test("12. section review: saved version only, one POST, no score, no automatic call", async ({ page }) => {
     await open(page);
     const posts = recordAiPosts(page);
+    const calls = countAiCalls(page);
     const button = page.locator('[data-testid="section-review-button"][data-section="skills"]');
     await page.getByTestId("field-basics-headline").fill("Lập trình viên");
     await expect(button).toBeDisabled(); // unsaved: only the saved version is checked
@@ -89,12 +77,35 @@ test.describe("with section review and generation", () => {
     expect(JSON.parse(posts[0].body).scope).toEqual({ section: "skills", item_id: null });
     await expect(page.getByTestId("fit-score")).toHaveCount(0);
     await expect(page.getByTestId("review-panel").getByTestId("issue-card")).toHaveCount(0); // the whole-CV review is untouched
+    // Nothing runs by itself: view change, tab focus / visibility, typing and saving add no review / generate request.
+    const baseline = calls.length;
     await page.getByTestId("open-print").click();
-    await page.reload();
-    await page.evaluate(() => localStorage.setItem("lang", "en"));
-    await page.reload();
-    await expect(page.getByTestId("section-review-button").first()).toBeVisible();
-    expect(posts, "view and language changes never call the AI").toHaveLength(1);
+    await expect(page.getByTestId("print-view")).toBeVisible();
+    await page.getByTestId("print-view").getByRole("button").first().click(); // back to the editor
+    await page.evaluate(() => {
+      window.dispatchEvent(new Event("blur"));
+      window.dispatchEvent(new Event("focus"));
+      document.dispatchEvent(new Event("visibilitychange"));
+    });
+    await page.getByTestId("field-basics-headline").fill("Kỹ sư phần mềm");
+    await save(page);
+    await page.getByTestId("field-basics-headline").fill("Kỹ sư phần mềm backend");
+    await save(page);
+    await expect(button).toBeEnabled();
+    expect(calls, "tab change, typing and save never call review or generate").toHaveLength(baseline);
+    expect(posts).toHaveLength(1);
+    // A thin CV: the summary button stays enabled with a hint and the dialog needs 2 facts before it sends anything.
+    const summary = page.getByTestId("generate-summary-button");
+    await expect(summary).toBeEnabled();
+    await expect(summary).toHaveAccessibleDescription(/2/);
+    await summary.click();
+    await expect(page.getByTestId("generate-submit")).toBeDisabled();
+    await page.getByTestId("fact-input-1").fill("Tôi viết API đăng nhập");
+    await expect(page.getByTestId("generate-submit")).toBeDisabled();
+    await page.getByTestId("fact-input-2").fill("Tôi dùng FastAPI");
+    await expect(page.getByTestId("generate-submit")).toBeEnabled();
+    await page.keyboard.press("Escape"); // nothing was sent
+    expect(calls).toHaveLength(baseline);
   });
 
   test("13. generate a bullet from facts, confirm, apply, undo, apply again, save, check", async ({ page }) => {
@@ -132,8 +143,13 @@ test.describe("with section review and generation", () => {
     await page.getByTestId("undo-button").click();
     await expect(page.getByTestId("bullet-row")).toHaveCount(0);
     await generate.click();
-    await expect(page.getByTestId("fact-input-1")).toHaveValue(""); // facts were cleared
+    await expect(page.getByTestId("fact-input-1")).toHaveValue(""); // facts were cleared after "use"
+    await page.getByTestId("fact-input-1").fill(`Tôi viết thử ${MARK}`);
     await page.keyboard.press("Escape"); // closing clears the facts and aborts
+    await expect(dialog).toBeHidden();
+    await generate.click();
+    await expect(page.getByTestId("fact-input-1")).toHaveValue(""); // facts were cleared after Esc
+    await page.keyboard.press("Escape");
     await runOnce();
     await save(page);
     await page.locator('[data-testid="section-review-button"][data-section="projects"]').click();

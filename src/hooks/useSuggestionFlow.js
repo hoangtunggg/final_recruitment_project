@@ -3,7 +3,8 @@
 // `origin` ({kind: "review"|"section"|"generated", ...}) says where the suggestion came from; the notice keeps it so a stale
 // result offers the right next step. `sources` (generated suggestions) wait with the pending suggestion for the dialog.
 import { useCallback, useState } from "react";
-import { isStaleCode, needsDialog, runSuggestion } from "../utils/resume-studio/apply-flow";
+import { needsDialog, runSuggestion } from "../utils/resume-studio/apply-flow";
+import { appliedNotice, failedNotice, pendingOf } from "../utils/resume-studio/apply-notice-model";
 
 /**
  * @param {{applyToDraft: Function, markApplied: Function, contractOk: boolean}} options
@@ -19,10 +20,9 @@ export default function useSuggestionFlow({ applyToDraft, markApplied, contractO
       try {
         applyToDraft((content) => runSuggestion(content, suggestion, inputs, confirmedIds), suggestion.conflict_key);
         markApplied(suggestion.conflict_key);
-        setNotice({ type: "applied", origin });
+        setNotice(appliedNotice(origin));
       } catch (error) {
-        const code = error?.code ?? "invalid_result";
-        setNotice({ type: isStaleCode(code) ? "stale" : "error", code, origin });
+        setNotice(failedNotice(error, origin));
       }
       setPendingState(null);
     },
@@ -39,10 +39,11 @@ export default function useSuggestionFlow({ applyToDraft, markApplied, contractO
     [contractOk, run]
   );
 
+  const pending = pendingOf(pendingState);
   return {
-    pending: pendingState?.suggestion ?? null,
-    pendingSources: pendingState?.sources ?? [],
-    pendingOrigin: pendingState?.origin ?? null,
+    pending: pending.suggestion,
+    pendingSources: pending.sources,
+    pendingOrigin: pending.origin,
     notice,
     request,
     confirm: (inputs, confirmedIds) => pendingState && run(pendingState.suggestion, inputs, confirmedIds, pendingState.origin),

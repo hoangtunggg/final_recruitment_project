@@ -29,7 +29,9 @@ import useSuggestionFlow from "../../hooks/useSuggestionFlow";
 import useInterviewUnauthorizedRedirect from "../../hooks/useInterviewUnauthorizedRedirect";
 import { featureOn, isContractSupported } from "../../utils/resume-studio/apply-flow";
 import { isManualDocument } from "../../utils/resume-studio/create-empty-resume";
+import { generatedApply } from "../../utils/resume-studio/generate-flow";
 import { staleActionOf } from "../../utils/resume-studio/generate-result";
+import { isGranted, reviewAgainState } from "../../utils/resume-studio/section-tools-model";
 import { bulletIdsOf } from "../../utils/resume-studio/editor-model";
 import { invalidFieldRef, isTitleValid } from "../../utils/resume-studio/invalid-field";
 import { handoffEntry } from "../../utils/interview-handoff/handoff-entry";
@@ -76,15 +78,19 @@ const StudioDocumentPage = ({ documentId }) => {
   const requestApply = useCallback((suggestion, origin = { kind: "review" }, sources = []) => { setMessage(null); flow.request(suggestion, { origin, sources }); }, [flow]);
   const saved = doc.document?.content;
   const tools = useSectionTools({
-    documentId, revision: doc.revision, uiLanguage, savedResume: saved, dirty: doc.dirty, capabilities, consentGranted: consent?.granted === true,
+    documentId, revision: doc.revision, uiLanguage, savedResume: saved, dirty: doc.dirty, capabilities, consentGranted: isGranted(consent),
     contractOk: isContractSupported(contractVersion), isConflictDisabled: rev.isConflictDisabled, onApply: requestApply,
   });
   const reviewAgain = () => {
     const origin = flow.notice?.origin;
     flow.clearNotice();
-    if (origin?.kind === "section") tools.rerunSection(origin.section);
+    if (origin?.kind === "section") tools.rerunSection(origin.section); // same gate as the section's own button
     else rev.runReview();
   };
+  const again = reviewAgainState({
+    origin: flow.notice?.origin, dirty: doc.dirty, wholeRunning: rev.running, sectionEntry: tools.reviewEntry, sectionRunning: tools.sectionRunning,
+  });
+  const applyGenerated = generatedApply(requestApply);
   const undo = useCallback(() => {
     setMessage(null);
     const onUndone = (conflictKey) => rev.unmarkApplied(conflictKey); // the undone suggestion can be applied again
@@ -122,7 +128,7 @@ const StudioDocumentPage = ({ documentId }) => {
         <div className="space-y-4 lg:sticky lg:top-4 lg:self-start">
           <ApplyNotice
             notice={flow.notice} message={message} canUndo={doc.undoStatus !== "empty"} onUndo={undo}
-            canReviewAgain={!doc.dirty} reviewing={rev.running} staleAction={staleActionOf(flow.notice?.origin)} onReviewAgain={reviewAgain}
+            canReviewAgain={again.can} reviewing={again.running} staleAction={staleActionOf(flow.notice?.origin)} onReviewAgain={reviewAgain}
           />
           {CV_STUDIO_JD_ENABLED && (
             <JobSourcePicker source={source} hasJobId={Boolean(jobId)} reviewError={rev.reviewError} busy={rev.running || rev.rewriting || source.analyzing} onRetry={rev.runReview} onRelogin={relogin} />
@@ -137,11 +143,11 @@ const StudioDocumentPage = ({ documentId }) => {
       <SuggestionDialog suggestion={flow.pending} sources={flow.pendingSources} resume={saved} onConfirm={flow.confirm} onCancel={flow.cancel} />
       <GenerateBulletDialog
         target={tools.dialog?.task === "bullet" ? tools.dialog : null} resume={saved} language={saved?.language ?? uiLanguage} gen={tools.gen}
-        onUse={(variant, sources) => requestApply(variant, { kind: "generated" }, sources)} onClose={tools.closeDialog}
+        onUse={applyGenerated} onClose={tools.closeDialog}
       />
       <GenerateSummaryDialog
         open={tools.dialog?.task === "summary"} resume={saved} language={saved?.language ?? uiLanguage} gen={tools.gen}
-        onUse={(variant, sources) => requestApply(variant, { kind: "generated" }, sources)} onClose={tools.closeDialog}
+        onUse={applyGenerated} onClose={tools.closeDialog}
       />
       <RewriteDialog
         withJd={jdOn} target={rewriteTarget} rewrite={rev.rewrite} rewriting={rev.rewriting} rewriteError={rev.rewriteError}

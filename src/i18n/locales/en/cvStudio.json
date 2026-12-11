@@ -540,9 +540,10 @@
       "dirty": "Save the CV first: suggestions use the saved version.",
       "unsaved_item": "This item is not saved yet. Save the CV and try again.",
       "item_full": "This item already has the maximum number of bullets.",
-      "no_sources": "The CV does not have enough content for a summary. Add experience, projects, education or skills and save.",
+      "no_sources": "The saved CV does not have enough content for a summary. You can still open the dialog and enter at least 2 facts, or add experience, projects, education or skills and save.",
       "running": "A suggestion is being created."
-    }
+    },
+    "revisionChanged": "The CV changed while the suggestion was being written, so the result no longer fits. Please try again."
   },
   "newCv": {
     "title": "Start a new CV",
@@ -567,11 +568,12 @@
     "done": "Has content",
     "todo": "Not yet",
     "goTo": "Go to",
-    "openPreview": "Open preview"
+    "openPreview": "Open preview",
+    "goToStep": "Go to: {{step}}"
   },
   "sectionReview": {
     "button": "Check this section",
-    "buttonLabel": "Check section {{section}}",
+    "buttonLabel": "{{action}}: {{section}}",
     "running": "Checking…",
     "resultTitle": "Notes for this section",
     "noScore": "Section checks give no score.",

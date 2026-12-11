@@ -76,6 +76,7 @@ const BY_CODE = {
   not_a_resume: ["errors.notAResume", ACTIONS.CHOOSE_OTHER_FILE],
   cv_unreadable: ["errors.cvUnreadable", ACTIONS.CHOOSE_OTHER_FILE],
   cv_studio_quota_exceeded: ["errors.quotaExceeded", ACTIONS.WAIT],
+  generate_revision_changed: ["generate.revisionChanged", ACTIONS.NONE], // answer written for another revision (client side)
   consent_unavailable: ["errors.consentUnavailable", ACTIONS.RETRY],
   contract_version_mismatch: ["errors.versionMismatch", ACTIONS.RETRY],
   resume_busy: ["errors.busy", ACTIONS.RETRY],

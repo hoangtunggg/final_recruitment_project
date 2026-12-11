@@ -5,6 +5,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { studioService } from "../services/studioService";
 import { describeStudioError, isGenerateDisabled } from "../services/studio-errors";
 import { refreshQuota } from "../services/studio-query-keys";
+import { REVISION_CHANGED, answerAction, createRunSlot } from "../utils/resume-studio/generate-flow";
 import { readGenerateResult } from "../utils/resume-studio/generate-result";
 import { createStaleGuard } from "./studio-guards";
 import useStudioKeys from "./useStudioKeys";
@@ -18,15 +19,14 @@ export default function useStudioGenerate({ documentId, revision, uiLanguage }) 
   const queryClient = useQueryClient();
   const studioKeys = useStudioKeys();
   const guard = useRef(createStaleGuard());
-  const controller = useRef(null);
+  const slot = useRef(createRunSlot());
   const [generating, setGenerating] = useState(false);
   const [error, setError] = useState(null);
   const [outcome, setOutcome] = useState(null);
   const [serverOff, setServerOff] = useState(false);
 
   const cancel = useCallback(() => {
-    controller.current?.abort();
-    controller.current = null;
+    slot.current.abort();
     setGenerating(false);
   }, []);
 
@@ -41,26 +41,29 @@ export default function useStudioGenerate({ documentId, revision, uiLanguage }) 
     setError(null);
   }, [documentId, revision]);
 
-  useEffect(() => () => controller.current?.abort(), []);
+  useEffect(() => () => slot.current.dispose(), []); // leaving the page stops the call
 
   const generate = useCallback(
     async ({ task, target, facts }) => {
       if (!documentId || revision == null) return null;
-      controller.current?.abort();
-      const mine = new AbortController();
-      controller.current = mine;
+      const run = slot.current.begin();
       const ticket = { ...guard.current.ticket(), targetKey: JSON.stringify(target) };
       setGenerating(true);
       setError(null);
       setOutcome(null);
-      const live = () => controller.current === mine && !mine.signal.aborted && guard.current.isCurrent(ticket);
+      const live = () => run.live(guard.current.isCurrent(ticket));
       try {
         const data = await studioService.generateText(
           ticket.id,
           { revision: ticket.revision, task, target, facts, uiLanguage },
-          mine.signal
+          run.signal
         );
-        if (!live() || data?.document_revision !== ticket.revision) return null; // stale: dropped
+        const action = answerAction({ live: live(), revision: ticket.revision, data });
+        if (action === "drop") return null;
+        if (action === "changed") {
+          setError(REVISION_CHANGED); // the unit is spent: say so instead of silently going back to the form
+          return null;
+        }
         const next = readGenerateResult(data, target);
         setOutcome(next);
         return next;
@@ -69,10 +72,7 @@ export default function useStudioGenerate({ documentId, revision, uiLanguage }) 
         if (live()) setError(describeStudioError(e));
         return null;
       } finally {
-        if (controller.current === mine) {
-          controller.current = null;
-          setGenerating(false);
-        }
+        if (run.end()) setGenerating(false);
         refreshQuota(queryClient, studioKeys);
       }
     },

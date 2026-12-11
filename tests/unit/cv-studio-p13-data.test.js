@@ -57,10 +57,15 @@ test("both frontend flags are read from the VITE names the backend defines and n
 test("facts never reach storage, the query cache, logs or toasts", () => {
   const hook = src("hooks/useStudioGenerate.js");
   assert.doesNotMatch(hook, /useMutation|queryKey|localStorage|sessionStorage|indexedDB|console\.|toast|setQueryData|navigate/);
-  assert.match(hook, /new AbortController\(\)/);
-  assert.match(hook, /\.abort\(\)/);
+  assert.match(src("utils/resume-studio/generate-flow.js"), /new AbortController\(\)/);
+  assert.match(hook, /slot\.current\.abort\(\)/);
+  assert.match(hook, /useEffect\(\(\) => \(\) => slot\.current\.dispose\(\), \[\]\)/, "leaving the page stops the call");
+  assert.match(hook, /answerAction\(/);
   const review = src("hooks/useSectionReview.js");
   assert.match(review, /enabled: false/);
+  assert.match(review, /useEffect\(\(\) => \{[^]*?return \(\) => \{[^]*?mine\.abort\(\)/, "document / revision change and unmount abort the call");
+  assert.match(review, /reviewSection\([^)]*job\.signal\)/);
+  assert.match(review, /canStartSection\(/);
   assert.doesNotMatch(review, /useMutation|localStorage|sessionStorage|console\.|fit_score|sub_scores|score_basis|ScoreBreakdown|impactPoints|\/100/);
   assert.doesNotMatch(review, /useEffect\([^]*?\brun\(/);
   const svc = src("services/studioService.js");

@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { Button } from "../ui";
 import { sectionFresh } from "../../utils/resume-studio/section-review-model";
+import { sectionApplyAllowed } from "../../utils/resume-studio/section-tools-model";
 import IssueCard from "./IssueCard";
 import StudioError from "./StudioError";
 
@@ -14,16 +15,17 @@ const SectionReview = ({ section, entry, result, error, running, revision, contr
   const fresh = sectionFresh(result, revision);
   const hintId = `sec-${section}-review-hint`;
   const titleId = `sec-${section}-review-title`;
-  const allowed = fresh && contractOk;
+  const allowed = sectionApplyAllowed(result, revision, contractOk);
+  const action = running ? t("sectionReview.running") : result && !fresh ? t("sectionReview.again") : t("sectionReview.button");
   return (
     <div className="mb-3 space-y-2" data-testid="section-review">
       <div className="flex flex-wrap items-center gap-2">
         <Button
           size="sm" variant="outline" disabled={!entry.enabled} loading={running} onClick={onRun}
-          aria-label={t("sectionReview.buttonLabel", { section: name })} aria-describedby={hintId}
+          aria-label={t("sectionReview.buttonLabel", { action, section: name })} aria-describedby={hintId}
           data-testid="section-review-button" data-section={section}
         >
-          {running ? t("sectionReview.running") : result && !fresh ? t("sectionReview.again") : t("sectionReview.button")}
+          {action}
         </Button>
         <span id={hintId} className="text-xs text-muted">
           {entry.reason ? t(`sectionReview.reason.${entry.reason}`) : t("sectionReview.quotaNote")}

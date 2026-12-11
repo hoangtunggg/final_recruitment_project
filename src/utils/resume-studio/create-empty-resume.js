@@ -47,3 +47,17 @@ export function guideSteps(content) {
     { id: "preview", done: false },
   ];
 }
+/** Creates a hand-typed CV with `createDocument` (the mutation of useStudioParse): no AI call, no source resume, manual extraction info. */
+export const createEmptyDocument = (createDocument, values) => createDocument(newDocumentInput(values));
+
+/** The guide starts open while nothing is done; it is decided once, so typing never closes it. */
+export const guideOpenInitially = (content) => guideSteps(content).every((s) => !s.done);
+
+/** Which part of the home page shows. The "Tạo CV mới" card needs the consent only: an AI capabilities error hides the picker, not the card. */
+export function homeView({ consentLoading, consentError, capabilitiesError, granted, parsing, parsed }) {
+  if (consentLoading) return { branch: "loading", showNewCv: false, showPicker: false, capabilitiesError: null };
+  if (consentError) return { branch: "error", showNewCv: false, showPicker: false, capabilitiesError: null };
+  if (!granted) return { branch: "consent", showNewCv: false, showPicker: false, capabilitiesError: null };
+  const free = !parsed;
+  return { branch: "granted", showNewCv: free && !parsing, showPicker: free && !capabilitiesError, capabilitiesError: capabilitiesError ?? null };
+}

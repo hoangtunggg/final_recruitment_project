@@ -56,7 +56,7 @@ const ResumeSectionEditor = ({ section, item, index, confidence, edit, rewrite, 
           onText={(entryId, text) => edit((r) => setEntryText(r, section, item.id, entryId, text), key(entryField, entryId, "text"))}
           onAdd={() => edit((r) => addEntry(r, section, item.id).resume, key(entryField, "new"))}
           onRemove={(entryId) => edit((r) => removeEntry(r, section, item.id, entryId), key(entryField, entryId))}
-          generate={section === "experience" || section === "projects" ? tools?.generateBullet(section, item.id) : null}
+          generate={tools?.generateBullet(section, item.id)}
           rewrite={rewrite && section !== "custom_sections" ? { ...rewrite, onRewrite: (entryId) => rewrite.onRewrite({ section, item_id: item.id, bullet_id: entryId, field: "text" }) } : null}
         />
       )}

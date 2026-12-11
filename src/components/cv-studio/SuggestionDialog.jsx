@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button, Input } from "../ui";
 import { previewAfter } from "../../utils/resume-studio/apply-flow";
-import { canApplyGenerated } from "../../utils/resume-studio/generate-result";
+import { applyReady, showsSources } from "../../utils/resume-studio/generate-flow";
 import { isValidInputText } from "../../utils/resume-studio/text-rules";
 import GenerationSources from "./GenerationSources";
 import StudioDialog from "./StudioDialog";
@@ -81,14 +81,11 @@ const Body = ({ suggestion, sources, resume, onConfirm, onCancel }) => {
   const { t } = useTranslation("cvStudio");
   const [inputs, setInputs] = useState({});
   const [ticked, setTicked] = useState(() => new Set());
-  const ready =
-    suggestion.placeholders.every((p) => isValidInputText(inputs[p.key] ?? "") && (inputs[p.key] ?? "").trim() !== "") &&
-    suggestion.confirmations.every((c) => ticked.has(c.id)) &&
-    canApplyGenerated(suggestion, sources);
+  const ready = applyReady({ suggestion, inputs, ticked, sources });
   return (
     <>
       <BeforeAfter before={suggestion.original_text} after={previewAfter(suggestion, inputs)} />
-      {suggestion.grounding === "generated" && (
+      {showsSources(suggestion) && (
         <>
           <p className="text-sm text-muted">{t("apply.sources")}</p>
           <GenerationSources sources={sources} resume={resume} />

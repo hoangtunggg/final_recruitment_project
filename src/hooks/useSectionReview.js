@@ -5,7 +5,9 @@ import { useQueries, useQueryClient } from "@tanstack/react-query";
 import { studioService } from "../services/studioService";
 import { describeStudioError, isSectionReviewDisabled } from "../services/studio-errors";
 import { refreshQuota } from "../services/studio-query-keys";
+import { createRunSlot } from "../utils/resume-studio/generate-flow";
 import { SECTION_NAMES, normalizeSectionReview, sectionScopeKey } from "../utils/resume-studio/section-review-model";
+import { canStartSection, sectionStorePlan } from "../utils/resume-studio/section-tools-model";
 import { createStaleGuard } from "./studio-guards";
 import useStudioKeys from "./useStudioKeys";
 
@@ -17,7 +19,7 @@ export default function useSectionReview({ documentId, revision, uiLanguage, ena
   const queryClient = useQueryClient();
   const studioKeys = useStudioKeys();
   const guard = useRef(createStaleGuard());
-  const busy = useRef(false);
+  const slot = useRef(createRunSlot());
   const [runningSection, setRunningSection] = useState(null);
   const [errors, setErrors] = useState({});
   const [serverOff, setServerOff] = useState(false);
@@ -25,6 +27,11 @@ export default function useSectionReview({ documentId, revision, uiLanguage, ena
   useEffect(() => {
     guard.current.setCurrent(documentId ?? null, revision);
     setErrors({});
+    const mine = slot.current;
+    return () => {
+      // another document / revision / language, or leaving the page: stop the call and free the button
+      if (mine.abort()) setRunningSection(null);
+    };
   }, [documentId, revision, uiLanguage]);
 
   const queries = useQueries({
@@ -38,26 +45,26 @@ export default function useSectionReview({ documentId, revision, uiLanguage, ena
 
   const run = useCallback(
     async (section) => {
-      if (!enabled || !documentId || revision == null || busy.current) return null;
+      if (!canStartSection({ enabled, documentId, revision, busy: slot.current.active })) return null;
       const scopeKey = sectionScopeKey(section);
       const ticket = guard.current.ticket();
       const language = uiLanguage;
-      busy.current = true;
+      const job = slot.current.begin();
       setRunningSection(section);
       setErrors((prev) => ({ ...prev, [section]: null }));
       try {
-        const raw = await studioService.reviewSection(ticket.id, { revision: ticket.revision, uiLanguage: language, section });
+        const raw = await studioService.reviewSection(ticket.id, { revision: ticket.revision, uiLanguage: language, section }, job.signal);
         const result = normalizeSectionReview(raw, scopeKey);
-        if (!guard.current.isCurrent(ticket)) return null; // another document / revision is on screen: dropped
-        queryClient.setQueryData(studioKeys.sectionReview(ticket.id, language, scopeKey), result);
+        if (!job.live(guard.current.isCurrent(ticket))) return null; // aborted, or another document / revision is on screen: dropped
+        const plan = sectionStorePlan({ ticket, language, section });
+        queryClient.setQueryData(studioKeys.sectionReview(plan.id, plan.language, plan.scopeKey), result);
         return result;
       } catch (error) {
         if (isSectionReviewDisabled(error)) setServerOff(true);
-        if (guard.current.isCurrent(ticket)) setErrors((prev) => ({ ...prev, [section]: describeStudioError(error) }));
+        if (job.live(guard.current.isCurrent(ticket))) setErrors((prev) => ({ ...prev, [section]: describeStudioError(error) }));
         return null;
       } finally {
-        busy.current = false;
-        setRunningSection(null);
+        if (job.end()) setRunningSection(null);
         refreshQuota(queryClient, studioKeys);
       }
     },
