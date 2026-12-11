@@ -7,6 +7,7 @@ export function normalizeReview(data) {
   if (!data || typeof data !== "object") return null;
   const result = data.review ?? data.result ?? null;
   if (!result) return null;
+  if (result.score_basis === "not_scored") return null; // a section answer is never a whole-CV review
   return {
     reviewId: data.review_id ?? null,
     documentRevision: data.document_revision ?? null,

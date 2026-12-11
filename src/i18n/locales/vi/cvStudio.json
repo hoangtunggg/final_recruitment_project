@@ -367,7 +367,11 @@
     "invalidJd": "Nội dung JD không hợp lệ. Hãy chọn nguồn JD khác hoặc dán một JD ngắn gọn hơn.",
     "jdDisabled": "Tính năng kiểm tra CV với job hiện chưa mở.",
     "jobDescriptionTooLong": "JD của job này quá dài để phân tích. Hãy dán một bản JD ngắn hơn.",
-    "jobDescriptionTooShort": "JD của job này quá ngắn để phân tích. Hãy dán một bản JD đầy đủ hơn."
+    "jobDescriptionTooShort": "JD của job này quá ngắn để phân tích. Hãy dán một bản JD đầy đủ hơn.",
+    "sectionReviewDisabled": "Tính năng kiểm tra từng mục hiện chưa mở.",
+    "generateDisabled": "Tính năng gợi ý viết hiện chưa mở.",
+    "itemNotFound": "Không thấy mục này trong bản đã lưu. Hãy lưu CV rồi thử lại.",
+    "requestTooLarge": "Dữ kiện quá dài để gửi. Hãy rút gọn rồi thử lại."
   },
   "jd": {
     "source": {
@@ -452,6 +456,32 @@
       "accepting": "Đang lưu...",
       "outdated": "Nội dung thông báo đã thay đổi, hãy tải lại trang để xem bản mới.",
       "reload": "Tải lại trang"
+    }
+  },
+  "generate": {
+    "reasons": {
+      "insufficient_facts_bullet": "Chưa đủ dữ kiện để viết bullet. Hãy thêm điều bạn đã làm, cách làm hoặc kết quả thật.",
+      "insufficient_facts_summary": "Chưa đủ nguồn để viết phần tóm tắt. Hãy bổ sung nội dung cho CV hoặc thêm dữ kiện.",
+      "contains_pii": "Một dữ kiện có thông tin cá nhân (tên, email, số điện thoại, nơi ở…). Hãy xóa phần đó rồi thử lại.",
+      "injection": "Một dữ kiện có nội dung không dùng được. Hãy viết lại bằng lời của bạn rồi thử lại.",
+      "language_mismatch": "Dữ kiện cần viết cùng ngôn ngữ với CV. Hãy viết lại rồi thử lại.",
+      "item_full": "Mục này đã đủ số bullet tối đa.",
+      "no_candidate": "Chưa tạo được gợi ý từ các dữ kiện này. Hãy thêm chi tiết thật rồi thử lại.",
+      "added_number": "Gợi ý có con số không nằm trong dữ kiện của bạn nên đã bị loại. Nếu có số liệu thật, hãy ghi vào dữ kiện.",
+      "added_skill": "Gợi ý nhắc tới kỹ năng hoặc công cụ không có trong dữ kiện của bạn nên đã bị loại.",
+      "added_role": "Gợi ý đổi vai trò hoặc phạm vi so với dữ kiện của bạn nên đã bị loại.",
+      "added_result": "Gợi ý thêm kết quả không có trong dữ kiện của bạn nên đã bị loại.",
+      "cross_source": "Gợi ý nối các nguồn với nhau theo cách dữ kiện không nói tới nên đã bị loại.",
+      "added_cue": "Gợi ý thay đổi mức độ hoặc sắc thái so với dữ kiện của bạn nên đã bị loại.",
+      "over_limit": "Gợi ý dài hơn mức cho phép nên đã bị loại. Hãy thử với ít dữ kiện hơn.",
+      "too_many_sources": "Gợi ý dùng quá nhiều nguồn nên đã bị loại. Hãy thử với ít dữ kiện hơn."
+    },
+    "status": {
+      "not_supported": "Chưa hỗ trợ gợi ý cho trường hợp này.",
+      "rejected": "Không tạo được gợi ý bám sát dữ kiện của bạn. Hãy kiểm tra dữ kiện rồi thử lại.",
+      "unavailable": "AI tạm thời không phản hồi. Chưa có gợi ý nào được tạo.",
+      "over_limit": "Gợi ý vượt quá giới hạn cho phép nên không được tạo.",
+      "invalid": "Kết quả nhận về không dùng được nên không có gợi ý nào."
     }
   }
 }
