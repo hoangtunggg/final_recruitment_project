@@ -475,14 +475,14 @@
       "target_not_found": "Không tìm thấy mục này trong CV đã lưu. Hãy lưu CV rồi thử lại.",
       "invalid_suggestion": "Gợi ý không hợp lệ nên không được hiển thị. Hãy thử lại.",
       "apply_failed": "Không áp dụng được gợi ý này vào CV. Hãy thử tạo lại.",
-      "llm_error": "AI đang gặp lỗi nên chưa tạo được gợi ý. Hãy thử lại sau.",
+      "llm_error": "Dịch vụ gợi ý đang gặp lỗi nên chưa tạo được gợi ý. Hãy thử lại sau.",
       "budget": "Đã hết lượt tạo gợi ý lần này. Hãy thử lại sau.",
       "invalid_plan": "Chưa ghép được gợi ý từ các dữ kiện này. Hãy thử lại, hoặc viết mỗi dữ kiện thành một câu ngắn, rõ ràng, ít ý hơn."
     },
     "status": {
       "not_supported": "Chưa hỗ trợ gợi ý cho trường hợp này.",
       "rejected": "Không tạo được gợi ý bám sát dữ kiện của bạn. Hãy kiểm tra dữ kiện rồi thử lại.",
-      "unavailable": "AI tạm thời không phản hồi. Chưa có gợi ý nào được tạo.",
+      "unavailable": "Dịch vụ gợi ý tạm thời không phản hồi. Chưa có gợi ý nào được tạo.",
       "over_limit": "Gợi ý vượt quá giới hạn cho phép nên không được tạo.",
       "invalid": "Kết quả nhận về không dùng được nên không có gợi ý nào.",
       "readyFill": "Gợi ý được viết từ các nguồn bên dưới. Kiểm tra từng nguồn trước khi xác nhận. Điền các ô còn trống bằng số liệu thật trước khi áp dụng."
@@ -562,6 +562,10 @@
       "metric": "Con số thật (ví dụ 30%, 10.000 người dùng)",
       "result": "Kết quả đo được, viết thành một vế câu",
       "hint": "Điền số liệu hoặc kết quả thật vào mọi ô trước khi áp dụng. Nếu không có số thật, đừng dùng gợi ý này."
+    },
+    "planner": {
+      "rules": "Gợi ý dựng theo luật từ lời của bạn",
+      "llm": "Gợi ý do AI chọn từ lời của bạn"
     }
   },
   "newCv": {

@@ -127,11 +127,15 @@ test.describe("with section review and generation", () => {
       expect(Object.keys(body).sort()).toEqual(["revision", "target", "task", "ui_language", "user_facts"]);
       await expect(page.getByTestId("generate-preview")).toBeVisible();
       await expect(page.getByTestId("generation-diff")).toBeVisible();
+      // The agent mock plans with rules: the source label says so and never calls it AI.
+      await expect(page.getByTestId("generate-planner")).toHaveAttribute("data-planner", "rules");
+      await expect(page.getByTestId("generate-planner")).toHaveText(/dựng theo luật|Assembled by rules/);
       await expect(page.getByTestId("generation-source").first()).toBeVisible();
       await page.getByTestId("generate-use").click();
       await expect(dialog).toBeHidden();
       await expect(suggestion).toBeVisible();
       await expect(suggestion.getByTestId("generation-sources")).toBeVisible();
+      await expect(suggestion.getByTestId("generate-planner")).toHaveAttribute("data-planner", "rules");
       await expect(suggestion.getByTestId("apply-confirm")).toBeDisabled(); // never applied without the explicit confirmation
       await suggestion.getByTestId("confirmation-c1").check();
       await fillBlanks(suggestion);
@@ -181,6 +185,7 @@ test.describe("with section review and generation", () => {
     expect(body.task).toBe("summary");
     expect(body.user_facts).toEqual([]);
     await expect(page.getByTestId("generation-diff")).toBeVisible();
+    await expect(page.getByTestId("generate-planner")).toHaveAttribute("data-planner", "rules");
     await expect(page.getByTestId("generation-source").first()).toContainText("Backend Developer");
     await page.getByTestId("generate-use").click();
     const suggestion = page.getByTestId("suggestion-dialog");

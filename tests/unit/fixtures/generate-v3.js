@@ -21,5 +21,5 @@ export const VARIANT = (patch = {}) => ({
   grounding: "generated", conflict_key: "projects:proj_1::bullets", ...patch,
 });
 export const READY = (patch = {}) => ({
-  document_revision: 2, variant: VARIANT(), sources: SOURCES(), tokens: TOKENS(), suggestion_status: "ready", reason_code: null, message: "server text", metadata: {}, ...patch,
+  document_revision: 2, variant: VARIANT(), sources: SOURCES(), tokens: TOKENS(), planner: "rules", suggestion_status: "ready", reason_code: null, message: "server text", metadata: {}, ...patch,
 });

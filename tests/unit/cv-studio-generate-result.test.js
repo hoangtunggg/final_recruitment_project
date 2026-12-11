@@ -30,7 +30,7 @@ const sources = () => [
   { ref: "c1", kind: "title", fact_id: null, target: { section: "projects", item_id: "p1", bullet_id: null, field: "name" }, quote: "Shop", segments: [1] },
 ];
 const tokens = () => [{ text: "Viết API", origin: "source", refs: ["f1"], start: 4, end: 12, rule: "case" }];
-const ready = (patch = {}) => ({ document_revision: 2, variant: variant(), sources: sources(), tokens: tokens(), suggestion_status: "ready", reason_code: null, message: "server text", metadata: {}, ...patch });
+const ready = (patch = {}) => ({ document_revision: 2, variant: variant(), sources: sources(), tokens: tokens(), planner: "llm", suggestion_status: "ready", reason_code: null, message: "server text", metadata: {}, ...patch });
 
 test("a ready answer is read; the server message is not kept", () => {
   const out = readGenerateResult(ready(), bTarget);

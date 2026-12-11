@@ -74,9 +74,9 @@ test("SuggestionDialog: generated suggestions show the diff, ask every placehold
 });
 
 test("tokens travel with the sources from the generate result to the dialog (never stored)", () => {
-  assert.match(src("utils/resume-studio/generate-flow.js"), /request\(outcome\.variant, ORIGIN_GENERATED, outcome\.sources, outcome\.tokens\)/);
+  assert.match(src("utils/resume-studio/generate-flow.js"), /request\(outcome\.variant, ORIGIN_GENERATED, outcome\.sources, outcome\.tokens, outcome\.planner\)/);
   assert.match(src("hooks/useSuggestionFlow.js"), /pendingTokens/);
-  assert.match(src("utils/resume-studio/apply-notice-model.js"), /tokens: state\?\.tokens \?\? \[\]/);
+  assert.match(src("utils/resume-studio/apply-notice-model.js"), /tokens: state\?\.tokens \?\? \[\], planner: state\?\.planner \?\? null/);
   assert.match(src("pages/cv-studio/StudioDocumentPage.jsx"), /tokens=\{flow\.pendingTokens\}/);
   assert.match(src("utils/resume-studio/generate-result.js"), /validTokens\(/);
   for (const f of ["utils/resume-studio/generate-diff.js", "utils/resume-studio/generate-tokens.js", `${C}GenerationDiff.jsx`]) {

@@ -7,14 +7,17 @@ export const PLACEHOLDER_KEYS = ["metric", "result"];
 const ORIGINS = ["source", "allowlist", "placeholder", "computed"];
 const REF_RE = /^[fc][0-9]{1,2}$/;
 const isIndex = (n) => Number.isInteger(n) && n >= 0;
+// The AI counts offsets and lengths in Unicode code points (Python str), not in UTF-16 units: slice the same way.
+export const cpLength = (s) => Array.from(s).length;
+export const cpSlice = (s, start, end) => Array.from(s).slice(start, end).join("");
 const variantText = (variant) => (typeof variant?.value === "string" ? variant.value : variant?.value?.text);
 
 function rangeOk(t, quote) {
-  return isIndex(t.start) && isIndex(t.end) && t.start < t.end && t.end <= quote.length;
+  return isIndex(t.start) && isIndex(t.end) && t.start < t.end && t.end <= cpLength(quote);
 }
 
 function tokenOk(t, bySources) {
-  if (!isPlainObject(t) || typeof t.text !== "string" || t.text.length < 1 || t.text.length > 800 || /[\r\n]/.test(t.text)) return false;
+  if (!isPlainObject(t) || typeof t.text !== "string" || cpLength(t.text) < 1 || cpLength(t.text) > 800 || /[\r\n]/.test(t.text)) return false;
   if (!ORIGINS.includes(t.origin) || !Array.isArray(t.refs) || t.refs.length > 4) return false;
   if (!t.refs.every((r) => typeof r === "string" && REF_RE.test(r) && bySources.has(r))) return false;
   const rule = typeof t.rule === "string" ? t.rule : null;
@@ -25,7 +28,7 @@ function tokenOk(t, bySources) {
   if (t.origin === "allowlist" && !rule?.startsWith("verb:")) return t.refs.length === 0 && unset;
   if (!own || own.kind === "dates" || !rangeOk(t, own.quote)) return false;
   if (t.origin === "allowlist") return true; // verb: the replaced range of the source; the text is the new word
-  const piece = own.quote.slice(t.start, t.end);
+  const piece = cpSlice(own.quote, t.start, t.end);
   return rule === "case" ? piece.toLowerCase() === t.text.toLowerCase() : piece === t.text;
 }
 

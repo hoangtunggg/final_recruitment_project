@@ -6,7 +6,8 @@ import { validateSuggestion } from "./validate-suggestion.js";
 
 const STATUSES = ["ready", "not_supported", "rejected", "unavailable", "over_limit"];
 const SOURCE_KINDS = ["user_fact", "title", "skills", "dates"];
-const NONE = { status: "invalid", reasonCode: null, variant: null, sources: [], tokens: [] };
+const PLANNERS = ["llm", "rules"];
+const NONE = { status: "invalid", reasonCode: null, variant: null, sources: [], tokens: [], planner: null };
 
 const sameTarget = (a, b) => ["section", "item_id", "bullet_id", "field"].every((k) => a?.[k] === b?.[k]);
 
@@ -22,16 +23,18 @@ function variantOk(variant, target) {
   return variant.op === "add" && typeof variant.value?.id === "string" && typeof variant.value?.text === "string";
 }
 
-/** {status, reasonCode, variant, sources, tokens}; a ready answer that breaks any rule is "invalid" (nothing to apply). */
+/** {status, reasonCode, variant, sources, tokens, planner}; a ready answer that breaks any rule is "invalid" (nothing to apply). */
 export function readGenerateResult(data, target) {
   if (!isPlainObject(data) || !STATUSES.includes(data.suggestion_status)) return { ...NONE };
   const status = data.suggestion_status;
   const reasonCode = typeof data.reason_code === "string" ? data.reason_code : null;
-  if (status !== "ready") return { status, reasonCode, variant: null, sources: [], tokens: [] };
+  const planner = PLANNERS.includes(data.planner) ? data.planner : null; // which planner made the answer; required on a ready one
+  if (status !== "ready") return { status, reasonCode, variant: null, sources: [], tokens: [], planner };
+  if (planner === null) return { ...NONE };
   const sources = data.sources;
   if (!Array.isArray(sources) || sources.length === 0 || !sources.every(sourceOk) || !variantOk(data.variant, target)) return { ...NONE };
   if (!validTokens(data.tokens, sources, data.variant)) return { ...NONE };
-  return { status, reasonCode: null, variant: data.variant, sources, tokens: data.tokens };
+  return { status, reasonCode: null, variant: data.variant, sources, tokens: data.tokens, planner };
 }
 
 // reason_code -> key under generate.reasons (several codes share one text)
@@ -50,10 +53,12 @@ export function generateReasonKey(status, reasonCode, task) {
 
 const NO_ACTION = new Set(["item_full", "target_not_found", "over_limit", "too_many_sources", "invalid"]);
 const RETRY = new Set(["llm_error", "budget"]);
+// A summary has no facts to change and no quota refund on these, so asking again gets the same answer: offer nothing.
+const SAME_ANSWER_SUMMARY = new Set(["insufficient_facts", "no_candidate", "contains_pii", "injection", "language_mismatch"]);
 
-/** "edit_facts" | "retry" | "none"; a summary has no facts to edit, so it can only retry. */
+/** "edit_facts" | "retry" | "none"; a summary has no facts to edit, so it can only retry (and only where a retry can differ). */
 export function reasonAction(reasonCode, task = "bullet") {
-  if (typeof reasonCode !== "string" || NO_ACTION.has(reasonCode)) return "none";
+  if (typeof reasonCode !== "string" || NO_ACTION.has(reasonCode) || (task === "summary" && SAME_ANSWER_SUMMARY.has(reasonCode))) return "none";
   return RETRY.has(reasonCode) || task === "summary" ? "retry" : "edit_facts";
 }
 
@@ -84,3 +89,6 @@ export function staleActionOf(origin) {
   if (origin?.kind === "section") return "section";
   return origin?.kind === "generated" ? "regenerate" : "review";
 }
+
+/** i18n key (cvStudio) of the label saying who assembled the suggestion; null for an unknown planner. Rules are never called AI. */
+export const plannerKey = (planner) => (PLANNERS.includes(planner) ? `generate.planner.${planner}` : null);

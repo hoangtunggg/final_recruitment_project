@@ -57,7 +57,7 @@ export function finishGenerate(gen, clearFacts) {
 }
 
 /** "Dùng gợi ý này": the variant goes through the shared apply path with its origin and its sources. */
-export const generatedApply = (request) => (outcome) => request(outcome.variant, ORIGIN_GENERATED, outcome.sources, outcome.tokens);
+export const generatedApply = (request) => (outcome) => request(outcome.variant, ORIGIN_GENERATED, outcome.sources, outcome.tokens, outcome.planner);
 
 /** {[key]: "empty" | "invalid" | "ok"} for each placeholder: a blank input is "empty", one holding "[" or "]" is "invalid". */
 export function placeholderState(suggestion, inputs) {
@@ -85,3 +85,6 @@ export function focusIdFor(previous, phase, action) {
   if (phase === "problem") return action === "edit_facts" ? "fact-1" : "generate-submit";
   return previous === "result" ? "fact-1" : "generate-submit";
 }
+
+/** Confirmations ticked when the apply dialog opens: always none; the user ticks each one (never seeded from the suggestion). */
+export const initialTicked = () => new Set();

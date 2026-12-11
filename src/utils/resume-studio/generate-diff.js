@@ -2,8 +2,14 @@
 // sourcesView: per used source, the whole quote as words: kept | replaced (a verb token took its place) | dropped.
 // resultView: the suggestion as words: kept | changed (verb, `from` = the replaced word) | added (joiner / frame) | placeholder | computed.
 // Every word has `gap` = the whitespace before it, so joining gap + text gives the suggestion back.
+import { cpLength, cpSlice } from "./generate-tokens.js";
+
+// start / end are code-point offsets (the unit of the tokens); `at` is the UTF-16 index, used only to slice the gap.
 const WORD = /\S+/g;
-const wordsOf = (text) => [...text.matchAll(WORD)].map((m) => ({ text: m[0], start: m.index, end: m.index + m[0].length }));
+const wordsOf = (text) => [...text.matchAll(WORD)].map((m) => {
+  const start = cpLength(text.slice(0, m.index));
+  return { text: m[0], start, end: start + cpLength(m[0]), at: m.index, atEnd: m.index + m[0].length };
+});
 const overlaps = (w, a, b) => w.start < b && a < w.end;
 const isRange = (t) => Number.isInteger(t.start) && Number.isInteger(t.end);
 
@@ -15,7 +21,7 @@ function sourceWords(source, tokens) {
     words: wordsOf(source.quote).map((w, i, all) => {
       const hit = (origin) => own.some((t) => t.origin === origin && isRange(t) && overlaps(w, t.start, t.end));
       const verb = own.some((t) => t.origin === "allowlist" && isRange(t) && overlaps(w, t.start, t.end));
-      return { text: w.text, gap: source.quote.slice(all[i - 1]?.end ?? w.start, w.start), state: whole || hit("source") ? "kept" : verb ? "replaced" : "dropped" };
+      return { text: w.text, gap: source.quote.slice(all[i - 1]?.atEnd ?? w.at, w.at), state: whole || hit("source") ? "kept" : verb ? "replaced" : "dropped" };
     }),
   };
 }
@@ -47,7 +53,7 @@ function resultWords(tokens, quoteOf) {
 export function diffView(tokens, sources) {
   if (!Array.isArray(tokens) || !Array.isArray(sources)) return { sourcesView: [], resultView: [] };
   const byRef = new Map(sources.map((s) => [s.ref, s]));
-  const quoteOf = (t) => byRef.get(t.refs?.[0])?.quote?.slice(t.start, t.end) ?? "";
+  const quoteOf = (t) => cpSlice(byRef.get(t.refs?.[0])?.quote ?? "", t.start, t.end);
   return { sourcesView: sources.map((s) => sourceWords(s, tokens)), resultView: resultWords(tokens, quoteOf) };
 }
 

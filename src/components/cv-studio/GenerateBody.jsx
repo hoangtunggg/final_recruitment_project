@@ -6,6 +6,7 @@ import { generateReasonKey, reasonAction } from "../../utils/resume-studio/gener
 import FactsForm from "./FactsForm";
 import GenerationDiff from "./GenerationDiff";
 import GenerationSources from "./GenerationSources";
+import PlannerLabel from "./PlannerLabel";
 import StudioError from "./StudioError";
 
 /**
@@ -41,6 +42,7 @@ const GenerateBody = ({ task, slots, onSlot, facts, fullName, language, resume, 
         <div className="rounded-control border border-primary-500 bg-tint p-3" data-testid="generate-preview">
           <p className="text-xs font-bold uppercase text-muted">{task === "bullet" ? t("generate.newBullet") : t("generate.preview")}</p>
           {task === "summary" && variant.original_text && <p className="mt-1 text-sm text-muted line-through">{variant.original_text}</p>}
+          <PlannerLabel planner={outcome.planner} />
           <div className="mt-2"><GenerationDiff tokens={outcome.tokens} sources={outcome.sources} facts={facts} /></div>
           {variant.needs_user_input && <p className="mt-2 text-sm text-ink" data-testid="generate-fill-note">{t("generate.status.readyFill")}</p>}
         </div>

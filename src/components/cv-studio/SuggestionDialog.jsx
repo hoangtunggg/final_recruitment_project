@@ -2,10 +2,11 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button, Input } from "../ui";
 import { previewAfter } from "../../utils/resume-studio/apply-flow";
-import { applyReady, placeholderState, showsSources } from "../../utils/resume-studio/generate-flow";
+import { applyReady, initialTicked, placeholderState, showsSources } from "../../utils/resume-studio/generate-flow";
 import { PLACEHOLDER_KEYS } from "../../utils/resume-studio/generate-tokens";
 import GenerationDiff from "./GenerationDiff";
 import GenerationSources from "./GenerationSources";
+import PlannerLabel from "./PlannerLabel";
 import StudioDialog from "./StudioDialog";
 
 const BeforeAfter = ({ before, after }) => {
@@ -84,13 +85,14 @@ const Form = ({ suggestion, inputs, setInputs, ticked, setTicked }) => {
   );
 };
 
-const Body = ({ suggestion, sources, tokens, resume, onConfirm, onCancel }) => {
+const Body = ({ suggestion, sources, tokens, planner, resume, onConfirm, onCancel }) => {
   const { t } = useTranslation("cvStudio");
   const [inputs, setInputs] = useState({});
-  const [ticked, setTicked] = useState(() => new Set());
+  const [ticked, setTicked] = useState(initialTicked);
   const ready = applyReady({ suggestion, inputs, ticked, sources });
   return (
     <>
+      {showsSources(suggestion) && <PlannerLabel planner={planner} />}
       {showsSources(suggestion) && <GenerationDiff tokens={tokens} sources={sources} />}
       <BeforeAfter before={suggestion.original_text} after={previewAfter(suggestion, inputs)} />
       {showsSources(suggestion) && (
@@ -114,11 +116,11 @@ const Body = ({ suggestion, sources, tokens, resume, onConfirm, onCancel }) => {
 
 /** The one dialog for applying a suggestion (review issue, rewritten or generated bullet), with a before/after preview;
  * a generated suggestion also lists its sources and cannot be applied without one. */
-const SuggestionDialog = ({ suggestion, sources = [], tokens = [], resume, onConfirm, onCancel }) => {
+const SuggestionDialog = ({ suggestion, sources = [], tokens = [], planner = null, resume, onConfirm, onCancel }) => {
   const { t } = useTranslation("cvStudio");
   return (
     <StudioDialog open={Boolean(suggestion)} title={t("apply.title")} onClose={onCancel} testId="suggestion-dialog" wide>
-      {suggestion && <Body suggestion={suggestion} sources={sources} tokens={tokens} resume={resume} onConfirm={onConfirm} onCancel={onCancel} />}
+      {suggestion && <Body suggestion={suggestion} sources={sources} tokens={tokens} planner={planner} resume={resume} onConfirm={onConfirm} onCancel={onCancel} />}
     </StudioDialog>
   );
 };
