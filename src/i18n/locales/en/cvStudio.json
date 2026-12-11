@@ -229,7 +229,8 @@
       "minor": "Minor",
       "info": "Tip"
     },
-    "featureOff": "CV scoring is not available yet."
+    "featureOff": "CV scoring is not available yet.",
+    "sectionNote": "Section checks do not change the fit level shown here."
   },
   "apply": {
     "button": "Apply",
@@ -367,7 +368,11 @@
     "invalidJd": "The job description is not valid. Choose another source or paste a shorter one.",
     "jdDisabled": "Checking a CV against a job is not available yet.",
     "jobDescriptionTooLong": "This job's description is too long to analyse. Paste a shorter version.",
-    "jobDescriptionTooShort": "This job's description is too short to analyse. Paste a fuller version."
+    "jobDescriptionTooShort": "This job's description is too short to analyse. Paste a fuller version.",
+    "sectionReviewDisabled": "Section checks are not available right now.",
+    "itemNotFound": "This item is not in the saved version. Save your CV and try again.",
+    "requestTooLarge": "The facts are too long to send. Shorten them and try again.",
+    "hintsDisabled": "Writing hints are not available yet."
   },
   "jd": {
     "source": {
@@ -453,5 +458,67 @@
       "outdated": "The notice text has changed. Reload the page to see the new one.",
       "reload": "Reload page"
     }
+  },
+  "newCv": {
+    "title": "Start a new CV",
+    "lead": "Start from an empty CV and type each section yourself. You can pick Vietnamese or English.",
+    "language": "CV language",
+    "languageHint": "The language cannot be changed after the CV is created.",
+    "titleLabel": "CV name",
+    "defaultTitle": "New CV",
+    "create": "Create empty CV",
+    "creating": "Creating…",
+    "noAi": "No AI and no daily uses. The CV is stored under the CV Studio consent above; you can delete it at any time."
+  },
+  "guide": {
+    "title": "Suggested steps for a new CV",
+    "optional": "You do not have to finish every step; an empty CV can still be saved.",
+    "steps": {
+      "basics": "Contact details (full name and email or phone)",
+      "work": "Experience or projects",
+      "skills": "Skills or education",
+      "preview": "Preview the printout"
+    },
+    "done": "Has content",
+    "todo": "Not yet",
+    "goTo": "Go to",
+    "openPreview": "Open preview",
+    "goToStep": "Go to: {{step}}"
+  },
+  "sectionReview": {
+    "button": "Check this section",
+    "buttonLabel": "{{action}}: {{section}}",
+    "running": "Checking…",
+    "resultTitle": "Notes for this section",
+    "noScore": "Section checks give no score.",
+    "quotaNote": "Uses one daily check if this section has not been checked in the saved version.",
+    "stale": "These notes are for an older version of the CV.",
+    "again": "Check again",
+    "noIssues": "No notable issues in this section.",
+    "degraded": "This result used the fallback mode, so treat it as a rough guide.",
+    "featureOff": "Section check is not available yet.",
+    "reason": {
+      "consent": "Agree to use CV Studio first.",
+      "contract": "This suggestion version is not supported on this screen.",
+      "dirty": "Save the CV first: only the saved version is checked.",
+      "running": "Another section is being checked."
+    }
+  },
+  "hints": {
+    "button": "Writing hints",
+    "again": "Hints again",
+    "running": "Looking for hints…",
+    "note": "Hints from fixed rules for the saved version. They use no daily allowance and never write or change any text in your CV.",
+    "reason": {
+      "contract": "This data version is not supported.",
+      "dirty": "Save the CV first: hints only look at the saved version.",
+      "running": "Looking for hints."
+    },
+    "none": "No hints for the saved version.",
+    "stale": "Edited; save, then click again",
+    "template": "Template: replace the parts in [ ] with real details",
+    "revisionChanged": "The CV changed while waiting, so the hints were dropped. Click again.",
+    "countOne": "1 hint for the saved version. See it under the bullet, entry or summary.",
+    "countMany": "{{count}} hints for the saved version. See them under each bullet, entry and the summary."
   }
 }

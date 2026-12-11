@@ -229,7 +229,8 @@
       "minor": "Nhẹ",
       "info": "Gợi ý"
     },
-    "featureOff": "Tính năng chấm CV chưa mở."
+    "featureOff": "Tính năng chấm CV chưa mở.",
+    "sectionNote": "Kiểm tra từng mục không thay đổi mức độ phù hợp ở đây."
   },
   "apply": {
     "button": "Áp dụng",
@@ -367,7 +368,11 @@
     "invalidJd": "Nội dung JD không hợp lệ. Hãy chọn nguồn JD khác hoặc dán một JD ngắn gọn hơn.",
     "jdDisabled": "Tính năng kiểm tra CV với job hiện chưa mở.",
     "jobDescriptionTooLong": "JD của job này quá dài để phân tích. Hãy dán một bản JD ngắn hơn.",
-    "jobDescriptionTooShort": "JD của job này quá ngắn để phân tích. Hãy dán một bản JD đầy đủ hơn."
+    "jobDescriptionTooShort": "JD của job này quá ngắn để phân tích. Hãy dán một bản JD đầy đủ hơn.",
+    "sectionReviewDisabled": "Tính năng kiểm tra từng mục hiện chưa mở.",
+    "itemNotFound": "Không thấy mục này trong bản đã lưu. Hãy lưu CV rồi thử lại.",
+    "requestTooLarge": "Dữ kiện quá dài để gửi. Hãy rút gọn rồi thử lại.",
+    "hintsDisabled": "Gợi ý cách viết hiện chưa mở."
   },
   "jd": {
     "source": {
@@ -453,5 +458,67 @@
       "outdated": "Nội dung thông báo đã thay đổi, hãy tải lại trang để xem bản mới.",
       "reload": "Tải lại trang"
     }
+  },
+  "newCv": {
+    "title": "Tạo CV mới",
+    "lead": "Bắt đầu từ một CV trống rồi tự nhập từng mục. Có thể chọn tiếng Việt hoặc tiếng Anh.",
+    "language": "Ngôn ngữ của CV",
+    "languageHint": "Ngôn ngữ không đổi được sau khi tạo.",
+    "titleLabel": "Tên CV",
+    "defaultTitle": "CV mới",
+    "create": "Tạo CV trống",
+    "creating": "Đang tạo…",
+    "noAi": "Không dùng AI và không tốn lượt. CV được lưu theo đồng ý CV Studio ở trên; bạn có thể xóa bất cứ lúc nào."
+  },
+  "guide": {
+    "title": "Các bước gợi ý cho CV mới",
+    "optional": "Không bắt buộc làm đủ các bước; CV trống vẫn lưu được.",
+    "steps": {
+      "basics": "Thông tin liên hệ (họ tên và email hoặc số điện thoại)",
+      "work": "Kinh nghiệm hoặc dự án",
+      "skills": "Kỹ năng hoặc học vấn",
+      "preview": "Xem bản in"
+    },
+    "done": "Đã có nội dung",
+    "todo": "Chưa có",
+    "goTo": "Đi tới",
+    "openPreview": "Mở bản in",
+    "goToStep": "Đi tới: {{step}}"
+  },
+  "sectionReview": {
+    "button": "Kiểm tra mục này",
+    "buttonLabel": "{{action}}: {{section}}",
+    "running": "Đang kiểm tra…",
+    "resultTitle": "Nhận xét cho mục này",
+    "noScore": "Kiểm tra từng mục không chấm điểm.",
+    "quotaNote": "Dùng một lượt trong ngày nếu mục này chưa được kiểm tra ở bản đã lưu.",
+    "stale": "Nhận xét này dành cho bản cũ của CV.",
+    "again": "Kiểm tra lại",
+    "noIssues": "Không có vấn đề nổi bật ở mục này.",
+    "degraded": "Kết quả dùng chế độ dự phòng nên chỉ mang tính tham khảo.",
+    "featureOff": "Tính năng kiểm tra từng mục chưa mở.",
+    "reason": {
+      "consent": "Cần đồng ý sử dụng CV Studio trước.",
+      "contract": "Phiên bản gợi ý chưa được hỗ trợ ở màn này.",
+      "dirty": "Lưu CV trước: chỉ kiểm tra bản đã lưu.",
+      "running": "Đang kiểm tra một mục khác."
+    }
+  },
+  "hints": {
+    "button": "Gợi ý cách viết",
+    "again": "Gợi ý lại",
+    "running": "Đang tìm gợi ý…",
+    "note": "Gợi ý theo quy tắc cố định cho bản đã lưu. Không dùng lượt, không viết hay sửa chữ nào trong CV của bạn.",
+    "reason": {
+      "contract": "Phiên bản dữ liệu chưa được hỗ trợ.",
+      "dirty": "Lưu CV trước: gợi ý chỉ dựa trên bản đã lưu.",
+      "running": "Đang tìm gợi ý."
+    },
+    "none": "Không có gợi ý nào cho bản đã lưu.",
+    "stale": "Đã sửa, lưu rồi bấm lại",
+    "template": "Mẫu, thay phần trong [ ] bằng thông tin thật",
+    "revisionChanged": "CV đã đổi trong lúc chờ nên gợi ý bị bỏ. Hãy bấm lại.",
+    "countOne": "1 gợi ý cho bản đã lưu. Xem dưới từng bullet, mục và phần tóm tắt.",
+    "countMany": "{{count}} gợi ý cho bản đã lưu. Xem dưới từng bullet, mục và phần tóm tắt."
   }
 }

@@ -15,7 +15,7 @@ import StudioError from "./StudioError";
  * disabled with a note while the AI service reports `features.review` off.
  */
 const ReviewPanel = ({
-  review, docFresh, revision, resume, runLabel, running, error, dirty, canReview, featureEnabled, contractVersion, needsRecheck, isConflictDisabled, handoff, onRun, onApply, onRelogin, onReload,
+  review, docFresh, revision, resume, runLabel, running, error, dirty, canReview, featureEnabled, contractVersion, needsRecheck, isConflictDisabled, handoff, sectionNote, onRun, onApply, onRelogin, onReload,
 }) => {
   const { t } = useTranslation("cvStudio");
   const contractOk = isContractSupported(contractVersion);
@@ -34,6 +34,7 @@ const ReviewPanel = ({
       </div>
       {featureEnabled === false && <p className="mt-2 text-sm text-muted" data-testid="review-feature-off">{t("review.featureOff")}</p>}
       {dirty && <p className="mt-2 text-sm text-muted">{t("review.onlySaved")}</p>}
+      {sectionNote && <p className="mt-2 text-sm text-muted" data-testid="review-section-note">{t("review.sectionNote")}</p>}
       <StudioError error={error} onRelogin={onRelogin} onReload={onReload} className="mt-3" />
       {running && !review && <Spinner />}
       {review && (

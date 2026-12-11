@@ -14,10 +14,15 @@ export const studioKeysFor = (userId) => {
     anyDocument: () => [...scope, "document"],
     document: (id) => [...scope, "document", id],
     review: (id, uiLanguage, jdKey = "none") => [...scope, "review", id, uiLanguage, jdKey],
+    // Section reviews live under their own prefix: the whole-CV "review" entries are never read or written by them.
+    sectionReview: (id, uiLanguage, scopeKey) => [...scope, "section-review", id, uiLanguage, scopeKey],
     job: (jobId) => [...scope, "job", jobId],
     library: () => [...scope, "library"],
   };
 };
+
+/** Quota changed on the server (any AI call that may cost a unit). */
+export const refreshQuota = (queryClient, keys) => queryClient.invalidateQueries({ queryKey: keys.quota() });
 
 /**
  * Cancels in-flight CV Studio requests, removes every cached CV Studio result and clears the mutation cache (it holds
