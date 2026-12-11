@@ -1,0 +1,15 @@
+Nguyễn Văn Mẫu
+Lập trình viên Backend
+mau.nguyen@example.com | 0900 000 000 | Hà Nội
+
+KINH NGHIỆM
+Công ty Ví Dụ - Lập trình viên Backend (03/2022 - nay)
+- Xây dựng API đơn hàng bằng Java và Spring Boot
+- Tối ưu truy vấn SQL, giảm thời gian phản hồi của hệ thống đơn hàng
+- Viết kiểm thử đơn vị và tích hợp liên tục bằng Jenkins
+
+HỌC VẤN
+Đại học Ví Dụ - Kỹ sư Công nghệ thông tin (2018 - 2022)
+
+KỸ NĂNG
+Java, SQL

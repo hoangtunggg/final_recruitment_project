@@ -41,20 +41,26 @@ async function consent(page) {
   await expect(page.getByTestId("source-picker")).toBeVisible();
 }
 
-/** Upload a fake CV, confirm what was read (type a name, pick a language when asked) and save. Lands on the document page. */
+/**
+ * Upload a fake CV, confirm what was read (type a name unless `name` is null, pick a language when asked) and save.
+ * Lands on the document page; returns the JSON sent to the save step (POST .../studio/documents).
+ */
 async function createDocument(page, file, name = "Nguyen Van Mau E2E") {
   await page.getByTestId("studio-file-input").setInputFiles(`${FIXTURES}${file}`);
   await page.getByTestId("parse-button").click();
   await expect(page.getByTestId("parse-confirmation")).toBeVisible({ timeout: PARSE_TIMEOUT });
-  await page.getByTestId("field-basics-full_name").fill(name);
+  if (name !== null) await page.getByTestId("field-basics-full_name").fill(name);
   const language = page.getByTestId("resume-language");
   if ((await language.inputValue()) === "") await language.selectOption("vi");
   await page.getByTestId("confirm-reviewed").check();
+  const saved = page.waitForRequest((r) => r.method() === "POST" && /\/studio\/documents$/.test(r.url()));
   await page.getByTestId("confirm-save").click();
+  const payload = (await saved).postDataJSON();
   await expect(page.getByTestId("document-toolbar")).toBeVisible();
   // the title field keeps a usable width next to the toolbar buttons (it was squeezed to ~25px)
   expect((await page.getByTestId("doc-title").boundingBox()).width).toBeGreaterThan(200);
   await expect(page).toHaveURL(/\/cv-studio\/.+/);
+  return payload;
 }
 
 /** Fills every input of the open suggestion dialog, ticks every confirmation and applies. */
@@ -63,6 +69,16 @@ async function fillAndConfirm(dialog) {
   for (const box of await dialog.locator('input[type="checkbox"]').all()) await box.check();
   await dialog.getByTestId("apply-confirm").click();
   await expect(dialog).toBeHidden();
+}
+
+/** Number of files in the user's CV library (new formats must never add one). */
+async function libraryCount(request, user) {
+  const response = await request.get(`${API_URL}/api/resumes`, { headers: { Authorization: `Bearer ${user.token}` } });
+  expect(response.ok()).toBeTruthy();
+  const body = await response.json();
+  const list = Array.isArray(body) ? body : (body.data ?? body.content ?? body.items ?? body.resumes);
+  expect(Array.isArray(list), "unknown /api/resumes body shape").toBeTruthy(); // otherwise "no new file" would be vacuous
+  return list.length;
 }
 
 const edit = (page, value) => page.getByTestId("field-basics-headline").fill(value);
@@ -201,6 +217,82 @@ test("5. English, keyboard dialog, print media hides controls", async ({ page, r
   await expect(page.getByTestId("print-button")).toBeHidden();
   await expect(page.getByRole("navigation")).toBeHidden();
   await expect(page.getByTestId("printable-resume")).toBeVisible();
+});
+
+test("8. TXT, MD, ODT and RTF reach the save step with their own source_format and add nothing to the CV library", async ({ page, request }) => {
+  const user = await registerUser(request);
+  const before = await libraryCount(request, user);
+  await signInWithToken(page, user, "/cv-studio");
+  await consent(page);
+  const input = page.getByTestId("studio-file-input");
+  await expect(input).toHaveAttribute("accept", /\.rtf/); // capabilities loaded
+  const tokens = (await input.getAttribute("accept")).split(",");
+  for (const ext of [".txt", ".md", ".odt", ".rtf"]) expect(tokens).toContain(ext);
+  for (const bad of [".doc", "application/msword"]) expect(tokens).not.toContain(bad);
+  for (const ext of ["txt", "md", "odt", "rtf"]) {
+    const payload = await createDocument(page, `cv-vi.${ext}`, `Nguyen Format ${ext}`);
+    expect(payload.extraction_info.source_format, ext).toBe(ext);
+    expect(payload.source_resume_id).toBeUndefined();
+    await page.goto("/cv-studio");
+    await expect(page.getByTestId("source-picker")).toBeVisible();
+  }
+  expect(await libraryCount(request, user)).toBe(before);
+});
+
+for (const ext of ["txt", "odt"]) {
+  test(`8b. Vietnamese diacritics survive a .${ext} upload`, async ({ page, request }) => {
+    const user = await registerUser(request);
+    await signInWithToken(page, user, "/cv-studio");
+    await consent(page);
+    await page.getByTestId("studio-file-input").setInputFiles(`${FIXTURES}cv-vi-diacritics.${ext}`);
+    await page.getByTestId("parse-button").click();
+    await expect(page.getByTestId("parse-confirmation")).toBeVisible({ timeout: PARSE_TIMEOUT });
+    await expect(page.getByTestId("field-basics-full_name")).toHaveValue("Nguyễn Văn Mẫu");
+    await expect(page.getByTestId("parse-confirmation")).toContainText("Tối ưu truy vấn SQL, giảm thời gian phản hồi");
+  });
+}
+
+// What the server answers (415 cv_invalid_format + details.reason) for files that carry an allowed extension but a bad content.
+const REFUSED = [
+  ["cv-legacy-renamed.docx", "legacy_doc"],
+  ["cv-encrypted.docx", "password_protected"],
+  ["cv-encrypted.odt", "password_protected"],
+  ["cv-utf16-nobom.txt", "unsupported_encoding"],
+  ["cv-cp1258.txt", "unsupported_encoding"],
+  ["cv-embedded.odt", "embedded_object"],
+  ["cv-html.txt", "unsupported"],
+];
+for (const [file, reason] of REFUSED) {
+  test(`8c. ${file} is refused by the server as ${reason}, and the message goes when a good file is picked`, async ({ page, request }) => {
+    const user = await registerUser(request);
+    const before = await libraryCount(request, user);
+    await signInWithToken(page, user, "/cv-studio");
+    await consent(page);
+    await page.getByTestId("studio-file-input").setInputFiles(`${FIXTURES}${file}`);
+    await page.getByTestId("parse-button").click();
+    const error = page.getByTestId("studio-error");
+    await expect(error).toBeVisible({ timeout: PARSE_TIMEOUT });
+    await expect(error).toHaveAttribute("data-code", "cv_invalid_format");
+    await expect(error).toHaveAttribute("data-key", `errors.cvInvalidFormat.${reason}`);
+    await page.getByTestId("studio-file-input").setInputFiles(`${FIXTURES}cv-vi.docx`);
+    await expect(error).toHaveCount(0);
+    await expect(page.getByTestId("parse-button")).toBeEnabled();
+    expect(await libraryCount(request, user)).toBe(before);
+  });
+}
+
+test("9. a legacy .doc shows the Save As DOCX guidance and is never sent", async ({ page, request }) => {
+  const user = await registerUser(request);
+  const parses = [];
+  page.on("request", (r) => r.url().includes("/cv-studio/parse") && parses.push(r.url()));
+  await signInWithToken(page, user, "/cv-studio");
+  await consent(page);
+  await page.getByTestId("studio-file-input").setInputFiles(`${FIXTURES}cv-legacy.doc`);
+  const alert = page.getByTestId("source-picker").getByRole("alert");
+  await expect(alert).toContainText(/Lưu dưới dạng|Save As/); // only the legacy guidance says this, the generic message does not
+  await expect(alert).toContainText(/online/i);
+  await expect(page.getByTestId("parse-button")).toBeDisabled();
+  expect(parses).toEqual([]);
 });
 
 test.describe("JD", () => {

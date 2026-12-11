@@ -47,7 +47,8 @@
     "parsing": "Đang đọc CV…",
     "quota": "Còn {{remaining}}/{{limit}} lượt hôm nay",
     "emptyFile": "File trống.",
-    "unsupportedFile": "Định dạng chưa hỗ trợ. Hãy dùng: {{formats}}. Với file .doc, hãy lưu lại thành DOCX hoặc PDF."
+    "unsupportedFile": "Định dạng chưa hỗ trợ. Hãy dùng: {{formats}}. Với file .doc, hãy lưu lại thành DOCX hoặc PDF.",
+    "legacyDoc": "File .doc (Word cũ) chưa được hỗ trợ. Hãy mở file trong Word, chọn Lưu dưới dạng (Save As) rồi chọn DOCX, hoặc xuất ra PDF. Không dùng trang chuyển đổi online vì CV của bạn sẽ bị gửi cho bên thứ ba."
   },
   "confirm": {
     "title": "Xác nhận nội dung đã đọc",
@@ -331,10 +332,14 @@
     "revisionConflictUnknown": "CV đã được sửa ở nơi khác và có bản mới hơn.",
     "cvTooLarge": "File quá lớn. Hãy chọn file nhỏ hơn.",
     "cvTooManyPages": "File có quá nhiều trang. Hãy chọn file ngắn hơn.",
+    "cvTooMuchText": "File có quá nhiều chữ hoặc quá nhiều dòng. Hãy rút gọn hoặc chọn file khác.",
     "cvInvalidFormat": {
-      "unsupported": "Định dạng file chưa được hỗ trợ. Hãy dùng PDF hoặc DOCX.",
+      "unsupported": "Định dạng file chưa được hỗ trợ hoặc không nhận ra nội dung. Hãy dùng một trong các định dạng được liệt kê, hoặc xuất ra PDF.",
       "password_protected": "File đang đặt mật khẩu. Hãy bỏ mật khẩu rồi tải lại.",
-      "macro_enabled": "File có chứa macro nên không được chấp nhận. Hãy lưu thành DOCX hoặc PDF không macro."
+      "macro_enabled": "File có chứa macro nên không được chấp nhận. Hãy lưu thành DOCX hoặc PDF không macro.",
+      "legacy_doc": "File .doc (Word cũ) chưa được hỗ trợ. Hãy mở trong Word, chọn Lưu dưới dạng (Save As) rồi chọn DOCX, hoặc xuất ra PDF. Không dùng trang chuyển đổi online.",
+      "unsupported_encoding": "Không đọc được bảng mã của file. Hãy lưu lại ở dạng UTF-8 (hoặc xuất ra PDF/DOCX) rồi tải lại.",
+      "embedded_object": "File có đối tượng nhúng (bảng tính, hình, file khác) nên không được chấp nhận. Hãy xóa đối tượng đó hoặc xuất CV ra PDF."
     },
     "cvUnreadable": "Không đọc được nội dung file. Hãy thử file khác hoặc xuất lại từ phần mềm soạn thảo.",
     "notAResume": "File này có vẻ không phải CV. Hãy chọn file khác.",

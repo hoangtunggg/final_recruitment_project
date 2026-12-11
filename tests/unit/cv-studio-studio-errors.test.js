@@ -22,7 +22,7 @@ test("413 / 415 / 422 map to file or content problems", () => {
   assert.equal(d(413, "cv_too_large", { limit: "bytes" }).key, "errors.cvTooLarge");
   assert.equal(d(413, "cv_too_large", { limit: "pages" }).key, "errors.cvTooManyPages");
   assert.equal(d(413, "cv_too_large").action, ACTIONS.CHOOSE_OTHER_FILE);
-  for (const reason of ["unsupported", "password_protected", "macro_enabled"]) {
+  for (const reason of ["unsupported", "password_protected", "macro_enabled", "legacy_doc", "unsupported_encoding", "embedded_object"]) {
     assert.equal(d(415, "cv_invalid_format", { reason }).key, `errors.cvInvalidFormat.${reason}`);
   }
   assert.equal(d(415, "cv_invalid_format", { reason: "weird" }).key, "errors.cvInvalidFormat.unsupported");

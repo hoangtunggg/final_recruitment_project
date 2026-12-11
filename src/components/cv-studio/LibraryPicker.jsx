@@ -1,11 +1,11 @@
 import { useTranslation } from "react-i18next";
 import { Spinner } from "../ui";
-import { allowedExtensions, extensionOf } from "../../utils/resume-studio/source-model";
+import { extensionOf, libraryExtensions } from "../../utils/resume-studio/source-model";
 
 /** Radio list of the CV library; files whose extension the AI service cannot read are shown disabled with the reason. */
 const LibraryPicker = ({ resumes, loading, capabilities, selectedId, onSelect }) => {
   const { t } = useTranslation("cvStudio");
-  const allowed = allowedExtensions(capabilities);
+  const allowed = libraryExtensions(capabilities);
   if (loading || capabilities == null) return <Spinner />;
   if (resumes.length === 0) return <p className="text-sm text-muted">{t("source.libraryEmpty")}</p>;
   return (
