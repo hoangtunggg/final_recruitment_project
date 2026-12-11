@@ -1,9 +1,11 @@
 import { useTranslation } from "react-i18next";
 import useInterviewNumber from "../../../hooks/useInterviewNumber";
+import ReportFoldout from "./ReportFoldout";
 import { ReportChip } from "./report-parts";
+import { scoreTone } from "../interview-score-bands";
 
 /**
- * Review of every question, open by default (the most useful part of the report for practising), numbered by
+ * Review of every question, folded by default (opened on demand under the summary and the score bars), numbered by
  * turn_number like the AI-written text ("ở câu 3"): the question,
  * what the candidate said (kept by the page, matched by turn number), its score and the interviewer's comment.
  */
@@ -14,9 +16,8 @@ const ReportTurnDetails = ({ reportTurns, answers }) => {
   const mine = Object.fromEntries((answers || []).map((turn) => [turn.turn_number, turn]));
 
   return (
-    <details open className="mt-8" data-testid="interview-turn-details">
-      <summary className="cursor-pointer text-xl leading-7">{t("report.turnDetails", { total: reportTurns.length })}</summary>
-      <ol className="mt-3 space-y-3">
+    <ReportFoldout title={t("report.turnDetails", { total: reportTurns.length })} testId="interview-turn-details">
+      <ol className="space-y-3">
         {reportTurns.map((turn) => {
           const answer = mine[turn.turn_number];
           const score = answer?.evaluation?.turn_score_10;
@@ -30,13 +31,13 @@ const ReportTurnDetails = ({ reportTurns, answers }) => {
                 </p>
               )}
               <p className="mt-2">
-                {score != null && <ReportChip soft>{num(score)}/10</ReportChip>} {turn.comment}
+                {score != null && <ReportChip soft tone={scoreTone(score) || undefined}>{num(score)}/10</ReportChip>} {turn.comment}
               </p>
             </li>
           );
         })}
       </ol>
-    </details>
+    </ReportFoldout>
   );
 };
 

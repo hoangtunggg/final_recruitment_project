@@ -142,7 +142,7 @@ test.describe("AI interview page", () => {
     });
     expect((await quotaResponse.json()).data.used).toBe(1);
 
-    // Hard stop with confirmation -> result screen -> report from /finalize, with the per-question review open.
+    // Hard stop with confirmation -> result screen -> report from /finalize; the per-question review opens on demand.
     await page.getByTestId("interview-end").click();
     await expect(page.getByTestId("interview-confirm")).toBeVisible();
     await page.getByTestId("interview-confirm-ok").click();
@@ -150,14 +150,21 @@ test.describe("AI interview page", () => {
     await expect(page.getByTestId("interview-report")).toBeVisible({ timeout: 120_000 });
     await expect(page.getByTestId("interview-score")).toContainText("/10");
     await expect(page.getByTestId("interview-result-status")).toContainText("1");
-    await expect(page.getByTestId("interview-turn-details")).toHaveAttribute("open", "");
+    // Summary first: the score bars are on screen, the per-question review is folded and opens on demand.
+    await expect(page.getByTestId("interview-report-scores")).toBeVisible();
+    const turnDetails = page.getByTestId("interview-turn-details");
+    await expect(turnDetails).not.toHaveAttribute("open", "");
+    await turnDetails.locator("summary").click();
+    await expect(turnDetails).toHaveAttribute("open", "");
   });
 
-  test("a navbar link during the interview asks before leaving", async ({ page, request }) => {
+  test("a sidebar link during the interview asks before leaving", async ({ page, request }) => {
     test.setTimeout(240_000);
     await openInterviewAsCandidate(page, request);
     await startVoiceInterview(page);
-    await page.getByTestId("navbar").getByRole("link").first().click();
+    // A candidate runs the interview inside the dashboard's sidebar frame (no public Navbar there).
+    await expect(page.getByTestId("navbar")).toHaveCount(0);
+    await page.getByTestId("sidebar-roadmap-link").click();
     await expect(page.getByTestId("interview-confirm")).toBeVisible();
     await page.getByTestId("interview-confirm-cancel").click();
     await expect(page.getByTestId("interview-question")).toBeVisible();

@@ -1,5 +1,5 @@
 import React from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { FiBookmark, FiBriefcase, FiClock, FiEdit3, FiFileText, FiGrid, FiLogOut, FiMap, FiMic, FiSearch, FiStar, FiX } from "react-icons/fi";
 import { Brand, cx } from "../ui";
@@ -9,8 +9,18 @@ const TABS = [
   { id: "overview", icon: FiGrid },
   { id: "applications", icon: FiBriefcase, countKey: "applications" },
   { id: "saved", icon: FiBookmark, countKey: "saved" },
-  { id: "recommended", icon: FiStar, countKey: "recommended" },
+  // no count: "recommended" lists every open job, so its number read as "209 picks for you"
+  { id: "recommended", icon: FiStar },
   { id: "resumes", icon: FiFileText, countKey: "resumes" },
+];
+
+// Candidate tools under the dashboard tabs; `isActive` marks the page the candidate is on.
+const TOOL_LINKS = [
+  { to: "/interview", icon: FiMic, labelKey: "interview", id: "main-dashboard-interview-link", testId: "main-dashboard-interview-link", isActive: (path) => path === "/interview" },
+  { to: "/interview/history", icon: FiClock, labelKey: "interviewHistory", testId: "sidebar-interview-history-link", isActive: (path) => path.startsWith("/interview/history") },
+  { to: "/interview/roadmap", icon: FiMap, labelKey: "roadmap", testId: "sidebar-roadmap-link", isActive: (path) => path.startsWith("/interview/roadmap") },
+  { to: "/cv-studio", icon: FiEdit3, labelKey: "cvStudio", testId: "sidebar-cv-studio-link", flag: true, isActive: (path) => path.startsWith("/cv-studio") },
+  { to: "/", icon: FiSearch, labelKey: "browseJobs", testId: "sidebar-browse-link", isActive: () => false },
 ];
 
 const focusRing = "focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary-500";
@@ -31,13 +41,30 @@ const initialsOf = (user) => {
   return user?.email ? user.email.slice(0, 2).toUpperCase() : "JS";
 };
 
+/** Icon + label (+ count pill) of one dashboard entry. */
+const TabLabel = ({ tab, active, count }) => {
+  const { t } = useTranslation("candidate");
+  const Icon = tab.icon;
+  return (
+    <>
+      <span className="flex min-w-0 items-center gap-3">
+        <Icon className={cx("h-4 w-4 shrink-0", active ? "text-primary-text" : "text-muted")} aria-hidden="true" />
+        <span className="truncate">{t(`sidebar.${tab.id}`)}</span>
+      </span>
+      {typeof count === "number" && count > 0 && <span className="rounded-full bg-tint px-2 text-xs font-bold text-primary-text">{count}</span>}
+    </>
+  );
+};
+
 /**
  * Fixed left navigation of the candidate workspace (off-canvas drawer below lg), same structure as the employer sidebar:
  * brand row, the five dashboard tabs (a vertical tablist: ids `main-dashboard-tab-<id>` control the tab panels),
- * links to the AI interview and the public job list, then the account card and sign-out.
+ * links to the AI interview tools and the public job list, then the account card and sign-out. Shared by every page in
+ * CandidateWorkspaceShell: on /dashboard the tabs switch panels (onTabChange); elsewhere they link to /dashboard#<tab>.
  */
-const JobSeekerSidebar = ({ open = false, onClose, activeTab = "overview", onTabChange, counts = {}, user, onLogout }) => {
+const JobSeekerSidebar = ({ open = false, onClose, activeTab = null, onTabChange, counts = {}, user, onLogout }) => {
   const { t } = useTranslation("candidate");
+  const { pathname } = useLocation();
 
   const select = (tabId) => {
     onTabChange?.(tabId);
@@ -71,73 +98,58 @@ const JobSeekerSidebar = ({ open = false, onClose, activeTab = "overview", onTab
 
         <nav className="overflow-y-auto px-3 py-4" aria-label={t("sidebar.workspace")}>
           <p className="mb-2 truncate px-3 text-xs font-bold uppercase tracking-wider text-muted">{t("sidebar.workspace")}</p>
-          <div role="tablist" aria-orientation="vertical" aria-label={t("tabs.aria")} className="space-y-1">
-            {TABS.map((tab) => {
-              const { id, countKey } = tab;
-              const Icon = tab.icon;
-              const active = activeTab === id;
-              const count = countKey ? counts[countKey] : undefined;
-              return (
-                <button
-                  key={id}
-                  type="button"
-                  role="tab"
-                  id={`main-dashboard-tab-${id}`}
-                  aria-selected={active}
-                  aria-controls={`dashboard-panel-${id}`}
-                  onClick={() => select(id)}
-                  className={cx(itemClass(active), "cursor-pointer justify-between")}
-                >
-                  <span className="flex min-w-0 items-center gap-3">
-                    <Icon className={cx("h-4 w-4 shrink-0", active ? "text-primary-text" : "text-muted")} aria-hidden="true" />
-                    <span className="truncate">{t(`sidebar.${id}`)}</span>
-                  </span>
-                  {typeof count === "number" && count > 0 && (
-                    <span className="rounded-full bg-tint px-2 text-xs font-bold text-primary-text">{count}</span>
-                  )}
-                </button>
-              );
-            })}
-          </div>
+          {onTabChange ? (
+            <div role="tablist" aria-orientation="vertical" aria-label={t("tabs.aria")} className="space-y-1">
+              {TABS.map((tab) => {
+                const active = activeTab === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    role="tab"
+                    id={`main-dashboard-tab-${tab.id}`}
+                    aria-selected={active}
+                    aria-controls={`dashboard-panel-${tab.id}`}
+                    onClick={() => select(tab.id)}
+                    className={cx(itemClass(active), "cursor-pointer justify-between")}
+                  >
+                    <TabLabel tab={tab} active={active} count={tab.countKey ? counts[tab.countKey] : undefined} />
+                  </button>
+                );
+              })}
+            </div>
+          ) : (
+            // Off the dashboard (interview, roadmap, CV Studio) the same entries are plain links to /dashboard#<tab>.
+            <ul className="space-y-1">
+              {TABS.map((tab) => (
+                <li key={tab.id}>
+                  <Link to={`/dashboard#${tab.id}`} data-testid={`sidebar-dashboard-${tab.id}`} className={cx(itemClass(false), "justify-between")}>
+                    <TabLabel tab={tab} active={false} />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
 
           <ul className="mt-3 space-y-1 border-t border-line pt-3">
-            <li>
-              <Link
-                to="/interview"
-                id="main-dashboard-interview-link"
-                data-testid="main-dashboard-interview-link"
-                className={cx(itemClass(false), "gap-3")}
-              >
-                <FiMic className="h-4 w-4 shrink-0 text-muted" aria-hidden="true" />
-                <span className="truncate">{t("sidebar.interview")}</span>
-              </Link>
-            </li>
-            <li>
-              <Link to="/interview/history" data-testid="sidebar-interview-history-link" className={cx(itemClass(false), "gap-3")}>
-                <FiClock className="h-4 w-4 shrink-0 text-muted" aria-hidden="true" />
-                <span className="truncate">{t("sidebar.interviewHistory")}</span>
-              </Link>
-            </li>
-            <li>
-              <Link to="/interview/roadmap" data-testid="sidebar-roadmap-link" className={cx(itemClass(false), "gap-3")}>
-                <FiMap className="h-4 w-4 shrink-0 text-muted" aria-hidden="true" />
-                <span className="truncate">{t("sidebar.roadmap")}</span>
-              </Link>
-            </li>
-            {CV_STUDIO_ENABLED && (
-              <li>
-                <Link to="/cv-studio" data-testid="sidebar-cv-studio-link" className={cx(itemClass(false), "gap-3")}>
-                  <FiEdit3 className="h-4 w-4 shrink-0 text-muted" aria-hidden="true" />
-                  <span className="truncate">{t("sidebar.cvStudio")}</span>
-                </Link>
-              </li>
-            )}
-            <li>
-              <Link to="/" data-testid="sidebar-browse-link" className={cx(itemClass(false), "gap-3")}>
-                <FiSearch className="h-4 w-4 shrink-0 text-muted" aria-hidden="true" />
-                <span className="truncate">{t("sidebar.browseJobs")}</span>
-              </Link>
-            </li>
+            {TOOL_LINKS.filter((link) => !link.flag || CV_STUDIO_ENABLED).map((link) => {
+              const Icon = link.icon;
+              const active = link.isActive(pathname);
+              return (
+                <li key={link.to}>
+                  <Link
+                    to={link.to}
+                    id={link.id}
+                    data-testid={link.testId}
+                    aria-current={active ? "page" : undefined}
+                    className={cx(itemClass(active), "gap-3")}
+                  >
+                    <Icon className={cx("h-4 w-4 shrink-0", active ? "text-primary-text" : "text-muted")} aria-hidden="true" />
+                    <span className="truncate">{t(`sidebar.${link.labelKey}`)}</span>
+                  </Link>
+                </li>
+              );
+            })}
           </ul>
         </nav>
       </div>

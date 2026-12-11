@@ -10,6 +10,7 @@ import { NotificationProvider } from "./context/NotificationContext";
 import { SavedJobsProvider } from "./context/SavedJobsContext";
 import { ThemeProvider } from "./context/ThemeContext";
 import ProtectedRoute from "./components/auth/ProtectedRoute";
+import CandidateShellRoute from "./components/dashboard/CandidateShellRoute";
 import AdminRoute from "./components/auth/AdminRoute";
 import EmployerRoute from "./components/auth/EmployerRoute";
 import Navbar from "./components/layout/Navbar";
@@ -142,53 +143,25 @@ function App() {
                                   </ProtectedRoute>
                                 }
                               />
-                              {/* AI mock interview: signed-in candidates and admins (role gate lives in the page) */}
+                              {/* AI mock interview + CV Studio: signed-in candidates and admins (role gate lives in each page).
+                                  CandidateShellRoute puts a candidate inside the dashboard's sidebar frame. */}
                               <Route
-                                path="/interview"
                                 element={
                                   <ProtectedRoute>
-                                    <InterviewPage />
+                                    <CandidateShellRoute />
                                   </ProtectedRoute>
                                 }
-                              />
-                              <Route
-                                path="/interview/history"
-                                element={
-                                  <ProtectedRoute>
-                                    <InterviewHistoryPage />
-                                  </ProtectedRoute>
-                                }
-                              />
-                              <Route
-                                path="/interview/roadmap"
-                                element={
-                                  <ProtectedRoute>
-                                    <InterviewRoadmapPage />
-                                  </ProtectedRoute>
-                                }
-                              />
-                              <Route
-                                path="/interview/history/:sessionId"
-                                element={
-                                  <ProtectedRoute>
-                                    <InterviewHistoryDetailPage />
-                                  </ProtectedRoute>
-                                }
-                              />
-
-                              {/* CV Studio: same roles as the interview pages (the role gate lives in the page). Off unless VITE_CV_STUDIO_ENABLED=true. */}
-                              {CvStudioPage &&
-                                ["/cv-studio", "/cv-studio/:documentId"].map((path) => (
-                                  <Route
-                                    key={path}
-                                    path={path}
-                                    element={
-                                      <ProtectedRoute>
-                                        <CvStudioPage />
-                                      </ProtectedRoute>
-                                    }
-                                  />
-                                ))}
+                              >
+                                <Route path="/interview" element={<InterviewPage />} />
+                                <Route path="/interview/history" element={<InterviewHistoryPage />} />
+                                <Route path="/interview/roadmap" element={<InterviewRoadmapPage />} />
+                                <Route path="/interview/history/:sessionId" element={<InterviewHistoryDetailPage />} />
+                                {/* CV Studio is off unless VITE_CV_STUDIO_ENABLED=true. */}
+                                {CvStudioPage &&
+                                  ["/cv-studio", "/cv-studio/:documentId"].map((path) => (
+                                    <Route key={path} path={path} element={<CvStudioPage />} />
+                                  ))}
+                              </Route>
 
                               {/* Admin Routes - Protected and Admin Only */}
                               <Route

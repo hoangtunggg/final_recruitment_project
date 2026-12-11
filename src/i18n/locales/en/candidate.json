@@ -71,6 +71,7 @@
     "recentTitle": "Recent applications",
     "recentSubtitle": "Your latest submissions and active progress",
     "viewAll": "View all ({{n}})",
+    "viewAllPlain": "View all",
     "noApplications": "No applications submitted yet",
     "noApplicationsHint": "Explore open positions and apply directly.",
     "recommendedTitle": "Recommended for you",
@@ -255,5 +256,29 @@
     "interviewHistory": "Interview history",
     "roadmap": "Learning roadmap",
     "cvStudio": "CV Studio"
+  },
+  "nextSteps": {
+    "title": "What to do next",
+    "subtitle": "Suggestions from your CV, applications and interviews",
+    "uploadCv": {
+      "title": "Upload your CV",
+      "text": "You need a CV to apply, and the AI interview uses it to ask about your experience"
+    },
+    "firstInterview": {
+      "title": "Try your first AI interview",
+      "text": "About 15 minutes, answered by voice, with a report and a study roadmap"
+    },
+    "practiceAgain": {
+      "title": "{{days}} days since your last practice",
+      "text": "One more session keeps your answers sharp"
+    },
+    "followRoadmap": {
+      "title": "Last score: {{score}}/10, follow your roadmap",
+      "text": "The roadmap shows which topics to review before the next session"
+    },
+    "firstApplication": {
+      "title": "Apply to your first job",
+      "text": "See the jobs picked for your skills"
+    }
   }
 }
