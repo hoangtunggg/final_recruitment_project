@@ -215,3 +215,23 @@ test("views: what the editor shows for a bullet, an item and the summary", async
   assert.equal(hintViews(out, draft).bullet("b_1").stale, true);
   assert.equal(hintViews(null, draft), null);
 });
+
+test("putHintsState / ownHintsState: an answer never carries to another document (F9)", async () => {
+  const { putHintsState, ownHintsState } = await model();
+  const a = putHintsState({ documentId: null, result: null, error: null }, "doc_a", { result: { hints: [1] } });
+  assert.deepEqual(ownHintsState(a, "doc_a").result, { hints: [1] });
+  assert.equal(ownHintsState(a, "doc_b").result, null);
+  assert.equal(ownHintsState(a, undefined).result, null);
+  const b = putHintsState(a, "doc_b", { error: { code: "x" } });
+  assert.equal(b.result, null);
+  assert.equal(ownHintsState(b, "doc_a").error, null);
+  assert.deepEqual(putHintsState(a, "doc_a", { error: { code: "y" } }).result, { hints: [1] });
+});
+
+test("useStudioHints keeps its state through the document-keyed helpers (F9)", async () => {
+  const { readFileSync } = await import("node:fs");
+  const hook = readFileSync(new URL("../../src/hooks/useStudioHints.js", import.meta.url), "utf8");
+  assert.match(hook, /putHintsState\(prev, id, patch\)/);
+  assert.match(hook, /ownHintsState\(state, documentId\)/);
+  assert.doesNotMatch(hook, /state\.result/);
+});

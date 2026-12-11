@@ -157,3 +157,15 @@ export function hintsAnswerAction({ live, revision, answerRevision }) {
   if (!live) return "drop";
   return answerRevision === revision ? "accept" : "changed";
 }
+
+const EMPTY_HINTS = Object.freeze({ documentId: null, result: null, error: null });
+
+/** State of one document: writing for document B drops what document A held (an answer never carries to another document). */
+export function putHintsState(prev, id, patch) {
+  return { documentId: id, result: prev?.documentId === id ? prev.result : null, error: null, ...patch };
+}
+
+/** What the screen may show for `documentId`: another document's answer or error is never shown. */
+export function ownHintsState(state, documentId) {
+  return state && state.documentId === (documentId ?? null) ? state : EMPTY_HINTS;
+}

@@ -4,7 +4,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { studioService } from "../services/studioService";
 import { describeStudioError, isHintsDisabled } from "../services/studio-errors";
-import { HINTS_REVISION_CHANGED, canStartHints, hintsAnswerAction, normalizeHints } from "../utils/resume-studio/hints-model";
+import { HINTS_REVISION_CHANGED, canStartHints, hintsAnswerAction, normalizeHints, ownHintsState, putHintsState } from "../utils/resume-studio/hints-model";
 import { createRunSlot } from "../utils/resume-studio/run-slot";
 import { createStaleGuard } from "./studio-guards";
 
@@ -19,7 +19,7 @@ export default function useStudioHints({ documentId, revision, savedResume, enab
   const saved = useRef(savedResume);
   const [state, setState] = useState({ documentId: null, result: null, error: null });
   // {result, error} of one document: the previous document's answer never carries over
-  const put = useCallback((id, patch) => setState((prev) => ({ documentId: id, result: prev.documentId === id ? prev.result : null, error: null, ...patch })), []);
+  const put = useCallback((id, patch) => setState((prev) => putHintsState(prev, id, patch)), []);
   const [running, setRunning] = useState(false);
   const [serverOff, setServerOff] = useState(false);
   saved.current = savedResume;
@@ -62,6 +62,6 @@ export default function useStudioHints({ documentId, revision, savedResume, enab
   }, [enabled, documentId, revision, put]);
 
   // an answer belongs to its document: another document on screen shows nothing
-  const own = state.documentId === (documentId ?? null) ? state : { result: null, error: null };
+  const own = ownHintsState(state, documentId);
   return { result: own.result, error: own.error, running, serverOff, run };
 }
