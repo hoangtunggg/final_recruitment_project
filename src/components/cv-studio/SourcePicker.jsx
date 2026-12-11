@@ -1,0 +1,104 @@
+import { useState } from "react";
+import { useTranslation } from "react-i18next";
+import { FiUpload } from "react-icons/fi";
+import { Button, Card } from "../ui";
+import useStudioLibrary from "../../hooks/useStudioLibrary";
+import { resumeService } from "../../services/resumeService";
+import { acceptAttribute, allowedExtensions, checkFile, formatBytes, sourceState } from "../../utils/resume-studio/source-model";
+import LibraryPicker from "./LibraryPicker";
+import StudioError from "./StudioError";
+
+/**
+ * Step after consent: a new file or a CV from the library. Formats, `accept` and the size limit come from capabilities.
+ * `onParse({file, sourceResumeId})` starts the parse; the library file is read (not changed) and sent as a File.
+ */
+const SourcePicker = ({ capabilities, quota, parsing, error, onParse, onRetry, preselectResumeId }) => {
+  const { t } = useTranslation("cvStudio");
+  const library = useStudioLibrary();
+  const [mode, setMode] = useState(preselectResumeId ? "library" : "upload");
+  const [file, setFile] = useState(null);
+  const [download, setDownload] = useState(null); // {id, caps, problem}: what the downloaded library file showed
+  const [picked, setPicked] = useState(null);
+  const [fetching, setFetching] = useState(false);
+  const [fetchError, setFetchError] = useState(null);
+
+  const formats = allowedExtensions(capabilities).join(", ");
+  const size = formatBytes(capabilities?.max_file_bytes);
+  const selected = picked ?? library.resumes.find((r) => r.id === preselectResumeId) ?? null;
+  const downloadProblem = download && download.id === selected?.id && download.caps === capabilities ? download.problem : null;
+  const { problem: fileProblem, ready, unavailable } = sourceState({ mode, file, resume: selected, capabilities, downloadProblem });
+  const noQuota = quota && quota.remaining <= 0;
+  const busy = parsing || fetching;
+
+  const onFile = (event) => {
+    const next = event.target.files?.[0] ?? null;
+    setFile(next);
+  };
+
+  const start = async () => {
+    setFetchError(null);
+    setDownload(null);
+    if (mode === "upload") return onParse({ file, sourceResumeId: null });
+    setFetching(true);
+    try {
+      const stored = await resumeService.fetchResumeFile(selected.id, selected.name);
+      const problem = checkFile(stored, capabilities);
+      if (problem) setDownload({ id: selected.id, caps: capabilities, problem });
+      else await onParse({ file: stored, sourceResumeId: selected.id });
+    } catch (e) {
+      setFetchError(e);
+    } finally {
+      setFetching(false);
+    }
+  };
+
+  const tabClass = (active) => `rounded-pill border px-4 py-2 text-sm font-semibold ${active ? "border-primary-600 bg-primary-600 text-white" : "border-line bg-surface text-ink hover:bg-tint"}`;
+
+  return (
+    <Card data-testid="source-picker">
+      <h2 className="text-2xl font-bold text-ink">{t("source.title")}</h2>
+      <div role="group" aria-label={t("source.title")} className="mt-3 flex flex-wrap gap-2">
+        <button type="button" className={tabClass(mode === "upload")} aria-pressed={mode === "upload"} onClick={() => setMode("upload")}>
+          {t("source.upload")}
+        </button>
+        <button type="button" className={tabClass(mode === "library")} aria-pressed={mode === "library"} onClick={() => setMode("library")}>
+          {t("source.fromLibrary")}
+        </button>
+      </div>
+      <div className="mt-4">
+        {mode === "upload" ? (
+          <div className="space-y-2">
+            <input id="studio-file" type="file" accept={acceptAttribute(capabilities)} onChange={onFile} className="peer sr-only" data-testid="studio-file-input" />
+            <label htmlFor="studio-file" className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-pill border border-primary-600 px-5 py-2 font-semibold text-primary-text hover:bg-tint peer-focus-visible:shadow-focus peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-primary-600">
+              <FiUpload aria-hidden="true" />
+              {file ? file.name : t("source.upload")}
+            </label>
+            <p className="text-sm text-muted">{t("source.uploadHint", { formats, size })}</p>
+          </div>
+        ) : (
+          <LibraryPicker resumes={library.resumes} loading={library.isLoading} capabilities={capabilities} selectedId={selected?.id} onSelect={setPicked} />
+        )}
+        {unavailable && (
+          <p role="alert" className="mt-2 text-sm font-medium text-danger">
+            {t("errors.disabled")}
+          </p>
+        )}
+        {fileProblem && (
+          <p role="alert" className="mt-2 text-sm font-medium text-danger">
+            {fileProblem === "too_large" ? t("source.tooLarge", { size }) : fileProblem === "empty" ? t("source.emptyFile") : t("source.unsupportedFile", { formats })}
+          </p>
+        )}
+      </div>
+      <StudioError error={error || fetchError} onRetry={onRetry} className="mt-3" />
+      <div className="mt-4 flex flex-wrap items-center gap-3">
+        <Button onClick={start} disabled={!ready || noQuota} loading={busy} data-testid="parse-button">
+          {busy ? t("source.parsing") : t("source.parse")}
+        </Button>
+        {quota && <span className="text-sm text-muted">{t("source.quota", { remaining: quota.remaining, limit: quota.limit })}</span>}
+        {noQuota && <span className="text-sm font-medium text-danger">{t("errors.quotaExceeded")}</span>}
+      </div>
+    </Card>
+  );
+};
+
+export default SourcePicker;

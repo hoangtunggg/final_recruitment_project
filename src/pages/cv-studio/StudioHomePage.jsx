@@ -1,0 +1,96 @@
+// /cv-studio: consent -> choose a CV -> confirm what was read -> document. Also lists saved documents (open / delete).
+import { useState } from "react";
+import { useNavigate, useSearchParams } from "react-router-dom";
+import { useTranslation } from "react-i18next";
+import ConfirmDialog from "../../components/cv-studio/ConfirmDialog";
+import ConsentPanel, { ConsentStatus } from "../../components/cv-studio/ConsentPanel";
+import DocumentsList from "../../components/cv-studio/DocumentsList";
+import ParseConfirmation from "../../components/cv-studio/ParseConfirmation";
+import SourcePicker from "../../components/cv-studio/SourcePicker";
+import StudioError from "../../components/cv-studio/StudioError";
+import StudioHeader from "../../components/cv-studio/StudioHeader";
+import { Spinner } from "../../components/ui";
+import { useStudioCapabilities, useStudioConsent, useStudioDocuments, useStudioQuota } from "../../hooks/useStudioQueries";
+import useInterviewUnauthorizedRedirect from "../../hooks/useInterviewUnauthorizedRedirect";
+import useLeaveGuard from "../../hooks/useLeaveGuard";
+import useStudioParse from "../../hooks/useStudioParse";
+
+const StudioHomePage = () => {
+  const { t } = useTranslation("cvStudio");
+  const navigate = useNavigate();
+  const [params] = useSearchParams();
+  const relogin = useInterviewUnauthorizedRedirect();
+  const consent = useStudioConsent();
+  const granted = consent.consent?.granted === true;
+  const capabilities = useStudioCapabilities(granted);
+  const quota = useStudioQuota(granted);
+  const documents = useStudioDocuments();
+  const flow = useStudioParse();
+  const [parsed, setParsed] = useState(null); // {response, sourceResumeId, name}
+  const [confirm, setConfirm] = useState(null);
+  useLeaveGuard(Boolean(parsed), t("confirm.leave")); // a parse used quota: do not lose it silently
+  const close = () => setConfirm(null);
+  const ask = (request) => setConfirm({ ...request, onOk: async () => { close(); await request.run(); } });
+
+  const parse = async ({ file, sourceResumeId }) => {
+    try {
+      const response = await flow.parseFile(file);
+      setParsed({ response, sourceResumeId, name: file.name.replace(/\.[^.]+$/, "") });
+    } catch {
+      /* parseError is shown by the picker */
+    }
+  };
+  const save = async ({ title, content }) => {
+    try {
+      const created = await flow.createDocument({ title, sourceResumeId: parsed.sourceResumeId, content, extractionInfo: parsed.response.extraction_info });
+      navigate(`/cv-studio/${encodeURIComponent(created.id)}`);
+    } catch {
+      /* createError is shown below the form */
+    }
+  };
+
+  const error = consent.error || capabilities.error;
+  return (
+    <div>
+      <StudioHeader title={t("page.title")} lead={t("page.lead")} />
+      <div className="space-y-5">
+        {consent.isLoading ? (
+          <Spinner />
+        ) : error ? (
+          <StudioError error={error} onRetry={() => { consent.refetch(); capabilities.refetch?.(); }} onRelogin={relogin} />
+        ) : granted ? (
+          <>
+            <ConsentStatus
+              consent={consent.consent}
+              revoking={consent.revoking}
+              onRevoke={() => ask({ title: t("consent.revoke"), text: t("consent.revokeConfirm"), okLabel: t("consent.revoke"), run: () => consent.revoke().then(() => setParsed(null)) })}
+              onDeleteAll={() => ask({ title: t("consent.deleteAll"), text: t("consent.deleteAllConfirm"), okLabel: t("consent.deleteAll"), danger: true, run: documents.deleteAll })}
+            />
+            {parsed ? (
+              <ParseConfirmation
+                parsed={parsed.response} defaultTitle={parsed.name} saving={flow.creating} error={flow.createError}
+                onSave={save} onCancel={() => { setParsed(null); flow.resetCreate(); }}
+              />
+            ) : (
+              <SourcePicker
+                capabilities={capabilities.data} quota={quota.quota} parsing={flow.parsing} error={flow.parseError}
+                onParse={parse} onRetry={flow.resetParse} preselectResumeId={params.get("resumeId") ?? undefined}
+              />
+            )}
+          </>
+        ) : (
+          <ConsentPanel consent={consent.consent} grant={consent.grant} granting={consent.granting} error={consent.mutationError} onRetry={consent.refetch} />
+        )}
+        {!parsed && (
+          <DocumentsList
+            documents={documents.documents} loading={documents.isLoading} error={documents.error ?? documents.deleteError} onRetry={documents.refetch}
+            onDelete={(d) => ask({ title: t("documents.delete"), text: t("documents.deleteConfirm"), okLabel: t("documents.delete"), danger: true, run: () => documents.deleteOne(d.id) })}
+          />
+        )}
+      </div>
+      <ConfirmDialog request={confirm} onCancel={close} />
+    </div>
+  );
+};
+
+export default StudioHomePage;

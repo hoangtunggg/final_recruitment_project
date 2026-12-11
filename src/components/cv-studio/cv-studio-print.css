@@ -1,0 +1,37 @@
+/* CV Studio print view: ONE template. On screen it is a paper-like preview; with @media print only the CV is output. */
+.cv-print-root {
+  background: #fff;
+  color: #111;
+  font-family: "Overpass", "Helvetica Neue", Arial, sans-serif;
+  font-size: 11pt;
+  line-height: 1.4;
+  max-width: 210mm;
+  margin: 0 auto;
+  padding: 16mm;
+  border: 1px solid #d6d6d6;
+}
+.cv-print-root h1 { font-size: 22pt; font-weight: 800; margin: 0; }
+.cv-print-root h2 {
+  font-size: 12pt; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em;
+  border-bottom: 1px solid #111; margin: 14pt 0 6pt; padding-bottom: 2pt;
+  break-after: avoid; page-break-after: avoid; break-inside: avoid; page-break-inside: avoid;
+}
+.cv-print-root h3 {
+  font-size: 11pt; font-weight: 700; margin: 8pt 0 0;
+  break-after: avoid; page-break-after: avoid; break-inside: avoid; page-break-inside: avoid;
+}
+.cv-print-root p { margin: 2pt 0; }
+.cv-print-root ul { margin: 3pt 0 0 14pt; padding: 0; list-style: disc; }
+.cv-print-root li { break-inside: avoid; page-break-inside: avoid; margin: 1pt 0; }
+.cv-print-root a { color: inherit; text-decoration: underline; }
+.cv-print-root .cv-print-meta { color: #444; font-size: 10pt; }
+
+@media print {
+  @page { size: A4; margin: 14mm; }
+  html, body { background: #fff !important; }
+  /* Everything of the app except this CV: the page's own screen UI, the navbar/footer around <main>, toasts. */
+  .cv-screen-only,
+  body.cv-studio-active #root > div > :not(main),
+  body.cv-studio-active .Toastify { display: none !important; }
+  .cv-print-root { border: 0; padding: 0; max-width: none; margin: 0; box-shadow: none; }
+}

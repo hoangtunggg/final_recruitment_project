@@ -3,6 +3,9 @@
 // ${API_URL}/interviews/voice/<x> (voice-service), ${API_URL}/interviews/quota and ${API_URL}/interviews/history.
 // The browser only ever sends the user's JWT; the internal tokens of the AI services stay in interview-service.
 import { API_URL } from "../utils/apiConfig";
+import { InterviewApiError, toApiError } from "./interview-api-error";
+
+export { InterviewApiError }; // old callers keep importing it from here
 
 export const aiUrl = (path) => `${API_URL}/interviews/ai/${path}`;
 export const voiceUrl = (path) => `${API_URL}/interviews/voice/${path}`;
@@ -10,19 +13,10 @@ export const quotaUrl = () => `${API_URL}/interviews/quota`;
 /** Past interviews of the signed-in user: the list, or one session with its report and answers. */
 export const historyUrl = (sessionId) =>
   `${API_URL}/interviews/history${sessionId ? `/${encodeURIComponent(sessionId)}` : ""}`;
+/** CV Studio: interview-service BFF (parse, review, rewrite, quota) and resume-service (documents, consent). */
+export const cvStudioUrl = (path) => `${API_URL}/interviews/cv-studio/${path}`;
+export const studioResumeUrl = (path) => `${API_URL}/resumes/studio/${path}`;
 export const jobUrl = (id) => `${API_URL}/jobs/${encodeURIComponent(id)}`;
-
-/** Error carrying what the UI needs: HTTP status, machine code and the API's own (Vietnamese) message. */
-export class InterviewApiError extends Error {
-  constructor(message, { status, code, serverMessage, stream = false } = {}) {
-    super(message);
-    this.name = "InterviewApiError";
-    this.status = status;
-    this.code = code;
-    this.serverMessage = serverMessage;
-    this.stream = stream; // true: the SSE stream broke or reported an error event
-  }
-}
 
 const authHeaders = (json) => {
   const headers = json ? { "Content-Type": "application/json" } : {};
@@ -30,28 +24,6 @@ const authHeaders = (json) => {
   if (token) headers.Authorization = `Bearer ${token}`;
   return headers;
 };
-
-// ai-service errors look like {error: "<code>", message: "<vi text>"}; interview-service ones like
-// {success: false, error: "<english text>", code?: "<code>"}. Gateway 502/504 pages may not be JSON at all.
-async function toApiError(response) {
-  const raw = await response.text();
-  let body = {};
-  try {
-    body = JSON.parse(raw);
-  } catch {
-    /* not JSON */
-  }
-  const looksLikeCode =
-    typeof body.error === "string" && /^[a-z][a-z0-9_]*$/.test(body.error);
-  const code = body.code || (looksLikeCode ? body.error : undefined);
-  const serverMessage =
-    typeof body.message === "string" ? body.message : undefined;
-  return new InterviewApiError(serverMessage || `HTTP ${response.status}`, {
-    status: response.status,
-    code,
-    serverMessage,
-  });
-}
 
 async function request(url, options) {
   const response = await fetch(url, options);
@@ -72,6 +44,21 @@ export async function postJson(url, body, signal) {
     signal,
   });
   return response.json();
+}
+
+export async function putJson(url, body, signal) {
+  const response = await request(url, {
+    method: "PUT",
+    headers: authHeaders(true),
+    body: JSON.stringify(body),
+    signal,
+  });
+  return response.json();
+}
+
+export async function deleteJson(url, signal) {
+  const response = await request(url, { method: "DELETE", headers: authHeaders(false), signal });
+  return response.json().catch(() => ({}));
 }
 
 /** multipart upload: the browser sets the boundary, so no Content-Type here. */

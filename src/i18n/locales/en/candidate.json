@@ -172,7 +172,9 @@
     "deleteAria": "Delete resume {{name}}",
     "title": "My resumes ({{n}})",
     "subtitle": "Upload PDF or DOCX documents (max 5 MB) for job applications",
-    "guideline": "Supported files: .pdf, .doc and .docx up to 5 MB. You can set one resume as the default for applications.",
+    "guideline": "Supported files: .pdf and .docx up to 5 MB. For a .doc file, open it and save it as DOCX or PDF first. You can set one resume as the default for applications.",
+    "cvStudioLink": "Open in CV Studio",
+    "cvStudioLinkAria": "Open {{name}} in CV Studio",
     "upload": "Upload resume",
     "uploading": "Uploading...",
     "errorTitle": "Failed to load resumes",
@@ -181,7 +183,8 @@
     "emptyDescription": "Upload your CV in PDF or DOCX format so you can apply to jobs with a single click.",
     "feedback": {
       "tooLarge": "File size exceeds the 5 MB limit. Please select a smaller PDF or DOCX file.",
-      "badFormat": "Invalid file format. Please upload a PDF, DOC, or DOCX document.",
+      "badFormat": "Invalid file format. Please upload a PDF or DOCX document.",
+      "docNotSupported": "Legacy .doc files are not supported. Open the file, save it as DOCX or PDF, then upload it.",
       "uploaded": "\"{{name}}\" uploaded successfully.",
       "uploadFailed": "Could not upload the resume right now. Please try again.",
       "defaultUpdated": "Default resume updated successfully.",
@@ -250,6 +253,7 @@
     "interview": "AI interview",
     "browseJobs": "Browse jobs",
     "interviewHistory": "Interview history",
-    "roadmap": "Learning roadmap"
+    "roadmap": "Learning roadmap",
+    "cvStudio": "CV Studio"
   }
 }

@@ -1,0 +1,104 @@
+// One saved CV: editor (left), review + apply + undo (right), print view. The draft lives in memory only.
+import { useCallback, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
+import ApplyNotice from "../../components/cv-studio/ApplyNotice";
+import ConfirmDialog from "../../components/cv-studio/ConfirmDialog";
+import ConflictBanner from "../../components/cv-studio/ConflictBanner";
+import DocumentToolbar from "../../components/cv-studio/DocumentToolbar";
+import PrintView from "../../components/cv-studio/PrintView";
+import ResumeEditor from "../../components/cv-studio/ResumeEditor";
+import ReviewPanel from "../../components/cv-studio/ReviewPanel";
+import RewriteDialog from "../../components/cv-studio/RewriteDialog";
+import StudioError from "../../components/cv-studio/StudioError";
+import StudioHeader from "../../components/cv-studio/StudioHeader";
+import SuggestionDialog from "../../components/cv-studio/SuggestionDialog";
+import { Spinner } from "../../components/ui";
+import useLeaveGuard from "../../hooks/useLeaveGuard";
+import useStudioDocument from "../../hooks/useStudioDocument";
+import { useStudioCapabilities, useStudioConsent } from "../../hooks/useStudioQueries";
+import useStudioReview from "../../hooks/useStudioReview";
+import useSuggestionFlow from "../../hooks/useSuggestionFlow";
+import useInterviewUnauthorizedRedirect from "../../hooks/useInterviewUnauthorizedRedirect";
+import { featureOn, isContractSupported } from "../../utils/resume-studio/apply-flow";
+import { bulletIdsOf } from "../../utils/resume-studio/editor-model";
+import { invalidFieldRef, isTitleValid } from "../../utils/resume-studio/invalid-field";
+import { validateResume } from "../../utils/resume-studio/validate-resume";
+
+const StudioDocumentPage = ({ documentId }) => {
+  const { t, i18n } = useTranslation("cvStudio");
+  const relogin = useInterviewUnauthorizedRedirect();
+  const doc = useStudioDocument(documentId);
+  const capabilities = useStudioCapabilities().data;
+  const consent = useStudioConsent().consent;
+  const uiLanguage = i18n.resolvedLanguage?.startsWith("en") ? "en" : "vi";
+  const rev = useStudioReview({ documentId, revision: doc.revision, uiLanguage });
+  const contractVersion = capabilities?.contract_version;
+  const rewriteOn = capabilities ? featureOn(capabilities, "rewrite") : undefined; // undefined while loading
+  const flow = useSuggestionFlow({ applyToDraft: doc.applyToDraft, markApplied: rev.markApplied, contractOk: isContractSupported(contractVersion) });
+  const [view, setView] = useState("edit");
+  const [rewriteTarget, setRewriteTarget] = useState(null);
+  const [confirm, setConfirm] = useState(null);
+  const [message, setMessage] = useState(null);
+
+  useLeaveGuard(doc.dirty, t("editor.leave"));
+  const savedIds = useMemo(() => bulletIdsOf(doc.document?.content), [doc.document]);
+  const problem = doc.draft ? validateResume(doc.draft.content) : null;
+  const invalid = Boolean(doc.draft) && (problem !== null || !isTitleValid(doc.draft.title));
+  const invalidRef = problem ? invalidFieldRef(problem.path) : null;
+  // A new apply replaces the "undone" message.
+  const requestApply = useCallback((suggestion) => { setMessage(null); flow.request(suggestion); }, [flow]);
+  const undo = useCallback(() => {
+    setMessage(null);
+    const onUndone = (conflictKey) => rev.unmarkApplied(conflictKey); // the undone suggestion can be applied again
+    if (doc.undo({ onUndone }) === "needs_confirm") {
+      setConfirm({ title: t("undo.button"), text: t("undo.confirmEdited"), okLabel: t("undo.button"), onOk: () => { doc.undo({ confirmed: true, onUndone }); setMessage(t("undo.done")); setConfirm(null); } });
+    } else setMessage(t("undo.done"));
+    flow.clearNotice();
+  }, [doc, flow, rev, t]);
+
+  if (doc.isLoading || (!doc.draft && !doc.error)) return <div className="flex justify-center py-16"><Spinner size="lg" /></div>;
+  if (doc.error) return <StudioError error={doc.error} onRetry={doc.reload} onRelogin={relogin} />;
+  const { content } = doc.draft;
+  if (view === "print") return <PrintView resume={content} onBack={() => setView("edit")} />;
+
+  return (
+    <div className="cv-screen-only">
+      <StudioHeader title={doc.draft.title} lead={t("page.lead")} back />
+      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_380px]">
+        <div className="space-y-4">
+          {doc.conflict && <ConflictBanner conflict={doc.conflict} localContent={content} onLoadLatest={doc.reload} onDismiss={doc.dismissConflict} />}
+          <StudioError error={doc.saveError} onRelogin={relogin} onReload={doc.reload} />
+          <DocumentToolbar
+            title={doc.draft.title} onTitle={(title) => doc.setDraft((d) => ({ ...d, title }))} revision={doc.revision}
+            dirty={doc.dirty} saving={doc.saving} invalid={invalid} invalidRef={invalidRef} titleMissing={!isTitleValid(doc.draft.title)} onSave={doc.save} onPrint={() => setView("print")}
+          />
+          {rewriteOn === false && <p className="text-sm text-muted" data-testid="rewrite-feature-off">{t("rewrite.featureOff")}</p>}
+          <ResumeEditor
+            value={content}
+            onChange={(next) => doc.setDraft((d) => ({ ...d, content: next }))}
+            rewrite={isContractSupported(contractVersion) && rewriteOn === true ? { enabled: !doc.dirty, savedIds, onRewrite: setRewriteTarget } : null}
+          />
+        </div>
+        <div className="space-y-4 lg:sticky lg:top-4 lg:self-start">
+          <ApplyNotice
+            notice={flow.notice} message={message} canUndo={doc.undoStatus !== "empty"} onUndo={undo}
+            canReviewAgain={!doc.dirty} reviewing={rev.running} onReviewAgain={() => { flow.clearNotice(); rev.runReview(); }}
+          />
+          <ReviewPanel
+            review={rev.review} reviewStatus={rev.reviewStatus} running={rev.running} error={rev.reviewError} dirty={doc.dirty}
+            canReview={consent?.granted !== false} featureEnabled={capabilities ? featureOn(capabilities, "review") : undefined} contractVersion={contractVersion} needsRecheck={rev.needsRecheck}
+            isConflictDisabled={rev.isConflictDisabled} onRun={rev.runReview} onApply={requestApply} onRelogin={relogin} onReload={doc.reload}
+          />
+        </div>
+      </div>
+      <SuggestionDialog suggestion={flow.pending} onConfirm={flow.confirm} onCancel={flow.cancel} />
+      <RewriteDialog
+        target={rewriteTarget} rewrite={rev.rewrite} rewriting={rev.rewriting} rewriteError={rev.rewriteError}
+        contractVersion={contractVersion} onApply={requestApply} onClose={() => setRewriteTarget(null)}
+      />
+      <ConfirmDialog request={confirm} onCancel={() => setConfirm(null)} />
+    </div>
+  );
+};
+
+export default StudioDocumentPage;

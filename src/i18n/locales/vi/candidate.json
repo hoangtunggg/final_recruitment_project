@@ -172,7 +172,9 @@
     "deleteAria": "Xóa CV {{name}}",
     "title": "CV của tôi ({{n}})",
     "subtitle": "Tải lên CV dạng PDF hoặc DOCX (tối đa 5 MB) để dùng khi ứng tuyển",
-    "guideline": "Hỗ trợ tệp .pdf, .doc và .docx dung lượng tối đa 5 MB. Bạn có thể đặt một CV làm mặc định cho các lần ứng tuyển.",
+    "guideline": "Hỗ trợ tệp .pdf và .docx dung lượng tối đa 5 MB. Với file .doc, hãy mở rồi lưu lại thành DOCX hoặc PDF. Bạn có thể đặt một CV làm mặc định cho các lần ứng tuyển.",
+    "cvStudioLink": "Mở trong CV Studio",
+    "cvStudioLinkAria": "Mở CV {{name}} trong CV Studio",
     "upload": "Tải CV lên",
     "uploading": "Đang tải lên...",
     "errorTitle": "Không tải được danh sách CV",
@@ -181,7 +183,8 @@
     "emptyDescription": "Tải CV dạng PDF hoặc DOCX lên để ứng tuyển chỉ với một lần nhấn.",
     "feedback": {
       "tooLarge": "Tệp vượt quá 5 MB. Vui lòng chọn tệp PDF hoặc DOCX nhỏ hơn.",
-      "badFormat": "Định dạng không hợp lệ. Vui lòng tải lên tệp PDF, DOC hoặc DOCX.",
+      "badFormat": "Định dạng không hợp lệ. Vui lòng tải lên tệp PDF hoặc DOCX.",
+      "docNotSupported": "Chưa hỗ trợ file .doc. Hãy mở file rồi lưu lại thành DOCX hoặc PDF, sau đó tải lên.",
       "uploaded": "Đã tải lên \"{{name}}\".",
       "uploadFailed": "Không thể tải CV lên lúc này. Vui lòng thử lại.",
       "defaultUpdated": "Đã cập nhật CV mặc định.",
@@ -250,6 +253,7 @@
     "interview": "Phỏng vấn AI",
     "browseJobs": "Tìm việc làm",
     "interviewHistory": "Lịch sử phỏng vấn",
-    "roadmap": "Lộ trình học"
+    "roadmap": "Lộ trình học",
+    "cvStudio": "CV Studio"
   }
 }

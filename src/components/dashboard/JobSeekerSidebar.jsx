@@ -1,8 +1,9 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { FiBookmark, FiBriefcase, FiClock, FiFileText, FiGrid, FiLogOut, FiMap, FiMic, FiSearch, FiStar, FiX } from "react-icons/fi";
+import { FiBookmark, FiBriefcase, FiClock, FiEdit3, FiFileText, FiGrid, FiLogOut, FiMap, FiMic, FiSearch, FiStar, FiX } from "react-icons/fi";
 import { Brand, cx } from "../ui";
+import { CV_STUDIO_ENABLED } from "../cv-studio/cv-studio-flag";
 
 const TABS = [
   { id: "overview", icon: FiGrid },
@@ -123,6 +124,14 @@ const JobSeekerSidebar = ({ open = false, onClose, activeTab = "overview", onTab
                 <span className="truncate">{t("sidebar.roadmap")}</span>
               </Link>
             </li>
+            {CV_STUDIO_ENABLED && (
+              <li>
+                <Link to="/cv-studio" data-testid="sidebar-cv-studio-link" className={cx(itemClass(false), "gap-3")}>
+                  <FiEdit3 className="h-4 w-4 shrink-0 text-muted" aria-hidden="true" />
+                  <span className="truncate">{t("sidebar.cvStudio")}</span>
+                </Link>
+              </li>
+            )}
             <li>
               <Link to="/" data-testid="sidebar-browse-link" className={cx(itemClass(false), "gap-3")}>
                 <FiSearch className="h-4 w-4 shrink-0 text-muted" aria-hidden="true" />

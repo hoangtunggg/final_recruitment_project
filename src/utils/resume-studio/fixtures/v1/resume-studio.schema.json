@@ -1,0 +1,1110 @@
+{
+  "contract_version": "1.0",
+  "resume": {
+    "$defs": {
+      "Award": {
+        "additionalProperties": false,
+        "properties": {
+          "date": {
+            "anyOf": [
+              {
+                "maxLength": 7,
+                "minLength": 4,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date"
+          },
+          "id": {
+            "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+            "title": "Id",
+            "type": "string"
+          },
+          "issuer": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Issuer"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "issuer",
+          "date"
+        ],
+        "title": "Award",
+        "type": "object"
+      },
+      "Basics": {
+        "additionalProperties": false,
+        "properties": {
+          "email": {
+            "anyOf": [
+              {
+                "maxLength": 254,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email"
+          },
+          "full_name": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Full Name"
+          },
+          "headline": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Headline"
+          },
+          "links": {
+            "items": {
+              "$ref": "#/$defs/Link"
+            },
+            "maxItems": 10,
+            "title": "Links",
+            "type": "array"
+          },
+          "location": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Location"
+          },
+          "phone": {
+            "anyOf": [
+              {
+                "maxLength": 40,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone"
+          },
+          "summary": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Summary"
+          }
+        },
+        "required": [
+          "full_name",
+          "headline",
+          "email",
+          "phone",
+          "location",
+          "links",
+          "summary"
+        ],
+        "title": "Basics",
+        "type": "object"
+      },
+      "Certification": {
+        "additionalProperties": false,
+        "properties": {
+          "date": {
+            "anyOf": [
+              {
+                "maxLength": 7,
+                "minLength": 4,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date"
+          },
+          "id": {
+            "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+            "title": "Id",
+            "type": "string"
+          },
+          "issuer": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Issuer"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "issuer",
+          "date"
+        ],
+        "title": "Certification",
+        "type": "object"
+      },
+      "CustomSection": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+            "title": "Id",
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/$defs/TextEntry"
+            },
+            "maxItems": 20,
+            "title": "Items",
+            "type": "array"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "items"
+        ],
+        "title": "CustomSection",
+        "type": "object"
+      },
+      "Education": {
+        "additionalProperties": false,
+        "properties": {
+          "degree": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Degree"
+          },
+          "end_date": {
+            "anyOf": [
+              {
+                "maxLength": 7,
+                "minLength": 4,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End Date"
+          },
+          "gpa": {
+            "anyOf": [
+              {
+                "maxLength": 40,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gpa"
+          },
+          "id": {
+            "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+            "title": "Id",
+            "type": "string"
+          },
+          "major": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Major"
+          },
+          "school": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "School"
+          },
+          "start_date": {
+            "anyOf": [
+              {
+                "maxLength": 7,
+                "minLength": 4,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start Date"
+          }
+        },
+        "required": [
+          "id",
+          "school",
+          "degree",
+          "major",
+          "gpa",
+          "start_date",
+          "end_date"
+        ],
+        "title": "Education",
+        "type": "object"
+      },
+      "Experience": {
+        "additionalProperties": false,
+        "properties": {
+          "bullets": {
+            "items": {
+              "$ref": "#/$defs/TextEntry"
+            },
+            "maxItems": 20,
+            "title": "Bullets",
+            "type": "array"
+          },
+          "company": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Company"
+          },
+          "end_date": {
+            "anyOf": [
+              {
+                "maxLength": 7,
+                "minLength": 4,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End Date"
+          },
+          "id": {
+            "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+            "title": "Id",
+            "type": "string"
+          },
+          "start_date": {
+            "anyOf": [
+              {
+                "maxLength": 7,
+                "minLength": 4,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start Date"
+          },
+          "tech_stack": {
+            "items": {
+              "maxLength": 80,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 20,
+            "title": "Tech Stack",
+            "type": "array"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          }
+        },
+        "required": [
+          "id",
+          "company",
+          "title",
+          "start_date",
+          "end_date",
+          "bullets",
+          "tech_stack"
+        ],
+        "title": "Experience",
+        "type": "object"
+      },
+      "LanguageSkill": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+            "title": "Id",
+            "type": "string"
+          },
+          "level": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Level"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "level"
+        ],
+        "title": "LanguageSkill",
+        "type": "object"
+      },
+      "Link": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+            "title": "Id",
+            "type": "string"
+          },
+          "type": {
+            "enum": [
+              "github",
+              "linkedin",
+              "portfolio",
+              "other"
+            ],
+            "title": "Type",
+            "type": "string"
+          },
+          "url": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "url"
+        ],
+        "title": "Link",
+        "type": "object"
+      },
+      "Project": {
+        "additionalProperties": false,
+        "properties": {
+          "bullets": {
+            "items": {
+              "$ref": "#/$defs/TextEntry"
+            },
+            "maxItems": 20,
+            "title": "Bullets",
+            "type": "array"
+          },
+          "end_date": {
+            "anyOf": [
+              {
+                "maxLength": 7,
+                "minLength": 4,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End Date"
+          },
+          "id": {
+            "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "role": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Role"
+          },
+          "start_date": {
+            "anyOf": [
+              {
+                "maxLength": 7,
+                "minLength": 4,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start Date"
+          },
+          "tech_stack": {
+            "items": {
+              "maxLength": 80,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 20,
+            "title": "Tech Stack",
+            "type": "array"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Url"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "role",
+          "url",
+          "start_date",
+          "end_date",
+          "bullets",
+          "tech_stack"
+        ],
+        "title": "Project",
+        "type": "object"
+      },
+      "SkillGroup": {
+        "additionalProperties": false,
+        "properties": {
+          "group": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Group"
+          },
+          "id": {
+            "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+            "title": "Id",
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "maxLength": 80,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 40,
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "group",
+          "items"
+        ],
+        "title": "SkillGroup",
+        "type": "object"
+      },
+      "TextEntry": {
+        "additionalProperties": false,
+        "description": "Bullet cua experience/projects hoac muc cua custom_sections.",
+        "properties": {
+          "id": {
+            "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+            "title": "Id",
+            "type": "string"
+          },
+          "text": {
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "text"
+        ],
+        "title": "TextEntry",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "awards": {
+        "items": {
+          "$ref": "#/$defs/Award"
+        },
+        "maxItems": 20,
+        "title": "Awards",
+        "type": "array"
+      },
+      "basics": {
+        "$ref": "#/$defs/Basics"
+      },
+      "certifications": {
+        "items": {
+          "$ref": "#/$defs/Certification"
+        },
+        "maxItems": 20,
+        "title": "Certifications",
+        "type": "array"
+      },
+      "custom_sections": {
+        "items": {
+          "$ref": "#/$defs/CustomSection"
+        },
+        "maxItems": 6,
+        "title": "Custom Sections",
+        "type": "array"
+      },
+      "education": {
+        "items": {
+          "$ref": "#/$defs/Education"
+        },
+        "maxItems": 8,
+        "title": "Education",
+        "type": "array"
+      },
+      "experience": {
+        "items": {
+          "$ref": "#/$defs/Experience"
+        },
+        "maxItems": 15,
+        "title": "Experience",
+        "type": "array"
+      },
+      "language": {
+        "enum": [
+          "vi",
+          "en"
+        ],
+        "title": "Language",
+        "type": "string"
+      },
+      "languages": {
+        "items": {
+          "$ref": "#/$defs/LanguageSkill"
+        },
+        "maxItems": 10,
+        "title": "Languages",
+        "type": "array"
+      },
+      "projects": {
+        "items": {
+          "$ref": "#/$defs/Project"
+        },
+        "maxItems": 15,
+        "title": "Projects",
+        "type": "array"
+      },
+      "schema_version": {
+        "const": "1.0",
+        "title": "Schema Version",
+        "type": "string"
+      },
+      "skills": {
+        "items": {
+          "$ref": "#/$defs/SkillGroup"
+        },
+        "maxItems": 12,
+        "title": "Skills",
+        "type": "array"
+      }
+    },
+    "required": [
+      "schema_version",
+      "language",
+      "basics",
+      "experience",
+      "projects",
+      "education",
+      "skills",
+      "certifications",
+      "languages",
+      "awards",
+      "custom_sections"
+    ],
+    "title": "Resume",
+    "type": "object"
+  },
+  "suggestion": {
+    "$defs": {
+      "Confirmation": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+            "title": "Id",
+            "type": "string"
+          },
+          "skill": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Skill"
+          },
+          "statement": {
+            "maxLength": 300,
+            "minLength": 1,
+            "title": "Statement",
+            "type": "string"
+          },
+          "type": {
+            "enum": [
+              "skill_used",
+              "meaning_unchanged",
+              "remove",
+              "facts_correct"
+            ],
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "statement",
+          "skill"
+        ],
+        "title": "Confirmation",
+        "type": "object"
+      },
+      "Placeholder": {
+        "additionalProperties": false,
+        "properties": {
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "label": {
+            "maxLength": 160,
+            "minLength": 1,
+            "title": "Label",
+            "type": "string"
+          },
+          "token": {
+            "title": "Token",
+            "type": "string"
+          }
+        },
+        "required": [
+          "token",
+          "key",
+          "label"
+        ],
+        "title": "Placeholder",
+        "type": "object"
+      },
+      "Position": {
+        "additionalProperties": false,
+        "properties": {
+          "after_id": {
+            "anyOf": [
+              {
+                "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "After Id"
+          },
+          "mode": {
+            "enum": [
+              "start",
+              "end",
+              "after"
+            ],
+            "title": "Mode",
+            "type": "string"
+          }
+        },
+        "required": [
+          "mode",
+          "after_id"
+        ],
+        "title": "Position",
+        "type": "object"
+      },
+      "Precondition": {
+        "additionalProperties": false,
+        "properties": {
+          "expected": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected"
+          },
+          "target": {
+            "$ref": "#/$defs/Target"
+          }
+        },
+        "required": [
+          "target",
+          "expected"
+        ],
+        "title": "Precondition",
+        "type": "object"
+      },
+      "Target": {
+        "additionalProperties": false,
+        "properties": {
+          "bullet_id": {
+            "anyOf": [
+              {
+                "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bullet Id"
+          },
+          "field": {
+            "anyOf": [
+              {
+                "maxLength": 32,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Field"
+          },
+          "item_id": {
+            "anyOf": [
+              {
+                "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Item Id"
+          },
+          "section": {
+            "enum": [
+              "basics",
+              "experience",
+              "projects",
+              "education",
+              "skills",
+              "certifications",
+              "languages",
+              "awards",
+              "custom_sections"
+            ],
+            "title": "Section",
+            "type": "string"
+          }
+        },
+        "required": [
+          "section",
+          "item_id",
+          "bullet_id",
+          "field"
+        ],
+        "title": "Target",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "confirmations": {
+        "items": {
+          "$ref": "#/$defs/Confirmation"
+        },
+        "maxItems": 3,
+        "title": "Confirmations",
+        "type": "array"
+      },
+      "conflict_key": {
+        "maxLength": 200,
+        "minLength": 1,
+        "title": "Conflict Key",
+        "type": "string"
+      },
+      "grounding": {
+        "enum": [
+          "verified",
+          "reworded",
+          "confirmed_skill",
+          "user_input",
+          "generated"
+        ],
+        "title": "Grounding",
+        "type": "string"
+      },
+      "needs_user_input": {
+        "title": "Needs User Input",
+        "type": "boolean"
+      },
+      "op": {
+        "enum": [
+          "add",
+          "replace",
+          "remove"
+        ],
+        "title": "Op",
+        "type": "string"
+      },
+      "original_text": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Original Text"
+      },
+      "placeholders": {
+        "items": {
+          "$ref": "#/$defs/Placeholder"
+        },
+        "maxItems": 4,
+        "title": "Placeholders",
+        "type": "array"
+      },
+      "position": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/Position"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "preconditions": {
+        "items": {
+          "$ref": "#/$defs/Precondition"
+        },
+        "maxItems": 5,
+        "title": "Preconditions",
+        "type": "array"
+      },
+      "requires_confirmation": {
+        "title": "Requires Confirmation",
+        "type": "boolean"
+      },
+      "target": {
+        "$ref": "#/$defs/Target"
+      },
+      "value": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "object"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Value"
+      }
+    },
+    "required": [
+      "op",
+      "target",
+      "original_text",
+      "value",
+      "position",
+      "preconditions",
+      "needs_user_input",
+      "placeholders",
+      "requires_confirmation",
+      "confirmations",
+      "grounding",
+      "conflict_key"
+    ],
+    "title": "Suggestion",
+    "type": "object"
+  }
+}

@@ -76,6 +76,21 @@ export const resumeService = {
     }
   },
 
+  // Fetch a stored resume as a File (for CV Studio parse); does not touch the stored file or start a download
+  fetchResumeFile: async (id, originalName = "Resume.pdf") => {
+    try {
+      const response = await axios.get(`${API_BASE_URL}/resumes/${id}/download`, {
+        headers: getAuthHeaders(),
+        responseType: "blob",
+      });
+      const type = response.headers["content-type"] || response.data?.type || "application/octet-stream";
+      return new File([response.data], originalName, { type });
+    } catch (error) {
+      console.error("Error fetching resume file:", error?.response?.status ?? error?.code ?? "unknown"); // never the axios error: its config holds the Authorization header
+      throw error;
+    }
+  },
+
   // Set resume as default
   setDefaultResume: async (id) => {
     try {

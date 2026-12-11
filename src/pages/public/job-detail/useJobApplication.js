@@ -50,6 +50,12 @@ const useJobApplication = (jobId) => {
   const handleFile = (event) => {
     const file = event.target.files?.[0];
     if (!file) return;
+    if (/\.doc$/i.test(file.name)) {
+      // Legacy .doc is not accepted by the resume service: explain how to convert instead of failing on submit.
+      setErrors((prev) => ({ ...prev, resume: t("apply.errors.docNotSupported") }));
+      event.target.value = "";
+      return;
+    }
     if (file.size > MAX_RESUME_BYTES) {
       setErrors((prev) => ({ ...prev, resume: t("apply.errors.fileTooLarge") }));
       event.target.value = "";

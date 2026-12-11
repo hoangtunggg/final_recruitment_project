@@ -90,7 +90,7 @@ const JobApplicationModal = ({ job, user, app }) => {
                     {data.resume ? data.resume.name : t("apply.resumeDrop")}
                   </span>
                   <span className="text-xs text-muted">{t("apply.resumeHint")}</span>
-                  <input type="file" accept=".pdf,.doc,.docx" onChange={handleFile} className="sr-only" aria-label={t("apply.resume")} />
+                  <input type="file" accept=".pdf,.docx" onChange={handleFile} className="sr-only" aria-label={t("apply.resume")} />
                 </label>
                 {errors.resume && <p role="alert" className="mt-1 text-sm font-medium text-danger">{errors.resume}</p>}
               </div>

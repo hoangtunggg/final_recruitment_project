@@ -12,7 +12,7 @@ export const HIDE_CHROME_PREFIXES = ["/admin", "/employer", "/dashboard"];
  * centred form that must fit one viewport, and the AI interview pages (same Navbar as the job
  * site, no marketing footer under a running interview or a report).
  */
-export const HIDE_FOOTER_PREFIXES = ["/login", "/register", "/interview"];
+export const HIDE_FOOTER_PREFIXES = ["/login", "/register", "/interview", "/cv-studio"];
 
 const matchesPrefix = (pathname, prefixes) => prefixes.some((prefix) => pathname.startsWith(prefix));
 

@@ -16,6 +16,7 @@ import Navbar from "./components/layout/Navbar";
 import Footer from "./components/layout/Footer";
 import { Spinner } from "./components/ui";
 import { useTranslation } from "react-i18next";
+import { CV_STUDIO_ENABLED } from "./components/cv-studio/cv-studio-flag";
 
 // Keep core landing page eager for instantaneous first contentful paint
 import HomePage from "./pages/public/HomePage";
@@ -32,6 +33,7 @@ const InterviewPage = lazy(() => import("./pages/interview/InterviewPage"));
 const InterviewHistoryPage = lazy(() => import("./pages/interview/InterviewHistoryPage"));
 const InterviewHistoryDetailPage = lazy(() => import("./pages/interview/InterviewHistoryDetailPage"));
 const InterviewRoadmapPage = lazy(() => import("./pages/interview/InterviewRoadmapPage"));
+const CvStudioPage = CV_STUDIO_ENABLED ? lazy(() => import("./pages/cv-studio/CvStudioPage")) : null;
 
 // Lazy-loaded Admin routes
 const AdminLayout = lazy(() => import("./pages/admin/AdminLayout"));
@@ -173,6 +175,20 @@ function App() {
                                   </ProtectedRoute>
                                 }
                               />
+
+                              {/* CV Studio: same roles as the interview pages (the role gate lives in the page). Off unless VITE_CV_STUDIO_ENABLED=true. */}
+                              {CvStudioPage &&
+                                ["/cv-studio", "/cv-studio/:documentId"].map((path) => (
+                                  <Route
+                                    key={path}
+                                    path={path}
+                                    element={
+                                      <ProtectedRoute>
+                                        <CvStudioPage />
+                                      </ProtectedRoute>
+                                    }
+                                  />
+                                ))}
 
                               {/* Admin Routes - Protected and Admin Only */}
                               <Route

@@ -2,6 +2,8 @@ import React, { createContext, useState, useEffect, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import axios from "axios";
+import { useQueryClient } from "@tanstack/react-query";
+import { clearStudioQueries } from "../services/studio-query-keys";
 import authApi from "../services/authApi";
 import { authCheckErrorOutcome } from "./auth-check-outcome.js";
 
@@ -37,6 +39,7 @@ export const AuthProvider = ({ children }) => {
   const [error, setError] = useState(null);
   const navigate = useNavigate();
   const { t } = useTranslation("common");
+  const queryClient = useQueryClient();
 
   // Set auth token in axios headers
   const setAuthToken = (token) => {
@@ -53,10 +56,11 @@ export const AuthProvider = ({ children }) => {
     localStorage.removeItem("user");
     // Remove the Authorization header from axios
     delete axios.defaults.headers.common["Authorization"];
+    clearStudioQueries(queryClient); // CV content must not outlive the session in the query cache
     setToken(null);
     setUser(null);
     navigate("/login");
-  }, [navigate]);
+  }, [navigate, queryClient]);
 
   // Check if user is authenticated on initial load
   useEffect(() => {
@@ -97,6 +101,7 @@ export const AuthProvider = ({ children }) => {
   // Save the token + user returned by /login, /register or /google and attach the token to axios.
   const storeSession = (authData) => {
     const { token: newToken, isNewUser: _isNewUser, ...userData } = authData;
+    clearStudioQueries(queryClient); // a new identity must not see the previous user's CV Studio cache
     localStorage.setItem("token", newToken);
     localStorage.setItem("user", JSON.stringify(userData));
     setToken(newToken);

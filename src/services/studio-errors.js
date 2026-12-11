@@ -1,0 +1,105 @@
+// Turns a CV Studio API / network failure into a descriptor the UI translates when it renders:
+//   { key, params, action, tone: "error", status, code }
+//   key    = i18n key in the `cvStudio` namespace
+//   action = what the screen should offer next (see ACTIONS)
+// Descriptors, not strings, so a language switch while a message is on screen still re-translates it.
+// Pure module (no React, no browser APIs): unit tested with node --test.
+
+export const ACTIONS = Object.freeze({
+  RELOGIN: "relogin", // 401: send the user to the login screen
+  GRANT_CONSENT: "grant_consent", // 403 consent_required: show the consent panel
+  REFRESH_CONSENT: "refresh_consent", // notice text changed: reload the notice, ask again
+  RELOAD_DOCUMENT: "reload_document", // 409: offer "load latest" + "copy my local text"
+  CHOOSE_OTHER_FILE: "choose_other_file", // the file itself is the problem
+  SHORTEN_CONTENT: "shorten_content", // the document is too big to save
+  RETRY: "retry", // temporary: the same request may work soon
+  WAIT: "wait", // daily quota: nothing to retry today
+  BACK_TO_LIST: "back_to_list", // document gone / not yours
+  REVIEW_AGAIN: "review_again",
+  NONE: "none",
+});
+
+const CV_FORMAT_REASONS = new Set(["unsupported", "password_protected", "macro_enabled"]);
+
+/** The server's current revision of a document after a 409, or null when the body did not say. */
+export function currentRevisionOf(error) {
+  const value = error?.details?.current_revision;
+  return Number.isInteger(value) && value >= 1 ? value : null;
+}
+
+/** True for 409 document_revision_conflict. */
+export const isRevisionConflict = (error) => error?.code === "document_revision_conflict";
+
+/** True when the user's session token is rejected. */
+export const isStudioUnauthorized = (error) => error?.status === 401;
+
+/** True when sending the same request again may succeed (network cut, 5xx, busy). */
+export const isStudioRetryable = (error) =>
+  error?.name === "TypeError" ||
+  error instanceof TypeError ||
+  error?.code === "resume_busy" ||
+  error?.code === "consent_unavailable" ||
+  (error?.status ?? 500) >= 500;
+
+// code -> [i18n key, action]; checked after the status-specific rules below.
+const BY_CODE = {
+  cv_studio_disabled: ["errors.disabled", ACTIONS.NONE],
+  feature_disabled: ["errors.disabled", ACTIONS.NONE],
+  consent_required: ["errors.consentRequired", ACTIONS.GRANT_CONSENT],
+  notice_version_outdated: ["errors.noticeOutdated", ACTIONS.REFRESH_CONSENT],
+  consent_purpose_unavailable: ["errors.disabled", ACTIONS.NONE],
+  document_not_found: ["errors.documentNotFound", ACTIONS.BACK_TO_LIST],
+  document_limit_reached: ["errors.documentLimit", ACTIONS.NONE],
+  document_too_large: ["errors.documentTooLarge", ACTIONS.SHORTEN_CONTENT],
+  cv_too_large: ["errors.cvTooLarge", ACTIONS.CHOOSE_OTHER_FILE],
+  not_a_resume: ["errors.notAResume", ACTIONS.CHOOSE_OTHER_FILE],
+  cv_unreadable: ["errors.cvUnreadable", ACTIONS.CHOOSE_OTHER_FILE],
+  cv_studio_quota_exceeded: ["errors.quotaExceeded", ACTIONS.WAIT],
+  consent_unavailable: ["errors.consentUnavailable", ACTIONS.RETRY],
+  contract_version_mismatch: ["errors.versionMismatch", ACTIONS.RETRY],
+  resume_busy: ["errors.busy", ACTIONS.RETRY],
+  upstream_response_too_large: ["errors.upstream", ACTIONS.RETRY],
+  invalid_request: ["errors.invalidRequest", ACTIONS.NONE],
+  invalid_document: ["errors.invalidDocument", ACTIONS.NONE],
+  review_not_found: ["errors.reviewMissing", ACTIONS.REVIEW_AGAIN],
+};
+
+/**
+ * @param {unknown} error caught error (InterviewApiError, TypeError from fetch, anything else)
+ * @returns {{key: string, params: object, action: string, tone: "error", status?: number, code?: string}}
+ */
+export function describeStudioError(error) {
+  const status = error?.status;
+  const code = error?.code;
+  const make = (key, action, params = {}) => ({ key, params, action, tone: "error", status, code });
+
+  if (isStudioUnauthorized(error)) return make("errors.sessionExpired", ACTIONS.RELOGIN);
+  if (error instanceof TypeError) return make("errors.network", ACTIONS.RETRY);
+  if (error?.stream) return make("errors.network", ACTIONS.RETRY);
+
+  if (code === "document_revision_conflict") {
+    const current = currentRevisionOf(error);
+    return current === null
+      ? make("errors.revisionConflictUnknown", ACTIONS.RELOAD_DOCUMENT)
+      : make("errors.revisionConflict", ACTIONS.RELOAD_DOCUMENT, { revision: current });
+  }
+  if (code === "cv_invalid_format") {
+    const reason = error?.details?.reason;
+    const known = CV_FORMAT_REASONS.has(reason) ? reason : "unsupported";
+    return make(`errors.cvInvalidFormat.${known}`, ACTIONS.CHOOSE_OTHER_FILE);
+  }
+  if (code === "cv_too_large") {
+    const limit = error?.details?.limit; // "bytes" | "pages"
+    return make(limit === "pages" ? "errors.cvTooManyPages" : "errors.cvTooLarge", ACTIONS.CHOOSE_OTHER_FILE);
+  }
+  if (BY_CODE[code]) return make(...BY_CODE[code]);
+
+  // No (known) code: fall back to the HTTP status.
+  if (status === 404) return make("errors.documentNotFound", ACTIONS.BACK_TO_LIST);
+  if (status === 413) return make("errors.documentTooLarge", ACTIONS.SHORTEN_CONTENT);
+  if (status === 415) return make("errors.cvInvalidFormat.unsupported", ACTIONS.CHOOSE_OTHER_FILE);
+  if (status === 429) return make("errors.quotaExceeded", ACTIONS.WAIT);
+  if (status === 504) return make("errors.timeout", ACTIONS.RETRY);
+  if (status === 502 || status === 503) return make("errors.upstream", ACTIONS.RETRY);
+  return make("errors.generic", ACTIONS.RETRY);
+}
