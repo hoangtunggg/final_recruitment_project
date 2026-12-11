@@ -1,6 +1,6 @@
 // POST /cv-studio/documents/:id/review: capabilities cache on version change, the stored row wins, request ids, logs.
 const test = require("node:test");
-const assert = require("node:assert");
+const assert = require("node:assert/strict");
 const { startHarness, deadUrl, DOC, REVIEW_VERSION, REVIEW_ID } = require("../test-support/cv-studio-harness");
 
 const REVIEW = { fit_score: 71, flags: { degraded: false }, review_version: REVIEW_VERSION, issues: [] };
@@ -38,7 +38,7 @@ test("review: another request already saved a better review -> the stored one is
     h.state.putStatus = { status: 200, body: { success: true, data: { review_id: REVIEW_ID, replaced: false, degraded: false, result: stored } } };
     const response = await review(h);
     assert.equal(response.status, 200);
-    assert.deepEqual((await response.json()).data, { review_id: REVIEW_ID, document_revision: 2, review: stored });
+    assert.deepEqual((await response.json()).data, { review_id: REVIEW_ID, document_revision: 2, review: stored, jd_hash: "", job_id: null });
   });
 });
 

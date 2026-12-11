@@ -1,6 +1,6 @@
 // POST /cv-studio/documents/:id/review: the save step (consent / revision races, failed saves, stored row kept).
 const test = require("node:test");
-const assert = require("node:assert");
+const assert = require("node:assert/strict");
 const { startHarness, DOC, REVIEW_VERSION, REVIEW_ID } = require("../test-support/cv-studio-harness");
 
 const REVIEW = { fit_score: 71, flags: { degraded: false }, review_version: REVIEW_VERSION, issues: [] };
@@ -39,7 +39,7 @@ test("review: other save error, consent and revision still valid -> review retur
     h.state.putStatus = { status: 500, body: { success: false } };
     const response = await review(h);
     assert.equal(response.status, 200);
-    assert.deepEqual((await response.json()).data, { review_id: null, document_revision: 2, review: REVIEW });
+    assert.deepEqual((await response.json()).data, { review_id: null, document_revision: 2, review: REVIEW, jd_hash: "", job_id: null });
   });
   await withHarness(async (h) => {
     h.state.putNetworkError = true;

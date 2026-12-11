@@ -230,6 +230,12 @@ services:
       RESUME_SERVICE_URL: http://resume-service:3000
       CV_STUDIO_ENABLED: ${CV_STUDIO_ENABLED:-false}
       CV_STUDIO_DAILY_LIMIT: ${CV_STUDIO_DAILY_LIMIT:-30}
+      # CV Studio JD (phase 08): job-service (internal network) is read for a job's JD; no depends_on, like resume-service.
+      # The consumer of job events always runs (DB only); the worker that calls ai-service is off by default.
+      JOB_SERVICE_URL: http://job-service:3000
+      CV_STUDIO_JD_ENABLED: ${CV_STUDIO_JD_ENABLED:-false}
+      CV_STUDIO_JD_WORKER_ENABLED: ${CV_STUDIO_JD_WORKER_ENABLED:-false}
+      CV_STUDIO_JD_WORKER_DAILY_LIMIT: ${CV_STUDIO_JD_WORKER_DAILY_LIMIT:-250}
       JSON_LIMIT: 1mb
     depends_on: { interview-migrate: { condition: service_completed_successfully } }
 
@@ -281,7 +287,7 @@ services:
   frontend:
     profiles: ["frontend"]
     build: { context: ., dockerfile: Dockerfile }
-    environment: { VITE_API_URL: "http://localhost:${MICROSERVICES_GATEWAY_PORT:-8088}", VITE_CVJD_MATCHING_ENABLED: "${CVJD_MATCHING_ENABLED:-false}", VITE_CV_STUDIO_ENABLED: "${CV_STUDIO_ENABLED:-false}" }
+    environment: { VITE_API_URL: "http://localhost:${MICROSERVICES_GATEWAY_PORT:-8088}", VITE_CVJD_MATCHING_ENABLED: "${CVJD_MATCHING_ENABLED:-false}", VITE_CV_STUDIO_ENABLED: "${CV_STUDIO_ENABLED:-false}", VITE_CV_STUDIO_JD_ENABLED: "${CV_STUDIO_JD_ENABLED:-false}" }
     ports: ["127.0.0.1:5173:5173"]
     networks: [public]
     depends_on: { api-gateway: { condition: service_started } }

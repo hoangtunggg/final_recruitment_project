@@ -1,6 +1,6 @@
 // POST /cv-studio/documents/:id/review: cache, revision, contract version, save rules, consent races.
 const test = require("node:test");
-const assert = require("node:assert");
+const assert = require("node:assert/strict");
 const { startHarness, fakeUsage, deadUrl, DOC, USER, RESUME, REVIEW_VERSION } = require("../test-support/cv-studio-harness");
 
 const REVIEW = { fit_score: 71, flags: { degraded: false }, review_version: REVIEW_VERSION, issues: [] };
@@ -18,9 +18,9 @@ const noSave = (h) => assert.equal(h.state.calls.puts.length, 0);
 
 test("review: AI payload is built from the stored document; saved; returned only after saving", async () => {
   await withHarness(async (h) => {
-    const response = await review(h, { ...BODY, resume: { evil: 1 }, extraction_info: { evil: 1 }, jd_structured: { evil: 1 } });
+    const response = await review(h, { ...BODY, resume: { evil: 1 }, extraction_info: { evil: 1 } });
     assert.equal(response.status, 200);
-    assert.deepEqual(await response.json(), { success: true, data: { review_id: REVIEW_ID, document_revision: 2, review: REVIEW } });
+    assert.deepEqual(await response.json(), { success: true, data: { review_id: REVIEW_ID, document_revision: 2, review: REVIEW, jd_hash: "", job_id: null } });
     assert.deepEqual(JSON.parse(h.aiCalls(REVIEW_PATH)[0].raw), { resume: RESUME, extraction_info: { source: "parsed" }, ui_language: "en" });
     assert.deepEqual(h.state.calls.puts[0], {
       user_id: USER, document_id: DOC, document_revision: 2, jd_hash: "", job_id: null,
@@ -43,7 +43,7 @@ test("review: cache hit (non-degraded, same key) is returned without AI call or 
     h.state.cached = { review_id: REVIEW_ID, document_revision: 2, degraded: false, result: REVIEW };
     const response = await review(h);
     assert.equal(response.status, 200);
-    assert.deepEqual((await response.json()).data, { review_id: REVIEW_ID, document_revision: 2, review: REVIEW });
+    assert.deepEqual((await response.json()).data, { review_id: REVIEW_ID, document_revision: 2, review: REVIEW, jd_hash: "", job_id: null });
     assert.equal(h.aiCalls(REVIEW_PATH).length, 0);
     assert.equal(h.usage.takes, 0);
     const lookup = h.state.calls.resume.find((c) => c.method === "GET" && c.path.endsWith("/studio/reviews"));

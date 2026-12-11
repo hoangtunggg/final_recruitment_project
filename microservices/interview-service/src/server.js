@@ -20,6 +20,8 @@ const { cvStudioJsonErrors } = require("./cv-studio/json-errors");
 const { saveFinalized } = require("./history-store");
 const { sanitizeAnswers, sanitizeDuration, sanitizeEndReason, parseReport } = require("./history-answers");
 const { buildFinalizeUpstream } = require("./previous-roadmap");
+const { createInterviewConsumer } = require("./event-consumer");
+const { createJdWorker: defaultJdWorker } = require("./cv-studio/jd-extraction-worker");
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const CLAIM_ERRORS = {
@@ -109,10 +111,20 @@ function router(pool) {
   return [cvStudioJsonErrors, r]; // app.use() takes the array: the error handler is the first layer (json-errors.js)
 }
 
-module.exports = { router };
+// Startup order: service (HTTP) -> the single event consumer -> the JD extraction worker (off unless its flag is on).
+async function boot(service, { createEventConsumer, createJdWorker = defaultJdWorker } = {}) {
+  await service.start();
+  const consumer = createInterviewConsumer({ pool: service.pool, logger: service.logger, ...(createEventConsumer ? { createEventConsumer } : {}) });
+  await consumer.start();
+  const worker = createJdWorker({ pool: service.pool, logger: service.logger });
+  worker.start();
+  return { consumer, worker };
+}
+
+module.exports = { router, boot };
 
 // Required by the tests without starting the service (no database, no port).
 if (require.main === module) {
   const service = createService({ name: "interview-service", mount: "/api/interviews", router });
-  service.start().catch((error) => { service.logger.fatal({ err: error }, "startup failed"); process.exit(1); });
+  boot(service).catch((error) => { service.logger.fatal({ err: error }, "startup failed"); process.exit(1); });
 }

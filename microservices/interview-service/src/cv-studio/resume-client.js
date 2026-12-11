@@ -71,7 +71,16 @@ async function findReview(key, ctx) {
   return json.data;
 }
 
+/** Newest review for a JD (query: user_id, document_id, job_id | jd_hash, ui_language?). Resolves { data } | { failure } (404 codes
+ * relayed); throws ResumeUnavailable on network errors and unexpected statuses. */
+async function findLatestReview(query, ctx) {
+  const { status, json } = await call("GET", "/reviews/latest", { query, ctx, what: "review-latest" });
+  if (status === 404 && ["document_not_found", "review_not_found"].includes(json?.code)) return { failure: failure(404, json.code, json.code === "document_not_found" ? "Document not found" : "No review yet") };
+  if (status !== 200 || !json?.data) throw unexpected(ctx, "review-latest", status);
+  return { data: json.data };
+}
+
 /** PUT the review. Resolves { status, json } for any HTTP answer; throws ResumeUnavailable on network / timeout. */
 const saveReview = (payload, ctx) => call("PUT", "/reviews", { body: payload, ctx, what: "review-save" });
 
-module.exports = { ResumeUnavailable, getConsent, loadDocument, findReview, saveReview };
+module.exports = { ResumeUnavailable, getConsent, loadDocument, findReview, findLatestReview, saveReview };

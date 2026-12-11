@@ -12,12 +12,12 @@ const NOT_SENT_CODES = new Set(["ECONNREFUSED", "ENOTFOUND", "EAI_AGAIN"]);
 
 /** Resolves { status, json } (json null when the body is not JSON) or { error: aborted|timeout|unreachable|too_large };
  * unreachable carries notSent: true when the request provably never reached ai-service. */
-async function callAi(path, { method = "POST", body, signal, requestId } = {}) {
+async function callAi(path, { method = "POST", body, signal, requestId, timeoutMs: callTimeoutMs } = {}) {
   const base = UPSTREAMS.ai.url();
   if (!base) return { error: "unreachable", notSent: true };
   const controller = new AbortController();
   const stop = () => controller.abort();
-  const timer = setTimeout(stop, timeoutMs());
+  const timer = setTimeout(stop, callTimeoutMs || timeoutMs());
   signal?.addEventListener("abort", stop);
   try {
     const response = await fetch(`${base.replace(/\/$/, "")}${path}`, {
@@ -49,8 +49,9 @@ const isResumeBusy = (result) => result.status === 503 && result.json?.error ===
 /** No work was done: 503 resume_busy, 404 (feature/flag disabled), or the request never reached ai-service. */
 const isRefundable = (result) => isResumeBusy(result) || result.status === 404 || result.notSent === true;
 
-async function refundIfBusy(usage, pool, userId, result, log) {
-  if (!isRefundable(result)) return;
+/** `unprocessable`: also refund a 422 (review / rewrite: ai-service refused the input before doing any work). */
+async function refundIfBusy(usage, pool, userId, result, log, { unprocessable = false } = {}) {
+  if (!isRefundable(result) && !(unprocessable && result.status === 422)) return;
   try { await usage.refund(pool, userId); } catch (error) { log?.error({ err: error }, "cv studio quota refund failed"); }
 }
 
@@ -72,21 +73,46 @@ function aiFailure(result) {
   return failure(502, status < 300 ? "ai_bad_response" : "ai_error", "ai-service returned an unexpected answer");
 }
 
-let capabilities = { version: null, at: 0 };
-const resetCapabilitiesCache = () => { capabilities = { version: null, at: 0 }; };
+let capabilities = { reviewVersion: null, jdVersion: null, at: 0 };
+const resetCapabilitiesCache = () => { capabilities = { reviewVersion: null, jdVersion: null, at: 0 }; };
+const fresh = () => capabilities.reviewVersion && Date.now() - capabilities.at < CAPABILITIES_TTL_MS;
+
+/** Fills the capabilities cache (60 s) from GET /api/resume/capabilities. Resolves null or { aborted } / { failure }. */
+async function loadCapabilities(signal, requestId, budgetMs) {
+  const result = await callAi("/api/resume/capabilities", { method: "GET", signal, requestId, timeoutMs: budgetMs });
+  if (result.error === "aborted") return { aborted: true };
+  if (result.error || result.status !== 200) return { failure: aiFailure(result.error ? result : { ...result, status: 503 }) };
+  const reviewVersion = result.json?.review_version;
+  if (typeof reviewVersion !== "string" || !reviewVersion) {
+    return { failure: failure(503, "contract_version_mismatch", "ai-service did not report a review version") };
+  }
+  const jd = result.json?.jd_extractor_version;
+  capabilities = { reviewVersion, jdVersion: typeof jd === "string" && jd ? jd : null, at: Date.now() };
+  return null;
+}
 
 /** review_version from GET /api/resume/capabilities, cached 60 s. Resolves { version } or { failure }. */
 async function getReviewVersion(signal, requestId) {
-  if (capabilities.version && Date.now() - capabilities.at < CAPABILITIES_TTL_MS) return { version: capabilities.version };
-  const result = await callAi("/api/resume/capabilities", { method: "GET", signal, requestId });
-  if (result.error === "aborted") return { aborted: true };
-  if (result.error || result.status !== 200) return { failure: aiFailure(result.error ? result : { ...result, status: 503 }) };
-  const version = result.json?.review_version;
-  if (typeof version !== "string" || !version) {
-    return { failure: failure(503, "contract_version_mismatch", "ai-service did not report a review version") };
+  if (!fresh()) {
+    const problem = await loadCapabilities(signal, requestId);
+    if (problem) return problem;
   }
-  capabilities = { version, at: Date.now() };
-  return { version };
+  return { version: capabilities.reviewVersion };
 }
 
-module.exports = { callAi, aiFailure, isResumeBusy, isRefundable, refundIfBusy, getReviewVersion, resetCapabilitiesCache, MAX_RESPONSE_BYTES };
+/** jd_extractor_version from the same call (budgetMs bounds the capabilities call). Missing -> 503 contract_version_mismatch (JD routes only). */
+async function getJdExtractorVersion(signal, requestId, budgetMs) {
+  if (!fresh()) {
+    const problem = await loadCapabilities(signal, requestId, budgetMs);
+    if (problem) return problem;
+  }
+  if (!capabilities.jdVersion) {
+    return { failure: failure(503, "contract_version_mismatch", "ai-service did not report a JD extractor version") };
+  }
+  return { version: capabilities.jdVersion };
+}
+
+/** Last jd_extractor_version this process saw (null when none yet); never calls ai-service. */
+const peekJdExtractorVersion = () => capabilities.jdVersion;
+
+module.exports = { callAi, aiFailure, isResumeBusy, isRefundable, refundIfBusy, getReviewVersion, getJdExtractorVersion, peekJdExtractorVersion, resetCapabilitiesCache, MAX_RESPONSE_BYTES };
