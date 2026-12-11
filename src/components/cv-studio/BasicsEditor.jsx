@@ -4,9 +4,10 @@ import { Button, Input, Select } from "../ui";
 import { FIELDS, LINK_TYPES, addLink, confidenceKey, removeLink, setLink, setScalar } from "../../utils/resume-studio/editor-model";
 import EditorField from "./EditorField";
 import FieldConfidenceLabel from "./FieldConfidenceLabel";
+import GenerateButton from "./GenerateButton";
 
-/** Contact block, headline, summary and links. */
-const BasicsEditor = ({ basics, confidence, edit }) => {
+/** Contact block, headline, summary and links. `generate` = {entry, onGenerate} adds "Gợi ý phần tóm tắt" under the summary. */
+const BasicsEditor = ({ basics, confidence, edit, generate }) => {
   const { t } = useTranslation("cvStudio");
   return (
     <div className="space-y-4">
@@ -22,6 +23,11 @@ const BasicsEditor = ({ basics, confidence, edit }) => {
               confidence={confidence?.[confidenceKey("basics", field)]}
               onChange={(value) => edit((r) => setScalar(r, "basics", null, field, value), confidenceKey("basics", field))}
             />
+            {field === "summary" && generate && (
+              <div className="mt-2">
+                <GenerateButton testId="generate-summary-button" label={t("generate.summaryButton")} id="gen-summary" entry={generate.entry} onClick={generate.onGenerate} />
+              </div>
+            )}
           </div>
         ))}
       </div>

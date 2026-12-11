@@ -6,15 +6,16 @@ const SEVERITY_TONE = { high: "danger", medium: "warning", low: "neutral" };
 
 /**
  * One review issue: message, severity (as text), best-case impact, the CV quote it is about, and the apply button.
+ * `idPrefix` keeps DOM ids unique when a second list of issues is on the page; `showImpact={false}` hides the points line.
  * `apply` = {allowed (saved revision, contract 1.0), disabledByConflict, onApply(suggestion)}.
  */
-const IssueCard = ({ issue, apply }) => {
+const IssueCard = ({ issue, apply, idPrefix = "", showImpact = true }) => {
   const { t } = useTranslation("cvStudio");
   const suggestion = issueSuggestion(issue);
-  const points = impactPoints(issue);
+  const points = showImpact ? impactPoints(issue) : 0;
   return (
     <li
-      id={`issue-${issue.id}`} tabIndex={-1} className="rounded-card border border-line bg-surface p-3 focus:outline-none focus-visible:shadow-focus" data-testid="issue-card"
+      id={`${idPrefix}issue-${issue.id}`} tabIndex={-1} className="rounded-card border border-line bg-surface p-3 focus:outline-none focus-visible:shadow-focus" data-testid="issue-card"
       data-target-section={suggestion?.target?.section} data-target-item={suggestion?.target?.item_id} data-target-bullet={suggestion?.target?.bullet_id}
     >
       <div className="flex flex-wrap items-center gap-2">

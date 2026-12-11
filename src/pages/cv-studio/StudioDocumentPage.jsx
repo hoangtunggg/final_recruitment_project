@@ -6,6 +6,9 @@ import ApplyNotice from "../../components/cv-studio/ApplyNotice";
 import ConfirmDialog from "../../components/cv-studio/ConfirmDialog";
 import { CV_STUDIO_JD_ENABLED, INTERVIEW_HANDOFF_ENABLED } from "../../components/cv-studio/cv-studio-flag";
 import ConflictBanner from "../../components/cv-studio/ConflictBanner";
+import GenerateBulletDialog from "../../components/cv-studio/GenerateBulletDialog";
+import GenerateSummaryDialog from "../../components/cv-studio/GenerateSummaryDialog";
+import NewResumeGuide from "../../components/cv-studio/NewResumeGuide";
 import DocumentToolbar from "../../components/cv-studio/DocumentToolbar";
 import JobSourcePicker from "../../components/cv-studio/JobSourcePicker";
 import PrintView from "../../components/cv-studio/PrintView";
@@ -21,9 +24,12 @@ import useStudioDocument from "../../hooks/useStudioDocument";
 import { useStudioCapabilities, useStudioConsent } from "../../hooks/useStudioQueries";
 import useStudioReview from "../../hooks/useStudioReview";
 import useStudioJob from "../../hooks/useStudioJob";
+import useSectionTools from "../../hooks/useSectionTools";
 import useSuggestionFlow from "../../hooks/useSuggestionFlow";
 import useInterviewUnauthorizedRedirect from "../../hooks/useInterviewUnauthorizedRedirect";
 import { featureOn, isContractSupported } from "../../utils/resume-studio/apply-flow";
+import { isManualDocument } from "../../utils/resume-studio/create-empty-resume";
+import { staleActionOf } from "../../utils/resume-studio/generate-result";
 import { bulletIdsOf } from "../../utils/resume-studio/editor-model";
 import { invalidFieldRef, isTitleValid } from "../../utils/resume-studio/invalid-field";
 import { handoffEntry } from "../../utils/interview-handoff/handoff-entry";
@@ -67,7 +73,18 @@ const StudioDocumentPage = ({ documentId }) => {
   const invalid = Boolean(doc.draft) && (problem !== null || !isTitleValid(doc.draft.title));
   const invalidRef = problem ? invalidFieldRef(problem.path) : null;
   // A new apply replaces the "undone" message.
-  const requestApply = useCallback((suggestion) => { setMessage(null); flow.request(suggestion); }, [flow]);
+  const requestApply = useCallback((suggestion, origin = { kind: "review" }, sources = []) => { setMessage(null); flow.request(suggestion, { origin, sources }); }, [flow]);
+  const saved = doc.document?.content;
+  const tools = useSectionTools({
+    documentId, revision: doc.revision, uiLanguage, savedResume: saved, dirty: doc.dirty, capabilities, consentGranted: consent?.granted === true,
+    contractOk: isContractSupported(contractVersion), isConflictDisabled: rev.isConflictDisabled, onApply: requestApply,
+  });
+  const reviewAgain = () => {
+    const origin = flow.notice?.origin;
+    flow.clearNotice();
+    if (origin?.kind === "section") tools.rerunSection(origin.section);
+    else rev.runReview();
+  };
   const undo = useCallback(() => {
     setMessage(null);
     const onUndone = (conflictKey) => rev.unmarkApplied(conflictKey); // the undone suggestion can be applied again
@@ -93,17 +110,19 @@ const StudioDocumentPage = ({ documentId }) => {
             title={doc.draft.title} onTitle={(title) => doc.setDraft((d) => ({ ...d, title }))} revision={doc.revision}
             dirty={doc.dirty} saving={doc.saving} invalid={invalid} invalidRef={invalidRef} titleMissing={!isTitleValid(doc.draft.title)} onSave={doc.save} onPrint={() => setView("print")}
           />
+          {isManualDocument(doc.document) && <NewResumeGuide content={content} onPreview={() => setView("print")} />}
           {rewriteOn === false && <p className="text-sm text-muted" data-testid="rewrite-feature-off">{t("rewrite.featureOff")}</p>}
           <ResumeEditor
             value={content}
             onChange={(next) => doc.setDraft((d) => ({ ...d, content: next }))}
             rewrite={isContractSupported(contractVersion) && rewriteOn === true ? { enabled: !doc.dirty, savedIds, onRewrite: setRewriteTarget } : null}
+            tools={tools.editorTools}
           />
         </div>
         <div className="space-y-4 lg:sticky lg:top-4 lg:self-start">
           <ApplyNotice
             notice={flow.notice} message={message} canUndo={doc.undoStatus !== "empty"} onUndo={undo}
-            canReviewAgain={!doc.dirty} reviewing={rev.running} onReviewAgain={() => { flow.clearNotice(); rev.runReview(); }}
+            canReviewAgain={!doc.dirty} reviewing={rev.running} staleAction={staleActionOf(flow.notice?.origin)} onReviewAgain={reviewAgain}
           />
           {CV_STUDIO_JD_ENABLED && (
             <JobSourcePicker source={source} hasJobId={Boolean(jobId)} reviewError={rev.reviewError} busy={rev.running || rev.rewriting || source.analyzing} onRetry={rev.runReview} onRelogin={relogin} />
@@ -111,11 +130,19 @@ const StudioDocumentPage = ({ documentId }) => {
           <ReviewPanel
             review={rev.review} docFresh={rev.docFresh} revision={doc.revision} resume={doc.document?.content} runLabel={jdOn ? t("jd.runWithJob") : undefined} running={rev.running} error={rev.reviewError ?? rev.latestError} dirty={doc.dirty}
             canReview={consent?.granted !== false} featureEnabled={capabilities ? featureOn(capabilities, "review") : undefined} contractVersion={contractVersion} needsRecheck={rev.needsRecheck}
-            isConflictDisabled={rev.isConflictDisabled} handoff={handoff} onRun={rev.runReview} onApply={requestApply} onRelogin={relogin} onReload={doc.reload}
+            isConflictDisabled={rev.isConflictDisabled} handoff={handoff} sectionNote={tools.sectionReviewOn} onRun={rev.runReview} onApply={requestApply} onRelogin={relogin} onReload={doc.reload}
           />
         </div>
       </div>
-      <SuggestionDialog suggestion={flow.pending} onConfirm={flow.confirm} onCancel={flow.cancel} />
+      <SuggestionDialog suggestion={flow.pending} sources={flow.pendingSources} resume={saved} onConfirm={flow.confirm} onCancel={flow.cancel} />
+      <GenerateBulletDialog
+        target={tools.dialog?.task === "bullet" ? tools.dialog : null} resume={saved} language={saved?.language ?? uiLanguage} gen={tools.gen}
+        onUse={(variant, sources) => requestApply(variant, { kind: "generated" }, sources)} onClose={tools.closeDialog}
+      />
+      <GenerateSummaryDialog
+        open={tools.dialog?.task === "summary"} resume={saved} language={saved?.language ?? uiLanguage} gen={tools.gen}
+        onUse={(variant, sources) => requestApply(variant, { kind: "generated" }, sources)} onClose={tools.closeDialog}
+      />
       <RewriteDialog
         withJd={jdOn} target={rewriteTarget} rewrite={rev.rewrite} rewriting={rev.rewriting} rewriteError={rev.rewriteError}
         contractVersion={contractVersion} onApply={requestApply} onClose={() => setRewriteTarget(null)}

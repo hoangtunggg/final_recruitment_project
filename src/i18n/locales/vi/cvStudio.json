@@ -229,7 +229,8 @@
       "minor": "Nhẹ",
       "info": "Gợi ý"
     },
-    "featureOff": "Tính năng chấm CV chưa mở."
+    "featureOff": "Tính năng chấm CV chưa mở.",
+    "sectionNote": "Kiểm tra từng mục không thay đổi mức độ phù hợp ở đây."
   },
   "apply": {
     "button": "Áp dụng",
@@ -245,7 +246,9 @@
     "stale": "Nội dung đã thay đổi từ lúc chấm nên gợi ý này không còn đúng. CV không bị đổi. Hãy chấm lại.",
     "reviewAgain": "Chấm lại",
     "invalidInput": "Không dùng dấu [ ] trong nội dung nhập.",
-    "failed": "Không áp dụng được gợi ý này. CV không bị đổi."
+    "failed": "Không áp dụng được gợi ý này. CV không bị đổi.",
+    "sources": "Gợi ý này dựa trên các nguồn dưới đây. Hãy đối chiếu với CV của bạn trước khi áp dụng.",
+    "staleGenerated": "Nguồn đã thay đổi. Hãy lưu rồi tạo lại gợi ý."
   },
   "undo": {
     "button": "Hoàn tác",
@@ -482,6 +485,107 @@
       "unavailable": "AI tạm thời không phản hồi. Chưa có gợi ý nào được tạo.",
       "over_limit": "Gợi ý vượt quá giới hạn cho phép nên không được tạo.",
       "invalid": "Kết quả nhận về không dùng được nên không có gợi ý nào."
+    },
+    "bulletButton": "Gợi ý bullet",
+    "summaryButton": "Gợi ý phần tóm tắt",
+    "bulletTitle": "Gợi ý bullet từ dữ kiện của bạn",
+    "summaryTitle": "Gợi ý phần tóm tắt",
+    "intro": "Ghi vài dữ kiện ngắn gọn về điều bạn đã làm. Gợi ý chỉ dựa trên dữ kiện này và nội dung đã lưu trong CV.",
+    "language": "Viết bằng {{language}}, cùng ngôn ngữ với CV",
+    "privacy": "Không nhập tên, email, số điện thoại, địa chỉ hay thông tin của người khác",
+    "truth": "Chỉ ghi điều bạn thật sự đã làm",
+    "quotaNote": "Mỗi lần tạo gợi ý dùng một lượt trong ngày, kể cả khi không tạo được.",
+    "prompts": {
+      "what": "Bạn đã làm gì?",
+      "how": "Bạn làm bằng cách nào (công cụ, cách làm)?",
+      "result": "Kết quả là gì? (chỉ ghi nếu có, kèm số liệu thật)",
+      "other": "Dữ kiện khác"
+    },
+    "addFact": "Thêm dữ kiện",
+    "removeFact": "Bớt dữ kiện",
+    "counter": "{{count}}/{{max}} ký tự",
+    "problems": {
+      "too_long": "Dữ kiện quá dài. Hãy rút gọn.",
+      "invalid_chars": "Dữ kiện có ký tự không dùng được.",
+      "email": "Dữ kiện có địa chỉ email. Hãy xóa phần đó.",
+      "phone": "Dữ kiện có số điện thoại. Hãy xóa phần đó.",
+      "url": "Dữ kiện có đường dẫn web. Hãy xóa phần đó.",
+      "name": "Dữ kiện có họ tên của bạn. Hãy xóa phần đó."
+    },
+    "submit": "Tạo gợi ý",
+    "running": "Đang tạo gợi ý…",
+    "cancel": "Hủy",
+    "discard": "Bỏ qua kết quả",
+    "use": "Dùng gợi ý này",
+    "retry": "Thử lại",
+    "preview": "Gợi ý",
+    "newBullet": "Bullet mới",
+    "sourcesTitle": "Nguồn của gợi ý",
+    "sourcesIntro": "Gợi ý được viết từ các nguồn này.",
+    "quoted": "Đoạn được trích:",
+    "kinds": {
+      "user_fact": "Dữ kiện bạn nhập",
+      "title": "Chức danh / tên dự án",
+      "tech_stack": "Công nghệ của mục",
+      "bullet": "Bullet trong CV",
+      "education": "Học vấn",
+      "skills": "Kỹ năng"
+    },
+    "place": "{{section}} {{item}}",
+    "placeBullet": "{{section}} {{item}}, bullet {{bullet}}",
+    "missing": "(đã sửa hoặc xóa)",
+    "reason": {
+      "consent": "Cần đồng ý sử dụng CV Studio trước.",
+      "contract": "Phiên bản gợi ý chưa được hỗ trợ ở màn này.",
+      "dirty": "Lưu CV trước: chỉ gợi ý dựa trên bản đã lưu.",
+      "unsaved_item": "Mục này chưa được lưu. Hãy lưu CV rồi thử lại.",
+      "item_full": "Mục này đã đủ số bullet tối đa.",
+      "no_sources": "Chưa đủ nội dung trong CV để viết phần tóm tắt. Hãy bổ sung kinh nghiệm, dự án, học vấn hoặc kỹ năng rồi lưu.",
+      "running": "Đang tạo gợi ý."
+    }
+  },
+  "newCv": {
+    "title": "Tạo CV mới",
+    "lead": "Bắt đầu từ một CV trống rồi tự nhập từng mục. Có thể chọn tiếng Việt hoặc tiếng Anh.",
+    "language": "Ngôn ngữ của CV",
+    "languageHint": "Ngôn ngữ không đổi được sau khi tạo.",
+    "titleLabel": "Tên CV",
+    "defaultTitle": "CV mới",
+    "create": "Tạo CV trống",
+    "creating": "Đang tạo…",
+    "noAi": "Không dùng AI và không tốn lượt. CV được lưu theo đồng ý CV Studio ở trên; bạn có thể xóa bất cứ lúc nào."
+  },
+  "guide": {
+    "title": "Các bước gợi ý cho CV mới",
+    "optional": "Không bắt buộc làm đủ các bước; CV trống vẫn lưu được.",
+    "steps": {
+      "basics": "Thông tin liên hệ (họ tên và email hoặc số điện thoại)",
+      "work": "Kinh nghiệm hoặc dự án",
+      "skills": "Kỹ năng hoặc học vấn",
+      "preview": "Xem bản in"
+    },
+    "done": "Đã có nội dung",
+    "todo": "Chưa có",
+    "goTo": "Đi tới",
+    "openPreview": "Mở bản in"
+  },
+  "sectionReview": {
+    "button": "Kiểm tra mục này",
+    "buttonLabel": "Kiểm tra mục {{section}}",
+    "running": "Đang kiểm tra…",
+    "resultTitle": "Nhận xét cho mục này",
+    "noScore": "Kiểm tra từng mục không chấm điểm.",
+    "quotaNote": "Dùng một lượt trong ngày nếu mục này chưa được kiểm tra ở bản đã lưu.",
+    "stale": "Nhận xét này dành cho bản cũ của CV.",
+    "again": "Kiểm tra lại",
+    "noIssues": "Không có vấn đề nổi bật ở mục này.",
+    "degraded": "Kết quả dùng chế độ dự phòng nên chỉ mang tính tham khảo.",
+    "featureOff": "Tính năng kiểm tra từng mục chưa mở.",
+    "reason": {
+      "consent": "Cần đồng ý sử dụng CV Studio trước.",
+      "contract": "Phiên bản gợi ý chưa được hỗ trợ ở màn này.",
+      "dirty": "Lưu CV trước: chỉ kiểm tra bản đã lưu.",
+      "running": "Đang kiểm tra một mục khác."
     }
   }
 }

@@ -53,7 +53,7 @@ test("panel and pages wire the new parts", () => {
   assert.match(page, /useStudioJob\(/);
   assert.match(page, /<JobSourcePicker/);
   assert.match(page, /parseJobIdParam\(/);
-  assert.match(src("components/cv-studio/IssueCard.jsx"), /id=\{`issue-/);
+  assert.match(src("components/cv-studio/IssueCard.jsx"), /id=\{`\$\{idPrefix\}issue-/);
   assert.doesNotMatch(src("components/cv-studio/ScoreBreakdown.jsx"), /review-stale/);
   assert.match(src("components/cv-studio/ReviewFreshness.jsx"), /review-stale/);
 });

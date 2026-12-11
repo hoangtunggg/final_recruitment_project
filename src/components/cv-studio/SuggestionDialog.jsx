@@ -2,7 +2,9 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button, Input } from "../ui";
 import { previewAfter } from "../../utils/resume-studio/apply-flow";
+import { canApplyGenerated } from "../../utils/resume-studio/generate-result";
 import { isValidInputText } from "../../utils/resume-studio/text-rules";
+import GenerationSources from "./GenerationSources";
 import StudioDialog from "./StudioDialog";
 
 const BeforeAfter = ({ before, after }) => {
@@ -75,16 +77,23 @@ const Form = ({ suggestion, inputs, setInputs, ticked, setTicked }) => {
   );
 };
 
-const Body = ({ suggestion, onConfirm, onCancel }) => {
+const Body = ({ suggestion, sources, resume, onConfirm, onCancel }) => {
   const { t } = useTranslation("cvStudio");
   const [inputs, setInputs] = useState({});
   const [ticked, setTicked] = useState(() => new Set());
   const ready =
     suggestion.placeholders.every((p) => isValidInputText(inputs[p.key] ?? "") && (inputs[p.key] ?? "").trim() !== "") &&
-    suggestion.confirmations.every((c) => ticked.has(c.id));
+    suggestion.confirmations.every((c) => ticked.has(c.id)) &&
+    canApplyGenerated(suggestion, sources);
   return (
     <>
       <BeforeAfter before={suggestion.original_text} after={previewAfter(suggestion, inputs)} />
+      {suggestion.grounding === "generated" && (
+        <>
+          <p className="text-sm text-muted">{t("apply.sources")}</p>
+          <GenerationSources sources={sources} resume={resume} />
+        </>
+      )}
       <Form suggestion={suggestion} inputs={inputs} setInputs={setInputs} ticked={ticked} setTicked={setTicked} />
       <div className="flex flex-wrap justify-end gap-3">
         <Button variant="outline" onClick={onCancel}>
@@ -98,12 +107,13 @@ const Body = ({ suggestion, onConfirm, onCancel }) => {
   );
 };
 
-/** The one dialog for applying a suggestion (review issue or rewritten bullet), with a before/after preview. */
-const SuggestionDialog = ({ suggestion, onConfirm, onCancel }) => {
+/** The one dialog for applying a suggestion (review issue, rewritten or generated bullet), with a before/after preview;
+ * a generated suggestion also lists its sources and cannot be applied without one. */
+const SuggestionDialog = ({ suggestion, sources = [], resume, onConfirm, onCancel }) => {
   const { t } = useTranslation("cvStudio");
   return (
     <StudioDialog open={Boolean(suggestion)} title={t("apply.title")} onClose={onCancel} testId="suggestion-dialog" wide>
-      {suggestion && <Body suggestion={suggestion} onConfirm={onConfirm} onCancel={onCancel} />}
+      {suggestion && <Body suggestion={suggestion} sources={sources} resume={resume} onConfirm={onConfirm} onCancel={onCancel} />}
     </StudioDialog>
   );
 };

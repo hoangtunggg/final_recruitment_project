@@ -229,7 +229,8 @@
       "minor": "Minor",
       "info": "Tip"
     },
-    "featureOff": "CV scoring is not available yet."
+    "featureOff": "CV scoring is not available yet.",
+    "sectionNote": "Section checks do not change the fit level shown here."
   },
   "apply": {
     "button": "Apply",
@@ -245,7 +246,9 @@
     "stale": "The content changed since the review, so this suggestion no longer fits. Your CV was not changed. Review again.",
     "reviewAgain": "Review again",
     "invalidInput": "Do not use [ ] in the text.",
-    "failed": "This suggestion could not be applied. Your CV is unchanged."
+    "failed": "This suggestion could not be applied. Your CV is unchanged.",
+    "sources": "This suggestion is based on the sources below. Compare them with your CV before applying.",
+    "staleGenerated": "The sources have changed. Save, then generate the suggestion again."
   },
   "undo": {
     "button": "Undo",
@@ -482,6 +485,107 @@
       "unavailable": "The AI is not responding for now. No suggestion was created.",
       "over_limit": "The suggestion went over the allowed limit, so none was created.",
       "invalid": "The answer could not be used, so there is no suggestion."
+    },
+    "bulletButton": "Suggest a bullet",
+    "summaryButton": "Suggest a summary",
+    "bulletTitle": "Suggest a bullet from your facts",
+    "summaryTitle": "Suggest a summary",
+    "intro": "Write a few short facts about what you did. The suggestion uses only these facts and what is already saved in your CV.",
+    "language": "Written in {{language}}, the same language as the CV",
+    "privacy": "Do not enter names, emails, phone numbers, addresses or other people's details",
+    "truth": "Only write what you really did",
+    "quotaNote": "Each suggestion uses one daily use, even when none could be created.",
+    "prompts": {
+      "what": "What did you do?",
+      "how": "How did you do it (tools, approach)?",
+      "result": "What was the result? (only if there is one, with real figures)",
+      "other": "Another fact"
+    },
+    "addFact": "Add a fact",
+    "removeFact": "Remove a fact",
+    "counter": "{{count}}/{{max}} characters",
+    "problems": {
+      "too_long": "This fact is too long. Shorten it.",
+      "invalid_chars": "This fact has characters that cannot be used.",
+      "email": "This fact has an email address. Remove it.",
+      "phone": "This fact has a phone number. Remove it.",
+      "url": "This fact has a web link. Remove it.",
+      "name": "This fact has your full name. Remove it."
+    },
+    "submit": "Create suggestion",
+    "running": "Creating the suggestion…",
+    "cancel": "Cancel",
+    "discard": "Discard result",
+    "use": "Use this suggestion",
+    "retry": "Try again",
+    "preview": "Suggestion",
+    "newBullet": "New bullet",
+    "sourcesTitle": "Sources of the suggestion",
+    "sourcesIntro": "The suggestion was written from these sources.",
+    "quoted": "Quoted text:",
+    "kinds": {
+      "user_fact": "A fact you entered",
+      "title": "Job title / project name",
+      "tech_stack": "Technologies of the item",
+      "bullet": "A bullet in the CV",
+      "education": "Education",
+      "skills": "Skills"
+    },
+    "place": "{{section}} {{item}}",
+    "placeBullet": "{{section}} {{item}}, bullet {{bullet}}",
+    "missing": "(edited or removed)",
+    "reason": {
+      "consent": "Agree to use CV Studio first.",
+      "contract": "This suggestion version is not supported on this screen.",
+      "dirty": "Save the CV first: suggestions use the saved version.",
+      "unsaved_item": "This item is not saved yet. Save the CV and try again.",
+      "item_full": "This item already has the maximum number of bullets.",
+      "no_sources": "The CV does not have enough content for a summary. Add experience, projects, education or skills and save.",
+      "running": "A suggestion is being created."
+    }
+  },
+  "newCv": {
+    "title": "Start a new CV",
+    "lead": "Start from an empty CV and type each section yourself. You can pick Vietnamese or English.",
+    "language": "CV language",
+    "languageHint": "The language cannot be changed after the CV is created.",
+    "titleLabel": "CV name",
+    "defaultTitle": "New CV",
+    "create": "Create empty CV",
+    "creating": "Creating…",
+    "noAi": "No AI and no daily uses. The CV is stored under the CV Studio consent above; you can delete it at any time."
+  },
+  "guide": {
+    "title": "Suggested steps for a new CV",
+    "optional": "You do not have to finish every step; an empty CV can still be saved.",
+    "steps": {
+      "basics": "Contact details (full name and email or phone)",
+      "work": "Experience or projects",
+      "skills": "Skills or education",
+      "preview": "Preview the printout"
+    },
+    "done": "Has content",
+    "todo": "Not yet",
+    "goTo": "Go to",
+    "openPreview": "Open preview"
+  },
+  "sectionReview": {
+    "button": "Check this section",
+    "buttonLabel": "Check section {{section}}",
+    "running": "Checking…",
+    "resultTitle": "Notes for this section",
+    "noScore": "Section checks give no score.",
+    "quotaNote": "Uses one daily check if this section has not been checked in the saved version.",
+    "stale": "These notes are for an older version of the CV.",
+    "again": "Check again",
+    "noIssues": "No notable issues in this section.",
+    "degraded": "This result used the fallback mode, so treat it as a rough guide.",
+    "featureOff": "Section check is not available yet.",
+    "reason": {
+      "consent": "Agree to use CV Studio first.",
+      "contract": "This suggestion version is not supported on this screen.",
+      "dirty": "Save the CV first: only the saved version is checked.",
+      "running": "Another section is being checked."
     }
   }
 }

@@ -6,6 +6,7 @@ import { CV_STUDIO_JD_ENABLED, INTERVIEW_HANDOFF_ENABLED } from "../../component
 import ConfirmDialog from "../../components/cv-studio/ConfirmDialog";
 import ConsentPanel, { ConsentStatus } from "../../components/cv-studio/ConsentPanel";
 import DocumentsList from "../../components/cv-studio/DocumentsList";
+import NewResumeStart from "../../components/cv-studio/NewResumeStart";
 import ParseConfirmation from "../../components/cv-studio/ParseConfirmation";
 import SourcePicker from "../../components/cv-studio/SourcePicker";
 import StudioError from "../../components/cv-studio/StudioError";
@@ -18,10 +19,12 @@ import useLeaveGuard from "../../hooks/useLeaveGuard";
 import useStudioJob from "../../hooks/useStudioJob";
 import useStudioParse from "../../hooks/useStudioParse";
 import { homeHandoffEnabled, homeHandoffGranted } from "../../utils/interview-handoff/handoff-wiring";
+import { newDocumentInput } from "../../utils/resume-studio/create-empty-resume";
 import { jdAvailableFrom, jobIdIfAvailable, parseJobIdParam, studioJobUrl } from "../../utils/resume-studio/jd-model";
 
 const StudioHomePage = () => {
-  const { t } = useTranslation("cvStudio");
+  const { t, i18n } = useTranslation("cvStudio");
+  const uiLanguage = i18n.resolvedLanguage?.startsWith("en") ? "en" : "vi";
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const relogin = useInterviewUnauthorizedRedirect();
@@ -60,6 +63,16 @@ const StudioHomePage = () => {
     }
   };
 
+  // "Tạo CV mới": an empty CV, created at once (no AI call, no daily use).
+  const createEmpty = async (values) => {
+    try {
+      const created = await flow.createDocument(newDocumentInput(values));
+      navigate(studioJobUrl(jobId, created.id));
+    } catch {
+      /* createError is shown on the card */
+    }
+  };
+
   const error = consent.error || capabilities.error;
   return (
     <div>
@@ -90,10 +103,13 @@ const StudioHomePage = () => {
                 onSave={save} onCancel={() => { setParsed(null); flow.resetCreate(); }}
               />
             ) : (
-              <SourcePicker
-                capabilities={capabilities.data} quota={quota.quota} parsing={flow.parsing} error={flow.parseError}
-                onParse={parse} onRetry={flow.resetParse} preselectResumeId={params.get("resumeId") ?? undefined}
-              />
+              <>
+                <SourcePicker
+                  capabilities={capabilities.data} quota={quota.quota} parsing={flow.parsing} error={flow.parseError}
+                  onParse={parse} onRetry={flow.resetParse} preselectResumeId={params.get("resumeId") ?? undefined}
+                />
+                {!flow.parsing && <NewResumeStart uiLanguage={uiLanguage} creating={flow.creating} error={flow.createError} onCreate={createEmpty} onRelogin={relogin} />}
+              </>
             )}
           </>
         ) : (

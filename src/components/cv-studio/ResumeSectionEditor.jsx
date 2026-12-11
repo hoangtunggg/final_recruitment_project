@@ -12,7 +12,7 @@ import StringListEditor from "./StringListEditor";
  * One item of a list section (a job, a school, a skill group ...). `edit(fn, confidenceKey)` applies fn to the resume;
  * the key names the value that changed so the confirmation screen can drop its label.
  */
-const ResumeSectionEditor = ({ section, item, index, confidence, edit, rewrite }) => {
+const ResumeSectionEditor = ({ section, item, index, confidence, edit, rewrite, tools }) => {
   const { t } = useTranslation("cvStudio");
   const key = (...rest) => confidenceKey(section, item.id, ...rest);
   const entryField = ENTRY_LIST[section];
@@ -56,6 +56,7 @@ const ResumeSectionEditor = ({ section, item, index, confidence, edit, rewrite }
           onText={(entryId, text) => edit((r) => setEntryText(r, section, item.id, entryId, text), key(entryField, entryId, "text"))}
           onAdd={() => edit((r) => addEntry(r, section, item.id).resume, key(entryField, "new"))}
           onRemove={(entryId) => edit((r) => removeEntry(r, section, item.id, entryId), key(entryField, entryId))}
+          generate={section === "experience" || section === "projects" ? tools?.generateBullet(section, item.id) : null}
           rewrite={rewrite && section !== "custom_sections" ? { ...rewrite, onRewrite: (entryId) => rewrite.onRewrite({ section, item_id: item.id, bullet_id: entryId, field: "text" }) } : null}
         />
       )}
