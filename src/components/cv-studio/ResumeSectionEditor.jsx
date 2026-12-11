@@ -30,6 +30,7 @@ const ResumeSectionEditor = ({ section, item, index, confidence, edit, rewrite, 
             max={max}
             value={item[field]}
             confidence={confidence?.[key(field)]}
+            fieldKey={key(field)}
             onChange={(value) => edit((r) => setScalar(r, section, item.id, field, value), key(field))}
           />
         ))}
@@ -40,6 +41,7 @@ const ResumeSectionEditor = ({ section, item, index, confidence, edit, rewrite, 
           items={item[stringField]}
           max={80}
           confidence={confidence?.[key(stringField)]}
+          fieldKey={key(stringField)}
           onAdd={(text) => edit((r) => addString(r, section, item.id, text), key(stringField))}
           onRemove={(i) => edit((r) => removeString(r, section, item.id, i), key(stringField))}
         />
@@ -52,6 +54,7 @@ const ResumeSectionEditor = ({ section, item, index, confidence, edit, rewrite, 
           itemLabel={t(`editor.itemN.${section}`, { n: index + 1 })}
           confidence={confidence}
           listConfidence={confidence?.[key(entryField)]}
+          listKey={key(entryField)}
           keyOf={(entryId) => key(entryField, entryId, "text")}
           onText={(entryId, text) => edit((r) => setEntryText(r, section, item.id, entryId, text), key(entryField, entryId, "text"))}
           onAdd={() => edit((r) => addEntry(r, section, item.id).resume, key(entryField, "new"))}

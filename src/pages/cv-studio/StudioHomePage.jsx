@@ -111,7 +111,7 @@ const StudioHomePage = () => {
                 {view.showPicker && (
                   <SourcePicker
                     capabilities={capabilities.data} quota={quota.quota} parsing={flow.parsing} error={flow.parseError}
-                    onParse={parse} onRetry={flow.resetParse} preselectResumeId={params.get("resumeId") ?? undefined}
+                    onParse={parse} onCancel={flow.cancelParse} onRetry={flow.resetParse} preselectResumeId={params.get("resumeId") ?? undefined}
                   />
                 )}
                 {view.showNewCv && <NewResumeStart uiLanguage={uiLanguage} creating={flow.creating} error={flow.createError} onCreate={createEmpty} onRelogin={relogin} />}

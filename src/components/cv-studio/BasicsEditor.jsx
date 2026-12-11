@@ -23,6 +23,7 @@ const BasicsEditor = ({ basics, confidence, edit, hints }) => {
               multiline={multiline}
               value={basics[field]}
               confidence={confidence?.[confidenceKey("basics", field)]}
+              fieldKey={confidenceKey("basics", field)}
               onChange={(value) => edit((r) => setScalar(r, "basics", null, field, value), confidenceKey("basics", field))}
               describedBy={field === "summary" && hints ? SUMMARY_HINTS_ID : undefined}
             />
@@ -33,7 +34,7 @@ const BasicsEditor = ({ basics, confidence, edit, hints }) => {
       <div className="space-y-3">
         <div className="flex flex-wrap items-center gap-2">
           <p className="text-sm font-medium text-ink">{t("editor.fields.links")}</p>
-          <FieldConfidenceLabel value={confidence?.["basics/links"]} />
+          <FieldConfidenceLabel value={confidence?.["basics/links"]} fieldKey="basics/links" />
         </div>
         {basics.links.map((link, index) => {
           const key = confidenceKey("basics", "links", link.id, "url");
@@ -57,7 +58,7 @@ const BasicsEditor = ({ basics, confidence, edit, hints }) => {
                   maxLength={500}
                   onChange={(e) => edit((r) => setLink(r, link.id, { url: e.target.value }), key)}
                 />
-                <FieldConfidenceLabel value={confidence?.[key]} />
+                <FieldConfidenceLabel value={confidence?.[key]} fieldKey={key} />
               </div>
               <Button size="sm" variant="ghost" aria-label={t("editor.removeLinkN", { n: index + 1 })} onClick={() => edit((r) => removeLink(r, link.id), key)}>
                 <FiTrash2 aria-hidden="true" />

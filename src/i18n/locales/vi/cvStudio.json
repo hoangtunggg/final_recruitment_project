@@ -48,7 +48,13 @@
     "quota": "Còn {{remaining}}/{{limit}} lượt hôm nay",
     "emptyFile": "File trống.",
     "unsupportedFile": "Định dạng chưa hỗ trợ. Hãy dùng: {{formats}}. Với file .doc, hãy lưu lại thành DOCX hoặc PDF.",
-    "legacyDoc": "File .doc (Word cũ) chưa được hỗ trợ. Hãy mở file trong Word, chọn Lưu dưới dạng (Save As) rồi chọn DOCX, hoặc xuất ra PDF. Không dùng trang chuyển đổi online vì CV của bạn sẽ bị gửi cho bên thứ ba."
+    "legacyDoc": "File .doc (Word cũ) chưa được hỗ trợ. Hãy mở file trong Word, chọn Lưu dưới dạng (Save As) rồi chọn DOCX, hoặc xuất ra PDF. Không dùng trang chuyển đổi online vì CV của bạn sẽ bị gửi cho bên thứ ba.",
+    "ocrGuideTitle": "Mẹo khi dùng ảnh hoặc PDF scan",
+    "ocrGuide": "Chụp thẳng, đủ sáng, cả trang trong khung, không bóng; ảnh iPhone HEIC hãy xuất sang JPG; PDF tối đa {{pages}} trang; nếu có PDF chữ hoặc DOCX thì dùng file đó sẽ chính xác hơn",
+    "cancel": "Hủy",
+    "imageNote": "Ảnh không bao giờ rời máy chủ của chúng tôi và không gửi cho AI; chỉ phần chữ đọc được từ ảnh, đã ẩn thông tin cá nhân, được dùng để điền biểu mẫu. Bạn sẽ kiểm tra từng dòng.",
+    "waitingOcr": "Đang đọc chữ trong ảnh. Việc này có thể mất tới khoảng 1 phút, đừng đóng tab.",
+    "waitedSeconds": "Đã chờ {{seconds}} giây"
   },
   "confirm": {
     "title": "Xác nhận nội dung đã đọc",
@@ -82,7 +88,9 @@
       "injection_blocked": "Phát hiện nội dung giống chỉ dẫn trong file; phần đó đã bị bỏ qua.",
       "glyphs_dropped": "Một số ký tự đặc biệt không đọc được và đã bị bỏ.",
       "content_not_read": "Một phần nội dung trong file chưa được đọc.",
-      "hidden_text_dropped": "Chữ ẩn trong file đã bị bỏ qua."
+      "hidden_text_dropped": "Chữ ẩn trong file đã bị bỏ qua.",
+      "low_ocr_confidence": "{{count}} dòng đọc từ ảnh không rõ; các chỗ đó được đánh dấu.",
+      "hidden_text_suspected": "PDF có lớp chữ ẩn lớn; phần đó không được dùng."
     },
     "unassignedAdd": "Thêm vào CV",
     "unassignedDismiss": "Bỏ qua",
@@ -90,7 +98,9 @@
     "warningUnknown": "Có một điểm cần kiểm tra thêm.",
     "locationConfirm": "Đây chỉ là tỉnh/thành: “{{location}}”",
     "unassignedCantAdd": "Không thêm được dòng này (quá dài hoặc CV đã đầy).",
-    "leave": "Bạn chưa xác nhận nội dung CV vừa đọc. Rời trang sẽ mất kết quả này và lượt phân tích đã dùng."
+    "leave": "Bạn chưa xác nhận nội dung CV vừa đọc. Rời trang sẽ mất kết quả này và lượt phân tích đã dùng.",
+    "ocrNotice": "CV được đọc từ ảnh (OCR) nên chữ có thể sai, nhất là họ tên, email, số điện thoại, liên kết. Email/SĐT/liên kết đọc không chắc sẽ không được tự điền; hãy nhập lại.",
+    "lowOcrBadge": "Ảnh mờ ở đây, kiểm tra kỹ"
   },
   "confidence": {
     "exact_match": "Khớp nguyên văn",
@@ -372,7 +382,12 @@
     "sectionReviewDisabled": "Tính năng kiểm tra từng mục hiện chưa mở.",
     "itemNotFound": "Không thấy mục này trong bản đã lưu. Hãy lưu CV rồi thử lại.",
     "requestTooLarge": "Dữ kiện quá dài để gửi. Hãy rút gọn rồi thử lại.",
-    "hintsDisabled": "Gợi ý cách viết hiện chưa mở."
+    "hintsDisabled": "Gợi ý cách viết hiện chưa mở.",
+    "cvUnreadableOcr": {
+      "failed": "Không đọc được chữ trong ảnh. Hãy chụp lại rõ, thẳng, đủ sáng, hoặc dùng PDF có chữ/DOCX.",
+      "timeout": "Đọc ảnh quá lâu nên đã dừng. Hãy thử ảnh rõ hơn, ít trang hơn, hoặc PDF có chữ/DOCX."
+    },
+    "cvImageTooLarge": "Ảnh quá lớn (tối đa 20 megapixel). Hãy giảm độ phân giải rồi thử lại."
   },
   "jd": {
     "source": {

@@ -24,7 +24,7 @@ export default defineConfig({
     command: "npx vite --port 5173 --strictPort",
     url: "http://localhost:5173",
     // CV Studio runs need the flag baked into the dev server: never reuse one started with a different config.
-    reuseExistingServer: process.env.E2E_CV_STUDIO !== "1" && process.env.E2E_CV_STUDIO_JD !== "1" && process.env.E2E_INTERVIEW_HANDOFF !== "1" && process.env.E2E_CV_STUDIO_P13 !== "1",
+    reuseExistingServer: process.env.E2E_CV_STUDIO !== "1" && process.env.E2E_CV_STUDIO_JD !== "1" && process.env.E2E_INTERVIEW_HANDOFF !== "1" && process.env.E2E_CV_STUDIO_P13 !== "1" && process.env.E2E_CV_STUDIO_OCR !== "1",
     timeout: 120_000,
     env: {
       VITE_API_URL: API_URL,
