@@ -39,6 +39,23 @@ async function getConsent(userId, ctx) {
   return json.data.cv_studio.granted;
 }
 
+/** Both consent purposes { cv_studio, interview_handoff }, each { granted, notice_version, granted_at }. Throws ResumeUnavailable. */
+async function getConsents(userId, ctx) {
+  const { status, json } = await call("GET", `/consents/${encodeURIComponent(userId)}`, { ctx, what: "consents" });
+  const data = json?.data;
+  if (status !== 200 || typeof data?.cv_studio?.granted !== "boolean" || typeof data?.interview_handoff?.granted !== "boolean") throw unexpected(ctx, "consents", status);
+  return data;
+}
+
+/** The handoff facts of a saved review of this user (only the interview_handoff subtree of its result). Resolves { review } | { notFound: true };
+ * throws ResumeUnavailable. */
+async function getHandoffReview(reviewId, userId, ctx) {
+  const { status, json } = await call("GET", `/reviews/${encodeURIComponent(reviewId)}/handoff`, { query: { user_id: userId }, ctx, what: "handoff-review" });
+  if (status === 404) return { notFound: true };
+  if (status !== 200 || !json?.data) throw unexpected(ctx, "handoff-review", status);
+  return { review: json.data };
+}
+
 /**
  * Loads the user's document for an AI call and checks consent (resume-service answers 403 without it) and the
  * revision the browser saw. Resolves { document } or { failure: {status, body} }; never throws.
@@ -83,4 +100,4 @@ async function findLatestReview(query, ctx) {
 /** PUT the review. Resolves { status, json } for any HTTP answer; throws ResumeUnavailable on network / timeout. */
 const saveReview = (payload, ctx) => call("PUT", "/reviews", { body: payload, ctx, what: "review-save" });
 
-module.exports = { ResumeUnavailable, getConsent, loadDocument, findReview, findLatestReview, saveReview };
+module.exports = { ResumeUnavailable, getConsent, getConsents, getHandoffReview, loadDocument, findReview, findLatestReview, saveReview };

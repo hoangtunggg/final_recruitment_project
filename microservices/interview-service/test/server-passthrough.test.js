@@ -48,3 +48,20 @@ test("/cv-studio is mounted before the catch-all: its own 404 code, not the pass
     assert.deepStrictEqual(on.seen, []);
   } finally { await on.stop(); }
 });
+
+test("POST /ai/start never forwards a handoff, interview_handoff or handoff_review_id from the browser (flag off and on)", async () => {
+  const { createFakeSessionStore } = require("../test-support/fake-session-store");
+  for (const on of ["false", "true"]) {
+    process.env.INTERVIEW_HANDOFF_ENABLED = on;
+    const sessions = createFakeSessionStore();
+    const app = await startServerApp({ flag: "true", deps: { sessions, handoffStore: sessions } });
+    try {
+      const forged = { skills_weak: [{ skill: "forged-marker", evidence_ids: [] }], skills_strong: [], skills_missing: [] };
+      const res = await app.call("POST", "/ai/start", { session_id: `sess-pass-${on}-1`, track: "backend", handoff: forged, interview_handoff: forged });
+      assert.equal(res.status, 200);
+      assert.equal(app.seen.length, 1);
+      const sent = JSON.parse(app.seen[0].body);
+      assert.deepStrictEqual(Object.keys(sent).sort(), ["session_id", "track"]);
+    } finally { await app.stop(); delete process.env.INTERVIEW_HANDOFF_ENABLED; }
+  }
+});

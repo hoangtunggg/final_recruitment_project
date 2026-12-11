@@ -73,8 +73,8 @@ function aiFailure(result) {
   return failure(502, status < 300 ? "ai_bad_response" : "ai_error", "ai-service returned an unexpected answer");
 }
 
-let capabilities = { reviewVersion: null, jdVersion: null, at: 0 };
-const resetCapabilitiesCache = () => { capabilities = { reviewVersion: null, jdVersion: null, at: 0 }; };
+let capabilities = { reviewVersion: null, jdVersion: null, handoff: false, at: 0 };
+const resetCapabilitiesCache = () => { capabilities = { reviewVersion: null, jdVersion: null, handoff: false, at: 0 }; };
 const fresh = () => capabilities.reviewVersion && Date.now() - capabilities.at < CAPABILITIES_TTL_MS;
 
 /** Fills the capabilities cache (60 s) from GET /api/resume/capabilities. Resolves null or { aborted } / { failure }. */
@@ -87,7 +87,7 @@ async function loadCapabilities(signal, requestId, budgetMs) {
     return { failure: failure(503, "contract_version_mismatch", "ai-service did not report a review version") };
   }
   const jd = result.json?.jd_extractor_version;
-  capabilities = { reviewVersion, jdVersion: typeof jd === "string" && jd ? jd : null, at: Date.now() };
+  capabilities = { reviewVersion, jdVersion: typeof jd === "string" && jd ? jd : null, handoff: result.json?.features?.interview_handoff === true, at: Date.now() };
   return null;
 }
 
@@ -98,6 +98,15 @@ async function getReviewVersion(signal, requestId) {
     if (problem) return problem;
   }
   return { version: capabilities.reviewVersion };
+}
+
+/** features.interview_handoff from the same call. Resolves { enabled } or { failure } / { aborted }. */
+async function getHandoffFeature(signal, requestId) {
+  if (!fresh()) {
+    const problem = await loadCapabilities(signal, requestId);
+    if (problem) return problem;
+  }
+  return { enabled: capabilities.handoff };
 }
 
 /** jd_extractor_version from the same call (budgetMs bounds the capabilities call). Missing -> 503 contract_version_mismatch (JD routes only). */
@@ -115,4 +124,4 @@ async function getJdExtractorVersion(signal, requestId, budgetMs) {
 /** Last jd_extractor_version this process saw (null when none yet); never calls ai-service. */
 const peekJdExtractorVersion = () => capabilities.jdVersion;
 
-module.exports = { callAi, aiFailure, isResumeBusy, isRefundable, refundIfBusy, getReviewVersion, getJdExtractorVersion, peekJdExtractorVersion, resetCapabilitiesCache, MAX_RESPONSE_BYTES };
+module.exports = { callAi, aiFailure, isResumeBusy, isRefundable, refundIfBusy, getReviewVersion, getHandoffFeature, getJdExtractorVersion, peekJdExtractorVersion, resetCapabilitiesCache, MAX_RESPONSE_BYTES };

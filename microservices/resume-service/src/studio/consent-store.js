@@ -1,6 +1,6 @@
 // Per-purpose consent. Every write path locks the active consent row FOR SHARE; revoking UPDATEs that same row,
 // so a revoke waits for in-flight writers and writers that start later find no active row.
-const { withTransaction } = require("@jobportal/service-kit");
+const { withTransaction, addOutbox } = require("@jobportal/service-kit");
 const { fail } = require("./api-error");
 
 const PURPOSES = ["cv_studio", "interview_handoff"];
@@ -53,13 +53,26 @@ async function grantConsent(pool, userId, purpose) {
   return consentState(pool, userId, purpose);
 }
 
+// One outbox event per revoke that changed something (no content: ids, purposes, time). interview-service removes its
+// review links on it. Also used by user.deleted. Same transaction as the change.
+async function emitConsentRevoked(client, userId, purposes, revokedAt) {
+  if (purposes.length) await addOutbox(client, "user", userId, "cv_studio.consent_revoked", { userId, purposes, revokedAt });
+}
+
 // Revoking cv_studio revokes interview_handoff in the same transaction (cv_studio row first: same order as writers).
 async function revokeConsent(pool, userId, purpose) {
   const purposes = purpose === "cv_studio" ? ["cv_studio", "interview_handoff"] : [purpose];
   await withTransaction(pool, async (client) => {
+    const changed = [];
+    let revokedAt = null;
     for (const item of purposes) {
-      await client.query("UPDATE cv_studio_consents SET revoked_at = now() WHERE user_id = $1 AND purpose = $2 AND revoked_at IS NULL", [userId, item]);
+      const { rows } = await client.query(
+        "UPDATE cv_studio_consents SET revoked_at = now() WHERE user_id = $1 AND purpose = $2 AND revoked_at IS NULL RETURNING purpose, revoked_at",
+        [userId, item],
+      );
+      if (rows.length) { changed.push(item); revokedAt = new Date(rows[0].revoked_at).toISOString(); }
     }
+    await emitConsentRevoked(client, userId, changed, revokedAt);
   });
 }
 
@@ -81,4 +94,4 @@ async function hasActiveConsent(db, userId) {
   return studioEnabled() && (await consentState(db, userId, "cv_studio")).granted;
 }
 
-module.exports = { PURPOSES, studioEnabled, noticeVersion, lockActiveConsent, requireConsent, consentState, grantConsent, revokeConsent, internalConsents, hasActiveConsent };
+module.exports = { PURPOSES, studioEnabled, noticeVersion, lockActiveConsent, requireConsent, consentState, grantConsent, revokeConsent, emitConsentRevoked, internalConsents, hasActiveConsent };

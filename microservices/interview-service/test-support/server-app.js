@@ -18,12 +18,16 @@ function token(user = { id: "11111111-1111-4111-8111-111111111111", role: "jobse
 const listen = (server) => new Promise((resolve) => server.listen(0, "127.0.0.1", () => resolve(server.address().port)));
 const close = (server) => new Promise((resolve) => { server.closeAllConnections?.(); server.close(resolve); });
 
-async function startServerApp({ pool = {}, flag = "false" } = {}) {
+async function startServerApp({ pool = {}, flag = "false", deps } = {}) {
   const seen = [];
   const ai = http.createServer((req, res) => {
-    seen.push({ method: req.method, url: req.url, requestId: req.headers["x-request-id"] });
-    res.writeHead(200, { "Content-Type": "application/json" });
-    res.end(JSON.stringify({ ok: true }));
+    const chunks = [];
+    req.on("data", (chunk) => chunks.push(chunk));
+    req.on("end", () => {
+      seen.push({ method: req.method, url: req.url, requestId: req.headers["x-request-id"], body: Buffer.concat(chunks).toString() });
+      res.writeHead(200, { "Content-Type": "application/json" });
+      res.end(JSON.stringify({ ok: true }));
+    });
   });
   process.env.AI_SERVICE_URL = `http://127.0.0.1:${await listen(ai)}`;
   process.env.CV_STUDIO_ENABLED = flag;
@@ -31,7 +35,7 @@ async function startServerApp({ pool = {}, flag = "false" } = {}) {
   const app = express();
   app.use(express.json());
   app.use((req, _res, next) => { req.id = req.get("x-request-id") || "req-test"; next(); });
-  app.use("/api/interviews", router(pool));
+  app.use("/api/interviews", router(pool, deps));
   const server = http.createServer(app);
   const base = `http://127.0.0.1:${await listen(server)}`;
   // `path` goes on the wire as given (fetch keeps %xx escapes), so the router sees the same encoded path as in production.
@@ -41,4 +45,4 @@ async function startServerApp({ pool = {}, flag = "false" } = {}) {
   return { call, seen, stop: async () => { await close(server); await close(ai); } };
 }
 
-module.exports = { startServerApp };
+module.exports = { startServerApp, token };

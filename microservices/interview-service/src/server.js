@@ -21,16 +21,11 @@ const { saveFinalized } = require("./history-store");
 const { sanitizeAnswers, sanitizeDuration, sanitizeEndReason, parseReport } = require("./history-answers");
 const { buildFinalizeUpstream } = require("./previous-roadmap");
 const { createInterviewConsumer } = require("./event-consumer");
+const { startInterview } = require("./cv-studio/handoff-flow");
 const { createJdWorker: defaultJdWorker } = require("./cv-studio/jd-extraction-worker");
+const { createHandoffReconciler: defaultReconciler } = require("./cv-studio/handoff-reconciler");
 
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const CLAIM_ERRORS = {
-  forbidden: [403, "Session belongs to another user", "session_forbidden"],
-  reused: [409, "This session id was already used; start a new session", "session_id_reused"],
-  quota: [429, `Daily limit of ${store.DAILY_LIMIT} interview sessions reached`, "interview_quota_exceeded"],
-};
-
-function router(pool) {
+function router(pool, deps = {}) {
   const r = express.Router();
   r.use(...roles("jobseeker", "admin")); // roles() includes JWT verification
 
@@ -40,30 +35,7 @@ function router(pool) {
     res.json({ success: true, data: { limit, used, remaining: Math.max(limit - used, 0) } });
   }));
 
-  r.post("/ai/start", asyncHandler(async (req, res) => {
-    const sessionId = req.body?.session_id;
-    if (typeof sessionId !== "string" || !SESSION_ID.test(sessionId)) {
-      return res.status(400).json({ success: false, error: "session_id must be 8-128 characters [A-Za-z0-9_-]" });
-    }
-    const claim = await store.claimSession(pool, {
-      sessionId,
-      userId: req.user.id,
-      track: String(req.body.track || "").slice(0, 64) || null,
-      level: String(req.body.level || "").slice(0, 32) || null,
-      jobId: typeof req.body.job_id === "string" && UUID.test(req.body.job_id) ? req.body.job_id : null,
-      jobTitle: typeof req.body.job_title === "string" ? req.body.job_title.trim().slice(0, 200) || null : null,
-    });
-    const error = CLAIM_ERRORS[claim.status];
-    if (error) return res.status(error[0]).json({ success: false, error: error[1], code: error[2] });
-
-    const { job_id: _jobId, job_title: _jobTitle, ...upstreamBody } = req.body; // ours; ai-service rejects unknown fields
-    req.body = upstreamBody;
-    const response = await forward(req, res, "ai", "/api/start");
-    // Rejected start (bad track, ai-service down...): give the slot back, but only if THIS request created it.
-    if (claim.status === "new" && !response?.ok) {
-      await store.quietly(req.log, "quota refund", () => store.refundSession(pool, sessionId, req.user.id));
-    }
-  }));
+  r.post("/ai/start", asyncHandler((req, res) => startInterview({ pool, req, res, deps })));
 
   // Later turns: only the owner of the session may continue or finalize it.
   r.post("/ai/next-turn", asyncHandler(async (req, res) => {
@@ -111,14 +83,17 @@ function router(pool) {
   return [cvStudioJsonErrors, r]; // app.use() takes the array: the error handler is the first layer (json-errors.js)
 }
 
-// Startup order: service (HTTP) -> the single event consumer -> the JD extraction worker (off unless its flag is on).
-async function boot(service, { createEventConsumer, createJdWorker = defaultJdWorker } = {}) {
+// Startup order: service (HTTP) -> the single event consumer -> the JD extraction worker (off unless its flag is on) -> the handoff
+// reconciler (every flag state; INTERVIEW_HANDOFF_RECONCILE_MS=0 turns it off).
+async function boot(service, { createEventConsumer, createJdWorker = defaultJdWorker, createHandoffReconciler = defaultReconciler } = {}) {
   await service.start();
   const consumer = createInterviewConsumer({ pool: service.pool, logger: service.logger, ...(createEventConsumer ? { createEventConsumer } : {}) });
   await consumer.start();
   const worker = createJdWorker({ pool: service.pool, logger: service.logger });
   worker.start();
-  return { consumer, worker };
+  const reconciler = createHandoffReconciler({ pool: service.pool, logger: service.logger });
+  reconciler.start();
+  return { consumer, worker, reconciler };
 }
 
 module.exports = { router, boot };

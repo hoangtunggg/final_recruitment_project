@@ -37,7 +37,7 @@ async function listHistory(pool, userId, limit = 50) {
             ${SCORE_SQL} AS score,
             report->'overall'->>'verdict' AS verdict,
             (report IS NOT NULL) AS has_report
-     FROM interview_sessions WHERE user_id=$1
+     FROM interview_sessions WHERE user_id=$1 AND refunded_at IS NULL
      ORDER BY started_at DESC LIMIT $2`,
     [userId, limit]
   );
@@ -49,7 +49,7 @@ async function getHistory(pool, sessionId, userId) {
   const session = (await pool.query(
     `SELECT session_id, track, level, job_id, job_title, started_at, finalized_at, duration_s, end_reason,
             ${SCORE_SQL} AS score, report, (report IS NOT NULL) AS has_report
-     FROM interview_sessions WHERE session_id=$1 AND user_id=$2`,
+     FROM interview_sessions WHERE session_id=$1 AND user_id=$2 AND refunded_at IS NULL`,
     [sessionId, userId]
   )).rows[0];
   if (!session) return null;

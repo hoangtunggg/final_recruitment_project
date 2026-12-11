@@ -2,6 +2,7 @@
 // Manual procedure when an event keeps failing: contracts/internal-api-v1.md ("Failed user.deleted events").
 const { isUuid } = require("@jobportal/service-kit");
 const { deleteDocuments } = require("./document-store");
+const { emitConsentRevoked } = require("./consent-store");
 
 const RETRYABLE = new Set(["40P01", "40001"]); // deadlock detected, serialization failure
 const MAX_ATTEMPTS = 4;
@@ -25,7 +26,9 @@ async function retrying(client, work) {
 
 // Lock order is the same as every writer: consent -> source CV -> document.
 async function deleteUserData(client, userId) {
-  await client.query("DELETE FROM cv_studio_consents WHERE user_id = $1", [userId]);
+  const { rows } = await client.query("DELETE FROM cv_studio_consents WHERE user_id = $1 RETURNING purpose", [userId]);
+  // The consents are gone: tell interview-service to drop its review links (nothing is emitted when there were none).
+  await emitConsentRevoked(client, userId, [...new Set(rows.map((row) => row.purpose))], new Date().toISOString());
   await client.query("SELECT id FROM resumes WHERE user_id = $1 ORDER BY id FOR UPDATE", [userId]);
   await deleteDocuments(client, { userId });
   // Remove the tombstones too (reviews cascade).
