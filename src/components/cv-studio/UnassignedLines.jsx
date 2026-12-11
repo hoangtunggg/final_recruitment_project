@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { FiPlus, FiX } from "react-icons/fi";
 import { Button, Card } from "../ui";
+import { LowOcrBadge } from "./FieldConfidenceLabel";
 import { addLineToCustomSection } from "../../utils/resume-studio/editor-model";
 import { validateResume } from "../../utils/resume-studio/validate-resume";
 
@@ -9,7 +10,7 @@ import { validateResume } from "../../utils/resume-studio/validate-resume";
  * Lines the parser could not place, shown beside the form. Each can be added to the CV (as a text item of an "Other"
  * section) or dismissed; the form stays the place to edit. Nothing here is saved by itself.
  */
-const UnassignedLines = ({ lines, resume, onAdd }) => {
+const UnassignedLines = ({ lines, lowOcrLines, resume, onAdd }) => {
   const { t } = useTranslation("cvStudio");
   const [hidden, setHidden] = useState(() => new Set());
   const visible = lines.map((l, index) => ({ ...l, index })).filter((l) => !hidden.has(l.index));
@@ -28,6 +29,11 @@ const UnassignedLines = ({ lines, resume, onAdd }) => {
           return (
             <li key={line.index} className="rounded-control border border-line bg-surface p-2.5 text-sm">
               <p className="break-words text-ink">{line.text}</p>
+              {lowOcrLines?.has(line.line) && (
+                <p className="mt-1">
+                  <LowOcrBadge testId="unassigned-low" fieldKey={`line/${line.line}`} />
+                </p>
+              )}
               <div className="mt-2 flex flex-wrap gap-2">
                 <Button
                   size="sm"

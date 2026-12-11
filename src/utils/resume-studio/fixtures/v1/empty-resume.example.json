@@ -1,0 +1,28 @@
+{
+  "resume": {
+    "schema_version": "1.0",
+    "language": "vi",
+    "basics": {
+      "full_name": null,
+      "headline": null,
+      "email": null,
+      "phone": null,
+      "location": null,
+      "links": [],
+      "summary": null
+    },
+    "experience": [],
+    "projects": [],
+    "education": [],
+    "skills": [],
+    "certifications": [],
+    "languages": [],
+    "awards": [],
+    "custom_sections": []
+  },
+  "extraction_info": {
+    "source_format": "manual",
+    "extraction_method": "manual",
+    "ocr_used": false
+  }
+}

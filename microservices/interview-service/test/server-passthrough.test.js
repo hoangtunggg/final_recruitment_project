@@ -4,7 +4,7 @@ const assert = require("node:assert");
 const { startServerApp } = require("../test-support/server-app");
 
 const BLOCKED = [
-  "/ai/resume/parse", "/ai/resume/review", "/ai/resume/rewrite", "/ai/resume/generate",
+  "/ai/resume/parse", "/ai/resume/review", "/ai/resume/rewrite", "/ai/resume/generate", "/ai/resume/hints",
   "/ai/resume/p%61rse", "/ai/resume/%70arse", "/ai/resume/r%65view", "/ai/resume/re%77rite",
   "/ai/resume%2Fparse", "/ai/resume%2fparse", "/ai/jd/sk%69lls", "/ai/st%61rt", "/ai/next%2Dturn", "/ai/fin%61lize",
 ];

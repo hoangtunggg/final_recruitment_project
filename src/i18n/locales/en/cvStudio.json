@@ -48,7 +48,13 @@
     "quota": "{{remaining}}/{{limit}} runs left today",
     "emptyFile": "The file is empty.",
     "unsupportedFile": "Unsupported format. Use: {{formats}}. For a .doc file, save it as DOCX or PDF first.",
-    "legacyDoc": "Legacy .doc (old Word) files are not supported. Open it in Word, choose Save As, then pick DOCX, or export to PDF. Do not use online converters: your CV would be sent to a third party."
+    "legacyDoc": "Legacy .doc (old Word) files are not supported. Open it in Word, choose Save As, then pick DOCX, or export to PDF. Do not use online converters: your CV would be sent to a third party.",
+    "ocrGuideTitle": "Tips for photos and scanned PDFs",
+    "ocrGuide": "Shoot straight on, well lit, the whole page in frame, no shadows; export iPhone HEIC to JPG; PDF up to {{pages}} pages; a text PDF or DOCX is more accurate",
+    "cancel": "Cancel",
+    "imageNote": "The photo itself never leaves our server and is never sent to an AI. Only the text read from it, with personal details hidden, is used to fill the form; you will check every line.",
+    "waitingOcr": "Reading the text in the image. This can take up to about a minute; keep this tab open.",
+    "waitedSeconds": "Waited {{seconds}} s"
   },
   "confirm": {
     "title": "Confirm what was read",
@@ -82,7 +88,9 @@
       "injection_blocked": "Instruction-like text was found in the file and ignored.",
       "glyphs_dropped": "Some special characters could not be read and were dropped.",
       "content_not_read": "Part of the file content was not read.",
-      "hidden_text_dropped": "Hidden text in the file was ignored."
+      "hidden_text_dropped": "Hidden text in the file was ignored.",
+      "low_ocr_confidence": "{{count}} lines read from the image are unclear; they are marked.",
+      "hidden_text_suspected": "The PDF has a large hidden text layer; it was not used."
     },
     "unassignedAdd": "Add to CV",
     "unassignedDismiss": "Dismiss",
@@ -90,7 +98,9 @@
     "warningUnknown": "Something needs a closer look.",
     "locationConfirm": "This is only a city/province: \"{{location}}\"",
     "unassignedCantAdd": "This line cannot be added (too long or the CV is full).",
-    "leave": "You have not confirmed the parsed CV yet. Leaving loses this result and the analysis you already used."
+    "leave": "You have not confirmed the parsed CV yet. Leaving loses this result and the analysis you already used.",
+    "ocrNotice": "This CV was read from an image (OCR), so text may be wrong, especially names, email, phone and links. Unclear contacts are not filled in; please type them.",
+    "lowOcrBadge": "Hard to read here, check carefully"
   },
   "confidence": {
     "exact_match": "Exact match",
@@ -229,7 +239,8 @@
       "minor": "Minor",
       "info": "Tip"
     },
-    "featureOff": "CV scoring is not available yet."
+    "featureOff": "CV scoring is not available yet.",
+    "sectionNote": "Section checks do not change the fit level shown here."
   },
   "apply": {
     "button": "Apply",
@@ -367,7 +378,16 @@
     "invalidJd": "The job description is not valid. Choose another source or paste a shorter one.",
     "jdDisabled": "Checking a CV against a job is not available yet.",
     "jobDescriptionTooLong": "This job's description is too long to analyse. Paste a shorter version.",
-    "jobDescriptionTooShort": "This job's description is too short to analyse. Paste a fuller version."
+    "jobDescriptionTooShort": "This job's description is too short to analyse. Paste a fuller version.",
+    "sectionReviewDisabled": "Section checks are not available right now.",
+    "itemNotFound": "This item is not in the saved version. Save your CV and try again.",
+    "requestTooLarge": "The facts are too long to send. Shorten them and try again.",
+    "hintsDisabled": "Writing hints are not available yet.",
+    "cvUnreadableOcr": {
+      "failed": "Could not read the text in the image. Take a clearer, straight, well-lit photo, or use a text PDF/DOCX.",
+      "timeout": "Reading the image took too long and was stopped. Try a clearer image, fewer pages, or a text PDF/DOCX."
+    },
+    "cvImageTooLarge": "The image is too large (max 20 megapixels). Lower the resolution and try again."
   },
   "jd": {
     "source": {
@@ -453,5 +473,67 @@
       "outdated": "The notice text has changed. Reload the page to see the new one.",
       "reload": "Reload page"
     }
+  },
+  "newCv": {
+    "title": "Start a new CV",
+    "lead": "Start from an empty CV and type each section yourself. You can pick Vietnamese or English.",
+    "language": "CV language",
+    "languageHint": "The language cannot be changed after the CV is created.",
+    "titleLabel": "CV name",
+    "defaultTitle": "New CV",
+    "create": "Create empty CV",
+    "creating": "Creating…",
+    "noAi": "No AI and no daily uses. The CV is stored under the CV Studio consent above; you can delete it at any time."
+  },
+  "guide": {
+    "title": "Suggested steps for a new CV",
+    "optional": "You do not have to finish every step; an empty CV can still be saved.",
+    "steps": {
+      "basics": "Contact details (full name and email or phone)",
+      "work": "Experience or projects",
+      "skills": "Skills or education",
+      "preview": "Preview the printout"
+    },
+    "done": "Has content",
+    "todo": "Not yet",
+    "goTo": "Go to",
+    "openPreview": "Open preview",
+    "goToStep": "Go to: {{step}}"
+  },
+  "sectionReview": {
+    "button": "Check this section",
+    "buttonLabel": "{{action}}: {{section}}",
+    "running": "Checking…",
+    "resultTitle": "Notes for this section",
+    "noScore": "Section checks give no score.",
+    "quotaNote": "Uses one daily check if this section has not been checked in the saved version.",
+    "stale": "These notes are for an older version of the CV.",
+    "again": "Check again",
+    "noIssues": "No notable issues in this section.",
+    "degraded": "This result used the fallback mode, so treat it as a rough guide.",
+    "featureOff": "Section check is not available yet.",
+    "reason": {
+      "consent": "Agree to use CV Studio first.",
+      "contract": "This suggestion version is not supported on this screen.",
+      "dirty": "Save the CV first: only the saved version is checked.",
+      "running": "Another section is being checked."
+    }
+  },
+  "hints": {
+    "button": "Writing hints",
+    "again": "Hints again",
+    "running": "Looking for hints…",
+    "note": "Hints from fixed rules for the saved version. They use no daily allowance and never write or change any text in your CV.",
+    "reason": {
+      "contract": "This data version is not supported.",
+      "dirty": "Save the CV first: hints only look at the saved version.",
+      "running": "Looking for hints."
+    },
+    "none": "No hints for the saved version.",
+    "stale": "Edited; save, then click again",
+    "template": "Template: replace the parts in [ ] with real details",
+    "revisionChanged": "The CV changed while waiting, so the hints were dropped. Click again.",
+    "countOne": "1 hint for the saved version. See it under the bullet, entry or summary.",
+    "countMany": "{{count}} hints for the saved version. See them under each bullet, entry and the summary."
   }
 }

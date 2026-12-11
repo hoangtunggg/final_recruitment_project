@@ -12,7 +12,7 @@ import StringListEditor from "./StringListEditor";
  * One item of a list section (a job, a school, a skill group ...). `edit(fn, confidenceKey)` applies fn to the resume;
  * the key names the value that changed so the confirmation screen can drop its label.
  */
-const ResumeSectionEditor = ({ section, item, index, confidence, edit, rewrite }) => {
+const ResumeSectionEditor = ({ section, item, index, confidence, edit, rewrite, tools }) => {
   const { t } = useTranslation("cvStudio");
   const key = (...rest) => confidenceKey(section, item.id, ...rest);
   const entryField = ENTRY_LIST[section];
@@ -30,6 +30,7 @@ const ResumeSectionEditor = ({ section, item, index, confidence, edit, rewrite }
             max={max}
             value={item[field]}
             confidence={confidence?.[key(field)]}
+            fieldKey={key(field)}
             onChange={(value) => edit((r) => setScalar(r, section, item.id, field, value), key(field))}
           />
         ))}
@@ -40,6 +41,7 @@ const ResumeSectionEditor = ({ section, item, index, confidence, edit, rewrite }
           items={item[stringField]}
           max={80}
           confidence={confidence?.[key(stringField)]}
+          fieldKey={key(stringField)}
           onAdd={(text) => edit((r) => addString(r, section, item.id, text), key(stringField))}
           onRemove={(i) => edit((r) => removeString(r, section, item.id, i), key(stringField))}
         />
@@ -52,10 +54,12 @@ const ResumeSectionEditor = ({ section, item, index, confidence, edit, rewrite }
           itemLabel={t(`editor.itemN.${section}`, { n: index + 1 })}
           confidence={confidence}
           listConfidence={confidence?.[key(entryField)]}
+          listKey={key(entryField)}
           keyOf={(entryId) => key(entryField, entryId, "text")}
           onText={(entryId, text) => edit((r) => setEntryText(r, section, item.id, entryId, text), key(entryField, entryId, "text"))}
           onAdd={() => edit((r) => addEntry(r, section, item.id).resume, key(entryField, "new"))}
           onRemove={(entryId) => edit((r) => removeEntry(r, section, item.id, entryId), key(entryField, entryId))}
+          hints={tools?.hints && section !== "custom_sections" ? { bullet: tools.hints.bullet, item: tools.hints.item(section, item.id) } : null}
           rewrite={rewrite && section !== "custom_sections" ? { ...rewrite, onRewrite: (entryId) => rewrite.onRewrite({ section, item_id: item.id, bullet_id: entryId, field: "text" }) } : null}
         />
       )}

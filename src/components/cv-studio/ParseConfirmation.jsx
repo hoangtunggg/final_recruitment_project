@@ -2,11 +2,12 @@ import { useReducer, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button, Card, Input } from "../ui";
 import {
-  buildResumeToSave, confirmationReducer, createConfirmationState, getBlockers, looksLikeHomeAddress,
+  buildResumeToSave, confirmationReducer, createConfirmationState, getBlockers, looksLikeHomeAddress, summaryWarnings,
 } from "../../utils/resume-studio/parse-confirmation-state";
 import { invalidFieldRef, isTitleValid } from "../../utils/resume-studio/invalid-field";
 import { validateResume } from "../../utils/resume-studio/validate-resume";
 import { invalidFieldText } from "./invalid-field-text";
+import OcrNotice from "./OcrNotice";
 import ResumeEditor from "./ResumeEditor";
 import ResumeLanguageSelect from "./ResumeLanguageSelect";
 import StudioError from "./StudioError";
@@ -33,7 +34,8 @@ const ParseConfirmation = ({ parsed, defaultTitle, saving, error, onSave, onCanc
   const blockers = [...getBlockers(state), ...(titleOk ? [] : ["title_required"])];
   const problem = blockers.includes("invalid_resume") ? validateResume({ ...state.resume, language: state.language }) : null;
   const addressLike = looksLikeHomeAddress(state.resume.basics.location);
-  const { flags, warnings } = { flags: parsed.flags ?? {}, warnings: state.warnings };
+  const flags = parsed.flags ?? {};
+  const warnings = summaryWarnings(state);
 
   return (
     <div data-testid="parse-confirmation" className="space-y-4">
@@ -42,6 +44,7 @@ const ParseConfirmation = ({ parsed, defaultTitle, saving, error, onSave, onCanc
         <p className="mt-1 text-muted">{t("confirm.lead")}</p>
         <p className="mt-1 text-sm text-muted">{t("confidence.note")}</p>
       </div>
+      {state.ocrUsed && <OcrNotice />}
       {(flags.degraded || flags.injection_suspected || warnings.length > 0) && (
         <Card padding="sm" tone="tint" data-testid="parse-warnings" role="region" aria-label={t("confirm.warnings")}>
           <h3 className="font-bold text-ink">{t("confirm.warnings")}</h3>
@@ -49,7 +52,7 @@ const ParseConfirmation = ({ parsed, defaultTitle, saving, error, onSave, onCanc
             {flags.degraded && <li>{t("confirm.degraded")}</li>}
             {flags.injection_suspected && <li>{t("confirm.injection")}</li>}
             {warnings.map((w, i) => (
-              <li key={`${w.code}-${i}`}>{t(`confirm.warningCodes.${w.code}`, { defaultValue: t("confirm.warningUnknown") })}</li>
+              <li key={`${w.code}-${i}`}>{t(`confirm.warningCodes.${w.code}`, { count: w.count, defaultValue: t("confirm.warningUnknown") })}</li>
             ))}
           </ul>
         </Card>
@@ -63,12 +66,14 @@ const ParseConfirmation = ({ parsed, defaultTitle, saving, error, onSave, onCanc
           <ResumeEditor
             value={state.resume}
             confidence={state.confidence}
+            lowOcrKeys={state.lowOcrKeys}
             onChange={(resume, confidenceKey) => dispatch({ type: "replace_resume", resume, confidenceKey })}
           />
         </div>
         <div className="lg:sticky lg:top-4 lg:self-start">
           <UnassignedLines
             lines={state.unassignedLines}
+            lowOcrLines={state.lowOcrLines}
             resume={state.resume}
             onAdd={(resume, confidenceKey) => dispatch({ type: "replace_resume", resume, confidenceKey })}
           />

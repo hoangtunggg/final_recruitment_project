@@ -20,14 +20,47 @@ export function looksLikeHomeAddress(location) {
 
 const hasWarning = (warnings, code) => (warnings ?? []).some((w) => w.code === code);
 
+const isLineNumber = (n) => Number.isInteger(n) && n >= 1; // source lines are numbered from 1
+
+// Low-confidence OCR places come only as warnings (the server never sends a score): target null = source lines, a string target = a field path.
+function lowOcrFrom(warnings) {
+  const lines = new Set();
+  const keys = new Set();
+  for (const w of warnings ?? []) {
+    if (w?.code !== "low_ocr_confidence") continue;
+    if (w.target === null || w.target === undefined) {
+      for (const n of Array.isArray(w.lines) ? w.lines : []) if (isLineNumber(n)) lines.add(n);
+    } else if (typeof w.target === "string") keys.add(w.target);
+  }
+  return { lines, keys };
+}
+
+/** Warnings for the summary list: every low_ocr_confidence entry becomes one item `{code, count}` (count = marked source lines; without a document-level entry, the number of marked places). */
+export function summaryWarnings(state) {
+  const out = [];
+  let merged = false;
+  for (const w of state.warnings) {
+    if (w.code !== "low_ocr_confidence") out.push(w);
+    else if (!merged) {
+      merged = true;
+      out.push({ code: w.code, count: state.lowOcrLines.size || state.lowOcrKeys.size || 1 });
+    }
+  }
+  return out;
+}
+
 export function createConfirmationState(parseResponse) {
   const { resume, field_confidence: confidence, warnings, unassigned_lines: unassigned } = parseResponse;
+  const low = lowOcrFrom(warnings);
   const uncertain = hasWarning(warnings, "language_uncertain");
   return {
     resume: structuredClone(resume),
     confidence: { ...(confidence ?? {}) },
     warnings: warnings ?? [],
     unassignedLines: unassigned ?? [],
+    ocrUsed: parseResponse.extraction_info?.ocr_used === true,
+    lowOcrLines: low.lines,
+    lowOcrKeys: low.keys,
     languageUncertain: uncertain,
     language: uncertain ? null : resume.language,
     reviewed: false,
@@ -53,16 +86,23 @@ function dropConfidence(confidence, key) {
   return Object.fromEntries(Object.entries(confidence).filter(([k]) => k !== key && !k.startsWith(`${key}/`) && !parents.has(k)));
 }
 
+// Same rule as dropConfidence for the low-OCR field marks (the user has now looked at and changed that text), parents included.
+function dropLow(keys, key) {
+  const parts = String(key).split("/");
+  const parents = new Set(parts.slice(1).map((_, i) => parts.slice(0, i + 1).join("/")));
+  return new Set([...keys].filter((k) => k !== key && !k.startsWith(`${key}/`) && !parents.has(k)));
+}
+
 /** Actions: edit_field{path,confidenceKey,value} | replace_resume{resume,confidenceKey} | set_language | set_reviewed | confirm_location. */
 export function confirmationReducer(state, action) {
   switch (action.type) {
     case "edit_field": {
       const value = action.value === "" ? null : action.value;
       const resume = setIn(state.resume, action.path, value);
-      return { ...state, resume, confidence: dropConfidence(state.confidence, action.confidenceKey), reviewed: false, locationConfirmed: sameLocation(state, resume) };
+      return { ...state, resume, confidence: dropConfidence(state.confidence, action.confidenceKey), lowOcrKeys: dropLow(state.lowOcrKeys, action.confidenceKey), reviewed: false, locationConfirmed: sameLocation(state, resume) };
     }
     case "replace_resume":
-      return { ...state, resume: action.resume, confidence: dropConfidence(state.confidence, action.confidenceKey), reviewed: false, locationConfirmed: sameLocation(state, action.resume) };
+      return { ...state, resume: action.resume, confidence: dropConfidence(state.confidence, action.confidenceKey), lowOcrKeys: dropLow(state.lowOcrKeys, action.confidenceKey), reviewed: false, locationConfirmed: sameLocation(state, action.resume) };
     case "set_language":
       return { ...state, language: action.language, confidence: dropConfidence(state.confidence, "language"), reviewed: false };
     case "set_reviewed":

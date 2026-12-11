@@ -6,6 +6,7 @@ import { CV_STUDIO_JD_ENABLED, INTERVIEW_HANDOFF_ENABLED } from "../../component
 import ConfirmDialog from "../../components/cv-studio/ConfirmDialog";
 import ConsentPanel, { ConsentStatus } from "../../components/cv-studio/ConsentPanel";
 import DocumentsList from "../../components/cv-studio/DocumentsList";
+import NewResumeStart from "../../components/cv-studio/NewResumeStart";
 import ParseConfirmation from "../../components/cv-studio/ParseConfirmation";
 import SourcePicker from "../../components/cv-studio/SourcePicker";
 import StudioError from "../../components/cv-studio/StudioError";
@@ -18,10 +19,12 @@ import useLeaveGuard from "../../hooks/useLeaveGuard";
 import useStudioJob from "../../hooks/useStudioJob";
 import useStudioParse from "../../hooks/useStudioParse";
 import { homeHandoffEnabled, homeHandoffGranted } from "../../utils/interview-handoff/handoff-wiring";
+import { createEmptyDocument, homeView } from "../../utils/resume-studio/create-empty-resume";
 import { jdAvailableFrom, jobIdIfAvailable, parseJobIdParam, studioJobUrl } from "../../utils/resume-studio/jd-model";
 
 const StudioHomePage = () => {
-  const { t } = useTranslation("cvStudio");
+  const { t, i18n } = useTranslation("cvStudio");
+  const uiLanguage = i18n.resolvedLanguage?.startsWith("en") ? "en" : "vi";
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const relogin = useInterviewUnauthorizedRedirect();
@@ -44,6 +47,7 @@ const StudioHomePage = () => {
   const ask = (request) => setConfirm({ ...request, onOk: async () => { close(); await request.run(); } });
 
   const parse = async ({ file, sourceResumeId }) => {
+    flow.resetCreate(); // an old error of the "Tạo CV mới" card does not follow into this parse
     try {
       const response = await flow.parseFile(file);
       setParsed({ response, sourceResumeId, name: file.name.replace(/\.[^.]+$/, "") });
@@ -60,7 +64,19 @@ const StudioHomePage = () => {
     }
   };
 
-  const error = consent.error || capabilities.error;
+  // "Tạo CV mới": an empty CV, created at once (no AI call, no daily use).
+  const createEmpty = async (values) => {
+    try {
+      const created = await createEmptyDocument(flow.createDocument, values);
+      navigate(studioJobUrl(jobId, created.id));
+    } catch {
+      /* createError is shown on the card */
+    }
+  };
+
+  const view = homeView({
+    consentLoading: consent.isLoading, consentError: consent.error, capabilitiesError: capabilities.error, granted, parsing: flow.parsing, parsed: Boolean(parsed),
+  });
   return (
     <div>
       <StudioHeader title={t("page.title")} lead={t("page.lead")} />
@@ -70,11 +86,11 @@ const StudioHomePage = () => {
         </p>
       )}
       <div className="space-y-5">
-        {consent.isLoading ? (
+        {view.branch === "loading" ? (
           <Spinner />
-        ) : error ? (
-          <StudioError error={error} onRetry={() => { consent.refetch(); capabilities.refetch?.(); }} onRelogin={relogin} />
-        ) : granted ? (
+        ) : view.branch === "error" ? (
+          <StudioError error={consent.error} onRetry={() => { consent.refetch(); capabilities.refetch?.(); }} onRelogin={relogin} />
+        ) : view.branch === "granted" ? (
           <>
             <ConsentStatus
               consent={consent.consent}
@@ -90,10 +106,16 @@ const StudioHomePage = () => {
                 onSave={save} onCancel={() => { setParsed(null); flow.resetCreate(); }}
               />
             ) : (
-              <SourcePicker
-                capabilities={capabilities.data} quota={quota.quota} parsing={flow.parsing} error={flow.parseError}
-                onParse={parse} onRetry={flow.resetParse} preselectResumeId={params.get("resumeId") ?? undefined}
-              />
+              <>
+                {view.capabilitiesError && <StudioError error={view.capabilitiesError} onRetry={() => capabilities.refetch?.()} onRelogin={relogin} />}
+                {view.showPicker && (
+                  <SourcePicker
+                    capabilities={capabilities.data} quota={quota.quota} parsing={flow.parsing} error={flow.parseError}
+                    onParse={parse} onCancel={flow.cancelParse} onRetry={flow.resetParse} preselectResumeId={params.get("resumeId") ?? undefined}
+                  />
+                )}
+                {view.showNewCv && <NewResumeStart uiLanguage={uiLanguage} creating={flow.creating} error={flow.createError} onCreate={createEmpty} onRelogin={relogin} />}
+              </>
             )}
           </>
         ) : (

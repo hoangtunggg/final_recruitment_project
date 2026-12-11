@@ -1,4 +1,4 @@
-// /api/interviews/cv-studio/*: the only way to reach ai-service parse / review / rewrite. Mounted by server.js inside
+// /api/interviews/cv-studio/*: the only way to reach ai-service parse / review / rewrite / hints. Mounted by server.js inside
 // the authenticated router and BEFORE the allowlist passthrough. Every AI call: flag -> consent -> quota -> AI ->
 // consent again (nothing is stored here for parse / rewrite, so the answer is withheld if consent went away meanwhile).
 const express = require("express");
@@ -8,6 +8,7 @@ const usageStore = require("./usage-store");
 const { callAi, aiFailure, refundIfBusy } = require("./ai-json-client");
 const { getConsent, loadDocument, ResumeUnavailable } = require("./resume-client");
 const { reviewDocument } = require("./review-flow");
+const { writingHints } = require("./hints-flow");
 const { latestReview } = require("./review-latest");
 const { parseJdInput, resolveJd } = require("./jd-selection");
 const { postJd } = require("./jd-flow");
@@ -89,6 +90,16 @@ function cvStudioRouter(pool, { usage = usageStore, jdStore = jdStoreModule, job
       usage, pool, store: jdStore, jobs, userId: req.user.id, documentId: req.params.id, body: req.body, signal: abortSignal(res), log: log(req), requestId: req.id,
     });
     if (reply && !res.destroyed) send(res, reply);
+  }));
+
+  r.post("/documents/:id/hints", asyncHandler(async (req, res) => {
+    const reply = await writingHints({
+      userId: req.user.id, documentId: isUuid(req.params.id) ? req.params.id : null, body: req.body, signal: abortSignal(res), ctx: ctxOf(req), consentFailure,
+    });
+    if (reply && !res.destroyed) {
+      res.set("Cache-Control", "private, no-store");
+      send(res, reply);
+    }
   }));
 
   r.get("/documents/:id/reviews/latest", asyncHandler(async (req, res) => {
