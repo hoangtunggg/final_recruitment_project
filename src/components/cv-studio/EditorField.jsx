@@ -4,7 +4,7 @@ import { isDateField } from "../../utils/resume-studio/editor-model";
 import FieldConfidenceLabel from "./FieldConfidenceLabel";
 
 /** One labelled text field. `confidence` (confirmation screen only) shows the parse label until the value is edited. */
-const EditorField = ({ section, field, max, multiline, value, onChange, confidence, testId, describedBy }) => {
+const EditorField = ({ section, field, max, multiline, value, onChange, confidence, fieldKey, testId, describedBy }) => {
   const { t } = useTranslation("cvStudio");
   const Control = multiline ? Textarea : Input;
   return (
@@ -19,7 +19,7 @@ const EditorField = ({ section, field, max, multiline, value, onChange, confiden
         {...(describedBy ? { "aria-describedby": describedBy } : {})}
         {...(multiline ? { rows: 4 } : {})}
       />
-      {confidence && <FieldConfidenceLabel value={confidence} />}
+      <FieldConfidenceLabel value={confidence} fieldKey={fieldKey} />
     </div>
   );
 };

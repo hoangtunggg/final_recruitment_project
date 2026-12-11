@@ -4,8 +4,10 @@ import { FiUpload } from "react-icons/fi";
 import { Button, Card } from "../ui";
 import useStudioLibrary from "../../hooks/useStudioLibrary";
 import { resumeService } from "../../services/resumeService";
-import { acceptAttribute, allowedExtensions, checkFile, formatBytes, problemKey, sourceState } from "../../utils/resume-studio/source-model";
+import { acceptAttribute, allowedExtensions, checkFile, formatBytes, isImageFile, ocrOffered, problemKey, sourceState } from "../../utils/resume-studio/source-model";
 import LibraryPicker from "./LibraryPicker";
+import OcrGuidance from "./OcrGuidance";
+import ParseWaiting from "./ParseWaiting";
 import StudioError from "./StudioError";
 
 /**
@@ -28,7 +30,7 @@ const SourcePicker = ({ capabilities, quota, parsing, error, onParse, onRetry, p
   const downloadProblem = download && download.id === selected?.id && download.caps === capabilities ? download.problem : null;
   const { problem: fileProblem, ready, unavailable } = sourceState({ mode, file, resume: selected, capabilities, downloadProblem });
   const noQuota = quota && quota.remaining <= 0;
-  const busy = parsing || fetching;
+  const chosen = mode === "upload" ? file : null;
 
   const onFile = (event) => {
     const next = event.target.files?.[0] ?? null;
@@ -75,6 +77,7 @@ const SourcePicker = ({ capabilities, quota, parsing, error, onParse, onRetry, p
               {file ? file.name : t("source.upload")}
             </label>
             <p className="text-sm text-muted">{t("source.uploadHint", { formats, size })}</p>
+            {ocrOffered(capabilities) && <OcrGuidance capabilities={capabilities} isImage={isImageFile(chosen, capabilities)} />}
           </div>
         ) : (
           <LibraryPicker resumes={library.resumes} loading={library.isLoading} capabilities={capabilities} selectedId={selected?.id} onSelect={setPicked} />
@@ -92,9 +95,13 @@ const SourcePicker = ({ capabilities, quota, parsing, error, onParse, onRetry, p
       </div>
       <StudioError error={error || fetchError} onRetry={onRetry} className="mt-3" />
       <div className="mt-4 flex flex-wrap items-center gap-3">
-        <Button onClick={start} disabled={!ready || noQuota} loading={busy} data-testid="parse-button">
-          {busy ? t("source.parsing") : t("source.parse")}
-        </Button>
+        {parsing ? (
+          <ParseWaiting isImage={isImageFile(chosen, capabilities)} />
+        ) : (
+          <Button onClick={start} disabled={!ready || noQuota} loading={fetching} data-testid="parse-button">
+            {t("source.parse")}
+          </Button>
+        )}
         {quota && <span className="text-sm text-muted">{t("source.quota", { remaining: quota.remaining, limit: quota.limit })}</span>}
         {noQuota && <span className="text-sm font-medium text-danger">{t("errors.quotaExceeded")}</span>}
       </div>

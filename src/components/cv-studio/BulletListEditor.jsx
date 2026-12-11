@@ -10,13 +10,13 @@ import ItemHints from "./ItemHints";
  * the rewrite button exists only on entries that are in the saved copy, and is disabled while there are unsaved edits.
  * `hints` = {bullet(entryId) -> view | null, item: view | null} (writing hints, plain text only; see hints-model hintViews).
  */
-const BulletListEditor = ({ entries, section, itemId, itemLabel, confidence, listConfidence, keyOf, onText, onAdd, onRemove, rewrite, hints }) => {
+const BulletListEditor = ({ entries, section, itemId, itemLabel, confidence, listConfidence, listKey, keyOf, onText, onAdd, onRemove, rewrite, hints }) => {
   const { t } = useTranslation("cvStudio");
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center gap-2">
         <p className="text-sm font-medium text-ink">{t(section === "custom_sections" ? "editor.fields.items" : "editor.fields.bullets")}</p>
-        <FieldConfidenceLabel value={listConfidence} />
+        <FieldConfidenceLabel value={listConfidence} fieldKey={listKey} />
       </div>
       <ul className="space-y-3">
         {entries.map((entry, index) => {
@@ -35,7 +35,7 @@ const BulletListEditor = ({ entries, section, itemId, itemLabel, confidence, lis
               />
               <BulletHints id={hintId} view={view} />
               <div className="flex flex-wrap items-center gap-2">
-                <FieldConfidenceLabel value={confidence?.[keyOf(entry.id)]} />
+                <FieldConfidenceLabel value={confidence?.[keyOf(entry.id)]} fieldKey={keyOf(entry.id)} />
                 {canRewrite && (
                   <Button
                     size="sm"

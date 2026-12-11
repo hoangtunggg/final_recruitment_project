@@ -5,7 +5,7 @@ import { Button, Input } from "../ui";
 import FieldConfidenceLabel from "./FieldConfidenceLabel";
 
 /** tech_stack / skill items: removable chips plus one input to add the next. */
-const StringListEditor = ({ label, items, max, onAdd, onRemove, confidence, testId }) => {
+const StringListEditor = ({ label, items, max, onAdd, onRemove, confidence, fieldKey, testId }) => {
   const { t } = useTranslation("cvStudio");
   const [text, setText] = useState("");
   const add = () => {
@@ -52,7 +52,7 @@ const StringListEditor = ({ label, items, max, onAdd, onRemove, confidence, test
           {t("editor.add")}
         </Button>
       </div>
-      {confidence && <FieldConfidenceLabel value={confidence} />}
+      <FieldConfidenceLabel value={confidence} fieldKey={fieldKey} />
     </div>
   );
 };

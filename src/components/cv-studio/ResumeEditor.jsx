@@ -6,18 +6,22 @@ import BasicsEditor from "./BasicsEditor";
 import FieldConfidenceLabel from "./FieldConfidenceLabel";
 import ResumeSectionEditor from "./ResumeSectionEditor";
 import SectionReview from "./SectionReview";
+import LowOcrContext from "./LowOcrContext";
+
+const NO_KEYS = new Set();
 
 /**
  * Every section of the Resume schema. Controlled: `onChange(nextResume, confidenceKey)`.
- * `confidence` (optional) is the parse confirmation's label map; `rewrite` ({enabled, savedIds, onRewrite(target)}) is
+ * `confidence` (optional) is the parse confirmation's label map, `lowOcrKeys` (optional Set) the fields the OCR read unclearly; `rewrite` ({enabled, savedIds, onRewrite(target)}) is
  * only passed on the saved-document screen. `tools` (optional, saved-document screen) = {sectionReview(section) -> props of
  * <SectionReview> | null, hints: hintViews(...) | null} for the AI helpers.
  */
-const ResumeEditor = ({ value, onChange, confidence, rewrite, tools }) => {
+const ResumeEditor = ({ value, onChange, confidence, lowOcrKeys, rewrite, tools }) => {
   const { t } = useTranslation("cvStudio");
   const edit = (fn, key) => onChange(fn(value), key);
 
   return (
+    <LowOcrContext.Provider value={lowOcrKeys ?? NO_KEYS}>
     <div className="space-y-5" data-testid="resume-editor">
       {SECTION_ORDER.map((section) => (
         <Card key={section} padding="sm" as="section" aria-labelledby={`sec-${section}`}>
@@ -43,6 +47,7 @@ const ResumeEditor = ({ value, onChange, confidence, rewrite, tools }) => {
         </Card>
       ))}
     </div>
+    </LowOcrContext.Provider>
   );
 };
 
