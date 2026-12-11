@@ -37,8 +37,8 @@ test.describe("employer area", () => {
       await expect(page.getByTestId("employer-nav-overview")).toHaveText("Tổng quan");
       await expect(page.getByTestId("employer-nav-postJob")).toHaveText("Đăng tin");
       await expect(page.getByTestId("employer-nav-myJobs")).toHaveText("Tin tuyển dụng");
-      // Brand 5-colour bar is rendered (TopBar)
-      await expect(page.locator("span.bg-brand-red").first()).toBeAttached();
+      // Brand teal strip is rendered (TopBar)
+      await expect(page.getByTestId("brand-top-bar").first()).toBeAttached();
       // Empty account: the posting panel offers the first-job call to action, no raw English copy
       await expect(page.getByText("Chưa có tin tuyển dụng nào").first()).toBeVisible();
       await expect(page.getByText("No job postings yet")).toHaveCount(0);

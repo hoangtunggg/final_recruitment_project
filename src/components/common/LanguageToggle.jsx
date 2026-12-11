@@ -1,7 +1,8 @@
 import { useTranslation } from "react-i18next";
 import { SUPPORTED_LANGUAGES } from "../../i18n";
 
-const SIZES = { sm: "min-h-9 min-w-9 px-2.5 text-xs", md: "min-h-10 min-w-10 px-3 text-sm" };
+// Oval, tinted active state: a solid teal circle next to the user's avatar ("ỨV") read as a second avatar.
+const SIZES = { sm: "min-h-8 px-3 text-xs", md: "min-h-9 px-3.5 text-sm" };
 
 /**
  * VI | EN segmented switch. Persists to localStorage `lang` and updates <html lang>
@@ -37,7 +38,7 @@ const LanguageToggle = ({ className = "", size = "md", showLabel = false }) => {
               SIZES[size] || SIZES.md
             } ${
               isActive
-                ? "bg-primary-600 text-white"
+                ? "bg-primary-50 text-primary-text ring-1 ring-tint-line dark:bg-primary-900/40"
                 : "text-muted hover:bg-tint hover:text-ink"
             }`}
           >

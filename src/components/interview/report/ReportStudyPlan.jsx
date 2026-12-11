@@ -1,6 +1,8 @@
 import { useTranslation } from "react-i18next";
 import useInterviewLabel from "../../../hooks/useInterviewLabel";
+import useInterviewNumber from "../../../hooks/useInterviewNumber";
 import { safeHttpUrl } from "../interview-format";
+import { doneWhenOnTen } from "../interview-score-bands";
 import { ReportChip, ReportList } from "./report-parts";
 
 /**
@@ -10,6 +12,7 @@ import { ReportChip, ReportList } from "./report-parts";
 const ReportStudyPlan = ({ items }) => {
   const { t } = useTranslation("interview");
   const label = useInterviewLabel();
+  const num = useInterviewNumber();
   return (
     <ReportList
       items={items}
@@ -41,7 +44,7 @@ const ReportStudyPlan = ({ items }) => {
             )}
             {item.done_when && (
               <p className="mt-1 text-sm text-muted">
-                {t("report.doneWhen")} {item.done_when}
+                {t("report.doneWhen")} {doneWhenOnTen(item.done_when, num)}
               </p>
             )}
             {item.resources?.length > 0 && (

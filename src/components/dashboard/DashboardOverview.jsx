@@ -107,7 +107,8 @@ const DashboardOverview = ({ applications, applicationsLoading, jobsLoading, rec
       <DashboardPanel
         title={t("overview.recommendedTitle")}
         subtitle={hasSkills ? t("overview.recommendedBySkills") : t("overview.recommendedLatest")}
-        actionLabel={t("overview.viewAll", { n: recommendedJobs.length })}
+        // no count: recommendations re-rank every open job (never filter), so the number was just the job total
+        actionLabel={t("overview.viewAllPlain")}
         onAction={() => onTabChange("recommended")}
       >
         {jobsLoading ? (

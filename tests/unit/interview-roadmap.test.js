@@ -21,7 +21,7 @@ const stages = [
 ];
 
 const history = new Map([
-  ["Bất đồng bộ, Promise và async/await", [entry(0, "2026-12-01T10:00:00Z"), entry(6.9, SOURCE_AT)]],
+  ["Bất đồng bộ, Promise và async/await", [entry(0, "2026-12-01T10:00:00Z"), entry(6.7, SOURCE_AT)]], // between ALMOST_SCORE (6) and PASS_SCORE (6.875)
   ["Event loop của Node.js", [entry(6.4, SOURCE_AT)]],
   ["Giới thiệu bản thân", [entry(7.5, SOURCE_AT, "intro")]],
 ]);

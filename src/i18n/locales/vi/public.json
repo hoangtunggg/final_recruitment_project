@@ -93,6 +93,7 @@
       "education": "Vui lòng nhập học vấn",
       "skills": "Vui lòng nhập kỹ năng chính",
       "coverLetter": "Vui lòng viết thư giới thiệu",
+      "resumeRequired": "Vui lòng đính kèm CV (PDF hoặc DOCX)",
       "fileTooLarge": "Tệp vượt quá 5 MB. Vui lòng chọn tệp PDF hoặc DOCX nhỏ hơn.",
       "submitFailed": "Không thể gửi hồ sơ lúc này. Vui lòng thử lại.",
       "docNotSupported": "Chưa hỗ trợ file .doc. Hãy mở file rồi lưu lại thành DOCX hoặc PDF, sau đó tải lên."

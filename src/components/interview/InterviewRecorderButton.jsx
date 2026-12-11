@@ -5,21 +5,26 @@ import { cx } from "../ui";
 /**
  * Big round mic button. state: "idle" (press to record) | "recording" (press to stop and send, red; a ring grows
  * with the live mic level 0–4 so the candidate sees they are heard) | "busy" (transcribing, breathing).
+ * aiSpeaking: the AI is reading the question; the idle button turns pale with a soft teal ring so "wait, the AI is
+ * talking" and "your turn, press to answer" (solid teal) no longer look the same.
  */
-const InterviewRecorderButton = ({ state, level = 0, disabled, onClick }) => {
+const InterviewRecorderButton = ({ state, level = 0, disabled, aiSpeaking = false, onClick }) => {
   const { t } = useTranslation("interview");
   const recording = state === "recording";
+  const waiting = aiSpeaking && state === "idle";
   return (
     <button
       type="button"
       data-testid="interview-mic-button"
       data-state={state}
+      data-ai-speaking={waiting || undefined}
       disabled={disabled}
       aria-pressed={recording}
       aria-label={recording ? t("rec.stopLabel") : t("rec.startLabel")}
       onClick={onClick}
       className="relative grid h-32 w-32 cursor-pointer place-items-center rounded-full disabled:cursor-default disabled:opacity-50"
     >
+      {waiting && <span aria-hidden="true" className="absolute h-24 w-24 animate-ping rounded-full bg-primary-500/20" />}
       {recording && (
         <span
           aria-hidden="true"
@@ -29,8 +34,8 @@ const InterviewRecorderButton = ({ state, level = 0, disabled, onClick }) => {
       )}
       <span
         className={cx(
-          "relative grid h-20 w-20 place-items-center rounded-full text-3xl text-white shadow-lg",
-          recording ? "bg-brand-red" : "bg-primary-600",
+          "relative grid h-20 w-20 place-items-center rounded-full text-3xl shadow-lg",
+          recording ? "bg-brand-red text-white" : waiting ? "bg-primary-100 text-primary-700 dark:bg-primary-900 dark:text-primary-300" : "bg-primary-600 text-white",
           state === "busy" && "animate-pulse"
         )}
       >

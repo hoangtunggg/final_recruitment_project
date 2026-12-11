@@ -24,7 +24,7 @@ const JobApplicationModal = ({ job, user, app }) => {
             <h2 id="apply-title" className="text-xl font-bold text-ink">
               {t("apply.title")}
             </h2>
-            <p className="truncate text-sm text-muted">
+            <p className="line-clamp-2 text-sm text-muted">
               {job.title} · {job.company}
             </p>
           </div>
@@ -74,23 +74,26 @@ const JobApplicationModal = ({ job, user, app }) => {
 
               <div className="grid gap-4 sm:grid-cols-2">
                 <Input label={t("apply.phone")} name="phone" type="tel" required autoComplete="tel" placeholder="0901 234 567" value={data.phone} onChange={handleChange} error={errors.phone} />
-                <Input label={t("apply.education")} name="education" required value={data.education} onChange={handleChange} error={errors.education} placeholder={t("apply.educationPlaceholder")} />
+                <Input label={t("apply.education")} name="education" value={data.education} onChange={handleChange} error={errors.education} placeholder={t("apply.educationPlaceholder")} />
               </div>
               <div className="grid gap-4 sm:grid-cols-2">
-                <Input label={t("apply.experience")} name="experience" required value={data.experience} onChange={handleChange} error={errors.experience} placeholder={t("apply.experiencePlaceholder")} />
-                <Input label={t("apply.skills")} name="skills" required value={data.skills} onChange={handleChange} error={errors.skills} placeholder={t("apply.skillsPlaceholder")} />
+                <Input label={t("apply.experience")} name="experience" value={data.experience} onChange={handleChange} error={errors.experience} placeholder={t("apply.experiencePlaceholder")} />
+                <Input label={t("apply.skills")} name="skills" value={data.skills} onChange={handleChange} error={errors.skills} placeholder={t("apply.skillsPlaceholder")} />
               </div>
-              <Textarea label={t("apply.coverLetter")} name="coverLetter" required rows={4} value={data.coverLetter} onChange={handleChange} error={errors.coverLetter} placeholder={t("apply.coverLetterPlaceholder")} />
+              <Textarea label={t("apply.coverLetter")} name="coverLetter" rows={4} value={data.coverLetter} onChange={handleChange} error={errors.coverLetter} placeholder={t("apply.coverLetterPlaceholder")} />
 
               <div>
-                <span className="mb-1 block text-sm font-medium text-ink">{t("apply.resume")}</span>
+                <span className="mb-1 block text-sm font-medium text-ink">
+                  {t("apply.resume")}
+                  <span className="ml-0.5 text-danger" aria-hidden="true">*</span>
+                </span>
                 <label className="flex cursor-pointer flex-col items-center justify-center gap-1 rounded-card border-2 border-dashed border-tint-line bg-tint px-4 py-5 text-center transition-colors hover:border-primary-500 focus-within:border-primary-500">
                   <FaFileUpload className="text-2xl text-primary-text" aria-hidden="true" />
                   <span className="break-all text-sm font-semibold text-ink">
                     {data.resume ? data.resume.name : t("apply.resumeDrop")}
                   </span>
                   <span className="text-xs text-muted">{t("apply.resumeHint")}</span>
-                  <input type="file" accept=".pdf,.docx" onChange={handleFile} className="sr-only" aria-label={t("apply.resume")} />
+                  <input type="file" accept=".pdf,.docx" required onChange={handleFile} className="sr-only" aria-label={t("apply.resume")} aria-invalid={Boolean(errors.resume)} />
                 </label>
                 {errors.resume && <p role="alert" className="mt-1 text-sm font-medium text-danger">{errors.resume}</p>}
               </div>

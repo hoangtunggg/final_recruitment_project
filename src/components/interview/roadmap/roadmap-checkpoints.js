@@ -6,9 +6,10 @@
 // Presentation items (kind "presentation") are not a technical topic: they go to `extras`, shown apart from the
 // numbered path, so a stage about async code does not end with "prepare your project pitch".
 import { historyForItem } from "./roadmap-topic-match.js";
+import { PASS_SCORE } from "../interview-score-bands.js";
 
-/** Pass mark of a checkpoint on the report's 0–10 scale: done_when says "average >= 3/4" = 7.5/10. */
-export const PASS_SCORE = 7.5;
+/** Pass mark of a checkpoint on the report's 0–10 scale: done_when says "average >= 2.75/4" = 6.875/10. */
+export { PASS_SCORE };
 /** From this latest score on, a checkpoint that is not done yet is shown as "almost there". */
 export const ALMOST_SCORE = 6;
 

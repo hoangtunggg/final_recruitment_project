@@ -5,9 +5,10 @@ import Badge from "./Badge";
 const STATUS_TONES = {
   applicationStatus: {
     pending: "warning",
+    // one colour per pipeline step so "reviewing", "shortlisted" and "interview" read apart at a glance
     under_review: "info",
     shortlisted: "primary",
-    interview_scheduled: "info",
+    interview_scheduled: "accent",
     interviewed: "primary",
     offered: "success",
     accepted: "success",

@@ -27,7 +27,7 @@ const JobDetailPage = () => {
   const { isAuthenticated, user } = useAuth();
   const navigate = useNavigate();
   const { job, loading, failed, companyProfile } = useJobDetail(id);
-  const application = useJobApplication(id);
+  const application = useJobApplication(id, user?.name);
   const [copied, setCopied] = useState(false);
   const [coverFailed, setCoverFailed] = useState(false);
 

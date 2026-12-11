@@ -5,7 +5,7 @@ import defaultTheme from "tailwindcss/defaultTheme";
  *
  * - `primary-*`  : teal scale. 500 = brand #00a398 (fills without text, rings, top bar);
  *                  600/700 = AA-contrast steps for filled buttons and text on white.
- * - `brand-*`    : the 5 top-bar colours (red, orange, parrot, green, teal).
+ * - `brand-*`    : the 5 Figma accent colours (red, orange, parrot, green, teal); the top bar is now a teal gradient.
  * - semantic     : canvas / surface / tint / ink / muted / line / primary-text / danger / warning / success
  *                  are CSS variables (see src/index.css) so `bg-surface text-ink border-line`
  *                  flips automatically in dark mode and still supports opacity modifiers.

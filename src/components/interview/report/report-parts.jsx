@@ -7,12 +7,26 @@ export const ReportPanel = ({ children, testId }) => (
   </div>
 );
 
-/** Small teal pill (verdict, priority, score ...). soft = tinted, otherwise solid. */
-export const ReportChip = ({ children, soft = false }) => (
+// Solid / soft colours per tone; "primary" is the brand teal, the others follow the score bands (interview-score-bands).
+const SOLID = {
+  primary: "bg-primary-600 text-white",
+  success: "bg-success text-white dark:text-canvas",
+  warning: "bg-warning text-white dark:text-canvas",
+  danger: "bg-danger text-white dark:text-canvas",
+};
+const SOFT = {
+  primary: "bg-primary-500/15 text-primary-text",
+  success: "bg-success/15 text-success",
+  warning: "bg-warning/15 text-warning",
+  danger: "bg-danger/15 text-danger",
+};
+
+/** Small pill (verdict, priority, score ...). soft = tinted, otherwise solid; tone colours it (default brand teal). */
+export const ReportChip = ({ children, soft = false, tone = "primary" }) => (
   <span
     className={cx(
       "inline-block rounded-full px-3 leading-[22px]",
-      soft ? "bg-primary-500/15 text-[13px] text-primary-text" : "bg-primary-600 text-sm text-white"
+      soft ? `${SOFT[tone] || SOFT.primary} text-[13px]` : `${SOLID[tone] || SOLID.primary} text-sm`
     )}
   >
     {children}

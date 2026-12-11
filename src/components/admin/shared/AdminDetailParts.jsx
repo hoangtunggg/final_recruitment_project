@@ -1,4 +1,5 @@
 import { FiAlertCircle } from "react-icons/fi";
+import { companyInitials } from "../../common/company-initials";
 
 // Small building blocks for the admin detail dialogs and action columns.
 
@@ -59,10 +60,13 @@ export const AdminTextBlock = ({ children }) => (
   </div>
 );
 
-/** Avatar circle with the first letter. */
+/**
+ * Avatar circle with 1-3 initials. Same rule as the company logo fallback (companyInitials): legal words such as
+ * "Công ty" are skipped, so every employer no longer shows the same "C" ("Công ty Công nghệ Minh Triết" -> "MT").
+ */
 export const AdminAvatar = ({ name, fallback = "U" }) => (
   <div className="flex-shrink-0 h-10 w-10 rounded-full bg-tint text-primary-text flex items-center justify-center font-bold text-sm">
-    {name ? name.charAt(0).toUpperCase() : fallback}
+    {name ? companyInitials(name) : fallback}
   </div>
 );
 
