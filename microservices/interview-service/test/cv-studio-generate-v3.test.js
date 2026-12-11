@@ -17,6 +17,7 @@ async function withHarness(run) {
   h.state.content = { schema_version: "1.0", basics: { full_name: "Test User" }, experience: [{ id: "exp_1", bullets: [] }] };
   try { await run(h); } finally { process.env.CV_STUDIO_DAILY_LIMIT = "3"; delete process.env.CV_STUDIO_GENERATE_ENABLED; await h.stop(); }
 }
+const joined = (texts) => ({ tokens: texts.map((text) => ({ text, origin: "source" })), variant: { ...READY.variant, value: { id: "b", text: texts.join("") } } });
 const generate = (h, extra = {}) => h.post(`/documents/${DOC}/generate`, { ...BODY, ...extra });
 
 test("generate: every gen.v3 reason code, source kind and token origin passes through; refusals carry tokens []", async () => {
@@ -66,20 +67,34 @@ test("generate: a bad gen.v3 shape (tokens, sources, reason codes, version) -> 5
   const NOT_SUPPORTED = refused("not_supported", "insufficient_facts");
   await withHarness(async (h) => {
     const bad = [
-      { ...READY, tokens: undefined }, { ...READY, tokens: [] }, { ...READY, tokens: "x" }, { ...READY, tokens: Array(81).fill({ text: "a", origin: "source" }) },
+      { ...READY, tokens: undefined }, { ...READY, tokens: [] }, { ...READY, tokens: "x" }, { ...READY, ...joined(Array(81).fill("a")) },
       { ...READY, tokens: [{ ...TOKENS[0], origin: "llm" }, ...TOKENS.slice(1)] }, { ...READY, tokens: [{ ...TOKENS[0], text: 5 }, ...TOKENS.slice(1)] },
-      { ...READY, tokens: [{ ...TOKENS[0], text: "a".repeat(801) }] }, { ...READY, tokens: [...TOKENS.slice(1)] }, { ...READY, tokens: [null, ...TOKENS] },
+      { ...READY, ...joined(["a".repeat(801)]) }, { ...READY, tokens: [...TOKENS.slice(1)] }, { ...READY, tokens: [null, ...TOKENS] },
       { ...READY, sources: [{ ...READY.sources[0], kind: "bullet" }] }, { ...READY, sources: [{ ...READY.sources[0], kind: "education" }] },
       { ...READY, sources: [{ ...READY.sources[0], quote: "q".repeat(501) }] }, { ...READY, sources: [{ ...READY.sources[0], ref: "x1" }] },
       { ...READY, metadata: { generation_version: "g".repeat(129) } },
       { ...NOT_SUPPORTED, tokens: TOKENS }, { ...NOT_SUPPORTED, reason_code: "unsafe_value" }, { ...READY, reason_code: "invalid_plan" },
       { ...refused("rejected", "no_candidate"), tokens: undefined, variant: undefined },
+      { ...NOT_SUPPORTED, reason_code: "llm_error" }, { ...refused("unavailable", "invalid_plan") }, { ...refused("rejected", "over_limit") }, { ...refused("over_limit", "budget") },
+      { ...READY, planner: undefined }, { ...READY, planner: "ai" }, { ...READY, planner: 1 }, { ...NOT_SUPPORTED, planner: undefined },
     ];
     for (const body of bad) {
       h.state.ai[PATH] = () => ({ status: 200, body });
       const response = await generate(h);
       assert.equal(response.status, 502, JSON.stringify(body));
       assert.equal((await response.json()).code, "ai_bad_response");
+    }
+  });
+});
+
+test("generate: planner llm|rules is passed through, on ready and on refusals", async () => {
+  await withHarness(async (h) => {
+    for (const planner of ["llm", "rules"]) {
+      for (const body of [{ ...READY, planner }, { ...refused("unavailable", "llm_error"), planner }]) {
+        h.state.ai[PATH] = () => ({ status: 200, body });
+        const data = (await (await generate(h)).json()).data;
+        assert.equal(data.planner, planner);
+      }
     }
   });
 });

@@ -56,8 +56,8 @@ async function generateText({ usage, pool, userId, documentId, body, contentLeng
   if (!validShape(result.json, input.task)) return badResponse();
   const revoked = await consentFailure(userId, ctx);
   if (revoked) return revoked;
-  const { variant, sources, tokens, suggestion_status: status, reason_code: reason, message, metadata } = result.json;
-  return success({ document_revision: input.revision, variant, sources, tokens: tokens ?? [], suggestion_status: status, reason_code: reason ?? null, message, metadata });
+  const { variant, sources, tokens, suggestion_status: status, reason_code: reason, message, metadata, planner } = result.json;
+  return success({ document_revision: input.revision, variant, sources, tokens: tokens ?? [], suggestion_status: status, reason_code: reason ?? null, message, planner, metadata });
 }
 
 module.exports = { generateText };
