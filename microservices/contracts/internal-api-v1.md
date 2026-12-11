@@ -8,3 +8,57 @@ Internal calls use Docker DNS, `X-Internal-Service-Token`, `X-Request-ID`, JSON 
 - `GET /api/resumes/internal/:id/content`: base64 content for authorized matching-service processing.
 
 The matching-service must additionally validate that the resume owner from resume-service equals the JWT subject. No service is allowed to query another service database.
+
+## CV Studio (phase 06)
+
+Internal routes of resume-service, called only by interview-service (`X-Internal-Service-Token`, 5 s timeout). The gateway answers 404 for `/api/resumes/internal/*`.
+Errors are `{success:false, error, code}`. Calls forward `X-Request-ID`. Database failures answer 500 `internal_error` (or 503 `service_unavailable`); the logs get only the SQLSTATE and constraint name, never CV text.
+
+- `GET /api/resumes/internal/studio/consents/:userId`: `200 {data:{cv_studio:{granted,notice_version,granted_at}, interview_handoff:{...}}}`. `granted=false` when none, revoked, outdated version, or (cv_studio) the flag is off. `interview_handoff.granted` is true only while `cv_studio` is granted too (version raised or flag off: both false). An unanswered or failed call means "unknown": interview-service refuses with 503 `consent_unavailable` and makes no AI call.
+- `GET /api/resumes/internal/studio/documents/:id?user_id=`: `200 {data:{id,revision,title,content,extraction_info,source_resume_id}}`; 404 not found / not owner / deleted; 403 `consent_required`.
+- `GET /api/resumes/internal/studio/reviews?user_id=&document_id=&document_revision=&jd_hash=&review_version=&ui_language=`: `200 {data:{review_id,document_revision,degraded,result}}` or 404 `review_not_found` (exact cache key; reading needs no consent).
+- `PUT /api/resumes/internal/studio/reviews` `{user_id,document_id,document_revision,jd_hash:"",job_id:null,review_version,ui_language,degraded,result}`: `200 {data:{review_id, replaced:true}}` when the row was written; 403 `consent_required`; 409 `document_revision_conflict`; 404 `document_not_found`; 404 `cv_studio_disabled` when the flag is off (only possible if it is turned off between the document load and the save: the load already answers 403); 400 `invalid_document` for text Postgres cannot store (NUL, lone surrogates). A non-degraded review may replace a degraded one for the same key, never the reverse: then nothing is written and the answer is `200 {data:{review_id, replaced:false, degraded, result}}` with the stored row, which the caller must show instead of its own result.
+
+Browser-facing routes of interview-service under `/api/interviews/cv-studio` (JWT, `jobseeker|admin`). Flag `CV_STUDIO_ENABLED=false` answers every route 404 `cv_studio_disabled`.
+Every AI call is: flag, consent, quota, AI, consent again. Quota (`CV_STUDIO_DAILY_LIMIT`, default 30/day) is spent per attempt, atomically; it is given back only when no AI work was done: ai-service answers 503 `error: "resume_busy"` or 404 (feature disabled), or the request never reached it (connection refused / DNS failure); never after a timeout, abort, other 5xx, a connection lost after sending, or a 200. Exhausted: 429 `cv_studio_quota_exceeded`.
+
+| Route | Behaviour |
+|---|---|
+| `GET /quota` | `{limit, used, remaining}`, no AI call |
+| `POST /parse` (multipart `file`) | request streamed to ai-service `/api/resume/parse`; answer held (<= 512 KiB, else 502 `upstream_response_too_large`), upstream cancelled when the browser leaves; consent re-checked before `{success:true,data}` is returned |
+| `POST /documents/:id/review` `{revision, ui_language}` | document loaded from resume-service (stale `revision`: 409 `document_revision_conflict` with `details.current_revision`); a saved non-degraded review for the same key is returned without spending quota; otherwise AI review with a body built server side, `review_version` must equal the capabilities one (else 503 `contract_version_mismatch`), saved via PUT, then `{review_id, document_revision, review}`. PUT 403/409 are relayed without the review; other save errors return `review_id:null` only if consent and revision still check out (else 403/409/503) |
+| `POST /documents/:id/rewrite` `{revision, target, ui_language}` | upstream body `{resume, target, jd_structured:null, ui_language}`; nothing is stored; consent re-checked before returning |
+
+`GET /api/interviews/ai/resume/capabilities` is the only CV Studio route of the generic AI allowlist. Parse, review, rewrite, generate and `jd/skills` are never reachable through it.
+
+### Failed `user.deleted` events (manual clean-up)
+
+resume-service consumes `user.deleted` (group `resume-service.v1`) and removes the user's CV Studio data in one transaction, taking locks in the same order as every writer (consent, source CV, document) and retrying 40P01 / 40001 up to 4 times inside a savepoint. The shared consumer reads each message once (`>`): a failed event is **not** redelivered and does **not** reach `jobportal.events.v1.dead-letter`. It stays in the group's pending list (PEL) and its failure count in the hash `resume-service.v1:failures` is 1. So the clean-up must be finished by hand. Find the event (Redis, same `REDIS_URL` as the service):
+
+```
+redis-cli XPENDING jobportal.events.v1 resume-service.v1 - + 100          # pending entries: entry id, consumer, idle ms, deliveries
+redis-cli HGETALL resume-service.v1:failures                              # event id -> failure count (event id = the `id` field of the entry)
+redis-cli XRANGE jobportal.events.v1 <entry id> <entry id>                # fields: id, type, payload ({"userId": ...}); keep type = user.deleted
+```
+
+The handler is idempotent. Fix the cause first, then run this against `resume_db` (replace `:uid` with the `userId` of the payload; all steps are safe to repeat):
+
+```sql
+BEGIN;
+DELETE FROM cv_studio_consents WHERE user_id = :uid;                         -- 1. consents (also stops new writes)
+SELECT id FROM resumes WHERE user_id = :uid ORDER BY id FOR UPDATE;           -- 2. source CVs (same lock order as the writers)
+UPDATE resume_documents SET content = NULL, title = '', deleted_at = now(), updated_at = now()
+ WHERE user_id = :uid AND deleted_at IS NULL;                                -- 3. wipe live documents
+DELETE FROM resume_document_reviews
+ WHERE document_id IN (SELECT id FROM resume_documents WHERE user_id = :uid); -- 4. reviews
+DELETE FROM resume_documents WHERE user_id = :uid;                           -- 5. tombstones
+COMMIT;
+-- verify: all three return 0
+SELECT count(*) FROM cv_studio_consents WHERE user_id = :uid;
+SELECT count(*) FROM resume_documents WHERE user_id = :uid;
+SELECT count(*) FROM resume_document_reviews r JOIN resume_documents d ON d.id = r.document_id WHERE d.user_id = :uid;
+```
+
+Then mark the event as done: `INSERT INTO processed_events(event_id, event_type) VALUES ('<event id>', 'user.deleted') ON CONFLICT DO NOTHING;`, and remove it from the pending list and the failure hash: `redis-cli XACK jobportal.events.v1 resume-service.v1 <entry id>` and `redis-cli HDEL resume-service.v1:failures <event id>`. (Do not `XDEL` the entry from the main stream: other consumer groups still read it.) Interview-service keeps no CV text (only a per-day counter in `cv_studio_usage`).
+
+First start of the consumer: the shared `createEventConsumer` creates every group at stream id `0`, like all other consumers, so `resume-service.v1` reads the whole retained stream once. This is deliberate and harmless here: no CV Studio data exists before this release, the handler is idempotent, and every event type is recorded in `processed_events` (one small row per event, which also covers resume-service's own `resume.*` events). Prune that table with the other services' ones if it ever matters.

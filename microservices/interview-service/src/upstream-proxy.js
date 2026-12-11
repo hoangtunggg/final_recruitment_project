@@ -11,6 +11,9 @@ const ROUTES = {
     "POST cv/parse": "/api/cv/parse",
     "POST jd/parse": "/api/jd/parse",
     "POST track/detect": "/api/track/detect", // JD / CV summary -> interview track (one LLM call, counted as a helper call)
+    // CV Studio: capabilities is free metadata. parse / review / rewrite / generate and jd/skills are NEVER listed:
+    // they have explicit routes (cv-studio/) that check consent, quota and ownership first.
+    "GET resume/capabilities": "/api/resume/capabilities",
   },
   voice: {
     "GET health": "/api/health",
@@ -40,15 +43,30 @@ function requestBody(req) {
   return { body: Readable.toWeb(req), contentType: req.headers["content-type"], length, duplex: "half" };
 }
 
+const NOT_SENT_CODES = new Set(["ECONNREFUSED", "ENOTFOUND", "EAI_AGAIN"]);
+
 /**
- * Streams the upstream answer to the browser (SSE turns, audio). With { buffer: true } the whole body is read first
- * and then sent, so the caller can use it (finalize: the report is saved) and the stream is not consumed twice.
- * Resolves with { ok, status } (plus `text` when buffered), or undefined when the upstream was not reachable.
+ * Streams the upstream answer to the browser (SSE turns, audio). Options:
+ * - buffer: read the whole body first and then send it, so the caller can use it (finalize: the report is saved).
+ * - abortOnClose: cancel the upstream call when the browser leaves. Defaults to !buffer: a streamed turn stops, but
+ *   a buffered finalize keeps running so the report still reaches the history.
+ * - maxResponseBytes: with buffer, stop reading past this size (counted while reading), abort the upstream call and
+ *   answer 502 upstream_response_too_large. Default: unlimited.
+ * - send: with buffer, false = do NOT write the upstream answer to the browser; the caller inspects it (consent
+ *   re-check) and replies itself. Transport errors are still answered here (check res.headersSent).
+ * - onNotSent: awaited (before the 502 is sent) when the request provably never reached the upstream (connection
+ *   refused / DNS), so the caller can give back what it charged.
+ * Resolves with { ok, status } (plus `text` when buffered), or { ok: false, notSent } after answering a transport error.
  */
-async function forward(req, res, target, upstreamPath, { buffer = false } = {}) {
+async function forward(req, res, target, upstreamPath, options = {}) {
+  const { buffer = false, abortOnClose = !buffer, maxResponseBytes = Infinity, send = true, onNotSent } = options;
   const upstream = UPSTREAMS[target];
   const base = upstream.url();
-  if (!base) return res.status(503).json({ success: false, error: `${target}-service is not configured` });
+  if (!base) { // nothing can have been sent: let the caller give back what it charged
+    await onNotSent?.();
+    res.status(503).json({ success: false, error: `${target}-service is not configured` });
+    return { ok: false, status: 503, notSent: true };
+  }
   const query = req.originalUrl.includes("?") ? req.originalUrl.slice(req.originalUrl.indexOf("?")) : "";
   const { body, contentType, length, duplex } = requestBody(req);
   const headers = { "X-Internal-Token": upstream.token() || "", "X-Request-ID": req.id };
@@ -57,9 +75,9 @@ async function forward(req, res, target, upstreamPath, { buffer = false } = {}) 
 
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
-  // Tab closed: stop the LLM / Blaze call instead of paying for it. Not when buffered (finalize): the report is saved
-  // to the history even if the candidate left during the 10-40 s of report generation (the timeout still applies).
-  if (!buffer) res.on("close", () => controller.abort());
+  controller.signal.addEventListener("abort", () => clearTimeout(timer)); // no timer left behind after an abort
+  // Tab closed: stop the LLM / Blaze call instead of paying for it.
+  if (abortOnClose) res.on("close", () => controller.abort());
   let response;
   try {
     response = await fetch(`${base.replace(/\/$/, "")}${upstreamPath}${query}`, {
@@ -70,9 +88,12 @@ async function forward(req, res, target, upstreamPath, { buffer = false } = {}) 
     if (res.headersSent || res.writableEnded) return;
     const timedOut = error.name === "AbortError";
     req.log?.warn({ err: error, target }, "upstream call failed");
-    return res.status(timedOut ? 504 : 502).json({
+    const notSent = !timedOut && NOT_SENT_CODES.has(error.cause?.code || error.code);
+    if (notSent) await onNotSent?.();
+    res.status(timedOut ? 504 : 502).json({
       success: false, error: timedOut ? `${target}-service timed out` : `${target}-service unreachable`,
     });
+    return { ok: false, status: timedOut ? 504 : 502, notSent };
   }
   // 401/403 from an AI service means OUR internal token is missing or wrong, not that the user's login expired:
   // passing it through would make the web app log the candidate out.
@@ -83,12 +104,16 @@ async function forward(req, res, target, upstreamPath, { buffer = false } = {}) 
     res.status(502).json({ success: false, error: `${target}-service rejected the gateway credentials`, code: "upstream_misconfigured" });
     return { ok: false, status: 502 };
   }
+  if (buffer && !send) {
+    const held = await readBuffered(req, res, response, target, timer, controller, maxResponseBytes);
+    return held || { ok: false, status: res.statusCode };
+  }
   res.status(response.status);
   for (const name of ["content-type", "cache-control"]) {
     const value = response.headers.get(name);
     if (value) res.setHeader(name, value);
   }
-  if (buffer) return sendBuffered(req, res, response, target, timer);
+  if (buffer) return sendBuffered(req, res, response, target, timer, controller, maxResponseBytes);
   if ((response.headers.get("content-type") || "").startsWith("text/event-stream")) {
     res.setHeader("X-Accel-Buffering", "no"); // NGINX gateway must not hold SSE chunks
   }
@@ -100,29 +125,58 @@ async function forward(req, res, target, upstreamPath, { buffer = false } = {}) 
   return response;
 }
 
-// Buffered variant of the tail of forward(): a timeout / cut while reading the body is still a clean 504 / 502.
-async function sendBuffered(req, res, response, target, timer) {
-  let text;
+class TooLarge extends Error {}
+
+// Reads the body, counting bytes while reading (not after): a body past `limit` aborts the upstream call at once.
+async function readLimited(response, limit, controller) {
+  const declared = Number(response.headers.get("content-length"));
+  if (declared > limit) { controller.abort(); throw new TooLarge(); }
+  if (limit === Infinity) return response.text();
+  const chunks = [];
+  let total = 0;
+  const reader = response.body ? response.body.getReader() : null;
+  while (reader) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    total += value.byteLength;
+    if (total > limit) { controller.abort(); reader.cancel().catch(() => {}); throw new TooLarge(); }
+    chunks.push(value);
+  }
+  return Buffer.concat(chunks).toString("utf8");
+}
+
+// Reads the buffered body. On failure answers 504 / 502 / 502 upstream_response_too_large itself and returns null.
+async function readBuffered(req, res, response, target, timer, controller, limit) {
   try {
-    text = await response.text();
+    return { ok: response.ok, status: response.status, text: await readLimited(response, limit, controller) };
   } catch (error) {
     req.log?.warn({ err: error, target }, "upstream body read failed");
-    if (res.headersSent || res.writableEnded) return;
-    const timedOut = error.name === "AbortError";
+    if (res.headersSent || res.writableEnded) return null;
     res.removeHeader("content-type");
-    res.status(timedOut ? 504 : 502).json({
-      success: false, error: timedOut ? `${target}-service timed out` : `${target}-service unreachable`,
-    });
-    return;
+    if (error instanceof TooLarge) {
+      res.status(502).json({ success: false, error: `${target}-service answer is too large`, code: "upstream_response_too_large" });
+    } else {
+      const timedOut = error.name === "AbortError";
+      res.status(timedOut ? 504 : 502).json({
+        success: false, error: timedOut ? `${target}-service timed out` : `${target}-service unreachable`,
+      });
+    }
+    return null;
   } finally {
     clearTimeout(timer);
   }
+}
+
+// Buffered variant of the tail of forward(): a timeout / cut while reading the body is still a clean 504 / 502.
+async function sendBuffered(req, res, response, target, timer, controller, limit) {
+  const result = await readBuffered(req, res, response, target, timer, controller, limit);
+  if (!result) return { ok: false, status: res.statusCode };
   // The browser may be gone by now; the caller still gets the body so the report reaches the history.
   if (!res.writableEnded && !res.destroyed) {
     if (!res.getHeader("content-type")) res.type("application/json"); // ai-service answers JSON; never default to html
-    res.send(text);
+    res.send(result.text);
   }
-  return { ok: response.ok, status: response.status, text };
+  return result;
 }
 
-module.exports = { ROUTES, resolveRoute, forward };
+module.exports = { ROUTES, UPSTREAMS, resolveRoute, forward, readLimited, TooLarge };

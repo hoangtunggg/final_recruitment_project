@@ -1,0 +1,60 @@
+// Cached CV reviews, written only by interview-service through the internal route.
+const { withTransaction } = require("@jobportal/service-kit");
+const { fail } = require("./api-error");
+const { requireConsent } = require("./consent-store");
+
+const KEY_COLUMNS = "document_id, document_revision, jd_hash, review_version, ui_language";
+
+async function saveReview(pool, review) {
+  return withTransaction(pool, async (client) => {
+    await requireConsent(client, review.user_id);
+    const doc = await client.query("SELECT revision FROM resume_documents WHERE id = $1 AND user_id = $2 AND deleted_at IS NULL FOR SHARE", [review.document_id, review.user_id]);
+    if (!doc.rowCount) fail(404, "document_not_found", "Document not found");
+    if (doc.rows[0].revision !== review.document_revision) {
+      fail(409, "document_revision_conflict", "Document was changed", { current_revision: doc.rows[0].revision });
+    }
+    // Only a non-degraded review may replace a degraded one for the same key; never the reverse.
+    const upsert = await client.query(
+      `INSERT INTO resume_document_reviews (document_id, document_revision, jd_hash, job_id, review_version, ui_language, degraded, result)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8::jsonb)
+       ON CONFLICT (${KEY_COLUMNS}) DO UPDATE SET degraded = false, result = EXCLUDED.result, job_id = EXCLUDED.job_id, created_at = now()
+       WHERE resume_document_reviews.degraded AND NOT EXCLUDED.degraded
+       RETURNING id`,
+      [review.document_id, review.document_revision, review.jd_hash, review.job_id, review.review_version, review.ui_language, review.degraded, JSON.stringify(review.result)],
+    );
+    if (upsert.rows[0]) return { review_id: upsert.rows[0].id, replaced: true };
+    // Nothing was written: hand back the row that was kept, so the caller shows that one under its id.
+    const existing = await client.query(
+      `SELECT id, degraded, result FROM resume_document_reviews WHERE (${KEY_COLUMNS}) = ($1, $2, $3, $4, $5)`,
+      [review.document_id, review.document_revision, review.jd_hash, review.review_version, review.ui_language],
+    );
+    const kept = existing.rows[0];
+    return { review_id: kept.id, replaced: false, degraded: kept.degraded, result: kept.result };
+  });
+}
+
+// Exact cache-key lookup. Reading needs no consent: no AI call is involved.
+async function findReviewByKey(pool, key) {
+  const { rows } = await pool.query(
+    `SELECT r.id AS review_id, r.document_revision, r.degraded, r.result
+       FROM resume_document_reviews r JOIN resume_documents d ON d.id = r.document_id
+      WHERE d.id = $1 AND d.user_id = $2 AND d.deleted_at IS NULL
+        AND r.document_revision = $3 AND r.jd_hash = $4 AND r.review_version = $5 AND r.ui_language = $6`,
+    [key.document_id, key.user_id, key.document_revision, key.jd_hash, key.review_version, key.ui_language],
+  );
+  return rows[0] || null;
+}
+
+async function latestReview(pool, { userId, documentId, jdHash, uiLanguage }) {
+  const doc = await pool.query("SELECT revision FROM resume_documents WHERE id = $1 AND user_id = $2 AND deleted_at IS NULL", [documentId, userId]);
+  if (!doc.rowCount) return { documentFound: false };
+  const { rows } = await pool.query(
+    `SELECT id, document_revision, jd_hash, review_version, ui_language, degraded, result, created_at
+       FROM resume_document_reviews WHERE document_id = $1 AND jd_hash = $2 AND ($3::text IS NULL OR ui_language = $3)
+      ORDER BY document_revision DESC, degraded ASC, created_at DESC LIMIT 1`,
+    [documentId, jdHash, uiLanguage],
+  );
+  return { documentFound: true, review: rows[0] || null, currentRevision: doc.rows[0].revision };
+}
+
+module.exports = { saveReview, findReviewByKey, latestReview };

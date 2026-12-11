@@ -1,0 +1,84 @@
+// Per-purpose consent. Every write path locks the active consent row FOR SHARE; revoking UPDATEs that same row,
+// so a revoke waits for in-flight writers and writers that start later find no active row.
+const { withTransaction } = require("@jobportal/service-kit");
+const { fail } = require("./api-error");
+
+const PURPOSES = ["cv_studio", "interview_handoff"];
+const studioEnabled = () => process.env.CV_STUDIO_ENABLED === "true";
+
+// Current notice version of a purpose ("" = purpose unavailable).
+function noticeVersion(purpose) {
+  const value = purpose === "cv_studio" ? process.env.CV_STUDIO_NOTICE_VERSION : process.env.INTERVIEW_HANDOFF_NOTICE_VERSION;
+  return (value || "").trim();
+}
+
+async function lockActiveConsent(client, userId, purpose, version) {
+  if (!version) return null;
+  const { rows } = await client.query(
+    `SELECT granted_at FROM cv_studio_consents
+      WHERE user_id = $1 AND purpose = $2 AND notice_version = $3 AND revoked_at IS NULL FOR SHARE`,
+    [userId, purpose, version],
+  );
+  return rows[0] || null;
+}
+
+async function requireConsent(client, userId) {
+  if (!(await lockActiveConsent(client, userId, "cv_studio", noticeVersion("cv_studio")))) {
+    fail(403, "consent_required", "CV Studio consent is required");
+  }
+}
+
+async function consentState(db, userId, purpose) {
+  const version = noticeVersion(purpose);
+  const { rows } = await db.query(
+    `SELECT granted_at FROM cv_studio_consents
+      WHERE user_id = $1 AND purpose = $2 AND notice_version = $3 AND revoked_at IS NULL`,
+    [userId, purpose, version],
+  );
+  return { purpose, notice_version: version, granted: Boolean(rows[0] && version), granted_at: rows[0]?.granted_at ?? null };
+}
+
+async function grantConsent(pool, userId, purpose) {
+  const version = noticeVersion(purpose);
+  await withTransaction(pool, async (client) => {
+    if (purpose === "interview_handoff") await requireConsent(client, userId);
+    // An active grant is left untouched (granted_at stays); a revoked one is re-granted with a new granted_at.
+    await client.query(
+      `INSERT INTO cv_studio_consents (user_id, purpose, notice_version) VALUES ($1, $2, $3)
+       ON CONFLICT (user_id, purpose, notice_version)
+       DO UPDATE SET granted_at = now(), revoked_at = NULL WHERE cv_studio_consents.revoked_at IS NOT NULL`,
+      [userId, purpose, version],
+    );
+  });
+  return consentState(pool, userId, purpose);
+}
+
+// Revoking cv_studio revokes interview_handoff in the same transaction (cv_studio row first: same order as writers).
+async function revokeConsent(pool, userId, purpose) {
+  const purposes = purpose === "cv_studio" ? ["cv_studio", "interview_handoff"] : [purpose];
+  await withTransaction(pool, async (client) => {
+    for (const item of purposes) {
+      await client.query("UPDATE cv_studio_consents SET revoked_at = now() WHERE user_id = $1 AND purpose = $2 AND revoked_at IS NULL", [userId, item]);
+    }
+  });
+}
+
+// Shape pinned for interview-service. cv_studio counts as not granted while the flag is off, and
+// interview_handoff never counts without a granted cv_studio (same rule as the grant route).
+async function internalConsents(pool, userId) {
+  const out = {};
+  let studioGranted = false;
+  for (const purpose of PURPOSES) {
+    const state = await consentState(pool, userId, purpose);
+    const granted = purpose === "cv_studio" ? state.granted && studioEnabled() : state.granted && studioGranted;
+    if (purpose === "cv_studio") studioGranted = granted;
+    out[purpose] = { granted, notice_version: state.notice_version || null, granted_at: granted ? state.granted_at : null };
+  }
+  return out;
+}
+
+async function hasActiveConsent(db, userId) {
+  return studioEnabled() && (await consentState(db, userId, "cv_studio")).granted;
+}
+
+module.exports = { PURPOSES, studioEnabled, noticeVersion, lockActiveConsent, requireConsent, consentState, grantConsent, revokeConsent, internalConsents, hasActiveConsent };
