@@ -75,7 +75,7 @@ const StudioDocumentPage = ({ documentId }) => {
   const invalid = Boolean(doc.draft) && (problem !== null || !isTitleValid(doc.draft.title));
   const invalidRef = problem ? invalidFieldRef(problem.path) : null;
   // A new apply replaces the "undone" message.
-  const requestApply = useCallback((suggestion, origin = { kind: "review" }, sources = []) => { setMessage(null); flow.request(suggestion, { origin, sources }); }, [flow]);
+  const requestApply = useCallback((suggestion, origin = { kind: "review" }, sources = [], tokens = []) => { setMessage(null); flow.request(suggestion, { origin, sources, tokens }); }, [flow]);
   const saved = doc.document?.content;
   const tools = useSectionTools({
     documentId, revision: doc.revision, uiLanguage, savedResume: saved, dirty: doc.dirty, capabilities, consentGranted: isGranted(consent),
@@ -140,7 +140,7 @@ const StudioDocumentPage = ({ documentId }) => {
           />
         </div>
       </div>
-      <SuggestionDialog suggestion={flow.pending} sources={flow.pendingSources} resume={saved} onConfirm={flow.confirm} onCancel={flow.cancel} />
+      <SuggestionDialog suggestion={flow.pending} sources={flow.pendingSources} tokens={flow.pendingTokens} resume={saved} onConfirm={flow.confirm} onCancel={flow.cancel} />
       <GenerateBulletDialog
         target={tools.dialog?.task === "bullet" ? tools.dialog : null} resume={saved} language={saved?.language ?? uiLanguage} gen={tools.gen}
         onUse={applyGenerated} onClose={tools.closeDialog}

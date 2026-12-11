@@ -13,7 +13,7 @@ const GenerateBulletDialog = ({ target, resume, language, gen, onUse, onClose })
     <StudioDialog open={Boolean(target)} title={t("generate.bulletTitle")} onClose={dialog.close} testId="generate-bullet-dialog" wide>
       {target && (
         <GenerateBody
-          task="bullet" slots={dialog.slots} onSlot={dialog.setSlot} fullName={resume?.basics?.full_name ?? null} language={language} resume={resume}
+          task="bullet" slots={dialog.slots} onSlot={dialog.setSlot} facts={dialog.facts} fullName={resume?.basics?.full_name ?? null} language={language} resume={resume}
           gen={gen} canSubmit={request !== null} onSubmit={() => request && gen.generate(request)} onClose={dialog.close} onUse={dialog.use}
         />
       )}

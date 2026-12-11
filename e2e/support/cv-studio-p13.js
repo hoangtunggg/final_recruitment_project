@@ -23,3 +23,13 @@ export const save = async (page) => {
   await expect(page.getByTestId("save-button")).toBeDisabled();
 };
 
+
+/** A generated suggestion with blanks ([số liệu] / [kết quả]) cannot be applied until every blank holds a real value. */
+export async function fillBlanks(dialog) {
+  for (const key of ["metric", "result"]) {
+    const input = dialog.getByTestId(`input-${key}`);
+    if ((await input.count()) === 0) continue;
+    await expect(dialog.getByTestId("apply-confirm")).toBeDisabled();
+    await input.fill("giảm 30% thời gian xử lý");
+  }
+}

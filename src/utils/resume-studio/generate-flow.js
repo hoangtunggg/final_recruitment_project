@@ -57,11 +57,19 @@ export function finishGenerate(gen, clearFacts) {
 }
 
 /** "Dùng gợi ý này": the variant goes through the shared apply path with its origin and its sources. */
-export const generatedApply = (request) => (outcome) => request(outcome.variant, ORIGIN_GENERATED, outcome.sources);
+export const generatedApply = (request) => (outcome) => request(outcome.variant, ORIGIN_GENERATED, outcome.sources, outcome.tokens);
 
-/** Apply button of the suggestion dialog: inputs valid, every confirmation ticked, and a generated suggestion has sources. */
+/** {[key]: "empty" | "invalid" | "ok"} for each placeholder: a blank input is "empty", one holding "[" or "]" is "invalid". */
+export function placeholderState(suggestion, inputs) {
+  return Object.fromEntries(suggestion.placeholders.map((p) => {
+    const value = inputs?.[p.key] ?? "";
+    return [p.key, value.trim() === "" ? "empty" : isValidInputText(value) ? "ok" : "invalid"];
+  }));
+}
+
+/** Apply button of the suggestion dialog: every placeholder filled and valid, every confirmation ticked, and a generated suggestion has sources. */
 export function applyReady({ suggestion, inputs, ticked, sources }) {
-  const filled = suggestion.placeholders.every((p) => isValidInputText(inputs[p.key] ?? "") && (inputs[p.key] ?? "").trim() !== "");
+  const filled = Object.values(placeholderState(suggestion, inputs)).every((state) => state === "ok");
   return filled && suggestion.confirmations.every((c) => ticked.has(c.id)) && canApplyGenerated(suggestion, sources);
 }
 

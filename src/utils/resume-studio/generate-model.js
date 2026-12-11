@@ -29,28 +29,28 @@ export function buildFacts(slots) {
 const bulletCount = (item) => (Array.isArray(item?.bullets) ? item.bullets.length : 0);
 const nonBlank = (v) => typeof v === "string" && !isBlank(v);
 
-/** Upper bound of the sources the AI can use for a summary (titles, 2 bullets per item, education, first 2 skills groups, facts: the AI rules of generation_sources.py). */
-export function summarySourceEstimate(resume, factCount = 0) {
-  const items = [...(resume?.experience ?? []), ...(resume?.projects ?? [])].slice(0, 4);
-  let total = Math.max(0, factCount);
-  for (const item of items) {
-    const bullets = (item.bullets ?? []).filter((b) => nonBlank(b?.text)).length;
-    total += (nonBlank(item.title ?? item.name) ? 1 : 0) + Math.min(2, bullets);
-  }
-  total += (resume?.education ?? []).slice(0, 2).filter((e) => [e.degree, e.major, e.school].some(nonBlank)).length;
-  total += (resume?.skills ?? []).slice(0, 2).filter((g) => Array.isArray(g.items) && g.items.length > 0).length;
-  return total;
+const NEUTRAL_GROUPS = new Set([
+  "kỹ năng", "kỹ năng chuyên môn", "kỹ năng kỹ thuật", "công nghệ", "công cụ", "ngôn ngữ lập trình", "framework", "cơ sở dữ liệu", "khác",
+  "skills", "technical skills", "technologies", "tech stack", "tools", "programming languages", "languages", "frameworks", "databases", "other",
+]);
+const neutralGroup = (g) => g.group == null || NEUTRAL_GROUPS.has(String(g.group).trim().toLowerCase());
+
+/** Options the AI can build a summary from (it uses no facts): the first 3 experience titles and the skill groups with a neutral (or no) label. */
+export function summaryOptionsEstimate(resume) {
+  const titles = (resume?.experience ?? []).filter((e) => nonBlank(e?.title)).slice(0, 3).length;
+  const groups = (resume?.skills ?? []).filter((g) => Array.isArray(g?.items) && g.items.length > 0 && neutralGroup(g)).length;
+  return titles + groups;
 }
 
-/** Facts are built facts ({id, text}); `savedResume` supplies the own name and the summary sources. */
+/** Facts are built facts ({id, text}); `savedResume` supplies the own name. A summary takes no facts and needs one option. */
 export function canSubmit(task, facts, savedResume) {
   if (!TASKS.includes(task) || !Array.isArray(facts) || facts.length > MAX_FACTS) return false;
   const fullName = savedResume?.basics?.full_name ?? null;
   if (facts.some((f) => factProblems(f.text, { fullName }).length > 0)) return false;
-  return task === "bullet" ? facts.length >= 1 : summarySourceEstimate(savedResume, facts.length) >= 2;
+  return task === "bullet" ? facts.length >= 1 : facts.length === 0 && summaryOptionsEstimate(savedResume) >= 1;
 }
 
-/** {task, target, facts} to send, or null while the AI would refuse (too few sources: facts + CV sources) or a fact has a problem. */
+/** {task, target, facts} to send (a summary: facts is always []), or null while the AI would refuse or a fact has a problem. */
 export function generateRequest({ task, facts, resume, itemRef }) {
   if (!canSubmit(task, facts, resume)) return null;
   return { task, target: task === "bullet" ? bulletTarget(itemRef?.section, itemRef?.itemId) : SUMMARY_TARGET, facts };
@@ -68,7 +68,7 @@ function totalBullets(resume) {
 
 /** {show, enabled, reason, hint}: reasons in order consent, contract, dirty, unsaved_item, item_full, running. `hint` "no_sources" =
  * the saved CV alone cannot feed a summary (the button stays enabled: the dialog lets facts make up the difference). */
-export function generateEntry({ flag, capabilities, consentGranted, contractOk, dirty, running, serverOff, task, savedResume, itemRef, factCount = 0 }) {
+export function generateEntry({ flag, capabilities, consentGranted, contractOk, dirty, running, serverOff, task, savedResume, itemRef }) {
   const hidden = { show: false, enabled: false, reason: null, hint: null };
   if (!flag || serverOff || !featureOn(capabilities, "generate")) return hidden;
   if (task === "bullet" && !BULLET_SECTIONS.includes(itemRef?.section)) return hidden;
@@ -80,6 +80,6 @@ export function generateEntry({ flag, capabilities, consentGranted, contractOk, 
   else if (task === "bullet" && !item) reason = "unsaved_item";
   else if (task === "bullet" && (bulletCount(item) >= MAX_ITEM_BULLETS || totalBullets(savedResume) >= MAX_CV_BULLETS)) reason = "item_full";
   else if (running) reason = "running";
-  const hint = task === "summary" && summarySourceEstimate(savedResume, factCount) < 2 ? "no_sources" : null;
+  const hint = task === "summary" && summaryOptionsEstimate(savedResume) < 1 ? "no_sources" : null;
   return { show: true, enabled: reason === null, reason, hint };
 }

@@ -10,7 +10,7 @@ const vi = load("vi");
 const en = load("en");
 const C = "components/cv-studio/";
 const FILES = [
-  `${C}NewResumeStart.jsx`, `${C}NewResumeGuide.jsx`, `${C}SectionReview.jsx`, `${C}FactsForm.jsx`, `${C}GenerationSources.jsx`, `${C}GenerateBody.jsx`,
+  `${C}NewResumeStart.jsx`, `${C}NewResumeGuide.jsx`, `${C}SectionReview.jsx`, `${C}FactsForm.jsx`, `${C}GenerationSources.jsx`, `${C}GenerateBody.jsx`, `${C}GenerationDiff.jsx`,
   `${C}GenerateButton.jsx`, `${C}GenerateBulletDialog.jsx`, `${C}GenerateSummaryDialog.jsx`, `${C}SuggestionDialog.jsx`, `${C}ApplyNotice.jsx`,
   `${C}ReviewPanel.jsx`, `${C}BulletListEditor.jsx`, `${C}BasicsEditor.jsx`, "pages/cv-studio/StudioHomePage.jsx", "pages/cv-studio/StudioDocumentPage.jsx",
 ];
@@ -37,7 +37,7 @@ test("keys built from a variable exist for every value", () => {
     ...["consent", "contract", "dirty", "running"].map((r) => `sectionReview.reason.${r}`),
     ...["consent", "contract", "dirty", "unsaved_item", "item_full", "no_sources", "running"].map((r) => `generate.reason.${r}`),
     ...["too_long", "invalid_chars", "email", "phone", "url", "name"].map((p) => `generate.problems.${p}`),
-    ...["user_fact", "title", "tech_stack", "bullet", "education", "skills"].map((k) => `generate.kinds.${k}`),
+    ...["user_fact", "title", "skills", "dates"].map((k) => `generate.kinds.${k}`),
     ...["what", "how", "result", "other"].map((k) => `generate.prompts.${k}`),
     "newCv.title", "newCv.lead", "newCv.language", "newCv.languageHint", "newCv.titleLabel", "newCv.defaultTitle", "newCv.create", "newCv.creating", "newCv.noAi",
     "guide.title", "guide.optional", "guide.done", "guide.todo", "guide.goTo", "guide.openPreview",

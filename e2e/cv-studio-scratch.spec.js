@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { countAiCalls, recordAiPosts, save } from "./support/cv-studio-p13.js";
+import { countAiCalls, fillBlanks, recordAiPosts, save } from "./support/cv-studio-p13.js";
 import { API_URL, registerUser, signInWithToken } from "./support/test-users.js";
 
 /**
@@ -94,16 +94,14 @@ test.describe("with section review and generation", () => {
     await expect(button).toBeEnabled();
     expect(calls, "tab change, typing and save never call review or generate").toHaveLength(baseline);
     expect(posts).toHaveLength(1);
-    // A thin CV: the summary button stays enabled with a hint and the dialog needs 2 facts before it sends anything.
+    // A thin CV (no job title, no skill group): the button stays enabled with a hint; the dialog has no facts form and sends nothing.
     const summary = page.getByTestId("generate-summary-button");
     await expect(summary).toBeEnabled();
-    await expect(summary).toHaveAccessibleDescription(/2/);
+    await expect(summary).toHaveAccessibleDescription(/chức danh|job title/);
     await summary.click();
+    await expect(page.getByTestId("facts-form")).toHaveCount(0); // a summary takes no facts
+    await expect(page.getByTestId("generate-no-sources")).toBeVisible();
     await expect(page.getByTestId("generate-submit")).toBeDisabled();
-    await page.getByTestId("fact-input-1").fill("Tôi viết API đăng nhập");
-    await expect(page.getByTestId("generate-submit")).toBeDisabled();
-    await page.getByTestId("fact-input-2").fill("Tôi dùng FastAPI");
-    await expect(page.getByTestId("generate-submit")).toBeEnabled();
     await page.keyboard.press("Escape"); // nothing was sent
     expect(calls).toHaveLength(baseline);
   });
@@ -128,13 +126,15 @@ test.describe("with section review and generation", () => {
       const body = (await sent).postDataJSON();
       expect(Object.keys(body).sort()).toEqual(["revision", "target", "task", "ui_language", "user_facts"]);
       await expect(page.getByTestId("generate-preview")).toBeVisible();
+      await expect(page.getByTestId("generation-diff")).toBeVisible();
       await expect(page.getByTestId("generation-source").first()).toBeVisible();
       await page.getByTestId("generate-use").click();
       await expect(dialog).toBeHidden();
       await expect(suggestion).toBeVisible();
       await expect(suggestion.getByTestId("generation-sources")).toBeVisible();
-      await expect(suggestion.getByTestId("apply-confirm")).toBeDisabled();
+      await expect(suggestion.getByTestId("apply-confirm")).toBeDisabled(); // never applied without the explicit confirmation
       await suggestion.getByTestId("confirmation-c1").check();
+      await fillBlanks(suggestion);
       await suggestion.getByTestId("apply-confirm").click();
       await expect(suggestion).toBeHidden();
       await expect(page.getByTestId("bullet-row").first().locator("textarea")).not.toHaveValue("");
@@ -168,11 +168,20 @@ test.describe("with section review and generation", () => {
     expect(posts).toHaveLength(before);
   });
 
-  test("14. summary from the saved CV, then a server refusal keeps the facts", async ({ page }) => {
+  test("14. summary from the saved CV without facts, then a server refusal keeps the facts", async ({ page }) => {
     await open(page);
+    await page.getByTestId("add-experience").click();
+    await page.getByTestId("field-experience-title").first().fill("Backend Developer");
+    await save(page);
     await page.getByTestId("generate-summary-button").click();
+    await expect(page.getByTestId("facts-form")).toHaveCount(0); // a summary is built from titles and skills, no facts
+    const sent = page.waitForRequest((r) => r.method() === "POST" && r.url().endsWith("/generate"));
     await page.getByTestId("generate-submit").click();
-    await expect(page.getByTestId("generation-source").first()).toContainText("Hệ thống bán vé");
+    const body = (await sent).postDataJSON();
+    expect(body.task).toBe("summary");
+    expect(body.user_facts).toEqual([]);
+    await expect(page.getByTestId("generation-diff")).toBeVisible();
+    await expect(page.getByTestId("generation-source").first()).toContainText("Backend Developer");
     await page.getByTestId("generate-use").click();
     const suggestion = page.getByTestId("suggestion-dialog");
     await suggestion.getByTestId("confirmation-c1").check();

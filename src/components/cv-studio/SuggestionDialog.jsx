@@ -2,8 +2,9 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button, Input } from "../ui";
 import { previewAfter } from "../../utils/resume-studio/apply-flow";
-import { applyReady, showsSources } from "../../utils/resume-studio/generate-flow";
-import { isValidInputText } from "../../utils/resume-studio/text-rules";
+import { applyReady, placeholderState, showsSources } from "../../utils/resume-studio/generate-flow";
+import { PLACEHOLDER_KEYS } from "../../utils/resume-studio/generate-tokens";
+import GenerationDiff from "./GenerationDiff";
 import GenerationSources from "./GenerationSources";
 import StudioDialog from "./StudioDialog";
 
@@ -27,22 +28,28 @@ const BeforeAfter = ({ before, after }) => {
 /** Inputs and confirmations the suggestion asks for. Every checkbox starts unticked; apply stays disabled until all are done. */
 const Form = ({ suggestion, inputs, setInputs, ticked, setTicked }) => {
   const { t } = useTranslation("cvStudio");
+  const state = placeholderState(suggestion, inputs);
+  const generated = showsSources(suggestion);
   return (
     <>
       {suggestion.placeholders.length > 0 && (
         <fieldset className="space-y-3">
           <legend className="mb-1 font-semibold text-ink">{t("apply.inputs")}</legend>
+          {generated && <p className="text-sm text-muted" data-testid="placeholder-hint">{t("generate.placeholder.hint")}</p>}
           {suggestion.placeholders.map((p) => {
             const value = inputs[p.key] ?? "";
+            // A generated suggestion labels its blanks from i18n (the server label is not rendered); other suggestions keep theirs.
+            const label = generated && PLACEHOLDER_KEYS.includes(p.key) ? t(`generate.placeholder.${p.key}`) : p.label;
             return (
               <Input
                 type="text"
                 key={p.key}
-                label={p.label}
+                label={label}
                 value={value}
                 maxLength={2000}
+                aria-required="true"
                 onChange={(e) => setInputs((prev) => ({ ...prev, [p.key]: e.target.value }))}
-                error={value !== "" && !isValidInputText(value) ? t("apply.invalidInput") : undefined}
+                error={state[p.key] === "invalid" ? t("apply.invalidInput") : undefined}
                 data-testid={`input-${p.key}`}
               />
             );
@@ -77,13 +84,14 @@ const Form = ({ suggestion, inputs, setInputs, ticked, setTicked }) => {
   );
 };
 
-const Body = ({ suggestion, sources, resume, onConfirm, onCancel }) => {
+const Body = ({ suggestion, sources, tokens, resume, onConfirm, onCancel }) => {
   const { t } = useTranslation("cvStudio");
   const [inputs, setInputs] = useState({});
   const [ticked, setTicked] = useState(() => new Set());
   const ready = applyReady({ suggestion, inputs, ticked, sources });
   return (
     <>
+      {showsSources(suggestion) && <GenerationDiff tokens={tokens} sources={sources} />}
       <BeforeAfter before={suggestion.original_text} after={previewAfter(suggestion, inputs)} />
       {showsSources(suggestion) && (
         <>
@@ -106,11 +114,11 @@ const Body = ({ suggestion, sources, resume, onConfirm, onCancel }) => {
 
 /** The one dialog for applying a suggestion (review issue, rewritten or generated bullet), with a before/after preview;
  * a generated suggestion also lists its sources and cannot be applied without one. */
-const SuggestionDialog = ({ suggestion, sources = [], resume, onConfirm, onCancel }) => {
+const SuggestionDialog = ({ suggestion, sources = [], tokens = [], resume, onConfirm, onCancel }) => {
   const { t } = useTranslation("cvStudio");
   return (
     <StudioDialog open={Boolean(suggestion)} title={t("apply.title")} onClose={onCancel} testId="suggestion-dialog" wide>
-      {suggestion && <Body suggestion={suggestion} sources={sources} resume={resume} onConfirm={onConfirm} onCancel={onCancel} />}
+      {suggestion && <Body suggestion={suggestion} sources={sources} tokens={tokens} resume={resume} onConfirm={onConfirm} onCancel={onCancel} />}
     </StudioDialog>
   );
 };

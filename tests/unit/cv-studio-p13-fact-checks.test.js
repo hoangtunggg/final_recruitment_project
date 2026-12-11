@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { factProblems, generateRequest, summarySourceEstimate, generateEntry, bulletTarget, SUMMARY_TARGET } from "../../src/utils/resume-studio/generate-model.js";
+import { factProblems, generateRequest, generateEntry, bulletTarget, SUMMARY_TARGET } from "../../src/utils/resume-studio/generate-model.js";
 import { factProblems as direct } from "../../src/utils/resume-studio/fact-checks.js";
 
 const CLEAN = [
@@ -34,31 +34,22 @@ test("phone threshold: 9 digits block, 8 do not", () => {
 
 const thin = { basics: { full_name: "A B" }, experience: [], projects: [], education: [], skills: [] };
 const one = { ...thin, experience: [{ id: "e1", title: "Dev", bullets: [] }] };
-const group = (id, items) => ({ id, group: id, items });
+const f = (n) => Array.from({ length: n }, (_, i) => ({ id: `fact_${i + 1}`, text: "đã làm" }));
+const req = (resume, facts, task = "summary") => generateRequest({ task, facts, resume, itemRef: { section: "experience", itemId: "e1" } });
 
-test("estimate counts the first 2 skill groups that have items, like the AI", () => {
-  const est = (skills) => summarySourceEstimate({ ...thin, skills }, 0);
-  assert.equal(est([group("a", ["x"]), group("b", ["y"])]), 2);
-  assert.equal(est([group("a", []), group("b", ["y"])]), 1);
-  assert.equal(est([group("a", []), group("b", []), group("c", ["z"])]), 0);
-  assert.equal(est([group("a", ["x"]), group("b", ["y"]), group("c", ["z"])]), 2);
+test("generateRequest: a summary is built from the CV options only and always sends user_facts: []", () => {
+  assert.equal(req(thin, []), null);
+  assert.equal(req(thin, f(2)), null);
+  assert.deepEqual(req(one, []), { task: "summary", target: SUMMARY_TARGET, facts: [] });
+  assert.deepEqual(req(one, f(2)), null); // facts typed earlier never leak into a summary
 });
 
-test("generateRequest: summary counts facts + CV sources, nothing is built below 2", () => {
-  const f = (n) => Array.from({ length: n }, (_, i) => ({ id: `fact_${i + 1}`, text: "đã làm" }));
-  const req = (resume, facts, task = "summary") => generateRequest({ task, facts, resume, itemRef: { section: "experience", itemId: "e1" } });
-  assert.equal(req(thin, f(0)), null);
-  assert.equal(req(thin, f(1)), null);
-  assert.deepEqual(req(thin, f(2)), { task: "summary", target: SUMMARY_TARGET, facts: f(2) });
-  assert.equal(req(one, f(0)), null);
-  assert.ok(req(one, f(1)));
+test("generateRequest: a bullet needs a fact and no fact problem", () => {
   assert.deepEqual(req(one, f(1), "bullet"), { task: "bullet", target: bulletTarget("experience", "e1"), facts: f(1) });
   assert.equal(req(one, f(0), "bullet"), null);
   assert.equal(req(one, [{ id: "fact_1", text: "a@b.co" }], "bullet"), null);
-  assert.equal(req(thin, [{ id: "fact_1", text: "A B làm" }, ...f(2).slice(1)]), null);
-  assert.equal(req(one, f(6)), null);
+  assert.equal(req(one, f(6), "bullet"), null);
 });
-
 test("generateEntry: bullet exists in experience and projects only", () => {
   const entry = (section) => generateEntry({ flag: true, capabilities: { features: { generate: true } }, consentGranted: true, contractOk: true, dirty: false, running: false, serverOff: false, task: "bullet", savedResume: one, itemRef: { section, itemId: "e1" } });
   assert.equal(entry("experience").show, true);

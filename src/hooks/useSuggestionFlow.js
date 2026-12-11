@@ -8,7 +8,7 @@ import { appliedNotice, failedNotice, pendingOf } from "../utils/resume-studio/a
 
 /**
  * @param {{applyToDraft: Function, markApplied: Function, contractOk: boolean}} options
- * @returns {{pending, pendingSources, pendingOrigin, notice, request(suggestion, {origin, sources}?), confirm(inputs, confirmedIds), cancel(), clearNotice()}}
+ * @returns {{pending, pendingSources, pendingTokens, pendingOrigin, notice, request(suggestion, {origin, sources, tokens}?), confirm(inputs, confirmedIds), cancel(), clearNotice()}}
  *  notice = {type: "applied", origin} | {type: "stale"|"error", code, origin}
  */
 export default function useSuggestionFlow({ applyToDraft, markApplied, contractOk }) {
@@ -30,10 +30,10 @@ export default function useSuggestionFlow({ applyToDraft, markApplied, contractO
   );
 
   const request = useCallback(
-    (suggestion, { origin = { kind: "review" }, sources = [] } = {}) => {
+    (suggestion, { origin = { kind: "review" }, sources = [], tokens = [] } = {}) => {
       if (!contractOk || !suggestion) return;
       setNotice(null);
-      if (needsDialog(suggestion)) setPendingState({ suggestion, origin, sources });
+      if (needsDialog(suggestion)) setPendingState({ suggestion, origin, sources, tokens });
       else run(suggestion, {}, [], origin);
     },
     [contractOk, run]
@@ -43,6 +43,7 @@ export default function useSuggestionFlow({ applyToDraft, markApplied, contractO
   return {
     pending: pending.suggestion,
     pendingSources: pending.sources,
+    pendingTokens: pending.tokens,
     pendingOrigin: pending.origin,
     notice,
     request,

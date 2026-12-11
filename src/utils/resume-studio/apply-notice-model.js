@@ -25,4 +25,4 @@ export function noticeParts({ notice, message, canUndo, staleAction = "review", 
   };
 }
 
-export const pendingOf = (state) => ({ suggestion: state?.suggestion ?? null, sources: state?.sources ?? [], origin: state?.origin ?? null });
+export const pendingOf = (state) => ({ suggestion: state?.suggestion ?? null, sources: state?.sources ?? [], tokens: state?.tokens ?? [], origin: state?.origin ?? null });

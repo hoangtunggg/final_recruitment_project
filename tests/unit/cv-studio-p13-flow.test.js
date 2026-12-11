@@ -44,10 +44,10 @@ test("finishGenerate aborts, discards the answer and clears the facts", () => {
   assert.deepEqual(calls, ["cancel", "discard", "clear"]);
 });
 
-test("generatedApply sends the variant with the generated origin and the sources; the origin means regenerate when stale", () => {
+test("generatedApply sends the variant with the generated origin, the sources and the tokens; the origin means regenerate when stale", () => {
   const seen = [];
-  generatedApply((...args) => seen.push(args))({ variant: { id: "v" }, sources: [{ ref: "f1" }], status: "ready" });
-  assert.deepEqual(seen, [[{ id: "v" }, ORIGIN_GENERATED, [{ ref: "f1" }]]]);
+  generatedApply((...args) => seen.push(args))({ variant: { id: "v" }, sources: [{ ref: "f1" }], tokens: [{ text: "x" }], status: "ready" });
+  assert.deepEqual(seen, [[{ id: "v" }, ORIGIN_GENERATED, [{ ref: "f1" }], [{ text: "x" }]]]);
   assert.equal(ORIGIN_GENERATED.kind, "generated");
   assert.equal(staleActionOf(ORIGIN_GENERATED), "regenerate");
 });

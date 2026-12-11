@@ -10,19 +10,18 @@ const load = (lang) => JSON.parse(readFileSync(new URL(`../../src/i18n/locales/$
 const get = (obj, path) => path.split(".").reduce((o, k) => o?.[k], obj);
 const GEN_CODES = [
   "target_not_found", "item_full", "insufficient_facts", "contains_pii", "injection", "language_mismatch", "llm_error", "budget", "no_candidate",
-  "unknown_ref", "missing_ref", "cross_source", "no_user_fact", "unsafe_value", "empty_segment", "unsupported_span", "lost_clause",
-  "too_many_segments", "too_many_sources", "invalid_suggestion", "apply_failed", "over_limit",
+  "invalid_plan", "too_many_sources", "invalid_suggestion", "apply_failed", "over_limit",
 ];
-const REMOVED = ["added_number", "added_skill", "skill_from_list", "added_role", "lost_limiter", "added_result", "causal_link", "added_cue", "lost_cue", "added_proper_noun", "unsupported_word"];
+const REMOVED = ["unknown_ref", "missing_ref", "cross_source", "no_user_fact", "unsafe_value", "empty_segment", "unsupported_span", "lost_clause", "too_many_segments", "added_number", "added_skill", "skill_from_list", "added_role", "lost_limiter", "added_result", "causal_link", "added_cue", "lost_cue", "added_proper_noun", "unsupported_word"];
 const ACTIONS = {
-  edit_facts: ["insufficient_facts", "contains_pii", "injection", "language_mismatch", "no_candidate", "cross_source", "no_user_fact", "unsafe_value", "empty_segment", "unsupported_span", "lost_clause", "unknown_ref", "missing_ref", "too_many_segments", "invalid_suggestion", "apply_failed"],
+  edit_facts: ["insufficient_facts", "contains_pii", "injection", "language_mismatch", "no_candidate", "invalid_plan", "invalid_suggestion", "apply_failed"],
   retry: ["llm_error", "budget"],
   none: ["item_full", "target_not_found", "over_limit", "too_many_sources", "invalid"],
 };
 const CONF = { id: "c1", type: "facts_correct", statement: "Tôi xác nhận các dữ kiện là đúng.", skill: null };
 const bTarget = bulletTarget("projects", "p1");
 const variant = (patch = {}) => ({
-  op: "add", target: bTarget, original_text: null, value: { id: "p1_b1", text: "Viết API đăng nhập bằng FastAPI" },
+  op: "add", target: bTarget, original_text: null, value: { id: "p1_b1", text: "Viết API" },
   position: { mode: "end", after_id: null }, preconditions: [{ target: { section: "projects", item_id: "p1", bullet_id: null, field: "name" }, expected: "Shop" }],
   needs_user_input: false, placeholders: [], requires_confirmation: true, confirmations: [CONF], grounding: "generated", conflict_key: "projects:p1:bullets", ...patch,
 });
@@ -30,19 +29,20 @@ const sources = () => [
   { ref: "f1", kind: "user_fact", fact_id: "fact_1", target: null, quote: "Tôi viết API", segments: [1] },
   { ref: "c1", kind: "title", fact_id: null, target: { section: "projects", item_id: "p1", bullet_id: null, field: "name" }, quote: "Shop", segments: [1] },
 ];
-const ready = (patch = {}) => ({ document_revision: 2, variant: variant(), sources: sources(), suggestion_status: "ready", reason_code: null, message: "server text", metadata: {}, ...patch });
+const tokens = () => [{ text: "Viết API", origin: "source", refs: ["f1"], start: 4, end: 12, rule: "case" }];
+const ready = (patch = {}) => ({ document_revision: 2, variant: variant(), sources: sources(), tokens: tokens(), suggestion_status: "ready", reason_code: null, message: "server text", metadata: {}, ...patch });
 
 test("a ready answer is read; the server message is not kept", () => {
   const out = readGenerateResult(ready(), bTarget);
   assert.equal(out.status, "ready");
   assert.equal(out.reasonCode, null);
-  assert.equal(out.variant.value.text, "Viết API đăng nhập bằng FastAPI");
+  assert.equal(out.variant.value.text, "Viết API");
   assert.equal(out.sources.length, 2);
   assert.equal(JSON.stringify(out).includes("server text"), false);
 });
 
 test("a ready summary (add or replace) is read", () => {
-  const s = (op, original) => variant({ op, target: SUMMARY_TARGET, original_text: original, value: "Tóm tắt từ nguồn.", position: null, preconditions: [], conflict_key: "basics:summary" });
+  const s = (op, original) => variant({ op, target: SUMMARY_TARGET, original_text: original, value: "Viết API", position: null, preconditions: [], conflict_key: "basics:summary" });
   assert.equal(readGenerateResult(ready({ variant: s("add", null) }), SUMMARY_TARGET).status, "ready");
   assert.equal(readGenerateResult(ready({ variant: s("replace", "Cũ") }), SUMMARY_TARGET).status, "ready");
 });
@@ -84,6 +84,21 @@ test("every AI reason code maps to a reasons message that exists in vi and en", 
   assert.notEqual(generateReasonKey("rejected", "insufficient_facts", "bullet"), generateReasonKey("rejected", "insufficient_facts", "summary"));
 });
 
+test("invalid_plan has a plain, actionable message; the old kinds are no longer accepted", () => {
+  assert.equal(generateReasonKey("rejected", "invalid_plan", "bullet"), "generate.reasons.invalid_plan");
+  for (const kind of ["bullet", "tech_stack", "education"]) {
+    const out = readGenerateResult(ready({ sources: [{ ref: "f1", kind, fact_id: "fact_1", target: { section: "projects" }, quote: "Tôi viết API", segments: [1] }] }), bTarget);
+    assert.equal(out.status, "invalid", kind);
+  }
+});
+
+test("a summary has no facts to edit: its refusals offer a retry", () => {
+  assert.equal(reasonAction("invalid_plan", "summary"), "retry");
+  assert.equal(reasonAction("invalid_plan", "bullet"), "edit_facts");
+  assert.equal(reasonAction("over_limit", "summary"), "none");
+  assert.equal(reasonAction("llm_error", "summary"), "retry");
+});
+
 test("removed codes fall back to the status message", () => {
   for (const code of REMOVED) assert.equal(generateReasonKey("rejected", code, "bullet"), "generate.status.rejected", code);
   assert.equal(generateReasonKey("unavailable", "added_number", "bullet"), "generate.status.unavailable");
@@ -107,14 +122,14 @@ test("sourceRows: kind key, quote and place from the saved resume; edited source
   const saved = { projects: [{ id: "x", name: "A", bullets: [] }, { id: "p1", name: "Shop", bullets: [{ id: "b1", text: "t" }, { id: "b2", text: "u" }] }], experience: [], education: [], skills: [] };
   const rows = sourceRows([
     ...sources(),
-    { ref: "c2", kind: "bullet", fact_id: null, target: { section: "projects", item_id: "p1", bullet_id: "b2", field: "text" }, quote: "u", segments: [1] },
-    { ref: "c3", kind: "bullet", fact_id: null, target: { section: "projects", item_id: "p1", bullet_id: "gone", field: "text" }, quote: "v", segments: [1] },
-    { ref: "c4", kind: "education", fact_id: null, target: { section: "education", item_id: "zz", bullet_id: null, field: null }, quote: "w", segments: [1] },
+    { ref: "c2", kind: "skills", fact_id: null, target: { section: "projects", item_id: "p1", bullet_id: "b2", field: "text" }, quote: "u", segments: [1] },
+    { ref: "c3", kind: "skills", fact_id: null, target: { section: "projects", item_id: "p1", bullet_id: "gone", field: "text" }, quote: "v", segments: [1] },
+    { ref: "c4", kind: "dates", fact_id: null, target: { section: "education", item_id: "zz", bullet_id: null, field: null }, quote: "w", segments: [1] },
   ], saved);
   assert.deepEqual(rows[0], { ref: "f1", kindKey: "generate.kinds.user_fact", quote: "Tôi viết API", place: null, missing: false });
   assert.deepEqual(rows[1].place, { section: "projects", itemNumber: 2, bulletNumber: null });
   assert.deepEqual(rows[2].place, { section: "projects", itemNumber: 2, bulletNumber: 2 });
-  assert.equal(rows[2].kindKey, "generate.kinds.bullet");
+  assert.equal(rows[2].kindKey, "generate.kinds.skills");
   assert.equal(rows[3].missing, true);
   assert.equal(rows[4].missing, true);
   assert.deepEqual(sourceRows(null, saved), []);

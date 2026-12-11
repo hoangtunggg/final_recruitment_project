@@ -35,9 +35,9 @@ test("noticeParts: review-again only for a stale review or section, never for a 
   assert.equal(noticeParts({ notice: null, message: null, canUndo: true }).undo, true);
 });
 
-test("pendingOf exposes suggestion, sources and origin", () => {
-  assert.deepEqual(pendingOf(null), { suggestion: null, sources: [], origin: null });
-  const state = { suggestion: { id: 1 }, sources: [{ ref: "f1" }], origin };
+test("pendingOf exposes suggestion, sources, tokens and origin", () => {
+  assert.deepEqual(pendingOf(null), { suggestion: null, sources: [], tokens: [], origin: null });
+  const state = { suggestion: { id: 1 }, sources: [{ ref: "f1" }], tokens: [{ text: "x" }], origin };
   assert.deepEqual(pendingOf(state), state);
 });
 

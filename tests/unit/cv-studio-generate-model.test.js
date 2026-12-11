@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
   FACT_SLOTS, MAX_FACTS, MAX_FACT_CHARS, SUMMARY_TARGET, bulletTarget, buildFacts, canSubmit, factProblems, generateBody, generateEntry,
-  summarySourceEstimate,
+  summaryOptionsEstimate,
 } from "../../src/utils/resume-studio/generate-model.js";
 
 test("buildFacts collapses whitespace, drops blanks, numbers the kept facts and ignores the 6th slot", () => {
@@ -51,17 +51,19 @@ const resume = (patch = {}) => ({
   skills: [{ id: "s1", group: "g", items: ["a"] }, { id: "s2", group: "h", items: ["b"] }], ...patch,
 });
 
-test("summarySourceEstimate counts titles, up to 2 bullets per item, education, up to 2 skills groups and the facts", () => {
-  assert.equal(summarySourceEstimate(resume(), 0), 7);
-  assert.equal(summarySourceEstimate(resume(), 3), 10);
-  assert.equal(summarySourceEstimate({ basics: {}, experience: [], projects: [], education: [], skills: [] }, 0), 0);
-  assert.equal(summarySourceEstimate({ basics: {}, experience: [], projects: [], education: [], skills: [] }, 1), 1);
-  const many = resume({ experience: Array.from({ length: 6 }, (_, i) => ({ id: `e${i}`, title: "T", bullets: [] })), projects: [], education: [], skills: [] });
-  assert.equal(summarySourceEstimate(many, 0), 4);
-  assert.equal(summarySourceEstimate(resume({ skills: [{ id: "s", group: "g", items: [] }] }), 0), 5);
+test("summaryOptionsEstimate counts the first 3 experience titles and the skill groups with a neutral (or no) label", () => {
+  const skills = (...groups) => ({ ...resume(), skills: groups.map((g, i) => ({ id: `s${i}`, group: g, items: ["a"] })) });
+  assert.equal(summaryOptionsEstimate(resume({ skills: [] })), 1); // title "Dev"; project names are not titles
+  assert.equal(summaryOptionsEstimate(skills("Kỹ năng", "Frameworks")), 3);
+  assert.equal(summaryOptionsEstimate(skills(null, "Đang học", "Currently learning", "Basic")), 2);
+  assert.equal(summaryOptionsEstimate({ basics: {}, experience: [], projects: [{ id: "p", name: "Shop", bullets: [] }], education: [], skills: [] }), 0);
+  const many = resume({ experience: Array.from({ length: 6 }, (_, i) => ({ id: `e${i}`, title: "T", bullets: [] })), skills: [] });
+  assert.equal(summaryOptionsEstimate(many), 3);
+  assert.equal(summaryOptionsEstimate(resume({ experience: [{ id: "e", title: "  ", bullets: [] }], skills: [{ id: "s", group: "Kỹ năng", items: [] }] })), 0);
+  assert.equal(summaryOptionsEstimate(null), 0);
 });
 
-test("canSubmit: bullet needs 1+ fact, summary needs an estimate of at least 2, problems block", () => {
+test("canSubmit: bullet needs 1+ fact; summary needs an option and sends no fact; problems block", () => {
   const saved = resume();
   assert.equal(canSubmit("bullet", [], saved), false);
   assert.equal(canSubmit("bullet", [{ id: "fact_1", text: "x" }], saved), true);
@@ -70,8 +72,7 @@ test("canSubmit: bullet needs 1+ fact, summary needs an estimate of at least 2, 
   assert.equal(canSubmit("summary", [], saved), true);
   const bare = { basics: { full_name: null }, experience: [], projects: [], education: [], skills: [] };
   assert.equal(canSubmit("summary", [], bare), false);
-  assert.equal(canSubmit("summary", [{ id: "fact_1", text: "x" }], bare), false);
-  assert.equal(canSubmit("summary", [{ id: "fact_1", text: "x" }, { id: "fact_2", text: "y" }], bare), true);
+  assert.equal(canSubmit("summary", [{ id: "fact_1", text: "x" }], saved), false); // the contract: a summary has no facts
   assert.equal(canSubmit("other", [{ id: "fact_1", text: "x" }], saved), false);
 });
 
@@ -109,12 +110,11 @@ test("generateEntry: hidden when off, then reasons in order", () => {
   assert.equal(reason({ running: true }), "running");
 });
 
-test("generateEntry for a summary: thin CV keeps the button enabled with a no_sources hint (facts can still be added in the dialog)", () => {
+test("generateEntry for a summary: no title or skill group keeps the button enabled with a no_sources hint", () => {
   const bare = { basics: { full_name: null }, experience: [], projects: [], education: [], skills: [] };
   const s = { ...base, task: "summary", itemRef: null };
   assert.deepEqual(generateEntry({ ...s, savedResume: bare }), { show: true, enabled: true, reason: null, hint: "no_sources" });
   assert.equal(generateEntry({ ...s, savedResume: bare, running: true }).reason, "running");
-  assert.equal(generateEntry({ ...s, savedResume: bare, running: true }).hint, "no_sources");
   assert.equal(generateEntry({ ...s, savedResume: bare, dirty: true }).reason, "dirty");
   assert.equal(generateEntry(s).hint, null);
 });
