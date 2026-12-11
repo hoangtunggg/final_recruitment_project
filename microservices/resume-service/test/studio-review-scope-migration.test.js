@@ -70,6 +70,7 @@ test("003 CHECK constraints reject malformed scope keys and a JD on a section ro
     await assert.rejects(insertScoped(db.pool, docs[1], "section:skills", "", JOB), /section_has_no_jd/);
     await insertScoped(db.pool, docs[1], "section:skills");
     await assert.rejects(insertScoped(db.pool, docs[1], "section:skills"), /cache_key/);
+    await assert.rejects(insertScoped(db.pool, docs[1], null), /null value in column "scope_key"/); // NULLs would be distinct in the UNIQUE key
   } finally { await db.drop(); }
 });
 

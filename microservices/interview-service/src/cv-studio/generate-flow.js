@@ -27,7 +27,7 @@ function generateFailure(result) {
   if (isResumeBusy(result)) return failure(503, "resume_busy", "ai-service is busy; try again");
   if (status === 503) return failure(503, "ai_unavailable", "ai-service is unavailable");
   if (status === 401 || status === 403) return failure(502, "upstream_misconfigured", "ai-service rejected the gateway credentials");
-  if (status >= 200 && status < 300 && result.json) return undefined;
+  if (status >= 200 && status < 300) return result.json ? undefined : badResponse();
   return failure(502, "ai_error", "ai-service returned an unexpected answer");
 }
 

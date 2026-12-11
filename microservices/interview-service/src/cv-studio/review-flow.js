@@ -8,7 +8,7 @@ const { loadDocument, findReview, saveReview, ResumeUnavailable } = require("./r
 const { failure, success, consentUnavailable } = require("./failure");
 const { dailyLimit } = require("./usage-store");
 const { parseJdInput, resolveJd } = require("./jd-selection");
-const { parseScope, itemExists } = require("./review-scope");
+const { parseScope, itemExists, answerMatchesScope } = require("./review-scope");
 
 const UI_LANGUAGES = new Set(["vi", "en"]);
 
@@ -26,6 +26,7 @@ async function cachedReview(key, ctx) {
   try {
     const found = await findReview(key, ctx);
     if (found && key.scope_key && found.scope_key !== key.scope_key) return null; // an older resume-service ignores scope_key
+    if (found && !answerMatchesScope(found.result, Boolean(key.scope_key))) return null; // ... and may hold another scope's result here
     return found && !found.degraded ? found : null; // a degraded one may be replaced by a better review
   } catch (error) {
     if (!(error instanceof ResumeUnavailable)) throw error;
@@ -42,13 +43,14 @@ function relaySaveError(saved) {
 /** Resolves { status, body }, or null when the browser left during the AI call (nothing to answer). */
 async function reviewDocument({ usage, pool, store, jobs, userId, documentId, body, signal, log, requestId }) {
   const ctx = { requestId, log };
+  // Flag first: with it off a scope (valid or not) is a 404 and only the whole-CV request is served.
+  if (body?.scope !== undefined && body.scope !== "resume" && process.env.CV_STUDIO_SECTION_REVIEW_ENABLED !== "true") {
+    return failure(404, "cv_studio_section_review_disabled", "Section review is not available");
+  }
   const parsedScope = parseScope(body?.scope);
   if (parsedScope.error) return failure(400, "invalid_request", parsedScope.error);
   const { scope, key: scopeKey } = parsedScope;
   const section = scope !== "resume";
-  if (section && process.env.CV_STUDIO_SECTION_REVIEW_ENABLED !== "true") {
-    return failure(404, "cv_studio_section_review_disabled", "Section review is not available");
-  }
   const input = parseInput(body, section);
   if (input.failure) return input.failure;
   if (input.error) return failure(400, "invalid_request", input.error);
@@ -93,8 +95,7 @@ async function reviewDocument({ usage, pool, store, jobs, userId, documentId, bo
   }
 
   // The answer must be of the scope that was asked: a section answer carries no score, a whole-CV answer has one.
-  const sectionAnswer = review.score_basis === "not_scored" && review.fit_score === null && !review.interview_handoff;
-  if (section ? !sectionAnswer : review.score_basis === "not_scored") return failure(502, "ai_bad_response", "ai-service returned an unexpected answer");
+  if (!answerMatchesScope(review, section)) return failure(502, "ai_bad_response", "ai-service returned an unexpected answer");
 
   let saved = null;
   try {
@@ -108,9 +109,11 @@ async function reviewDocument({ usage, pool, store, jobs, userId, documentId, bo
   }
   if (saved?.status === 200 && saved.json?.data?.review_id) {
     const data = saved.json.data;
-    // Nothing was written (a better review for this key exists): show the stored one under its id.
-    const shown = data.replaced === false && data.result ? data.result : review;
-    return success({ review_id: data.review_id, document_revision: input.revision, review: shown, ...jdAnswer });
+    // Nothing was written (a better review for this key exists): show the stored one under its id, unless it is of another
+    // scope (a resume-service without migration 003 ignores scope_key): then the fresh review is shown without an id.
+    const stored = data.replaced === false && data.result;
+    if (stored && !answerMatchesScope(data.result, section)) return success({ review_id: null, document_revision: input.revision, review, ...jdAnswer });
+    return success({ review_id: data.review_id, document_revision: input.revision, review: stored ? data.result : review, ...jdAnswer });
   }
   if (saved && [403, 404, 409].includes(saved.status)) return relaySaveError(saved);
 

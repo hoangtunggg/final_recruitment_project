@@ -3,6 +3,7 @@
 -- The scope_key column and both CHECKs are kept: old code writes the default 'resume', which satisfies them.
 BEGIN;
 SET LOCAL lock_timeout = '5s';
+LOCK TABLE resume_document_reviews IN ACCESS EXCLUSIVE MODE;   -- first: a section row committed during the script must not survive the DELETE
 DELETE FROM resume_document_reviews WHERE scope_key <> 'resume';   -- section rows would collide on the old key
 ALTER TABLE resume_document_reviews DROP CONSTRAINT IF EXISTS resume_document_reviews_cache_key;
 DO $$ BEGIN

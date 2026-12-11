@@ -20,4 +20,11 @@ function itemExists(content, section, itemId) {
   return Array.isArray(items) && items.some((item) => isObject(item) && item.id === itemId);
 }
 
-module.exports = { parseScope, itemExists, ID };
+/** true when `result` is of the asked scope: a section result carries no score and no handoff, a whole-CV one has a score basis. */
+function answerMatchesScope(result, section) {
+  if (!isObject(result)) return false;
+  const sectionShaped = result.score_basis === "not_scored" && result.fit_score === null && !result.interview_handoff;
+  return section ? sectionShaped : result.score_basis !== "not_scored";
+}
+
+module.exports = { parseScope, itemExists, answerMatchesScope, ID };
