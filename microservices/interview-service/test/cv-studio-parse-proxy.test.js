@@ -6,6 +6,10 @@ const http = require("node:http");
 const { startHarness } = require("../test-support/cv-studio-harness");
 const { startParseFake, multipart, bytes, sha256 } = require("../test-support/parse-stream-fake");
 
+// A long upstream timeout (the harness sets 400 ms) so only the browser leaving can end the held ai-service call.
+// upstream-proxy is required lazily inside startHarness(), and node --test runs each file in its own process.
+process.env.UPSTREAM_TIMEOUT_MS = "10000";
+
 async function withHarness(run) {
   const h = await startHarness();
   const realAi = process.env.AI_SERVICE_URL;
@@ -15,8 +19,10 @@ async function withHarness(run) {
 const consentCalls = (h) => h.state.calls.resume.filter((c) => c.path.includes("/consents/"));
 
 // Sends `parts` in order to POST /parse; the callback between parts lets a test wait. Resolves { status, json } or rejects on abort.
-function rawPost(h, form, { onReq } = {}) {
-  const options = { method: "POST", headers: { "Content-Type": `multipart/form-data; boundary=${form.boundary}`, "Content-Length": form.length } };
+function rawPost(h, form, { onReq, chunked = false } = {}) {
+  const headers = { "Content-Type": `multipart/form-data; boundary=${form.boundary}` };
+  if (!chunked) headers["Content-Length"] = form.length; // without it node sends Transfer-Encoding: chunked
+  const options = { method: "POST", headers };
   return new Promise((resolve, reject) => {
     const req = http.request(`${h.base}/parse`, options, (res) => {
       const chunks = [];
@@ -31,6 +37,7 @@ function rawPost(h, form, { onReq } = {}) {
 test("a 5 MiB upload streams through: ai-service sees bytes before the browser has sent them all, and the exact file", async () => {
   await withHarness(async (h) => {
     const fake = await startParseFake({ answer: { status: 200, body: { contract_version: "1.0", resume: {}, warnings: [] } } });
+    try {
     process.env.AI_SERVICE_URL = fake.url;
     const file = bytes(5 * 1024 * 1024);
     const form = multipart(file);
@@ -53,13 +60,41 @@ test("a 5 MiB upload streams through: ai-service sees bytes before the browser h
     assert.equal(fake.seen.headers["content-type"], `multipart/form-data; boundary=${form.boundary}`);
     assert.equal(fake.seen.headers["content-length"], String(form.length));
     assert.equal(fake.seen.headers["x-internal-token"], "ai-token");
-    await fake.stop();
+    } finally { await fake.stop(); }
+  });
+});
+
+test("a chunked upload (no Content-Length) streams through byte-exact", async () => {
+  await withHarness(async (h) => {
+    const fake = await startParseFake({ answer: { status: 200, body: { contract_version: "1.0", resume: {}, warnings: [] } } });
+    try {
+      process.env.AI_SERVICE_URL = fake.url;
+      const file = bytes(2 * 1024 * 1024);
+      const form = multipart(file);
+      let seenEarly = null;
+      const reply = await rawPost(h, form, {
+        chunked: true,
+        onReq: async (req) => {
+          req.write(Buffer.concat([form.head, file.subarray(0, 512 * 1024)]));
+          seenEarly = await fake.until(() => fake.seen.bytes > 0, 2000);
+          req.write(file.subarray(512 * 1024));
+          req.end(form.tail);
+        },
+      });
+      assert.equal(seenEarly, true, "ai-service got no body byte while the browser was still sending");
+      assert.equal(reply.status, 200);
+      assert.equal(fake.seen.body.length, form.length);
+      assert.equal(sha256(fake.seen.body.subarray(form.head.length, form.length - form.tail.length)), sha256(file));
+      assert.equal(fake.seen.headers["content-type"], `multipart/form-data; boundary=${form.boundary}`);
+      assert.ok(/chunked/.test(fake.seen.headers["transfer-encoding"] || ""), JSON.stringify(fake.seen.headers));
+    } finally { await fake.stop(); }
   });
 });
 
 test("the browser leaving cancels the ai-service call; no re-check, no answer, no error log, quota stays taken, next request works", async () => {
   await withHarness(async (h) => {
     const fake = await startParseFake({ answer: "hold" });
+    try {
     process.env.AI_SERVICE_URL = fake.url;
     const form = multipart(bytes(64 * 1024));
     let browserSaw = "nothing";
@@ -73,6 +108,7 @@ test("the browser leaving cancels the ai-service call; no re-check, no answer, n
       }).catch(() => {});
     });
     await sent;
+    // The upstream timeout is 10 s here, so a close within 1 s of the 300 ms abort can only come from the abort being forwarded.
     assert.equal(await fake.until(() => fake.seen.closedAt !== null, 1000), true, "the upstream request stayed open");
     assert.ok(fake.seen.closedAt - fake.seen.startedAt < 1500);
     await new Promise((resolve) => setTimeout(resolve, 150));
@@ -81,7 +117,7 @@ test("the browser leaving cancels the ai-service call; no re-check, no answer, n
     assert.equal(h.usage.used, 1);
     assert.equal(h.usage.refunds, 0);
     assert.ok(!h.state.logs.some((line) => /\berror\b/i.test(line) && !/upstream call failed/.test(line)), h.state.logs.join("\n"));
-    await fake.stop();
+    } finally { await fake.stop(); }
     h.useRealAi();
     assert.equal((await h.upload()).status, 200, "the next request works");
     assert.equal(h.usage.used, 2);
@@ -124,5 +160,18 @@ test("an image upload answered 503 resume_busy is refunded and the code is kept"
     assert.equal((await response.json()).code, "resume_busy");
     assert.equal(h.usage.used, 0);
     assert.equal(h.usage.refunds, 1);
+  });
+});
+
+test("only the documented OCR keys are expected in details; whatever ai-service puts in details IS relayed (product finding)", async () => {
+  await withHarness(async (h) => {
+    h.state.ai["/api/resume/parse"] = () => ({ status: 422, body: { error: "cv_unreadable", message: "x", details: { reason: "ocr_failed", leaked: "SECRET-CV-LINE" }, text: "SECRET-CV-LINE" } });
+    const response = await imageUpload(h);
+    const text = await response.text();
+    const json = JSON.parse(text);
+    assert.equal(json.details.reason, "ocr_failed");
+    assert.ok(!("text" in json) && !text.includes('"text"'), "top-level ai fields other than code/message/details are dropped");
+    // Characterisation: details is relayed whole (ai-client.failure(..., json?.details)); design 18 does not ask for a filter.
+    assert.equal(json.details.leaked, "SECRET-CV-LINE");
   });
 });
