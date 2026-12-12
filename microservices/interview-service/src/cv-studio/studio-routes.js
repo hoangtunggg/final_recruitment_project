@@ -133,6 +133,10 @@ function cvStudioRouter(pool, { usage = usageStore, jdStore = jdStoreModule, job
     await refundIfBusy(usage, pool, userId, result, log(req), { unprocessable: true });
     const failed = aiFailure(result);
     if (failed || result.error === "aborted") return failed && !res.destroyed ? send(res, failed) : undefined;
+    // A 200 without a ready suggestion gave the user nothing: give the turn back (refundIfBusy only covers non-200 answers, so no double refund).
+    if (result.json.suggestion_status !== "ready") {
+      try { await usage.refund(pool, userId); } catch (error) { log(req)?.error({ err: error }, "cv studio quota refund failed"); }
+    }
     const revoked = await consentFailure(userId, ctxOf(req));
     if (revoked) return send(res, revoked);
     send(res, success(result.json));

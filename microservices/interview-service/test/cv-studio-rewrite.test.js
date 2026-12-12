@@ -22,7 +22,8 @@ test("rewrite: builds the upstream body from the stored document and returns the
     assert.deepEqual((await response.json()).data, { variant: null, suggestion_status: "unavailable" });
     const [call] = aiWork(h);
     assert.deepEqual(JSON.parse(call.raw), { resume: RESUME, target: REWRITE.target, jd_structured: null, ui_language: "en" });
-    assert.equal(h.usage.used, 1);
+    assert.equal(h.usage.used, 0);
+    assert.equal(h.usage.refunds, 1);
   });
 });
 
@@ -100,4 +101,34 @@ test("rewrite: ai-service refusing the connection -> 502 ai_unreachable and the 
     assert.equal(h.usage.used, 0);
     assert.equal(h.usage.refunds, 1);
   });
+});
+
+test("rewrite: a ready suggestion keeps the quota; any other 200 status is refunded exactly once", async () => {
+  for (const [body, refunds] of [
+    [{ variant: { text: "x" }, suggestion_status: "ready" }, 0],
+    [{ variant: null, suggestion_status: "rejected", reason_code: "placeholder_position" }, 1],
+    [{ variant: null, suggestion_status: "unavailable" }, 1],
+    [{ variant: null }, 1],
+  ]) {
+    await withHarness(async (h) => {
+      h.state.ai["/api/resume/rewrite"] = () => ({ status: 200, body });
+      const response = await h.post(`/documents/${DOC}/rewrite`, REWRITE);
+      assert.equal(response.status, 200);
+      assert.deepEqual((await response.json()).data, body);
+      assert.equal(h.usage.refunds, refunds);
+      assert.equal(h.usage.used, 1 - refunds);
+    });
+  }
+});
+
+test("rewrite: a failing refund after a non-ready answer is logged and the answer is still sent", async () => {
+  const usage = fakeUsage();
+  usage.refund = async () => { throw new Error("refund boom"); };
+  await withHarness(async (h) => {
+    h.state.ai["/api/resume/rewrite"] = () => ({ status: 200, body: { variant: null, suggestion_status: "rejected" } });
+    const response = await h.post(`/documents/${DOC}/rewrite`, REWRITE);
+    assert.equal(response.status, 200);
+    assert.equal((await response.json()).data.suggestion_status, "rejected");
+    assert.ok(h.state.logs.some((l) => l.includes("cv studio quota refund failed") && l.includes("refund boom")));
+  }, { usage });
 });
