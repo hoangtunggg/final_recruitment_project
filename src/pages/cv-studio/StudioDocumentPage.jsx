@@ -133,7 +133,9 @@ const StudioDocumentPage = ({ documentId }) => {
             tools={{ ...tools.editorTools, hints: hintViews(hints.result, content) }}
           />
         </div>
-        <div className={pane === "preview" ? "space-y-4 lg:sticky lg:top-20 lg:max-h-[calc(100vh-6rem)] lg:self-start lg:overflow-y-auto" : "space-y-4 lg:sticky lg:top-4 lg:self-start"}>
+        {/* Sticky below the workspace header (top-2.5 + min-h-16) and capped at the viewport, so a review or preview
+            longer than the screen scrolls inside this column instead of staying pinned with its end out of reach. */}
+        <div className="space-y-4 lg:sticky lg:top-20 lg:max-h-[calc(100vh-6rem)] lg:self-start lg:overflow-y-auto lg:overscroll-contain lg:pr-1">
           <StudioPaneSwitch pane={pane} onChange={setPane} />
           {/* Shown in both panes: an apply / undo must never be hidden by the switch. */}
           <ApplyNotice
