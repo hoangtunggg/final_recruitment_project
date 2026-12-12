@@ -1,5 +1,5 @@
 // Low-level HTTP client of the AI interview page (ported from the AI repo's interview-api.js).
-// Everything goes through the JobPortal gateway:  ${API_URL}/interviews/ai/<x>  (ai-service),
+// Everything goes through the HireReady gateway:  ${API_URL}/interviews/ai/<x>  (ai-service),
 // ${API_URL}/interviews/voice/<x> (voice-service), ${API_URL}/interviews/quota and ${API_URL}/interviews/history.
 // The browser only ever sends the user's JWT; the internal tokens of the AI services stay in interview-service.
 import { API_URL } from "../utils/apiConfig";

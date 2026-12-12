@@ -35,7 +35,7 @@ async def lifespan(_app):
         await asyncio.gather(worker, return_exceptions=True)
     await pool.close()
 
-app = FastAPI(title="JobPortal matching service", docs_url=None, redoc_url=None, lifespan=lifespan)
+app = FastAPI(title="HireReady matching service", docs_url=None, redoc_url=None, lifespan=lifespan)
 
 async def event_worker():
     redis=aioredis.from_url(os.environ["REDIS_URL"],decode_responses=True)

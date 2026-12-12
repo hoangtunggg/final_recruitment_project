@@ -20,7 +20,7 @@ import { Button, PageHeader } from "../../components/ui";
 
 const DEFAULT_SETTINGS = {
   general: {
-    siteName: "Job Portal",
+    siteName: "HireReady",
     siteDescription: "Find your dream job today",
     contactEmail: "admin@jobportal.com",
     maintenanceMode: false,
@@ -32,7 +32,7 @@ const DEFAULT_SETTINGS = {
     smtpPort: 587,
     smtpUser: "noreply@jobportal.com",
     smtpPassword: "••••••••••",
-    emailFromName: "Job Portal Team",
+    emailFromName: "HireReady Team",
     emailFromAddress: "noreply@jobportal.com",
     enableEmailNotifications: true,
   },

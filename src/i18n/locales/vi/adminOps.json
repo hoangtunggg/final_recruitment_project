@@ -290,7 +290,7 @@
       "next": "Sau"
     },
     "csv": {
-      "title": "Báo cáo quản trị Job Portal: {{type}}",
+      "title": "Báo cáo quản trị HireReady: {{type}}",
       "generated": "Ngày tạo: {{date}}",
       "range": "Khoảng thời gian lọc: {{range}}",
       "totals": "Tổng bản ghi trong cơ sở dữ liệu — Người dùng: {{users}}, Tin tuyển dụng: {{jobs}}, Hồ sơ ứng tuyển: {{apps}}",

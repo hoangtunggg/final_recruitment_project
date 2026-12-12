@@ -2,7 +2,7 @@ import { useTranslation } from "react-i18next";
 import { cx } from "./ui-styles";
 
 /**
- * Logo + "JobPortal" wordmark (Figma: light "Job" + bold teal "Portal").
+ * Logo + "HireReady" wordmark (Figma: light "Hire" + bold teal "Ready").
  * Props: showTagline (small line under the name), size "md" | "lg", className.
  * Not a link itself: wrap it in <Link> where needed. Shrinks a little below `sm`.
  */
@@ -26,7 +26,7 @@ const Brand = ({ showTagline = false, size = "md", className = "" }) => {
             large ? "text-3xl" : "text-xl sm:text-2xl"
           )}
         >
-          Job<b className="font-bold text-primary-text">Portal</b>
+          Hire<b className="font-bold text-primary-text">Ready</b>
         </span>
         {showTagline && (
           <span className="hidden text-[11px] font-semibold uppercase tracking-wider text-muted sm:block">

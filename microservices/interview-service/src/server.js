@@ -1,4 +1,4 @@
-// interview-service: backend-for-frontend between the JobPortal web app and the AI repo's ai-service / voice-service.
+// interview-service: backend-for-frontend between the HireReady web app and the AI repo's ai-service / voice-service.
 // - JWT required (candidates and admins); the internal tokens of the AI services stay here, never in the browser.
 // - Each ai-service session id is bound to the user who started it, so nobody can drive or read another user's
 //   interview by guessing its id.

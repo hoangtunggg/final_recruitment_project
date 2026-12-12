@@ -1,7 +1,7 @@
 {
   "name": "job-portal-backend",
   "version": "1.0.0",
-  "description": "Backend for Job Portal application",
+  "description": "Backend for HireReady application",
   "main": "src/index.js",
   "scripts": {
     "start": "node src/index.js",

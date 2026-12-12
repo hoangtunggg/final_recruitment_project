@@ -1,6 +1,6 @@
 /**
  * Pure helpers for the home page job browser: IT category definitions, filtering, sorting, counts.
- * JobPortal is an IT-only recruitment platform: categories are the 5 skill groups of the seeded JD data
+ * HireReady is an IT-only recruitment platform: categories are the 5 skill groups of the seeded JD data
  * (backend, frontend, mobile & fullstack, devops & cloud, AI & data). Filter values stay URL/API values;
  * only labels are translated (public:home.categories.<id>, public:home.filters.salaryOptions.<value>).
  */

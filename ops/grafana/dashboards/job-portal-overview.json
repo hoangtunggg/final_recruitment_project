@@ -70,7 +70,7 @@
   "templating": { "list": [] },
   "time": { "from": "now-1h", "to": "now" },
   "timezone": "browser",
-  "title": "Job Portal Overview",
+  "title": "HireReady Overview",
   "uid": "job-portal-overview",
   "version": 1
 }

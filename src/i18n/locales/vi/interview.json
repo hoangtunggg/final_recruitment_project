@@ -2,7 +2,7 @@
   "page": {
     "title": "Luyện phỏng vấn cùng AI",
     "lead": "Trả lời bằng giọng nói như một buổi phỏng vấn thật, rồi nhận đánh giá chi tiết.",
-    "documentTitle": "Luyện phỏng vấn cùng AI | JobPortal"
+    "documentTitle": "Luyện phỏng vấn cùng AI | HireReady"
   },
   "header": {
     "timerTitle": "Thời gian còn lại của buổi phỏng vấn"
@@ -294,7 +294,7 @@
     "home": "Về trang chủ"
   },
   "history": {
-    "documentTitle": "Lịch sử phỏng vấn | JobPortal",
+    "documentTitle": "Lịch sử phỏng vấn | HireReady",
     "title": "Lịch sử phỏng vấn",
     "lead": "Xem lại các buổi luyện phỏng vấn trước đây cùng đánh giá của AI.",
     "link": "Lịch sử phỏng vấn",
@@ -317,7 +317,7 @@
     }
   },
   "roadmap": {
-    "documentTitle": "Lộ trình học | JobPortal",
+    "documentTitle": "Lộ trình học | HireReady",
     "link": "Lộ trình học",
     "title": "Lộ trình học của bạn",
     "lead": "Gom lộ trình từ các buổi luyện phỏng vấn: học gì tiếp theo, đã tiến bộ ở đâu.",

@@ -1,7 +1,7 @@
 import defaultTheme from "tailwindcss/defaultTheme";
 
 /**
- * JobPortal design tokens (Figma "AI Video Interview App" palette).
+ * HireReady design tokens (Figma "AI Video Interview App" palette).
  *
  * - `primary-*`  : teal scale. 500 = brand #00a398 (fills without text, rings, top bar);
  *                  600/700 = AA-contrast steps for filled buttons and text on white.

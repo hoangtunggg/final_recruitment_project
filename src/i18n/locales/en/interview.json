@@ -2,7 +2,7 @@
   "page": {
     "title": "Practise interviews with AI",
     "lead": "Answer out loud like in a real interview, then get detailed feedback.",
-    "documentTitle": "AI interview practice | JobPortal"
+    "documentTitle": "AI interview practice | HireReady"
   },
   "header": {
     "timerTitle": "Time left in the interview"
@@ -294,7 +294,7 @@
     "home": "Back to home"
   },
   "history": {
-    "documentTitle": "Interview history | JobPortal",
+    "documentTitle": "Interview history | HireReady",
     "title": "Interview history",
     "lead": "Look back at your earlier practice interviews and the AI's feedback.",
     "link": "Interview history",
@@ -317,7 +317,7 @@
     }
   },
   "roadmap": {
-    "documentTitle": "Learning roadmap | JobPortal",
+    "documentTitle": "Learning roadmap | HireReady",
     "link": "Learning roadmap",
     "title": "Your learning roadmap",
     "lead": "Your roadmap from practice interviews in one place: what to study next and where you have improved.",
