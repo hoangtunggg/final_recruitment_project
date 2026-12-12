@@ -14,6 +14,8 @@ import DashboardNextSteps from "../components/dashboard/DashboardNextSteps";
 import { RecommendedJobsTab, SavedJobsTab } from "../components/dashboard/DashboardJobTabs";
 import ApplicationList from "../components/dashboard/ApplicationList";
 import ResumeManager from "../components/dashboard/ResumeManager";
+import ResumeStudioDocumentsCard from "../components/dashboard/ResumeStudioDocumentsCard";
+import { CV_STUDIO_ENABLED } from "../components/cv-studio/cv-studio-flag";
 import ProfileIntegrityCard from "../components/dashboard/ProfileIntegrityCard";
 import FeedbackBanner from "../components/dashboard/FeedbackBanner";
 import DashboardConfirmDialogs from "../components/dashboard/DashboardConfirmDialogs";
@@ -211,6 +213,8 @@ const UserDashboard = () => {
                   onDelete={resumeState.requestDelete}
                   onRetry={resumeState.refetch}
                 />
+                {/* CV Studio lives under "CV của tôi": its documents and the way into the studio. */}
+                {CV_STUDIO_ENABLED && <ResumeStudioDocumentsCard />}
                 <ProfileIntegrityCard user={{ ...user, resumePath: defaultResume?.filePath || defaultResume?.fileName || user?.resumePath }} />
               </div>
             )}
