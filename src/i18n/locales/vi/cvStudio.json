@@ -57,6 +57,14 @@
     "waitedSeconds": "Đã chờ {{seconds}} giây"
   },
   "confirm": {
+    "original": {
+      "title": "File gốc bạn đã tải lên",
+      "frameTitle": "Xem trước file gốc {{name}}",
+      "openTab": "Mở file gốc trong tab mới",
+      "imageAlt": "Ảnh file gốc {{name}}",
+      "unsupported": "Trình duyệt không xem trước được file {{ext}}. Hãy mở file trên máy để đối chiếu.",
+      "privacy": "File chỉ hiển thị trên máy bạn để đối chiếu, không được lưu lại."
+    },
     "title": "Xác nhận nội dung đã đọc",
     "lead": "Hãy kiểm tra từng mục. CV chỉ được lưu khi bạn bấm “Xác nhận và lưu”.",
     "save": "Xác nhận và lưu",
