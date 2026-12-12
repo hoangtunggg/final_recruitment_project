@@ -178,6 +178,18 @@
     "cvStudioLinkAria": "Mở CV {{name}} trong CV Studio",
     "upload": "Tải CV lên",
     "uploading": "Đang tải lên...",
+    "studio": {
+      "title": "Bản CV soạn bằng CV Studio",
+      "subtitle": "Đọc CV đã tải lên, chấm theo JD, sửa từng mục hoặc tạo CV mới từ đầu",
+      "open": "Mở CV Studio",
+      "draftNote": "Đây là bản nháp chỉ bạn thấy, nhà tuyển dụng không nhận được. Muốn dùng để ứng tuyển, hãy bấm \"In / Lưu PDF\" trong CV Studio rồi tải lên ở mục trên.",
+      "empty": "Bạn chưa có bản CV nào trong CV Studio.",
+      "error": "Không tải được danh sách bản CV Studio.",
+      "updated": "Cập nhật {{date}}",
+      "openDoc": "Mở",
+      "openDocAria": "Mở bản CV {{title}} trong CV Studio",
+      "seeAll": "Xem tất cả {{n}} bản trong CV Studio"
+    },
     "errorTitle": "Không tải được danh sách CV",
     "errorDescription": "Đã xảy ra sự cố. Vui lòng thử lại.",
     "emptyTitle": "Bạn chưa tải CV nào lên",
@@ -254,8 +266,7 @@
     "interview": "Phỏng vấn AI",
     "browseJobs": "Tìm việc làm",
     "interviewHistory": "Lịch sử phỏng vấn",
-    "roadmap": "Lộ trình học",
-    "cvStudio": "CV Studio"
+    "roadmap": "Lộ trình học"
   },
   "nextSteps": {
     "title": "Việc nên làm tiếp",

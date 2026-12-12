@@ -178,6 +178,18 @@
     "cvStudioLinkAria": "Open {{name}} in CV Studio",
     "upload": "Upload resume",
     "uploading": "Uploading...",
+    "studio": {
+      "title": "CVs written in CV Studio",
+      "subtitle": "Read an uploaded CV, check it against a job, edit each section or start a new CV",
+      "open": "Open CV Studio",
+      "draftNote": "These are drafts only you can see; employers never receive them. To apply with one, print/save it as PDF in CV Studio and upload it above.",
+      "empty": "You have no CV Studio documents yet.",
+      "error": "Could not load your CV Studio documents.",
+      "updated": "Updated {{date}}",
+      "openDoc": "Open",
+      "openDocAria": "Open {{title}} in CV Studio",
+      "seeAll": "See all {{n}} in CV Studio"
+    },
     "errorTitle": "Failed to load resumes",
     "errorDescription": "Something went wrong. Please try again.",
     "emptyTitle": "No resumes uploaded yet",
@@ -254,8 +266,7 @@
     "interview": "AI interview",
     "browseJobs": "Browse jobs",
     "interviewHistory": "Interview history",
-    "roadmap": "Learning roadmap",
-    "cvStudio": "CV Studio"
+    "roadmap": "Learning roadmap"
   },
   "nextSteps": {
     "title": "What to do next",

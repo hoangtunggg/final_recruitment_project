@@ -1,9 +1,8 @@
 import React from "react";
 import { Link, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { FiBookmark, FiBriefcase, FiClock, FiEdit3, FiFileText, FiGrid, FiLogOut, FiMap, FiMic, FiSearch, FiStar, FiX } from "react-icons/fi";
+import { FiBookmark, FiBriefcase, FiClock, FiFileText, FiGrid, FiLogOut, FiMap, FiMic, FiSearch, FiStar, FiX } from "react-icons/fi";
 import { Brand, cx } from "../ui";
-import { CV_STUDIO_ENABLED } from "../cv-studio/cv-studio-flag";
 
 const TABS = [
   { id: "overview", icon: FiGrid },
@@ -14,12 +13,12 @@ const TABS = [
   { id: "resumes", icon: FiFileText, countKey: "resumes" },
 ];
 
-// Candidate tools under the dashboard tabs; `isActive` marks the page the candidate is on.
+// Candidate tools under the dashboard tabs; `isActive` marks the page the candidate is on. CV Studio has no entry of
+// its own: it lives under "CV của tôi" (the resumes tab lists studio documents and lights up on /cv-studio pages).
 const TOOL_LINKS = [
   { to: "/interview", icon: FiMic, labelKey: "interview", id: "main-dashboard-interview-link", testId: "main-dashboard-interview-link", isActive: (path) => path === "/interview" },
   { to: "/interview/history", icon: FiClock, labelKey: "interviewHistory", testId: "sidebar-interview-history-link", isActive: (path) => path.startsWith("/interview/history") },
   { to: "/interview/roadmap", icon: FiMap, labelKey: "roadmap", testId: "sidebar-roadmap-link", isActive: (path) => path.startsWith("/interview/roadmap") },
-  { to: "/cv-studio", icon: FiEdit3, labelKey: "cvStudio", testId: "sidebar-cv-studio-link", flag: true, isActive: (path) => path.startsWith("/cv-studio") },
   { to: "/", icon: FiSearch, labelKey: "browseJobs", testId: "sidebar-browse-link", isActive: () => false },
 ];
 
@@ -119,20 +118,29 @@ const JobSeekerSidebar = ({ open = false, onClose, activeTab = null, onTabChange
               })}
             </div>
           ) : (
-            // Off the dashboard (interview, roadmap, CV Studio) the same entries are plain links to /dashboard#<tab>.
+            // Off the dashboard (interview, roadmap, CV Studio) the same entries are plain links to /dashboard#<tab>;
+            // on a CV Studio page "CV của tôi" stays marked, since the studio is part of that tab.
             <ul className="space-y-1">
-              {TABS.map((tab) => (
-                <li key={tab.id}>
-                  <Link to={`/dashboard#${tab.id}`} data-testid={`sidebar-dashboard-${tab.id}`} className={cx(itemClass(false), "justify-between")}>
-                    <TabLabel tab={tab} active={false} />
-                  </Link>
-                </li>
-              ))}
+              {TABS.map((tab) => {
+                const active = tab.id === "resumes" && pathname.startsWith("/cv-studio");
+                return (
+                  <li key={tab.id}>
+                    <Link
+                      to={`/dashboard#${tab.id}`}
+                      data-testid={`sidebar-dashboard-${tab.id}`}
+                      aria-current={active ? "page" : undefined}
+                      className={cx(itemClass(active), "justify-between")}
+                    >
+                      <TabLabel tab={tab} active={active} />
+                    </Link>
+                  </li>
+                );
+              })}
             </ul>
           )}
 
           <ul className="mt-3 space-y-1 border-t border-line pt-3">
-            {TOOL_LINKS.filter((link) => !link.flag || CV_STUDIO_ENABLED).map((link) => {
+            {TOOL_LINKS.map((link) => {
               const Icon = link.icon;
               const active = link.isActive(pathname);
               return (
