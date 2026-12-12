@@ -302,6 +302,12 @@
     "featureOff": "Bullet rewriting is not available yet.",
     "withJd": "This rewrite takes the selected JD into account."
   },
+  "pane": {
+    "aria": "Choose what the right column shows",
+    "review": "Review & suggestions",
+    "preview": "Preview",
+    "previewHint": "The preview updates as you type. Click a part of the CV to jump to its fields."
+  },
   "print": {
     "button": "Print / Save PDF",
     "title": "Printable CV",

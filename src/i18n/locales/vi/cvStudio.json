@@ -302,6 +302,12 @@
     "featureOff": "Tính năng viết lại gạch đầu dòng chưa mở.",
     "withJd": "Gợi ý viết lại có tham chiếu JD đang chọn."
   },
+  "pane": {
+    "aria": "Chọn nội dung cột bên phải",
+    "review": "Chấm điểm & gợi ý",
+    "preview": "Xem trước",
+    "previewHint": "Bản xem trước cập nhật ngay khi bạn gõ. Bấm vào một phần của CV để tới ô sửa phần đó."
+  },
   "print": {
     "button": "In / Lưu PDF",
     "title": "Bản in CV",

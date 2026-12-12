@@ -1,4 +1,4 @@
-// One saved CV: editor (left), review + apply + undo (right), print view. The draft lives in memory only.
+// One saved CV: editor (left), review + apply + undo or the live A4 preview (right), print view. The draft lives in memory only.
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -10,6 +10,8 @@ import NewResumeGuide from "../../components/cv-studio/NewResumeGuide";
 import DocumentToolbar from "../../components/cv-studio/DocumentToolbar";
 import HintsBar from "../../components/cv-studio/HintsBar";
 import JobSourcePicker from "../../components/cv-studio/JobSourcePicker";
+import LivePreviewPane from "../../components/cv-studio/LivePreviewPane";
+import StudioPaneSwitch from "../../components/cv-studio/StudioPaneSwitch";
 import PrintView from "../../components/cv-studio/PrintView";
 import ResumeEditor from "../../components/cv-studio/ResumeEditor";
 import ReviewPanel from "../../components/cv-studio/ReviewPanel";
@@ -55,6 +57,7 @@ const StudioDocumentPage = ({ documentId }) => {
   const rewriteOn = capabilities ? featureOn(capabilities, "rewrite") : undefined; // undefined while loading
   const flow = useSuggestionFlow({ applyToDraft: doc.applyToDraft, markApplied: rev.markApplied, contractOk: isContractSupported(contractVersion) });
   const [view, setView] = useState("edit");
+  const [pane, setPane] = useState("review"); // right column: "review" (AI review) or "preview" (live A4)
   const [rewriteTarget, setRewriteTarget] = useState(null);
   const [confirm, setConfirm] = useState(null);
   const [message, setMessage] = useState(null);
@@ -111,7 +114,8 @@ const StudioDocumentPage = ({ documentId }) => {
   return (
     <div className="cv-screen-only">
       <StudioHeader title={doc.draft.title} lead={t("page.lead")} back />
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_380px]">
+      {/* The preview needs room for an A4 page: the two columns share the width while it is shown. */}
+      <div className={pane === "preview" ? "grid gap-5 lg:grid-cols-2" : "grid gap-5 lg:grid-cols-[minmax(0,1fr)_380px]"}>
         <div className="space-y-4">
           {doc.conflict && <ConflictBanner conflict={doc.conflict} localContent={content} onLoadLatest={doc.reload} onDismiss={doc.dismissConflict} />}
           <StudioError error={doc.saveError} onRelogin={relogin} onReload={doc.reload} />
@@ -129,19 +133,22 @@ const StudioDocumentPage = ({ documentId }) => {
             tools={{ ...tools.editorTools, hints: hintViews(hints.result, content) }}
           />
         </div>
-        <div className="space-y-4 lg:sticky lg:top-4 lg:self-start">
+        <div className={pane === "preview" ? "space-y-4 lg:sticky lg:top-20 lg:max-h-[calc(100vh-6rem)] lg:self-start lg:overflow-y-auto" : "space-y-4 lg:sticky lg:top-4 lg:self-start"}>
+          <StudioPaneSwitch pane={pane} onChange={setPane} />
+          {/* Shown in both panes: an apply / undo must never be hidden by the switch. */}
           <ApplyNotice
             notice={flow.notice} message={message} canUndo={doc.undoStatus !== "empty"} onUndo={undo}
             canReviewAgain={again.can} reviewing={again.running} staleAction={staleActionOf(flow.notice?.origin)} onReviewAgain={reviewAgain}
           />
-          {CV_STUDIO_JD_ENABLED && (
+          {pane === "preview" && <LivePreviewPane resume={content} />}
+          {pane === "review" && CV_STUDIO_JD_ENABLED && (
             <JobSourcePicker source={source} hasJobId={Boolean(jobId)} reviewError={rev.reviewError} busy={rev.running || rev.rewriting || source.analyzing} onRetry={rev.runReview} onRelogin={relogin} />
           )}
-          <ReviewPanel
+          {pane === "review" && <ReviewPanel
             review={rev.review} docFresh={rev.docFresh} revision={doc.revision} resume={doc.document?.content} runLabel={jdOn ? t("jd.runWithJob") : undefined} running={rev.running} error={rev.reviewError ?? rev.latestError} dirty={doc.dirty}
             canReview={consent?.granted !== false} featureEnabled={capabilities ? featureOn(capabilities, "review") : undefined} contractVersion={contractVersion} needsRecheck={rev.needsRecheck}
             isConflictDisabled={rev.isConflictDisabled} handoff={handoff} sectionNote={tools.sectionReviewOn} onRun={rev.runReview} onApply={requestApply} onRelogin={relogin} onReload={doc.reload}
-          />
+          />}
         </div>
       </div>
       <SuggestionDialog suggestion={flow.pending} onConfirm={flow.confirm} onCancel={flow.cancel} />
