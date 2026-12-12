@@ -33,6 +33,7 @@ const InterviewComposer = ({ session }) => {
       <InterviewRecorderButton
         state={recorderState}
         level={voice.micLevel}
+        aiSpeaking={voice.speakState === "loading" || voice.speakState === "playing"}
         disabled={controls.micDisabled}
         onClick={session.toggleRecording}
       />

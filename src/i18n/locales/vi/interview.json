@@ -107,6 +107,8 @@
     "end": "Kết thúc & xem đánh giá",
     "progress": "Chủ đề {{index}}/{{total}}",
     "progressLabel": "Tiến độ theo chủ đề",
+    "turnN": "Câu {{n}}",
+    "timeLeft": "còn {{time}}",
     "replay": "Nghe lại câu hỏi",
     "retry": "Gửi lại câu trả lời",
     "note": "Đừng tải lại trang trong lúc phỏng vấn để không mất buổi.",

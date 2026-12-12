@@ -52,7 +52,7 @@ const InterviewRun = ({ onRestart }) => {
   const { screen } = session;
   useInterviewLeaveGuard(screen === "question", session.confirm.ask);
   return (
-    <div className="min-h-screen bg-canvas" data-testid="interview-page" data-screen={screen}>
+    <div className="flex-1 bg-canvas" data-testid="interview-page" data-screen={screen}>
       <div className="relative mx-auto max-w-[900px] px-5 pb-24 pt-8 sm:pt-12">
         {screen === "setup" && <InterviewSetupScreen setup={setup} startError={session.startError} handoff={handoff} />}
         {screen === "permission" && (

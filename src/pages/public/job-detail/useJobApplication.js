@@ -11,13 +11,15 @@ const EMPTY_FORM = {
   coverLetter: "",
   resume: null,
 };
-const REQUIRED_FIELDS = ["phone", "experience", "education", "skills", "coverLetter"];
+// The CV carries education / experience / skills, so only the phone and the CV are required; the rest is optional
+// (application-service accepts every field as optional).
+const REQUIRED_FIELDS = ["phone"];
 
 /**
  * State + validation + submit for the "apply" modal. The payload sent to the API is unchanged;
  * only messages are translated (`public:apply.errors.*`).
  */
-const useJobApplication = (jobId) => {
+const useJobApplication = (jobId, applicantName) => {
   const { t } = useTranslation("public");
   const [open, setOpen] = useState(false);
   const [data, setData] = useState(EMPTY_FORM);
@@ -70,6 +72,7 @@ const useJobApplication = (jobId) => {
     REQUIRED_FIELDS.forEach((field) => {
       if (!data[field].trim()) next[field] = t(`apply.errors.${field}`);
     });
+    if (!data.resume) next.resume = t("apply.errors.resumeRequired");
     setErrors(next);
     return Object.keys(next).length === 0;
   };
@@ -82,6 +85,7 @@ const useJobApplication = (jobId) => {
     try {
       const response = await applicationService.submitApplication({
         jobId,
+        applicantName: applicantName || undefined,
         applicantPhone: data.phone,
         experience: data.experience,
         education: data.education,

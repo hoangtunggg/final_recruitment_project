@@ -5,10 +5,12 @@ import { useTranslation } from "react-i18next";
 import useInterviewLabel from "../../../hooks/useInterviewLabel";
 import useInterviewNumber from "../../../hooks/useInterviewNumber";
 import { ALMOST_SCORE, PASS_SCORE } from "./roadmap-checkpoints";
+import { doneWhenOnTen } from "../interview-score-bands";
 import { safeHttpUrl } from "../interview-format";
 import { Badge } from "../../ui";
 
 const STATUS_TONE = { done: "success", almost: "primary", upcoming: "warning" };
+
 
 /** One bar per interview of this topic (oldest first) on the 0–10 scale, with the pass mark drawn across. */
 const ScoreHistory = ({ history }) => {
@@ -57,6 +59,7 @@ const Bullets = ({ items }) => (
 const RoadmapCheckpointDetail = ({ checkpoint, total }) => {
   const { t } = useTranslation("interview");
   const label = useInterviewLabel();
+  const num = useInterviewNumber();
   if (!checkpoint) return null;
   const { item } = checkpoint;
   const practice = (item.practice || []).map((p) => (typeof p === "string" ? p : p?.question)).filter(Boolean);
@@ -122,7 +125,7 @@ const RoadmapCheckpointDetail = ({ checkpoint, total }) => {
       {item.done_when && (
         <div className="mt-6 flex items-start gap-3 rounded-xl bg-tint px-4 py-3 text-lg">
           <FiCheckCircle className="mt-1.5 shrink-0 text-primary-text" aria-hidden="true" />
-          <span>{item.done_when}</span>
+          <span>{doneWhenOnTen(item.done_when, num)}</span>
         </div>
       )}
     </div>

@@ -93,6 +93,7 @@
       "education": "Education is required",
       "skills": "Key skills are required",
       "coverLetter": "Cover letter is required",
+      "resumeRequired": "Please attach your CV (PDF or DOCX)",
       "fileTooLarge": "File size exceeds the 5 MB limit. Please choose a smaller PDF or DOCX file.",
       "submitFailed": "Could not submit your application right now. Please try again.",
       "docNotSupported": "Legacy .doc files are not supported. Open the file, save it as DOCX or PDF, then upload it."

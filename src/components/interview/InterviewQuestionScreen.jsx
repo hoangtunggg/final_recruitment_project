@@ -3,6 +3,7 @@ import InterviewChatBubble from "./InterviewChatBubble";
 import InterviewComposer from "./InterviewComposer";
 import InterviewSessionBar from "./InterviewSessionBar";
 import InterviewStatusLine from "./InterviewStatusLine";
+import InterviewWhereNowLine from "./InterviewWhereNowLine";
 
 /** Splits the conversation at the newest interviewer message: earlier turns, the current question, the answer to it. */
 const splitConversation = (messages) => {
@@ -35,18 +36,22 @@ const InterviewQuestionScreen = ({ session }) => {
         onEnd={session.endByButton}
       />
 
-      <div role="log" aria-live="polite" aria-busy={Boolean(current?.streaming)} data-testid="interview-chat" className="flex flex-col gap-4">
-        {current ? (
-          <InterviewChatBubble message={current} large />
-        ) : (
-          <InterviewStatusLine status={session.turns.chatStatus} center className="py-10 text-lg" testId="interview-chat-status" />
-        )}
-        {answers.map((message) => (
-          <InterviewChatBubble key={message.id} message={message} />
-        ))}
-      </div>
+      {/* Question + mic sit in the middle of the free height, so the screen is not half empty under the mic. */}
+      <div className="flex min-h-[55vh] flex-col justify-center gap-6">
+        <div role="log" aria-live="polite" aria-busy={Boolean(current?.streaming)} data-testid="interview-chat" className="flex flex-col gap-4">
+          {current ? (
+            <InterviewChatBubble message={current} large />
+          ) : (
+            <InterviewStatusLine status={session.turns.chatStatus} center className="py-10 text-lg" testId="interview-chat-status" />
+          )}
+          {answers.map((message) => (
+            <InterviewChatBubble key={message.id} message={message} />
+          ))}
+        </div>
 
-      {current && <InterviewComposer session={session} />}
+        {current && <InterviewComposer session={session} />}
+        <InterviewWhereNowLine progress={session.turns.progress} remainingSeconds={session.remainingSeconds} />
+      </div>
 
       {earlier.length > 0 && (
         <details className="rounded-card border border-tint-line bg-surface px-5 py-4" data-testid="interview-earlier">

@@ -71,6 +71,7 @@
     "recentTitle": "Đơn ứng tuyển gần đây",
     "recentSubtitle": "Các hồ sơ bạn vừa nộp và tiến độ xử lý",
     "viewAll": "Xem tất cả ({{n}})",
+    "viewAllPlain": "Xem tất cả",
     "noApplications": "Bạn chưa nộp đơn ứng tuyển nào",
     "noApplicationsHint": "Khám phá các việc làm đang mở và ứng tuyển trực tiếp.",
     "recommendedTitle": "Gợi ý dành cho bạn",
@@ -255,5 +256,29 @@
     "interviewHistory": "Lịch sử phỏng vấn",
     "roadmap": "Lộ trình học",
     "cvStudio": "CV Studio"
+  },
+  "nextSteps": {
+    "title": "Việc nên làm tiếp",
+    "subtitle": "Gợi ý từ CV, đơn ứng tuyển và các buổi phỏng vấn của bạn",
+    "uploadCv": {
+      "title": "Tải CV lên",
+      "text": "Cần một CV để ứng tuyển và để phỏng vấn AI hỏi đúng kinh nghiệm của bạn"
+    },
+    "firstInterview": {
+      "title": "Thử buổi phỏng vấn AI đầu tiên",
+      "text": "Khoảng 15 phút, trả lời bằng giọng nói, có báo cáo và lộ trình ôn tập"
+    },
+    "practiceAgain": {
+      "title": "Đã {{days}} ngày bạn chưa luyện phỏng vấn",
+      "text": "Luyện thêm một buổi để giữ nhịp trả lời"
+    },
+    "followRoadmap": {
+      "title": "Lần gần nhất: {{score}}/10, ôn theo lộ trình",
+      "text": "Lộ trình chỉ ra chủ đề cần ôn trước buổi tiếp theo"
+    },
+    "firstApplication": {
+      "title": "Ứng tuyển việc đầu tiên",
+      "text": "Xem các việc được gợi ý theo kỹ năng của bạn"
+    }
   }
 }

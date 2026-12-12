@@ -4,6 +4,7 @@ import useInterviewLabel from "../../../hooks/useInterviewLabel";
 import useInterviewNumber from "../../../hooks/useInterviewNumber";
 import { useLocale } from "../../../i18n/helpers";
 import { Badge, Card } from "../../ui";
+import { VERDICT_TONES } from "../interview-score-bands";
 import { durationMinutes, formatDateTime } from "../interview-format";
 
 /**
@@ -38,7 +39,7 @@ const InterviewHistoryRow = ({ item }) => {
       <div className="flex shrink-0 items-center gap-3">
         {finished ? (
           <>
-            {item.verdict && <Badge tone="primary">{label("report.verdict", item.verdict)}</Badge>}
+            {item.verdict && <Badge tone={VERDICT_TONES[item.verdict] || "primary"}>{label("report.verdict", item.verdict)}</Badge>}
             <span
               className="whitespace-nowrap text-2xl font-extrabold text-primary-text"
               data-testid="interview-history-score"

@@ -107,6 +107,8 @@
     "end": "End & see feedback",
     "progress": "Topic {{index}}/{{total}}",
     "progressLabel": "Progress by topic",
+    "turnN": "Question {{n}}",
+    "timeLeft": "{{time}} left",
     "replay": "Listen again",
     "retry": "Send the answer again",
     "note": "Do not reload the page during the interview, or the session is lost.",

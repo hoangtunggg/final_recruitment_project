@@ -8,13 +8,14 @@ const TONES = {
   warning: "border-warning/30 bg-warning/10 text-warning",
   danger: "border-danger/30 bg-danger/10 text-danger",
   info: "border-sky-200 bg-sky-50 text-sky-800 dark:border-sky-900 dark:bg-sky-950/40 dark:text-sky-200",
+  accent: "border-violet-200 bg-violet-50 text-violet-800 dark:border-violet-900 dark:bg-violet-950/40 dark:text-violet-200",
 };
 
 const SIZES = { sm: "px-2 py-0.5 text-xs", md: "px-3 py-1 text-sm" };
 
 /**
  * Pill status/label chip. Always pair colour with text (never colour only).
- * Props: tone "neutral" | "primary" | "success" | "warning" | "danger" | "info" (default "neutral"),
+ * Props: tone "neutral" | "primary" | "success" | "warning" | "danger" | "info" | "accent" (default "neutral"),
  *        size "sm" | "md" (default "md"), dot (leading coloured dot), icon (node), className.
  */
 const Badge = ({
