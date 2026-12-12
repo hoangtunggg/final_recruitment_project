@@ -57,6 +57,14 @@
     "waitedSeconds": "Waited {{seconds}} s"
   },
   "confirm": {
+    "original": {
+      "title": "Your uploaded file",
+      "frameTitle": "Preview of the original file {{name}}",
+      "openTab": "Open the original file in a new tab",
+      "imageAlt": "Image of the original file {{name}}",
+      "unsupported": "Browsers cannot preview {{ext}} files. Open the file on your computer to compare.",
+      "privacy": "The file is shown only on your device for comparison and is not stored."
+    },
     "title": "Confirm what was read",
     "lead": "Check every field. Your CV is stored only after you press “Confirm and save”.",
     "save": "Confirm and save",

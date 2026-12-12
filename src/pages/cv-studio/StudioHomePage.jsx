@@ -21,6 +21,7 @@ import useStudioParse from "../../hooks/useStudioParse";
 import { homeHandoffEnabled, homeHandoffGranted } from "../../utils/interview-handoff/handoff-wiring";
 import { createEmptyDocument, homeView } from "../../utils/resume-studio/create-empty-resume";
 import { jdAvailableFrom, jobIdIfAvailable, parseJobIdParam, studioJobUrl } from "../../utils/resume-studio/jd-model";
+import { originalPreviewKind } from "../../utils/resume-studio/original-file-preview";
 
 const StudioHomePage = () => {
   const { t, i18n } = useTranslation("cvStudio");
@@ -40,7 +41,9 @@ const StudioHomePage = () => {
   const linkedJobId = parseJobIdParam(params.get("jobId"));
   const { job, jdAvailable } = useStudioJob({ jobId: linkedJobId, jdAvailable: jdAvailableFrom({ flag: CV_STUDIO_JD_ENABLED, capabilities: capabilities.data }) }); // title for the banner only
   const jobId = jobIdIfAvailable(linkedJobId, jdAvailable);
-  const [parsed, setParsed] = useState(null); // {response, sourceResumeId, name}
+  const [parsed, setParsedState] = useState(null); // {response, sourceResumeId, name, original: {file, url}}
+  // The original file's object URL lives exactly as long as `parsed`: every replace / clear goes through here and revokes it.
+  const setParsed = (next) => setParsedState((prev) => { if (prev?.original?.url) URL.revokeObjectURL(prev.original.url); return next; });
   const [confirm, setConfirm] = useState(null);
   useLeaveGuard(Boolean(parsed), t("confirm.leave")); // a parse used quota: do not lose it silently
   const close = () => setConfirm(null);
@@ -50,7 +53,8 @@ const StudioHomePage = () => {
     flow.resetCreate(); // an old error of the "Tạo CV mới" card does not follow into this parse
     try {
       const response = await flow.parseFile(file);
-      setParsed({ response, sourceResumeId, name: file.name.replace(/\.[^.]+$/, "") });
+      const url = ["pdf", "image"].includes(originalPreviewKind(file)) ? URL.createObjectURL(file) : null;
+      setParsed({ response, sourceResumeId, name: file.name.replace(/\.[^.]+$/, ""), original: { file, url } });
     } catch {
       /* parseError is shown by the picker */
     }
@@ -58,6 +62,7 @@ const StudioHomePage = () => {
   const save = async ({ title, content }) => {
     try {
       const created = await flow.createDocument({ title, sourceResumeId: parsed.sourceResumeId, content, extractionInfo: parsed.response.extraction_info });
+      if (parsed.original?.url) URL.revokeObjectURL(parsed.original.url); // leaving the screen: the preview is no longer needed
       navigate(studioJobUrl(jobId, created.id));
     } catch {
       /* createError is shown below the form */
@@ -102,7 +107,7 @@ const StudioHomePage = () => {
             <StudioError error={handoffConsent.revokeError} />
             {parsed ? (
               <ParseConfirmation
-                parsed={parsed.response} defaultTitle={parsed.name} saving={flow.creating} error={flow.createError}
+                parsed={parsed.response} defaultTitle={parsed.name} original={parsed.original} saving={flow.creating} error={flow.createError}
                 onSave={save} onCancel={() => { setParsed(null); flow.resetCreate(); }}
               />
             ) : (

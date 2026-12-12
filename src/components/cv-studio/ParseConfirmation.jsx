@@ -8,6 +8,7 @@ import { invalidFieldRef, isTitleValid } from "../../utils/resume-studio/invalid
 import { validateResume } from "../../utils/resume-studio/validate-resume";
 import { invalidFieldText } from "./invalid-field-text";
 import OcrNotice from "./OcrNotice";
+import OriginalFilePane from "./OriginalFilePane";
 import ResumeEditor from "./ResumeEditor";
 import ResumeLanguageSelect from "./ResumeLanguageSelect";
 import StudioError from "./StudioError";
@@ -25,8 +26,9 @@ const BLOCKER_KEYS = {
 /**
  * The parse result as a form: every field is shown, edited here and must be confirmed before anything is saved.
  * Confidence labels live only in this component's state (never saved). `onSave({title, content})` creates the document.
+ * `original` (optional) = {file, url}: the File that was parsed and its object URL, shown beside the form to compare.
  */
-const ParseConfirmation = ({ parsed, defaultTitle, saving, error, onSave, onCancel }) => {
+const ParseConfirmation = ({ parsed, defaultTitle, saving, error, onSave, onCancel, original = null }) => {
   const { t } = useTranslation("cvStudio");
   const [state, dispatch] = useReducer(confirmationReducer, parsed, createConfirmationState);
   const [title, setTitle] = useState(defaultTitle);
@@ -57,7 +59,7 @@ const ParseConfirmation = ({ parsed, defaultTitle, saving, error, onSave, onCanc
           </ul>
         </Card>
       )}
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_320px]">
+      <div className={original ? "grid gap-5 lg:grid-cols-2" : "grid gap-5 lg:grid-cols-[minmax(0,1fr)_320px]"}>
         <div className="space-y-5">
           <Card padding="sm" className="grid gap-4 sm:grid-cols-2">
             <Input label={t("confirm.docTitle")} value={title} maxLength={200} onChange={(e) => { setTitle(e.target.value); dispatch({ type: "set_reviewed", reviewed: false }); }} required error={titleOk ? undefined : t("errors.titleRequired")} data-testid="doc-title" />
@@ -70,7 +72,8 @@ const ParseConfirmation = ({ parsed, defaultTitle, saving, error, onSave, onCanc
             onChange={(resume, confidenceKey) => dispatch({ type: "replace_resume", resume, confidenceKey })}
           />
         </div>
-        <div className="lg:sticky lg:top-4 lg:self-start">
+        <div className="space-y-4 lg:sticky lg:top-20 lg:max-h-[calc(100vh-6rem)] lg:self-start lg:overflow-y-auto lg:overscroll-contain lg:pr-1">
+          {original && <OriginalFilePane file={original.file} url={original.url} />}
           <UnassignedLines
             lines={state.unassignedLines}
             lowOcrLines={state.lowOcrLines}
