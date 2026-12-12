@@ -306,8 +306,8 @@ const applications = [
 ];
 
 const systemSettings = {
-  general: { siteName: "JobPortal Vietnam", siteDescription: "Nền tảng kết nối nhân tài và doanh nghiệp công nghệ", contactEmail: "support@jobportal.vn", maintenanceMode: false, allowRegistration: true, requireEmailVerification: false },
-  email: { smtpHost: "smtp.example.com", smtpPort: 587, smtpUser: "noreply@jobportal.vn", smtpPassword: "", emailFromName: "JobPortal Vietnam", emailFromAddress: "noreply@jobportal.vn", enableEmailNotifications: true },
+  general: { siteName: "HireReady Vietnam", siteDescription: "Nền tảng kết nối nhân tài và doanh nghiệp công nghệ", contactEmail: "support@jobportal.vn", maintenanceMode: false, allowRegistration: true, requireEmailVerification: false },
+  email: { smtpHost: "smtp.example.com", smtpPort: 587, smtpUser: "noreply@jobportal.vn", smtpPassword: "", emailFromName: "HireReady Vietnam", emailFromAddress: "noreply@jobportal.vn", enableEmailNotifications: true },
   security: { passwordMinLength: 8, passwordRequireUppercase: true, passwordRequireLowercase: true, passwordRequireNumbers: true, passwordRequireSpecialChars: true, sessionTimeout: 60, maxLoginAttempts: 5, enableTwoFactorAuth: false },
   subscriptions: { freePlan: { name: "Free", price: 0, jobPostings: 5, featuredJobs: 0, resumeViews: 50, duration: "30 days" }, basicPlan: { name: "Basic", price: 690000, jobPostings: 25, featuredJobs: 2, resumeViews: 500, duration: "30 days" }, premiumPlan: { name: "Premium", price: 1890000, jobPostings: 100, featuredJobs: 10, resumeViews: 2000, duration: "30 days" }, enterprisePlan: { name: "Enterprise", price: 4790000, jobPostings: "Unlimited", featuredJobs: 25, resumeViews: "Unlimited", duration: "30 days" } },
   notifications: { emailNotifications: true, pushNotifications: true, smsNotifications: false, newJobAlerts: true, applicationUpdates: true, systemAlerts: true, marketingEmails: false },
@@ -422,7 +422,7 @@ async function createApplications(userMap, jobMap) {
       isVerified: Boolean(user),
       emailVerified: Boolean(user),
       ipAddress: item.user ? "127.0.0.1" : "203.0.113.42",
-      userAgent: "Mozilla/5.0 (Demo Seed; JobPortal)",
+      userAgent: "Mozilla/5.0 (Demo Seed; HireReady)",
       riskScore: item.user ? 5 : 22,
       flagged: false,
     };
@@ -480,7 +480,7 @@ async function createAudits(userMap, jobMap) {
   for (const entry of entries) {
     await Audit.findOrCreate({
       where: { action: entry.action, details: entry.details },
-      defaults: { performedBy: userMap[entry.actor].id, targetUserId: userMap[entry.target].id, ipAddress: "127.0.0.1", userAgent: "Mozilla/5.0 (Demo Seed; JobPortal)", createdAt: daysAgo(entry.daysOld) },
+      defaults: { performedBy: userMap[entry.actor].id, targetUserId: userMap[entry.target].id, ipAddress: "127.0.0.1", userAgent: "Mozilla/5.0 (Demo Seed; HireReady)", createdAt: daysAgo(entry.daysOld) },
     });
   }
 }
@@ -488,7 +488,7 @@ async function createAudits(userMap, jobMap) {
 async function seedDemoData() {
   try {
     await sequelize.authenticate();
-    console.log("Connected to the JobPortal database.");
+    console.log("Connected to the HireReady database.");
     await ensureUtf8Database();
     console.log("Database character set verified as utf8mb4.");
 

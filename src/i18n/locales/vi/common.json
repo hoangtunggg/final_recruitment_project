@@ -1,8 +1,8 @@
 {
   "app": {
-    "name": "JobPortal",
+    "name": "HireReady",
     "tagline": "Việc làm & Nhân tài",
-    "logoAlt": "Logo JobPortal"
+    "logoAlt": "Logo HireReady"
   },
   "nav": {
     "main": "Điều hướng chính",
@@ -49,7 +49,7 @@
     "platform": "Nền tảng & truy cập",
     "adminPortal": "Cổng quản trị",
     "note": "Tin tuyển dụng được kiểm duyệt; tài khoản được xác thực và phân quyền theo vai trò.",
-    "rights": "© {{year}} JobPortal. Bảo lưu mọi quyền.",
+    "rights": "© {{year}} HireReady. Bảo lưu mọi quyền.",
     "jobs": "Việc làm",
     "privacy": "Chính sách quyền riêng tư"
   },

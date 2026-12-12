@@ -1,4 +1,4 @@
-# JobPortal design system
+# HireReady design system
 
 Visual direction taken from the Figma "AI Video Interview App" (the AI interview page): teal brand, Overpass type, pill buttons, 5-colour top bar, soft offset card shadows, generous whitespace. The whole app follows it. Preserve routes, behavior, data, and the light/dark themes. UI text is Vietnamese first with an English toggle (see Language below).
 

@@ -290,7 +290,7 @@
       "next": "Next"
     },
     "csv": {
-      "title": "Job Portal Administrative Report: {{type}}",
+      "title": "HireReady Administrative Report: {{type}}",
       "generated": "Date Generated: {{date}}",
       "range": "Filter Range: {{range}}",
       "totals": "Total Database Records — Users: {{users}}, Jobs: {{jobs}}, Applications: {{apps}}",

@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://jobportal.local/contracts/domain-events.v1.json",
-  "title": "JobPortal domain event v1",
+  "title": "HireReady domain event v1",
   "type": "object",
   "required": ["id", "type", "version", "source", "aggregateId", "occurredAt", "payload"],
   "properties": {

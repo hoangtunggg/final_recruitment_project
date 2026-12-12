@@ -1,4 +1,4 @@
-# Báo cáo chuyển đổi JobPortal sang Microservices
+# Báo cáo chuyển đổi HireReady sang Microservices
 
 Ngày kiểm tra: 28/11/2026. Kiến trúc mới được triển khai theo strangler pattern song song với monolith; chưa tự động cutover và không xóa MySQL/volume cũ.
 

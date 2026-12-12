@@ -1,8 +1,8 @@
 {
   "app": {
-    "name": "JobPortal",
+    "name": "HireReady",
     "tagline": "Careers & Talent",
-    "logoAlt": "JobPortal logo"
+    "logoAlt": "HireReady logo"
   },
   "nav": {
     "main": "Main navigation",
@@ -49,7 +49,7 @@
     "platform": "Platform & Access",
     "adminPortal": "Admin portal",
     "note": "Postings are moderated; accounts are verified and permissioned by role.",
-    "rights": "© {{year}} JobPortal. All rights reserved.",
+    "rights": "© {{year}} HireReady. All rights reserved.",
     "jobs": "Jobs",
     "privacy": "Privacy policy"
   },

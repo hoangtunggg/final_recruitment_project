@@ -1,8 +1,8 @@
-# JobPortal
+# HireReady
 
 **Tác giả:** Tôi
 
-JobPortal là nền tảng tuyển dụng full-stack dành cho ba nhóm người dùng: **Ứng viên**, **Nhà tuyển dụng** và **Quản trị viên**. Dự án gồm frontend React, REST API Express, MySQL, xác thực JWT, phân quyền theo vai trò và bộ dữ liệu demo lớn để có thể trải nghiệm gần như toàn bộ quy trình tuyển dụng.
+HireReady là nền tảng tuyển dụng full-stack dành cho ba nhóm người dùng: **Ứng viên**, **Nhà tuyển dụng** và **Quản trị viên**. Dự án gồm frontend React, REST API Express, MySQL, xác thực JWT, phân quyền theo vai trò và bộ dữ liệu demo lớn để có thể trải nghiệm gần như toàn bộ quy trình tuyển dụng.
 
 ## Mục lục
 

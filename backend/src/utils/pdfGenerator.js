@@ -121,7 +121,7 @@ function generateResumePdf(data = {}) {
 
   // Standard Footer
   lines.push(
-    `BT /F1 8 Tf 50 32 Td (Candidate Verified Application Profile & Resume - JobPortal Platform) Tj ET`
+    `BT /F1 8 Tf 50 32 Td (Candidate Verified Application Profile & Resume - HireReady Platform) Tj ET`
   );
 
   const streamContent = lines.join("\n");

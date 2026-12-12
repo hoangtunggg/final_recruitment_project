@@ -218,7 +218,7 @@ const startServer = async () => {
   // Base route
   app.get("/", (req, res) => {
     res.json({
-      message: "Welcome to Job Portal API",
+      message: "Welcome to HireReady API",
       endpoints: {
         auth: {
           register: "POST /api/auth/register",

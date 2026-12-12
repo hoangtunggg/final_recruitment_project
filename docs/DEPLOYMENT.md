@@ -1,6 +1,6 @@
-# Production Deployment Guide: Job Portal
+# Production Deployment Guide: HireReady
 
-This guide provides step-by-step instructions for deploying the Job Portal application:
+This guide provides step-by-step instructions for deploying the HireReady application:
 - **Frontend:** React + Vite on **Vercel**
 - **Backend:** Express API on **Render**
 - **Database:** Managed MySQL-compatible provider (e.g., Aiven, Render MySQL, AWS RDS, PlanetScale, Railway)
@@ -87,7 +87,7 @@ In Vercel **Settings** -> **Environment Variables**, set:
 | Variable | Description | Example |
 | :--- | :--- | :--- |
 | `VITE_API_URL` | Render backend URL (no trailing slash) | `https://job-portal-api.onrender.com` |
-| `VITE_APP_NAME` | Application display name | `Job Portal` |
+| `VITE_APP_NAME` | Application display name | `HireReady` |
 | `VITE_APP_VERSION` | Application release version | `1.0.0` |
 
 ### SPA Client Routing (`vercel.json`)
