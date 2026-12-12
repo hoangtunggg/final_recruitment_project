@@ -7,6 +7,7 @@ import {
 import BulletListEditor from "./BulletListEditor";
 import EditorField from "./EditorField";
 import StringListEditor from "./StringListEditor";
+import { editorItemDomId } from "../../utils/resume-studio/live-preview-model";
 
 /**
  * One item of a list section (a job, a school, a skill group ...). `edit(fn, confidenceKey)` applies fn to the resume;
@@ -19,7 +20,7 @@ const ResumeSectionEditor = ({ section, item, index, confidence, edit, rewrite, 
   const stringField = STRING_LIST[section];
 
   return (
-    <fieldset className="space-y-4 rounded-card border border-line p-4" data-testid={`item-${section}`}>
+    <fieldset id={editorItemDomId(section, item.id)} className="scroll-mt-24 space-y-4 rounded-card border border-line p-4" data-testid={`item-${section}`}>
       <legend className="px-2 text-sm font-bold text-ink">{t(`editor.itemN.${section}`, { n: index + 1 })}</legend>
       <div className="grid gap-4 sm:grid-cols-2">
         {FIELDS[section].map(([field, max]) => (

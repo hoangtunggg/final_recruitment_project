@@ -26,6 +26,11 @@
 .cv-print-root a { color: inherit; text-decoration: underline; }
 .cv-print-root .cv-print-meta { color: #444; font-size: 10pt; }
 
+/* Live preview next to the editor: the page is laid out at A4 width and scaled down by LivePreviewPane. */
+.cv-live-preview .cv-print-root { max-width: none; margin: 0; box-shadow: 0 1px 3px rgb(0 0 0 / 0.08); }
+.cv-live-preview [data-cv-pick] { cursor: pointer; border-radius: 2px; }
+.cv-live-preview [data-cv-pick]:hover { background: rgb(13 148 136 / 0.08); outline: 1px dashed rgb(13 148 136 / 0.5); }
+
 @media print {
   @page { size: A4; margin: 14mm; }
   html, body { background: #fff !important; }
