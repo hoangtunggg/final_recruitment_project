@@ -22,8 +22,8 @@ test("rewrite: builds the upstream body from the stored document and returns the
     assert.deepEqual((await response.json()).data, { variant: null, suggestion_status: "unavailable" });
     const [call] = aiWork(h);
     assert.deepEqual(JSON.parse(call.raw), { resume: RESUME, target: REWRITE.target, jd_structured: null, ui_language: "en" });
-    assert.equal(h.usage.used, 0);
-    assert.equal(h.usage.refunds, 1);
+    assert.equal(h.usage.used, 1);
+    assert.equal(h.usage.refunds, 0);
   });
 });
 
@@ -103,12 +103,18 @@ test("rewrite: ai-service refusing the connection -> 502 ai_unreachable and the 
   });
 });
 
-test("rewrite: a ready suggestion keeps the quota; any other 200 status is refunded exactly once", async () => {
+test("rewrite: only a non-ready answer that made no LLM call (input_tokens 0) is refunded, exactly once", async () => {
   for (const [body, refunds] of [
-    [{ variant: { text: "x" }, suggestion_status: "ready" }, 0],
-    [{ variant: null, suggestion_status: "rejected", reason_code: "placeholder_position" }, 1],
-    [{ variant: null, suggestion_status: "unavailable" }, 1],
-    [{ variant: null }, 1],
+    [{ variant: { text: "x" }, suggestion_status: "ready", metadata: { input_tokens: 320 } }, 0],
+    [{ variant: { text: "x" }, suggestion_status: "ready", metadata: { input_tokens: 0 } }, 0],
+    // an LLM call was made (tokens > 0) and its answer was rejected: the turn is spent
+    [{ variant: null, suggestion_status: "rejected", reason_code: "placeholder_position", metadata: { input_tokens: 320 } }, 0],
+    // no LLM call (input_tokens 0): the turn is given back
+    [{ variant: null, suggestion_status: "unavailable", metadata: { input_tokens: 0 } }, 1],
+    [{ variant: null, suggestion_status: "rejected", metadata: { input_tokens: 0 } }, 1],
+    // token count unknown: keep the quota
+    [{ variant: null, suggestion_status: "unavailable" }, 0],
+    [{ variant: null }, 0],
   ]) {
     await withHarness(async (h) => {
       h.state.ai["/api/resume/rewrite"] = () => ({ status: 200, body });
@@ -125,10 +131,10 @@ test("rewrite: a failing refund after a non-ready answer is logged and the answe
   const usage = fakeUsage();
   usage.refund = async () => { throw new Error("refund boom"); };
   await withHarness(async (h) => {
-    h.state.ai["/api/resume/rewrite"] = () => ({ status: 200, body: { variant: null, suggestion_status: "rejected" } });
+    h.state.ai["/api/resume/rewrite"] = () => ({ status: 200, body: { variant: null, suggestion_status: "unavailable", metadata: { input_tokens: 0 } } });
     const response = await h.post(`/documents/${DOC}/rewrite`, REWRITE);
     assert.equal(response.status, 200);
-    assert.equal((await response.json()).data.suggestion_status, "rejected");
+    assert.equal((await response.json()).data.suggestion_status, "unavailable");
     assert.ok(h.state.logs.some((l) => l.includes("cv studio quota refund failed") && l.includes("refund boom")));
   }, { usage });
 });
