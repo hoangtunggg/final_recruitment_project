@@ -222,6 +222,9 @@
     "evidence": "Quote from your CV",
     "impact": "Up to {{points}} points to regain",
     "suggestionUnavailable": "No automatic suggestion for this item yet.",
+    "location": "Where: {{place}}",
+    "goTo": "Edit here",
+    "fixYourself": "No automatic suggestion yet. Press \"Edit here\" to fix this line yourself, following the note above.",
     "versionUnsupported": "Suggestion version {{version}} is not supported on this screen, so it cannot be applied.",
     "degradedBadge": "Fallback mode",
     "group": {

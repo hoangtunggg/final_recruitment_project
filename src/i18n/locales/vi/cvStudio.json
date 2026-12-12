@@ -222,6 +222,9 @@
     "evidence": "Trích dẫn từ CV",
     "impact": "Có thể lấy lại tối đa {{points}} điểm",
     "suggestionUnavailable": "Chưa có gợi ý sửa tự động cho mục này.",
+    "location": "Ở đâu: {{place}}",
+    "goTo": "Sửa ở đây",
+    "fixYourself": "Chưa có gợi ý tự động. Bấm \"Sửa ở đây\" để tự sửa dòng này theo nhận xét trên.",
     "versionUnsupported": "Phiên bản gợi ý {{version}} chưa được hỗ trợ ở màn này, nên không thể áp dụng.",
     "degradedBadge": "Chế độ dự phòng",
     "group": {
