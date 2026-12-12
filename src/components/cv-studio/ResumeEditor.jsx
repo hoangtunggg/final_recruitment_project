@@ -31,7 +31,7 @@ const ResumeEditor = ({ value, onChange, confidence, lowOcrKeys, rewrite, tools 
               </h2>
               {section !== "basics" && value[section].length === 0 && <FieldConfidenceLabel value={confidence?.[section]} />}
             </div>
-            {tools?.sectionReview(section) && <SectionReview {...tools.sectionReview(section)} />}
+            {tools?.sectionReview(section) && <SectionReview {...tools.sectionReview(section)} resume={value} />}
             {section === "basics" ? (
               <BasicsEditor basics={value.basics} confidence={confidence} edit={edit} hints={tools?.hints?.summary ?? null} />
             ) : (

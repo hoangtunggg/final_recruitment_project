@@ -60,6 +60,7 @@ const ReviewPanel = ({
                   <IssueCard
                     key={issue.id}
                     issue={issue}
+                    resume={resume}
                     apply={{
                       allowed: applyAllowed,
                       disabledByConflict: isConflictDisabled(issue.suggestion?.conflict_key),

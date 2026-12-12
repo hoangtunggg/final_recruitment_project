@@ -9,7 +9,7 @@ import StudioError from "./StudioError";
  * "Kiểm tra mục này": notes about ONE section of the saved CV. Never a rating: no points, no level.
  * `entry` = {enabled, reason}; `result` = {documentRevision, issues, degraded} | null; click only (nothing runs by itself).
  */
-const SectionReview = ({ section, entry, result, error, running, revision, contractOk, onRun, onApply, isConflictDisabled }) => {
+const SectionReview = ({ section, entry, result, error, running, revision, contractOk, onRun, onApply, isConflictDisabled, resume = null }) => {
   const { t } = useTranslation("cvStudio");
   const name = t(`editor.sections.${section}`);
   const fresh = sectionFresh(result, revision);
@@ -45,7 +45,7 @@ const SectionReview = ({ section, entry, result, error, running, revision, contr
             <ul className="space-y-3">
               {result.issues.map((issue) => (
                 <IssueCard
-                  key={issue.id} issue={issue} idPrefix={`sec-${section}-`} showImpact={false}
+                  key={issue.id} issue={issue} resume={resume} idPrefix={`sec-${section}-`} showImpact={false}
                   apply={{ allowed, disabledByConflict: isConflictDisabled(issue.suggestion?.conflict_key), onApply: (s) => onApply(s, { kind: "section", section }) }}
                 />
               ))}
