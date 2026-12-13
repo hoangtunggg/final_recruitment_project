@@ -15,7 +15,9 @@ import psutil
 from scipy.stats import spearmanr
 from sklearn.metrics import classification_report, confusion_matrix, ndcg_score
 
-from e5_model import E5Embedder
+from e5_model import E5Embedder, sha256
+from e5_requirements import requirement_match
+from e5_constraints import constraint_evidence
 from server import skill_evidence
 
 
@@ -35,8 +37,10 @@ def rule_score(row: dict) -> tuple[float, int]:
 
 
 def safe_spearman(labels, scores):
+    if len(labels) < 2 or len(set(labels)) < 2 or len(set(scores)) < 2:
+        return None
     value = spearmanr(labels, scores).statistic
-    return None if np.isnan(value) else float(value)
+    return None if not np.isfinite(value) else float(value)
 
 
 def summarize(rows: list[dict], score_key: str, threshold: float) -> dict:
@@ -61,9 +65,11 @@ def ranking_metrics(rows: list[dict], score_key: str) -> dict:
     for row in rows:
         groups[row.get("ranking_group", row.get("jd_group", row.get("role", "all")))].append(row)
     ndcgs, pairwise, recalls, reciprocals = [], [], defaultdict(list), []
+    eligible_groups = 0
     for group in groups.values():
         if len(group) < 2:
             continue
+        eligible_groups += 1
         labels = [float(row.get("grade", row["label"])) for row in group]
         scores = [row[score_key] for row in group]
         if max(labels) != min(labels):
@@ -73,7 +79,8 @@ def ranking_metrics(rows: list[dict], score_key: str) -> dict:
                 left_grade = float(left.get("grade", left["label"]))
                 right_grade = float(right.get("grade", right["label"]))
                 if left_grade != right_grade:
-                    pairwise.append((left[score_key] - right[score_key]) * (left_grade - right_grade) > 0)
+                    product = (left[score_key] - right[score_key]) * (left_grade - right_grade)
+                    pairwise.append(1.0 if product > 0 else (0.5 if product == 0 else 0.0))
         ranked = sorted(group, key=lambda row: row[score_key], reverse=True)
         relevant = {row["id"] for row in group if row["label"] >= (1 if all(x["label"] in (0, 1) for x in group) else 2)}
         if relevant:
@@ -86,12 +93,14 @@ def ranking_metrics(rows: list[dict], score_key: str) -> dict:
         "pairwise_accuracy": statistics.mean(pairwise) if pairwise else None,
         "recall_at_k": {str(k): statistics.mean(v) for k, v in recalls.items()},
         "mrr": statistics.mean(reciprocals) if reciprocals else None,
-        "groups": len(groups),
+        "groups": eligible_groups,
     }
 
 
 def find_best_threshold(rows: list[dict], key: str) -> float:
-    candidates = np.linspace(min(row[key] for row in rows), max(row[key] for row in rows), 101)
+    values = sorted({float(row[key]) for row in rows})
+    candidates = ([values[0] - 1e-12] + [(left + right) / 2 for left, right in zip(values, values[1:])] +
+                  [values[-1] + 1e-12])
     return float(max(candidates, key=lambda threshold: summarize(rows, key, float(threshold))["macro_f1"]))
 
 
@@ -103,11 +112,15 @@ def main():
     parser.add_argument("--calibration")
     parser.add_argument("--calibrate", action="store_true")
     parser.add_argument("--allow-locked-v4", action="store_true")
+    parser.add_argument("--allow-locked-test", action="store_true")
     parser.add_argument("--threads", type=int, default=2)
     args = parser.parse_args()
     dataset = Path(args.dataset).resolve()
-    if dataset.name == "locked_v4.jsonl" and not args.allow_locked_v4:
+    locked_match = re.fullmatch(r"locked[-_]v(\d+)\.jsonl", dataset.name)
+    if locked_match and locked_match.group(1) == "4" and not args.allow_locked_v4:
         raise SystemExit("Refusing locked-v4 without --allow-locked-v4")
+    if locked_match and locked_match.group(1) != "4" and not args.allow_locked_test:
+        raise SystemExit("Refusing locked test without --allow-locked-test")
     calibration = json.loads(Path(args.calibration).read_text()) if args.calibration else {}
     start = time.perf_counter()
     process = psutil.Process(os.getpid())
@@ -118,11 +131,26 @@ def main():
         row = json.loads(source)
         tick = time.perf_counter()
         neural, coverage = embedder.similarity(row["cv"], row["jd"])
+        requirement = requirement_match(embedder, row["cv"], row["jd"], skill_evidence)
+        requirement_score = requirement["score"] if requirement["score"] is not None else neural
+        constraints = constraint_evidence(row["cv"], row["jd"])
+        constraint_score = constraints["score"] if constraints["score"] is not None else .5
         rule, contradicted = rule_score(row)
-        weight = float(calibration.get("hybrid_neural_weight", 0.7))
-        hybrid = weight * neural + (1 - weight) * rule
+        weights = calibration.get("component_weights")
+        if weights:
+            hybrid = (float(weights["global"]) * neural +
+                      float(weights["requirement"]) * requirement_score +
+                      float(weights["rule"]) * rule +
+                      float(weights.get("constraint", 0.0)) * constraint_score)
+        else:
+            weight = float(calibration.get("hybrid_neural_weight", 0.7))
+            hybrid = weight * neural + (1 - weight) * rule
         if contradicted:
             hybrid = min(hybrid, float(calibration.get("contradiction_cap", 0.49)))
+        if constraints["mandatoryUnmet"] and "mandatory_constraint_cap" in calibration:
+            hybrid = min(hybrid, float(calibration["mandatory_constraint_cap"]))
+        if constraints["hardContradiction"] and "hard_constraint_cap" in calibration:
+            hybrid = min(hybrid, float(calibration["hard_constraint_cap"]))
         latencies.append((time.perf_counter() - tick) * 1000)
         coverages.append(coverage)
         rows.append({
@@ -130,7 +158,11 @@ def main():
             "grade": row.get("grade", row["label"]), "scenario": row.get("scenario", row.get("label_kind", "unknown")),
             "language": row.get("language", "source_english"), "role": row.get("role", "unknown"),
             "ranking_group": row.get("ranking_group", row.get("jd_group", "all")),
-            "neural": neural, "rule": rule, "hybrid": hybrid, "contradicted": contradicted,
+            "neural": neural, "requirement": requirement_score, "rule": rule,
+            "constraint": constraint_score, "hybrid": hybrid, "contradicted": contradicted,
+            "mandatory_unmet": constraints["mandatoryUnmet"],
+            "hard_constraint": constraints["hardContradiction"],
+            "requirement_coverage": requirement["coverage"],
         })
     if args.calibrate:
         calibration = {
@@ -143,19 +175,35 @@ def main():
         }
     output = {
         "dataset": dataset.name, "cases": len(rows), "model_load_seconds": load_seconds,
+        "model_sha256": sha256(Path(args.model) / "model.safetensors"),
         "calibration": calibration,
         "neural": summarize(rows, "neural", float(calibration.get("neural_threshold", 0.8))),
         "rule": summarize(rows, "rule", float(calibration.get("rule_threshold", 0.5))),
         "hybrid": summarize(rows, "hybrid", float(calibration.get("hybrid_threshold", 0.65))),
-        "ranking": {key: ranking_metrics(rows, key) for key in ("neural", "rule", "hybrid")},
+        "requirement": summarize(rows, "requirement", float(calibration.get("requirement_threshold", 0.5))),
+        "constraint": summarize(rows, "constraint", float(calibration.get("constraint_threshold", 0.5))),
+        "ranking": {key: ranking_metrics(rows, key) for key in ("neural", "requirement", "constraint", "rule", "hybrid")},
         "by_language": {
             language: summarize([row for row in rows if row["language"] == language], "hybrid", float(calibration.get("hybrid_threshold", 0.65)))
             for language in sorted({row["language"] for row in rows})
         },
+        "by_role": {
+            role: summarize([row for row in rows if row["role"] == role], "hybrid", float(calibration.get("hybrid_threshold", 0.65)))
+            for role in sorted({row["role"] for row in rows})
+        },
+        "by_scenario": {
+            scenario: summarize([row for row in rows if row["scenario"] == scenario], "hybrid", float(calibration.get("hybrid_threshold", 0.65)))
+            for scenario in sorted({row["scenario"] for row in rows})
+        },
+        "seniority_experience": summarize(
+            [row for row in rows if any(token in row["scenario"].casefold() for token in ("seniority", "experience"))],
+            "hybrid", float(calibration.get("hybrid_threshold", 0.65))
+        ) if any(any(token in row["scenario"].casefold() for token in ("seniority", "experience")) for row in rows) else None,
         "negation_accuracy": statistics.mean(
             row["hybrid"] < float(calibration.get("hybrid_threshold", 0.65))
             for row in rows if "negation" in row["scenario"]
         ) if any("negation" in row["scenario"] for row in rows) else None,
+        "evidence": {"mean_requirement_coverage": statistics.mean(row["requirement_coverage"] for row in rows)},
         "coverage": {
             "processed": len(rows), "skipped": 0,
             "mean_selected_ratio": statistics.mean((item["cv"]["coverage"] + item["jd"]["coverage"]) / 2 for item in coverages),
@@ -167,7 +215,7 @@ def main():
         "predictions": rows,
     }
     Path(args.output).write_text(json.dumps(output, ensure_ascii=False, indent=2), encoding="utf-8")
-    print(json.dumps({key: output[key] for key in ("dataset", "cases", "neural", "rule", "hybrid", "ranking", "runtime")}, indent=2))
+    print(json.dumps({key: output[key] for key in ("dataset", "cases", "neural", "requirement", "constraint", "rule", "hybrid", "ranking", "runtime")}, indent=2))
 
 
 if __name__ == "__main__":

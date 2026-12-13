@@ -267,3 +267,132 @@ Service output is versioned `experimental-v1`. It distinguishes text evidence
 from unverified requirements. Unverified means no evidence in this CV, not
 proof that the candidate lacks the skill. Current Job schema has no separate
 preferred skills column; this service does not infer one from prose.
+
+## Requirement-level E5 experiment (2026-12-10)
+
+The selected checkpoint remains the reviewed pretrained multilingual E5 Small.
+The new scorer extracts explicit atomic requirements and offset-preserving CV
+evidence chunks, embeds requirements as `query:` and evidence as `passage:`,
+retrieves bounded top-3 evidence, then validates contradiction/learning/keyword
+cues deterministically. Cosine retrieval alone never marks a requirement as
+satisfied. Development-only calibration selected 60% requirement semantic and
+40% deterministic rule evidence; global document cosine received zero weight.
+
+On 576 group-disjoint development cases, rule-only macro F1/pairwise accuracy
+were 0.874/0.742 and the selected scorer reached 0.897/0.875. A paired
+JD-group bootstrap estimated macro-F1 delta +0.0232 (synthetic-engineering 95%
+interval +0.0093 to +0.0360). On locked-v5, opened once after freezing, the
+selected scorer reached macro F1 0.899, positive F1 0.906, Spearman 0.865,
+NDCG 0.984, and pairwise accuracy 0.871. Seniority-gap accuracy was 0/6, so the
+quality gate fails.
+
+LoRA-r8 and final-two-layer smoke runs were technically valid (147,456 and
+3,548,928 trainable parameters), but short runs caused sustained swap I/O.
+Full T1-T4 training was therefore stopped under the resource policy; rank-16
+LoRA and final-four-layer trials were eliminated. The direct requirement-level
+benchmark used 815 MiB peak RSS, uncached p95 201 ms, and warm concurrency-8
+p95 55 ms. It excludes HTTP, PostgreSQL, Redis, and domain-service latency.
+
+Requirement and evidence vectors are stored separately in versioned
+`vector(384)` rows with retrieval role, content/document hashes, owner, offsets,
+and invalidation. Existing BiGRU `vector(128)` data is unchanged. Full database,
+HTTP, authorization, and cross-user cache tests remain unverified because the
+isolated service secrets/database were unavailable. Keep
+`CVJD_MATCHING_ENABLED=false`; `/ready` must remain unavailable.
+
+Reproduction:
+
+```bash
+python3 ml-service/e5_prepare_requirements.py \
+  --data ml-service/artifacts-v3/training_pairs.jsonl \
+  --output ml-service/artifacts-e5/requirement-v1/triplets.jsonl \
+  --audit ml-service/artifacts-e5/requirement-v1/audit.json --max-groups 128
+docker build -f ml-service/Dockerfile.e5-experiment -t job-portal-e5-experiment:local .
+docker run --rm --network none -v "$PWD/ml-service:/work" -w /work \
+  --entrypoint python job-portal-e5-experiment:local e5_evaluate.py \
+  --dataset artifacts-e5/data/dev.jsonl --model artifacts-e5/pretrained \
+  --output artifacts-e5/requirement-v1/t0-dev.json
+docker run --rm --network none -v "$PWD/ml-service:/work" -w /work \
+  --entrypoint python job-portal-e5-experiment:local e5_calibrate.py \
+  --evaluation artifacts-e5/requirement-v1/t0-dev.json \
+  --output artifacts-e5/requirement-v1/calibration.json
+```
+
+Do not rerun locked-v4 or locked-v5. Their one-time results are retained.
+
+## Requirement-level V2: seniority and relevant experience
+
+V2 adds occupation-family aliases, English/Vietnamese seniority normalization,
+explicit minimum-year checks, relevant-vs-total duration, overlap-safe timeline
+union, responsibility/leadership evidence and uncertainty states. A mandatory
+cap is available only when its calibration explicitly enables it; the retained
+V1 runtime calibration therefore remains numerically unchanged.
+
+On corrected seniority development data, candidate C1 (V1 weights plus explicit
+zero-relevant-experience cap for Mid+) improved macro F1 from 0.547 to 0.731,
+pairwise accuracy from 0.758 to 0.817 and seniority-gap accuracy from 0 to
+0.625. Broad development macro F1 fell from 0.897 to 0.870, so it was not
+eligible for deployment. On locked-v7, opened once, V1→C1 macro F1 was
+0.478→0.661, pairwise 0.742→0.783 and gap accuracy 0→0.583; all release targets
+still failed. The pretrained V1 checkpoint/scoring remains deployed locally
+behind the disabled feature flag.
+
+The bounded LoRA-r8 run (34 triplets, batch 1, accumulation 8, length 128) was
+stopped after repeated 7–28 MiB/s swap-out spikes and produced no checkpoint.
+`run_e5_lora_gpu.sh` is the reproducible CUDA workflow. Full matching HTTP load
+testing remains blocked by the legitimate failed quality gate; isolated
+PostgreSQL migrations/lifecycle, Redis availability, HTTP 401 and fail-closed
+503 behavior were verified.
+
+## Domain-specific E5 GPU package
+
+The reproducible T0–T3 package keeps the pinned multilingual E5 Small revision,
+fixed V1 scoring/calibration and LoRA-r8 on attention `query`/`value` only.
+T1 is document matching, T2 is requirement/evidence matching, and T3 is an
+alternating 50/50 multitask schedule. Each trial consumes at most 128 examples
+per epoch with the same five-epoch ceiling, early stopping and development-only
+selection gates. Per-example E5 prefixes are preserved in mixed batches.
+
+On a CUDA 12.4-capable Linux host:
+
+```bash
+cd /home/htung/job-portal
+python3 -m venv /tmp/jobportal-e5-gpu
+source /tmp/jobportal-e5-gpu/bin/activate
+python -m pip install --upgrade pip
+python -m pip install -r ml-service/requirements-e5-gpu.txt
+HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 \
+  bash ml-service/run_e5_lora_gpu.sh
+```
+
+Dependency installation may use the network; verification, training and
+evaluation are offline and use the already reviewed local model. The verifier
+checks CUDA, pinned model/tokenizer hashes, every dataset checksum and all split
+overlap gates before training. `locked-v8` is deliberately excluded from the
+runner. Do not evaluate it until a checkpoint has been frozen by
+`gpu-runs/selection.json` and independently reviewed. On the current host the
+workflow is BLOCKED because no CUDA GPU is available; do not substitute a full
+CPU run. The selected runtime therefore remains pretrained E5 with V1 scoring,
+and `CVJD_MATCHING_ENABLED=false`.
+
+## Kaggle and Colab portable package
+
+`e5_build_portable_package.py` creates a checksummed archive containing only
+the synthetic/rule-authored train/development data, T0–T3 code, fixed V1
+calibration, notebooks and provenance. It excludes the base model, private or
+production data and every locked evaluation dataset. The reviewed base model is
+uploaded separately and verified by revision plus model/tokenizer hashes.
+
+```bash
+python3 ml-service/e5_build_portable_package.py \
+  --output ml-service/artifacts-e5/e5-domain-gpu-portable.tar.gz
+python3 ml-service/artifacts-e5/e5-domain-gpu-portable/e5_verify_portable.py \
+  --package ml-service/artifacts-e5/e5-domain-gpu-portable
+```
+
+The Kaggle and Colab notebooks are under `notebooks/`. Cloud execution never
+contains or reads locked-v8. Downloaded results must pass
+`e5_import_candidate.py` and are imported into a new versioned directory; they
+do not replace the current runtime model. `e5_evaluate_locked_v8.py` is a
+separate local-only, explicit, one-attempt final evaluation entrypoint. See
+`docs/e5-kaggle-colab-guide.vi.md` for upload and execution instructions.

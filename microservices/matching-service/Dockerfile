@@ -4,7 +4,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 OMP_NUM_THREADS=2 HF_HUB_OFFLIN
 COPY microservices/matching-service/requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 ENV HF_HOME=/tmp/huggingface TOKENIZERS_PARALLELISM=false
-COPY ml-service/model.py ml-service/server.py ml-service/text_chunks.py ml-service/e5_model.py ml-service/e5_server.py ./matcher/
+COPY ml-service/model.py ml-service/server.py ml-service/text_chunks.py ml-service/e5_model.py ml-service/e5_requirements.py ml-service/e5_constraints.py ml-service/e5_server.py ./matcher/
 COPY microservices/matching-service/app.py microservices/matching-service/migrate.py ./
 COPY microservices/matching-service/migrations ./migrations
 RUN useradd -r -u 10001 matcher && chown -R matcher:matcher /app

@@ -1,0 +1,7 @@
+FROM job-portal-matching-e5:validation
+USER root
+RUN pip install --no-cache-dir \
+    peft==0.14.0 psutil==6.1.1 scikit-learn==1.6.1 scipy==1.15.1 pytest==8.3.4
+USER matcher
+WORKDIR /work
+ENTRYPOINT ["python"]

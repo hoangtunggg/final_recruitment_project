@@ -13,6 +13,8 @@ import numpy as np
 import psutil
 
 from e5_model import E5Embedder
+from e5_requirements import requirement_match
+from server import skill_evidence
 
 
 def percentile(values, q): return float(np.percentile(values, q)) if values else None
@@ -26,6 +28,7 @@ def main():
     parser.add_argument("--requests", type=int, default=16)
     parser.add_argument("--slots", type=int, default=1)
     parser.add_argument("--max-in-flight", type=int, default=4)
+    parser.add_argument("--requirement-level", action="store_true")
     args = parser.parse_args()
     process = psutil.Process(os.getpid()); rss_before = process.memory_info().rss
     started = time.perf_counter(); model = E5Embedder(args.model, threads=2); load_seconds = time.perf_counter() - started
@@ -46,7 +49,10 @@ def main():
         wait_ms = (time.perf_counter() - queued) * 1000
         if not acquired:
             queue.release(); return {"status": "rejected", "latency_ms": wait_ms, "queue_ms": wait_ms}
-        try: value, _ = model.similarity(row["cv"], row["jd"])
+        try:
+            value, _ = model.similarity(row["cv"], row["jd"])
+            if args.requirement_level:
+                requirement_match(model, row["cv"], row["jd"], skill_evidence)
         finally: slots.release(); queue.release()
         with cache_lock: cache[key] = value
         return {"status": "ok", "latency_ms": (time.perf_counter() - tick) * 1000, "queue_ms": wait_ms}
@@ -81,6 +87,7 @@ def main():
         "cached": {"p50_ms": percentile([x["latency_ms"] for x in cached], 50), "p95_ms": percentile([x["latency_ms"] for x in cached], 95)},
         "concurrency": concurrency,
         "scope": "Direct-process embedding benchmark; excludes HTTP, database, Redis and domain-service latency.",
+        "requirement_level": args.requirement_level,
     }
     Path(args.output).write_text(json.dumps(output, indent=2), encoding="utf-8")
     print(json.dumps(output, indent=2))

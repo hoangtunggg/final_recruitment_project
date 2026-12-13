@@ -94,3 +94,62 @@ margin-ranking trial. Labels remain synthetic and rule-authored, not employer
 outcomes. Fine-tuning was rejected because it did not improve neural macro F1
 or Spearman on the group-disjoint development set. The original pretrained E5
 weights were therefore frozen before the single locked-v4 evaluation.
+
+## Requirement/evidence v1 experiment (2026-12-10)
+
+`e5_prepare_requirements.py` derives 491 requirement/evidence triplets from the
+same first 128 training JD groups. Positives require deterministic matched
+evidence. Hard negatives require explicit evidence classified as contradicted,
+learning-only/partial, or keyword-only/unverified; arbitrary unpaired CVs are
+never negatives. The retained audit records 484 contradiction and 7 partial
+negatives. These are synthetic/rule-authored labels and were not human reviewed.
+
+After selection on the unchanged 64-group development split, `locked_v5.jsonl`
+was frozen from the next 32 groups in deterministic SHA-256 order (288 cases,
+SHA-256 `02b2e6a8c743e2294e45d74fcc65f96c71a5d8cf8cb565968410954b6c16ecfc`).
+It has no train/development JD-group overlap. It was opened once. This is an
+independent synthetic engineering test, not representative recruitment
+validation; no human-reviewed labels are claimed.
+
+## Seniority/relevant-experience v2 experiment (2026-12-11)
+
+The first targeted audit found internally contradictory labels: 21/24
+development and 41/48 locked seniority-gap variants said `0 years` in the
+header while retaining a non-zero duration in the body. Locked-v6 was therefore
+never opened. `e5_correct_seniority_eval.py` made one bounded, documented
+rule-authored correction to those variants and froze `locked_v7.jsonl` before
+evaluation (192 cases/48 JD groups, SHA-256
+`002417172aa340e666561f373bc334991e4082800861fd4e6f70078ece19980e`).
+The set remains synthetic engineering evidence and is not human-reviewed.
+
+The compact LoRA training file contains 34 same-JD seniority triplets from the
+original first 128 training groups. The CPU run was interrupted safely after
+repeated swap-out spikes; it produced no complete checkpoint or quality result.
+
+## Domain adaptation GPU package (2026-12-11)
+
+`e5_prepare_domain_package.py` freezes a group-disjoint package under ignored
+`artifacts-e5/domain-v3/`. Document training has 128 triplets/128 JD groups;
+requirement training has 488 triplets over the same 128 groups. Development
+uses 64 different groups (64 document and 253 requirement triplets). The
+balanced multitask schedule alternates 128 document and 128 requirement
+examples rather than duplicating either task. Exact triplet duplicates are
+zero in every split and train/development JD-group overlap is zero. Exact CV,
+JD, positive-evidence and negative-evidence text overlap is also zero. The 68
+shared requirement anchors are domain concepts such as skill names, not shared
+CV evidence; this vocabulary overlap is retained intentionally.
+
+Document negatives cover contradiction, learning-only, hard/easy mismatch,
+seniority gap and keyword stuffing. Requirement negatives cover 203
+contradicted, 226 partial and 59 unverified cases. Repeated synthetic anchor
+templates remain substantial (415/488 requirement-training rows), so this is
+engineering evidence, not representative recruitment validation. Missing CV
+evidence is retained as `unverified`, never relabeled as confirmed absence.
+
+Before any GPU training, 40 unused groups/360 cases were frozen as
+`locked-v8.jsonl`, SHA-256
+`622b716663c70831435fb4a007d36e19042e06cdc5a927882295354e6b937dd2`.
+It has zero overlap with train, development and prior locked groups. It remains
+unopened (`evaluations=0`) because no GPU-trained checkpoint was available for
+development-only selection. Labels are synthetic/rule-authored and
+`human_reviewed=false`.

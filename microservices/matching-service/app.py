@@ -10,6 +10,7 @@ import redis.asyncio as aioredis
 
 sys.path.insert(0, "/app/matcher")
 import e5_server as matcher
+from e5_requirements import extract_atomic_requirements, extract_evidence_chunks
 
 logging.basicConfig(level=os.getenv("LOG_LEVEL", "INFO"), format='{"level":"%(levelname)s","service":"matching-service","message":"%(message)s"}')
 log = logging.getLogger("matching-service")
@@ -22,7 +23,12 @@ def user_from(header):
     if not header or not header.startswith("Bearer "): raise HTTPException(401, "Authentication required")
     try: return jwt.decode(header[7:], os.environ["JWT_SECRET"], algorithms=["HS256"])
     except jwt.PyJWTError: raise HTTPException(401, "Invalid or expired token")
-def model_name(): return os.getenv("CVJD_MODEL_VERSION", "experimental-v1")
+def calibration_fingerprint():
+    try: return hashlib.sha256(matcher.CALIBRATION_PATH.read_bytes()).hexdigest()
+    except OSError: return "no-calibration"
+def model_name():
+    base=os.getenv("CVJD_MODEL_VERSION", "experimental-v1")
+    return f"{base}-{matcher.SCORING_VERSION}-{calibration_fingerprint()[:12]}"[:128]
 def vector_literal(values): return "[" + ",".join(f"{float(x):.8g}" for x in values) + "]"
 
 @asynccontextmanager
@@ -58,6 +64,7 @@ async def event_worker():
                                     if entity_id:
                                         await conn.execute("UPDATE embeddings SET invalidated_at=now() WHERE entity_type=%s AND entity_id=%s AND invalidated_at IS NULL",(kind,entity_id))
                                         await conn.execute("UPDATE e5_embeddings SET invalidated_at=now() WHERE entity_type=%s AND entity_id=%s AND invalidated_at IS NULL",(kind,entity_id))
+                                        await conn.execute("UPDATE e5_embedding_parts SET invalidated_at=now() WHERE entity_type=%s AND entity_id=%s AND invalidated_at IS NULL",(kind,entity_id))
                                 await conn.execute("INSERT INTO processed_events(event_id,event_type) VALUES(%s,%s) ON CONFLICT DO NOTHING",(event["id"],event["type"]))
                         await redis.xack(stream,group,message_id)
                     except Exception as exc: log.error("event handling failed: %s",exc)
@@ -103,7 +110,8 @@ def encode(text, kind):
 async def model_version(conn):
     model_dir=Path(os.getenv("E5_MODEL_DIR","/app/artifacts-e5/model"))
     metadata=json.loads((model_dir/"artifact_manifest.json").read_text()) if (model_dir/"artifact_manifest.json").is_file() else {"base_revision":matcher.MODEL_REVISION}
-    metadata.update({"preprocessing_version":matcher.PREPROCESSING_VERSION,"chunking_version":matcher.CHUNKING_VERSION,"scoring_version":"hybrid-v1"})
+    metadata.update({"preprocessing_version":matcher.PREPROCESSING_VERSION,"chunking_version":matcher.CHUNKING_VERSION,
+                     "scoring_version":matcher.SCORING_VERSION,"calibration_sha256":calibration_fingerprint()})
     artifact_hash=metadata.get("model_sha256",matcher.MODEL_SHA256)
     row=await conn.execute("INSERT INTO model_versions(name,architecture,vector_dimensions,metadata,quality_gate_passed,artifact_hash) VALUES(%s,'multilingual_e5_small',384,%s,%s,%s) ON CONFLICT(name) DO UPDATE SET metadata=excluded.metadata,quality_gate_passed=excluded.quality_gate_passed,artifact_hash=excluded.artifact_hash RETURNING id",(model_name(),json.dumps(metadata),matcher.quality_passed(),artifact_hash))
     return (await row.fetchone())[0]
@@ -113,6 +121,17 @@ async def save_embedding(conn,kind,entity_id,owner,content_hash,value,metadata):
     await conn.execute("UPDATE e5_embeddings SET invalidated_at=now() WHERE entity_type=%s AND entity_id=%s AND model_version_id=%s AND content_hash<>%s AND invalidated_at IS NULL",(kind,entity_id,version,content_hash))
     await conn.execute("INSERT INTO e5_embeddings(entity_type,entity_id,owner_user_id,model_version_id,content_hash,embedding,metadata) VALUES(%s,%s,%s,%s,%s,%s::vector,%s) ON CONFLICT DO NOTHING",(kind,entity_id,owner,version,content_hash,vector_literal(value),json.dumps(metadata)))
     return version
+
+async def save_embedding_parts(conn,kind,entity_id,owner,document_hash,part_type,role,parts):
+    if not parts: return
+    version=await model_version(conn)
+    await conn.execute("UPDATE e5_embedding_parts SET invalidated_at=now() WHERE entity_type=%s AND entity_id=%s AND part_type=%s AND model_version_id=%s AND document_hash<>%s AND invalidated_at IS NULL",(kind,entity_id,part_type,version,document_hash))
+    texts=[f"{role}: {part['text']}" for part in parts]
+    vectors=matcher.encode_texts(texts)
+    for ordinal,(part,value) in enumerate(zip(parts,vectors)):
+        content_hash=hashlib.sha256(part["text"].encode()).hexdigest()
+        metadata={key:value for key,value in part.items() if key!="text"}
+        await conn.execute("INSERT INTO e5_embedding_parts(entity_type,entity_id,owner_user_id,part_type,embedding_role,ordinal,model_version_id,document_hash,content_hash,embedding,metadata) VALUES(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s::vector,%s) ON CONFLICT DO NOTHING",(kind,entity_id,owner,part_type,role,ordinal,version,document_hash,content_hash,vector_literal(value),json.dumps(metadata)))
 
 @app.post("/api/matches/jobs/{job_id}/resumes/{resume_id}")
 async def match(job_id:str,resume_id:str,authorization:str=Header(None)):
@@ -134,7 +153,13 @@ async def match(job_id:str,resume_id:str,authorization:str=Header(None)):
     async with pool.connection() as conn:
         cv_vector,cv_meta=encode(cv,"query");jd_vector,jd_meta=encode(job_text,"passage")
         version=await save_embedding(conn,"resume",resume_id,user["id"],resume["contentHash"],cv_vector,{"mimeType":resume["mimeType"],"chunking":cv_meta})
-        await save_embedding(conn,"job",job_id,None,hashlib.sha256(job_text.encode()).hexdigest(),jd_vector,{"status":job.get("status"),"chunking":jd_meta})
+        job_hash=hashlib.sha256(job_text.encode()).hexdigest()
+        await save_embedding(conn,"job",job_id,None,job_hash,jd_vector,{"status":job.get("status"),"chunking":jd_meta})
+        requirements=extract_atomic_requirements(job)
+        evidence=[{"text":item.text,"start":item.start,"end":item.end,"section":item.section,
+                   "contentHash":item.content_hash} for item in extract_evidence_chunks(cv)]
+        await save_embedding_parts(conn,"job",job_id,None,job_hash,"requirement","query",requirements)
+        await save_embedding_parts(conn,"resume",resume_id,user["id"],resume["contentHash"],"evidence","passage",evidence)
         await conn.execute("INSERT INTO match_results(user_id,resume_id,job_id,model_version_id,input_hash,result) VALUES(%s,%s,%s,%s,%s,%s) ON CONFLICT(user_id,resume_id,job_id,model_version_id,input_hash) DO UPDATE SET result=excluded.result,created_at=now()",(user["id"],resume_id,job_id,version,input_hash,json.dumps(result)))
     return {"success":True,"data":result}
 
