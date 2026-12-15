@@ -2,7 +2,7 @@
 // One entry per key. The same list serves three readers: user-service (validates what the admin saves), the runtime
 // reader (env name + default for the fallback) and the admin screen (type, range, group).
 //   key     dotted name; the dot is what keeps these rows apart from the six legacy tab rows in system_settings
-//   type    bool | int | number | enum | weights
+//   type    bool | int | number | enum | weights | status_options (a list of the 9 application statuses with label / order / visible)
 //   min/max inclusive bounds of int / number
 //   default value used when neither the UI nor the env gives one (`weights`: an object, always cloned on read)
 //   env     name of the env variable that holds the value today (null = none)
@@ -21,6 +21,20 @@ const SCORING_DEFAULTS = {
 // (the legacy meaning of an empty env), so it is a valid default but never a value the admin can save.
 //   screening: the 022 text and its env do not exist yet; 2026-12-15 is the version spec 022 T018 pins for it.
 const notice = (key, env, allowed, fallback) => ({ key, group: "consent", type: "enum", allowed: Object.freeze([...allowed]), default: fallback, env, public: false, parent: null });
+
+// Application statuses (spec 021 US7, FR-021). The 9 codes are fixed: they sit in the CHECK of the `applications` table, in application-service's
+// `allowedStatus` and in the events, so the admin can only rename, reorder and hide them. `pending` (set on apply) and `withdrawn` (set when the
+// candidate withdraws) can never be hidden. Default labels are the ones in the FE i18n (common.json enums.applicationStatus; a unit test compares).
+//   value = [{ code, label_vi, label_en, order (1..9, each once), visible }], every code exactly once; label = 1..STATUS_LABEL_MAX characters
+const APPLICATION_STATUS_CODES = Object.freeze(["pending", "under_review", "shortlisted", "interview_scheduled", "interviewed", "offered", "accepted", "rejected", "withdrawn"]);
+const ALWAYS_VISIBLE_STATUSES = Object.freeze(["pending", "withdrawn"]);
+const STATUS_LABEL_MAX = 60;
+const STATUS_LABELS = {
+  pending: ["Chờ xử lý", "Pending"], under_review: ["Đang xem xét", "Under review"], shortlisted: ["Vào danh sách rút gọn", "Shortlisted"],
+  interview_scheduled: ["Đã lên lịch phỏng vấn", "Interview scheduled"], interviewed: ["Đã phỏng vấn", "Interviewed"], offered: ["Đã gửi đề nghị", "Offer sent"],
+  accepted: ["Đã chấp nhận", "Accepted"], rejected: ["Bị từ chối", "Rejected"], withdrawn: ["Đã rút đơn", "Withdrawn"],
+};
+const STATUS_OPTIONS_DEFAULT = APPLICATION_STATUS_CODES.map((code, index) => ({ code, label_vi: STATUS_LABELS[code][0], label_en: STATUS_LABELS[code][1], order: index + 1, visible: true }));
 
 const flag = (key, env, { parent = null, isPublic = true } = {}) => ({ key, group: "flags", type: "bool", default: false, env, public: isPublic, parent });
 const limit = (key, env, max, fallback) => ({ key, group: "limits", type: "int", min: 0, max, default: fallback, env, public: false, parent: null });
@@ -42,6 +56,7 @@ const SETTINGS_REGISTRY = Object.freeze([
   notice("consent.interview_handoff.notice_version", "INTERVIEW_HANDOFF_NOTICE_VERSION", ["handoff-v1"], ""),
   notice("consent.screening.notice_version", null, ["2026-12-15"], ""),
   { key: "scoring.defaults", group: "scoring", type: "weights", default: SCORING_DEFAULTS, env: null, public: false, parent: null },
+  { key: "applications.status_options", group: "applications", type: "status_options", default: STATUS_OPTIONS_DEFAULT, env: null, public: false, parent: null },
 ].map((definition) => Object.freeze(definition)));
 
 const BY_KEY = new Map(SETTINGS_REGISTRY.map((definition) => [definition.key, definition]));
@@ -49,4 +64,4 @@ const getDefinition = (key) => BY_KEY.get(key);
 // Defaults are returned by copy: `weights` is an object and callers must not be able to edit the registry through it.
 const defaultOf = (definition) => structuredClone(definition.default);
 
-module.exports = { SETTINGS_REGISTRY, getDefinition, defaultOf };
+module.exports = { SETTINGS_REGISTRY, getDefinition, defaultOf, APPLICATION_STATUS_CODES, ALWAYS_VISIBLE_STATUSES, STATUS_LABEL_MAX };

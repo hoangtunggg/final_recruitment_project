@@ -1,8 +1,9 @@
 // Checks a value against its registry entry (spec 021 T004). Pure: no I/O, so user-service (before it saves) and the
 // runtime reader (before it trusts what user-service sent) apply the same rules.
 // A failure is { key, reason } with reason one of below_min | above_max | type | sum_not_100 | order | unknown_key |
-// not_allowed. `scoring.defaults` failures also carry `path` ("factor.strong") so the screen can mark the field.
-const { getDefinition } = require("./settings-registry");
+// not_allowed. `scoring.defaults` failures also carry `path` ("factor.strong") so the screen can mark the field; so do the failures of
+// `applications.status_options` ("interviewed.label_vi", or "3.code" while the code of item 3 is not known yet).
+const { getDefinition, APPLICATION_STATUS_CODES, ALWAYS_VISIBLE_STATUSES, STATUS_LABEL_MAX } = require("./settings-registry");
 
 const WEIGHT_SHAPE = {
   importance_weight: ["required", "nice_to_have"],
@@ -51,6 +52,35 @@ function checkWeights(value) {
   return null;
 }
 
+const STATUS_FIELDS = ["code", "label_vi", "label_en", "order", "visible"];
+
+// `applications.status_options` (spec 021 US7): every one of the 9 codes exactly once, so a hidden status stays in the list with visible=false.
+// Orders are 1..9 and each used once (a permutation: the admin screen writes them from the row position). pending / withdrawn cannot be hidden.
+function checkStatusOptions(value) {
+  const total = APPLICATION_STATUS_CODES.length;
+  if (!Array.isArray(value) || value.length !== total) return { reason: "type" };
+  const codes = new Set();
+  const orders = new Set();
+  for (const [index, item] of value.entries()) {
+    if (!isPlainObject(item) || !sameKeys(item, STATUS_FIELDS)) return { reason: "type", path: String(index) };
+    if (!APPLICATION_STATUS_CODES.includes(item.code) || codes.has(item.code)) return { reason: "not_allowed", path: `${index}.code` };
+    codes.add(item.code);
+    const at = (field) => `${item.code}.${field}`;
+    for (const field of ["label_vi", "label_en"]) {
+      if (typeof item[field] !== "string" || item[field].trim() === "") return { reason: "type", path: at(field) };
+      if (item[field].trim().length > STATUS_LABEL_MAX) return { reason: "above_max", path: at(field) };
+    }
+    if (!Number.isInteger(item.order)) return { reason: "type", path: at("order") };
+    const range = rangeReason(item.order, { min: 1, max: total });
+    if (range) return { reason: range, path: at("order") };
+    if (orders.has(item.order)) return { reason: "order", path: at("order") };
+    orders.add(item.order);
+    if (typeof item.visible !== "boolean") return { reason: "type", path: at("visible") };
+    if (!item.visible && ALWAYS_VISIBLE_STATUSES.includes(item.code)) return { reason: "not_allowed", path: at("visible") };
+  }
+  return null;
+}
+
 // null when `value` is acceptable for `definition`, else { reason, path? }.
 function checkValue(definition, value) {
   switch (definition.type) {
@@ -66,6 +96,7 @@ function checkValue(definition, value) {
       if (typeof value !== "string") return { reason: "type" };
       return (definition.allowed || []).includes(value) ? null : { reason: "not_allowed" };
     case "weights": return checkWeights(value);
+    case "status_options": return checkStatusOptions(value);
     default: return { reason: "type" };
   }
 }

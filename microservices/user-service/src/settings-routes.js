@@ -4,9 +4,9 @@
 //     routes below touch ONLY these, so the old settings page never sees (or erases) a runtime key.
 //   - runtime keys ("cv_studio.daily_limit", ...): dotted, value stored as {"v": <value>}, edited through /settings/runtime.
 const express = require("express");
-const { roles, internalAuth, asyncHandler } = require("@jobportal/service-kit");
+const { auth, roles, internalAuth, asyncHandler } = require("@jobportal/service-kit");
 const { runtimeSettingsRouter } = require("./runtime-settings-routes");
-const { publicFlags, publicKeys } = require("./runtime-settings-view");
+const { publicFlags, publicKeys, uiSettings, STATUS_OPTIONS_KEY } = require("./runtime-settings-view");
 const { loadRows } = require("./runtime-settings-store");
 
 const LEGACY_ONLY = "category NOT LIKE '%.%'";
@@ -23,6 +23,12 @@ function settingsRouter(pool, options) {
   r.get("/settings/public", asyncHandler(async (_req, res) => {
     const rows = await loadRows(pool, publicKeys());
     res.set("cache-control", "public, max-age=30").json({ flags: publicFlags(rows, options?.env ?? process.env) });
+  }));
+
+  // Settings every signed-in screen reads (spec 021 US7): any role, but a token is required (unlike /public). Today: the application status list.
+  r.get("/settings/ui", auth(), asyncHandler(async (_req, res) => {
+    const rows = await loadRows(pool, [STATUS_OPTIONS_KEY]);
+    res.json(uiSettings(rows, options?.env ?? process.env));
   }));
 
   r.get("/settings", ...roles("admin"), asyncHandler(async (_req, res) => {

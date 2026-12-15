@@ -14,7 +14,7 @@ import {
 import { applicationService } from "../../services/applicationService";
 import jobApi from "../../services/jobApi";
 import { Button, PageHeader, Spinner, StatusBadge } from "../../components/ui";
-import { useEnumLabel, useLocale } from "../../i18n/helpers";
+import { useLocale } from "../../i18n/helpers";
 import AdminNoticeBanner from "../../components/admin/shared/AdminNoticeBanner";
 import AdminPagination from "../../components/admin/shared/AdminPagination";
 import { AdminConfirmDeleteModal } from "../../components/admin/shared/AdminModal";
@@ -40,12 +40,12 @@ import {
 } from "../../components/admin/shared/admin-table-classes";
 import ApplicationDetailsModal from "../../components/admin/applications/ApplicationDetailsModal";
 import ApplicationStatusModal from "../../components/admin/applications/ApplicationStatusModal";
-import { APPLICATION_STATUSES } from "../../components/admin/applications/application-status-options";
+import useApplicationStatusOptions from "../../hooks/useApplicationStatusOptions";
 import { extractApplications, extractPagination } from "../../services/application-list-response";
 
 const ApplicationsManagement = () => {
   const { t } = useTranslation("admin");
-  const label = useEnumLabel();
+  const statusOptions = useApplicationStatusOptions();
   const locale = useLocale();
 
   // Query state
@@ -166,7 +166,7 @@ const ApplicationsManagement = () => {
   };
 
   // Translated status label (API value stays untouched)
-  const formatStatus = (status) => label("applicationStatus", status) || t("shared.unknown");
+  const formatStatus = (status) => (status ? statusOptions.labelOf(status) : "") || t("shared.unknown");
 
   // View details
   const handleViewDetails = (application) => {
@@ -317,9 +317,9 @@ const ApplicationsManagement = () => {
           className="md:w-52"
         >
           <option value="all">{t("applications.allStatuses")}</option>
-          {APPLICATION_STATUSES.map((value) => (
-            <option key={value} value={value}>
-              {label("applicationStatus", value)}
+          {statusOptions.all.map(({ code, label: statusLabel }) => (
+            <option key={code} value={code}>
+              {statusLabel}
             </option>
           ))}
         </AdminFilterSelect>
@@ -498,6 +498,7 @@ const ApplicationsManagement = () => {
           loading={actionLoading}
           onCancel={() => setShowStatusModal(false)}
           onConfirm={handleUpdateStatus}
+          statusChoices={statusOptions.choicesFor(selectedApplication.status)}
         />
       )}
 

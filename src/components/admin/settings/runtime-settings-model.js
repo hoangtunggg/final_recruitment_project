@@ -1,7 +1,8 @@
 // Pure helpers of the runtime settings tabs (spec 021 T020 / T022): drafts, client checks, error mapping. No React, no i18n.
 // An "item" is one entry of GET /api/settings/runtime: { key, group, type, min, max, parent, value, source, version, default, env_value }.
-// A draft ("raw") is what the inputs hold: a boolean for a flag, the typed text for a number, nested text for the scoring weights.
+// A draft ("raw") is what the inputs hold: a boolean for a flag, the typed text for a number, nested text for the scoring weights, the rows of the status list (status-options-model.js).
 import { rawToScoring, scoringErrors, scoringToRaw } from "./scoring-defaults-model.js";
+import { rawToStatusOptions, statusOptionsErrors, statusOptionsToRaw } from "./status-options-model.js";
 
 export const SCORING_KEY = "scoring.defaults";
 export const SCALAR_PATH = "value"; // the "path" of an error on a key that is a single value
@@ -10,6 +11,8 @@ export const SCALAR_PATH = "value"; // the "path" of an error on a key that is a
 export const LIMITS_TAB_GROUPS = ["flags", "limits"];
 export const SCORING_TAB_GROUPS = ["scoring"];
 export const CONSENT_TAB_GROUPS = ["consent"];
+export const STATUS_TAB_GROUPS = ["applications"];
+export const STATUS_OPTIONS_KEY = "applications.status_options";
 
 // i18n keys are split on ".", so a registry key ("cv_studio.daily_limit") is looked up as "cv_studio_daily_limit".
 export const labelKey = (key) => key.replaceAll(".", "_");
@@ -25,6 +28,7 @@ export function deepEqual(a, b) {
 export function toRaw(item) {
   if (item.type === "bool") return Boolean(item.value);
   if (item.type === "weights") return scoringToRaw(item.value);
+  if (item.type === "status_options") return statusOptionsToRaw(item.value);
   return String(item.value ?? ""); // a number input's text, or the chosen version of an enum ("" = none yet)
 }
 
@@ -32,6 +36,7 @@ export function toRaw(item) {
 export function fromRaw(item, raw) {
   if (item.type === "bool") return raw === true;
   if (item.type === "weights") return rawToScoring(raw);
+  if (item.type === "status_options") return rawToStatusOptions(raw, item.value);
   if (item.type === "enum") return typeof raw === "string" ? raw : "";
   return typeof raw === "string" && raw.trim() !== "" ? Number(raw) : NaN;
 }
@@ -39,6 +44,7 @@ export function fromRaw(item, raw) {
 // Problems of one draft as { path: reason }: {} when it can be sent.
 export function clientErrors(item, raw) {
   if (item.type === "weights") return scoringErrors(raw);
+  if (item.type === "status_options") return statusOptionsErrors(raw);
   if (item.type === "bool") return {};
   if (item.type === "enum") return item.allowed?.includes(raw) ? {} : { [SCALAR_PATH]: "not_allowed" }; // "" (none yet) is only ever shown, never sent
   const value = fromRaw(item, raw);

@@ -8,10 +8,10 @@ const one = (key, value) => validateSettings([{ key, value }]);
 const reasons = (key, value) => one(key, value).map((failure) => failure.reason);
 const weights = (patch = {}) => ({ ...structuredClone(defaultOf(SETTINGS_REGISTRY.find((d) => d.key === "scoring.defaults"))), ...patch });
 
-test("the registry matches the P1 table + the 3 consent notice keys of P2: 16 keys, flags default off, parents exist", () => {
-  assert.equal(SETTINGS_REGISTRY.length, 16);
+test("the registry matches the P1 table + the 3 consent notice keys of P2 + the status list of P3: 17 keys, flags default off, parents exist", () => {
+  assert.equal(SETTINGS_REGISTRY.length, 17);
   const keys = new Set(SETTINGS_REGISTRY.map((definition) => definition.key));
-  assert.equal(keys.size, 16);
+  assert.equal(keys.size, 17);
   for (const definition of SETTINGS_REGISTRY) {
     if (definition.parent) assert.ok(keys.has(definition.parent), `${definition.key}: parent ${definition.parent} is not a key`);
     if (definition.type === "bool") assert.equal(definition.default, false);
@@ -117,4 +117,70 @@ test("consent notice keys: enum, group consent, never public, allowed versions o
     assert.throws(() => definition.allowed.push("x"), TypeError, "the allowed list is frozen");
   }
   assert.deepEqual(reasons("consent.cv_studio.notice_version", "handoff-v1"), ["not_allowed"], "a version of another purpose is not accepted");
+});
+
+// T044: applications.status_options. Rename / reorder / hide the 9 fixed codes; nothing else.
+const STATUS_KEY = "applications.status_options";
+const statusDefinition = SETTINGS_REGISTRY.find((definition) => definition.key === STATUS_KEY);
+const CODES = ["pending", "under_review", "shortlisted", "interview_scheduled", "interviewed", "offered", "accepted", "rejected", "withdrawn"];
+const statuses = (edit = () => {}) => {
+  const list = structuredClone(defaultOf(statusDefinition));
+  edit(list);
+  return list;
+};
+const failure = (value) => one(STATUS_KEY, value).map(({ reason, path }) => [reason, path]);
+const byCode = (list, code) => list.find((item) => item.code === code);
+
+test("applications.status_options: json list in group applications, not public, default = the 9 codes in pipeline order, all visible, valid", () => {
+  assert.deepEqual([statusDefinition.type, statusDefinition.group, statusDefinition.public, statusDefinition.parent, statusDefinition.env], ["status_options", "applications", false, null, null]);
+  const value = defaultOf(statusDefinition);
+  assert.deepEqual(value.map((item) => item.code), CODES);
+  assert.deepEqual(value.map((item) => item.order), [1, 2, 3, 4, 5, 6, 7, 8, 9]);
+  assert.ok(value.every((item) => item.visible === true && item.label_vi && item.label_en));
+  assert.deepEqual(one(STATUS_KEY, value), []);
+  value[0].visible = false; // defaultOf is a copy: the registry default is untouched
+  assert.equal(defaultOf(statusDefinition)[0].visible, true);
+});
+
+test("applications.status_options: renamed labels, a new order and hidden statuses are accepted", () => {
+  const value = statuses((list) => {
+    byCode(list, "interviewed").visible = false;
+    byCode(list, "offered").visible = false;
+    byCode(list, "pending").label_vi = "  Mới nộp  ";
+    byCode(list, "pending").label_en = "x".repeat(60);
+    list.reverse().forEach((item, index) => { item.order = index + 1; }); // list order does not matter, `order` does
+  });
+  assert.deepEqual(one(STATUS_KEY, value), []);
+});
+
+test("applications.status_options: pending and withdrawn cannot be hidden", () => {
+  for (const code of ["pending", "withdrawn"]) {
+    assert.deepEqual(failure(statuses((list) => { byCode(list, code).visible = false; })), [["not_allowed", `${code}.visible`]]);
+  }
+});
+
+test("applications.status_options: only the 9 codes, each exactly once", () => {
+  assert.deepEqual(failure(statuses((list) => { list[4].code = "hired"; })), [["not_allowed", "4.code"]], "a code outside the 9");
+  assert.deepEqual(failure(statuses((list) => { list[4].code = "offered"; })), [["not_allowed", "5.code"]], "a code twice (reported on the second one)");
+  assert.deepEqual(failure(statuses((list) => list.pop())), [["type", undefined]], "a code missing");
+  assert.deepEqual(failure([...statuses(), statuses()[0]]), [["type", undefined]], "ten items");
+  assert.deepEqual(failure(statuses((list) => { list[0].extra = 1; })), [["type", "0"]], "an extra field");
+  assert.deepEqual(failure(statuses((list) => { delete list[2].order; })), [["type", "2"]], "a missing field");
+});
+
+test("applications.status_options: labels are 1..60 characters of text, order is each of 1..9 once, visible is a boolean", () => {
+  assert.deepEqual(failure(statuses((list) => { byCode(list, "offered").label_vi = ""; })), [["type", "offered.label_vi"]]);
+  assert.deepEqual(failure(statuses((list) => { byCode(list, "offered").label_en = "   "; })), [["type", "offered.label_en"]]);
+  assert.deepEqual(failure(statuses((list) => { byCode(list, "offered").label_en = 5; })), [["type", "offered.label_en"]]);
+  assert.deepEqual(failure(statuses((list) => { byCode(list, "offered").label_vi = "x".repeat(61); })), [["above_max", "offered.label_vi"]]);
+  assert.deepEqual(failure(statuses((list) => { byCode(list, "offered").order = 0; })), [["below_min", "offered.order"]]);
+  assert.deepEqual(failure(statuses((list) => { byCode(list, "offered").order = 10; })), [["above_max", "offered.order"]]);
+  assert.deepEqual(failure(statuses((list) => { byCode(list, "offered").order = 1.5; })), [["type", "offered.order"]]);
+  assert.deepEqual(failure(statuses((list) => { byCode(list, "offered").order = "6"; })), [["type", "offered.order"]]);
+  assert.deepEqual(failure(statuses((list) => { byCode(list, "offered").order = 1; })), [["order", "offered.order"]], "two statuses on position 1");
+  assert.deepEqual(failure(statuses((list) => { byCode(list, "offered").visible = "no"; })), [["type", "offered.visible"]]);
+});
+
+test("applications.status_options: not a list -> type", () => {
+  for (const wrong of [null, 5, "x", {}, [], [null], [[]], { v: defaultOf(statusDefinition) }]) assert.deepEqual(reasons(STATUS_KEY, wrong), ["type"], JSON.stringify(wrong));
 });

@@ -29,6 +29,10 @@ const settingService = {
   // Rejects on any error: the caller (runtime-flags-loader.js) turns that into "use the build flags". `options.signal` aborts it.
   getPublicFlags: async ({ signal } = {}) => (await axios.get(`${API_BASE_URL}/api/settings/public`, { signal })).data,
 
+  // Settings any signed-in screen needs (spec 021 US7): { status_options: [{ code, label_vi, label_en, order, visible }] }, sorted by order.
+  // Rejects on any error: the caller (useApplicationStatusOptions) falls back to the built-in status list.
+  getUiSettings: async () => (await axios.get(`${API_BASE_URL}/api/settings/ui`, { headers: getAuthHeaders() })).data,
+
   // Every runtime key with its effective value, source (ui | env | default) and version, plus the read-only ai-service flags (admin only)
   getRuntime: () => runtimeRequest("fetching runtime settings", "get", ""),
 

@@ -351,6 +351,7 @@
       "runtimeLimits": "AI & limits",
       "scoring": "Scoring weights",
       "consent": "Consent",
+      "statusOptions": "Application statuses",
       "history": "Change history"
     },
     "general": {
@@ -469,7 +470,8 @@
         "scoring_defaults": "Default scoring weights",
         "consent_cv_studio_notice_version": "CV Studio consent notice",
         "consent_interview_handoff_notice_version": "Consent notice for handing over from CV Studio to a practice interview",
-        "consent_screening_notice_version": "Candidate screening consent notice (employers)"
+        "consent_screening_notice_version": "Candidate screening consent notice (employers)",
+        "applications_status_options": "Application status list"
       },
       "reasons": {
         "type": "Enter a valid number",
@@ -481,6 +483,8 @@
         "order": "The values are in the wrong order",
         "not_allowed": "This value is not accepted",
         "unknown_key": "Unknown setting",
+        "label_required": "Enter a label",
+        "label_too_long": "At most {{max}} characters",
         "invalid": "Invalid value"
       },
       "errors": {
@@ -540,6 +544,17 @@
           "nextApplications": "Changing the version: applies only to applications submitted afterwards and to late agreements; consent given on applications already submitted stays valid."
         },
         "pending": "Takes effect after you save"
+      },
+      "statusOptions": {
+        "intro": "Rename (Vietnamese and English), reorder and show or hide the application statuses. A hidden status is no longer offered when changing an application's status, but applications already in it keep showing it as usual. New status codes cannot be added here.",
+        "label_vi": "Vietnamese label",
+        "label_en": "English label",
+        "visible": "Available to pick",
+        "alwaysVisible": "Always available: the system sets this status when a candidate applies or withdraws.",
+        "move": {
+          "up": "Move “{{code}}” up",
+          "down": "Move “{{code}}” down"
+        }
       },
       "history": {
         "filter": "Filter by setting",

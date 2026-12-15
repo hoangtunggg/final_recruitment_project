@@ -6,11 +6,11 @@ import { applicationService } from "../../services/applicationService";
 import { jobService } from "../../services/jobService";
 import { Button, Card, EmptyState, Input, PageHeader, Select } from "../ui";
 import { useEnumLabel } from "../../i18n/helpers";
+import useApplicationStatusOptions from "../../hooks/useApplicationStatusOptions";
 import ApplicantTable from "./applicant-tracker/ApplicantTable";
 import ApplicantRanking from "./ApplicantRanking";
 import ApplicantDetailModal from "./applicant-tracker/ApplicantDetailModal";
 import ApplicantStatusModal from "./applicant-tracker/ApplicantStatusModal";
-import { APPLICATION_STATUSES } from "./applicant-tracker/applicant-tracker-helpers";
 import { extractApplications, serverErrorText } from "../../pages/employer/employer-api-helpers";
 
 // KPI tiles: key -> employer:applicants.kpi.<key>, tone class for the caption
@@ -26,6 +26,7 @@ const KPI_TILES = [
 const ApplicantTracker = ({ jobId = null }) => {
   const { t } = useTranslation(["employer", "common"]);
   const label = useEnumLabel();
+  const statusOptions = useApplicationStatusOptions();
   const [job, setJob] = useState(null);
   const [applicants, setApplicants] = useState([]);
   const [employerJobs, setEmployerJobs] = useState([]);
@@ -148,7 +149,7 @@ const ApplicantTracker = ({ jobId = null }) => {
         if (activeApplicant && activeApplicant.id === targetApplicant.id) {
           setActiveApplicant((prev) => ({ ...prev, ...updated }));
         }
-        showToast({ key: "applicants.toast.statusMarked", params: { status: label("applicationStatus", newStatus) } });
+        showToast({ key: "applicants.toast.statusMarked", params: { status: statusOptions.labelOf(newStatus) } });
         setStatusChangeTarget(null);
         setStatusNotes("");
       } else {
@@ -292,9 +293,9 @@ const ApplicantTracker = ({ jobId = null }) => {
             aria-label={t("employer:applicants.filterStatus")}
           >
             <option value="all">{t("employer:applicants.allStatuses")}</option>
-            {APPLICATION_STATUSES.map((value) => (
-              <option key={value} value={value}>
-                {label("applicationStatus", value)}
+            {statusOptions.all.map(({ code, label: statusLabel }) => (
+              <option key={code} value={code}>
+                {statusLabel}
               </option>
             ))}
           </Select>
@@ -377,6 +378,7 @@ const ApplicantTracker = ({ jobId = null }) => {
       {statusChangeTarget && (
         <ApplicantStatusModal
           target={statusChangeTarget}
+          statusChoices={statusOptions.choicesFor(statusChangeTarget.status)}
           notes={statusNotes}
           updating={isUpdatingStatus}
           onNotesChange={setStatusNotes}

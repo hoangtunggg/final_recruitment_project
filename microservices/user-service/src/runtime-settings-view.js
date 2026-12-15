@@ -60,6 +60,14 @@ function publicFlags(rows, env) {
   return Object.fromEntries(PUBLIC_DEFINITIONS.map((definition) => [publicName(definition.key), on(definition.key)]));
 }
 
+// GET /api/settings/ui (spec 021 US7, contracts/settings-api.md): what any signed-in screen needs to show, today only the application status
+// list. The value is the key's own (ui -> default, there is no env for it), sorted by `order`; a saved row that fails the registry check is
+// skipped by buildItem, so the answer is always a complete, valid list.
+const STATUS_OPTIONS_KEY = "applications.status_options";
+const uiSettings = (rows, env) => ({
+  status_options: [...buildItem(getDefinition(STATUS_OPTIONS_KEY), rows.get(STATUS_OPTIONS_KEY), env).value].sort((a, b) => a.order - b.order),
+});
+
 // A history value as the screen needs it: the {"v": ...} wrapper removed; null stays null (no row before / reset).
 const unwrap = (stored) => {
   if (stored === null || stored === undefined) return null;
@@ -76,4 +84,4 @@ function historyItem(row, names) {
   };
 }
 
-module.exports = { buildItem, readonlyFlags, historyItem, publicFlags, publicKeys };
+module.exports = { buildItem, readonlyFlags, historyItem, publicFlags, publicKeys, uiSettings, STATUS_OPTIONS_KEY };

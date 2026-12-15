@@ -14,16 +14,16 @@ import { useTranslation } from "react-i18next";
 import { applicationService } from "../../services/applicationService";
 import { jobService } from "../../services/jobService";
 import { Button, Card, EmptyState, Input, PageHeader, Select } from "../../components/ui";
-import { useEnumLabel } from "../../i18n/helpers";
+import useApplicationStatusOptions from "../../hooks/useApplicationStatusOptions";
 import StatCard from "../../components/employer/EmployerStatCard";
 import InterviewCandidateCard from "./interviews/InterviewCandidateCard";
-import { candidateNameOf } from "./interviews/interview-helpers";
+import { candidateNameOf, chosenNextStatus, offeredNextStatuses } from "./interviews/interview-helpers";
 import InterviewStatusModal from "./interviews/InterviewStatusModal";
 import { extractApplications, serverErrorText } from "./employer-api-helpers";
 
 const InterviewManagement = () => {
   const { t } = useTranslation(["employer", "common"]);
-  const label = useEnumLabel();
+  const statusOptions = useApplicationStatusOptions();
   const [applications, setApplications] = useState([]);
   const [jobs, setJobs] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -42,6 +42,11 @@ const InterviewManagement = () => {
   const [statusNotes, setStatusNotes] = useState("");
   const [isSubmittingStatus, setIsSubmittingStatus] = useState(false);
   const [downloadingResumeId, setDownloadingResumeId] = useState(null);
+
+  // Stages the dialog offers for this candidate: the fixed list minus what the admin hid (the stage it is in now stays). When the stage
+  // picked by default is hidden the first offered one is used, so the select and the request always agree.
+  const nextStatuses = statusModalTarget ? offeredNextStatuses(statusOptions.choicesFor(statusModalTarget.status)) : [];
+  const chosenStatus = chosenNextStatus(nextStatuses, newStatus);
 
   const showToast = (message, type = "success") => {
     setToast({ ...message, type });
@@ -131,7 +136,7 @@ const InterviewManagement = () => {
 
   const handleUpdateStatus = async (e) => {
     e.preventDefault();
-    if (!statusModalTarget) return;
+    if (!statusModalTarget || nextStatuses.length === 0) return;
 
     setIsSubmittingStatus(true);
     const prevApps = [...applications];
@@ -139,17 +144,17 @@ const InterviewManagement = () => {
     // Optimistic UI update
     setApplications((prev) =>
       prev.map((app) =>
-        app.id === statusModalTarget.id ? { ...app, status: newStatus, notes: statusNotes } : app
+        app.id === statusModalTarget.id ? { ...app, status: chosenStatus, notes: statusNotes } : app
       )
     );
 
     try {
       const response = await applicationService.updateApplicationStatus(statusModalTarget.id, {
-        status: newStatus,
+        status: chosenStatus,
         notes: statusNotes || undefined,
       });
       if (response?.success) {
-        showToast({ key: "interviews.toast.moved", params: { status: label("applicationStatus", newStatus) } });
+        showToast({ key: "interviews.toast.moved", params: { status: statusOptions.labelOf(chosenStatus) } });
         setStatusModalTarget(null);
       } else {
         throw new Error(response?.error || "");
@@ -331,7 +336,8 @@ const InterviewManagement = () => {
       {statusModalTarget && (
         <InterviewStatusModal
           target={statusModalTarget}
-          newStatus={newStatus}
+          nextStatuses={nextStatuses}
+          newStatus={chosenStatus}
           notes={statusNotes}
           submitting={isSubmittingStatus}
           onStatusChange={setNewStatus}
