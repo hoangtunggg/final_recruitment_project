@@ -10,7 +10,7 @@
 // Roadmap across sessions: the finalize body gets `previous_roadmap` built from this service's own database; the
 // browser's value is never forwarded.
 const express = require("express");
-const { createService, roles, asyncHandler } = require("@jobportal/service-kit");
+const { createService, roles, asyncHandler, runtimeSettings: defaultRuntimeSettings } = require("@jobportal/service-kit");
 const { resolveRoute, forward } = require("./upstream-proxy");
 const store = require("./session-store");
 const { SESSION_ID } = store;
@@ -83,9 +83,12 @@ function router(pool, deps = {}) {
   return [cvStudioJsonErrors, r]; // app.use() takes the array: the error handler is the first layer (json-errors.js)
 }
 
-// Startup order: service (HTTP) -> the single event consumer -> the JD extraction worker (off unless its flag is on) -> the handoff
-// reconciler (every flag state; INTERVIEW_HANDOFF_RECONCILE_MS=0 turns it off).
-async function boot(service, { createEventConsumer, createJdWorker = defaultJdWorker, createHandoffReconciler = defaultReconciler } = {}) {
+// Startup order: the runtime settings reader (fire-and-forget: it never blocks or fails the boot, and is a no-op while
+// USER_SERVICE_URL is unset, which is why tests that call boot() never touch the network) -> service (HTTP) -> the single
+// event consumer -> the JD extraction worker (off unless its flag is on) -> the handoff reconciler (every flag state;
+// INTERVIEW_HANDOFF_RECONCILE_MS=0 turns it off).
+async function boot(service, { createEventConsumer, createJdWorker = defaultJdWorker, createHandoffReconciler = defaultReconciler, runtimeSettings = defaultRuntimeSettings } = {}) {
+  runtimeSettings.start({ logger: service.logger });
   await service.start();
   const consumer = createInterviewConsumer({ pool: service.pool, logger: service.logger, ...(createEventConsumer ? { createEventConsumer } : {}) });
   await consumer.start();
