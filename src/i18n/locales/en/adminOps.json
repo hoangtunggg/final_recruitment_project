@@ -350,6 +350,7 @@
       "featured": "Featured jobs",
       "runtimeLimits": "AI & limits",
       "scoring": "Scoring weights",
+      "consent": "Consent",
       "history": "Change history"
     },
     "general": {
@@ -465,7 +466,10 @@
         "screening_company_daily_limit": "Candidate screening: calls per company per day",
         "ai_roadmap_agent_enabled": "Study roadmap agent",
         "ai_rag_textbook_enabled": "Textbook lookup (RAG)",
-        "scoring_defaults": "Default scoring weights"
+        "scoring_defaults": "Default scoring weights",
+        "consent_cv_studio_notice_version": "CV Studio consent notice",
+        "consent_interview_handoff_notice_version": "Consent notice for handing over from CV Studio to a practice interview",
+        "consent_screening_notice_version": "Candidate screening consent notice (employers)"
       },
       "reasons": {
         "type": "Enter a valid number",
@@ -524,6 +528,18 @@
           "other": "Other"
         },
         "total": "Total: {{total}} / {{target}}"
+      },
+      "consent": {
+        "resetNote": "Note: if the default version differs from the one in force, users who already agreed must agree again; handing the CV to the interview may be unavailable until a version is chosen again.",
+        "intro": "Choose the current consent notice version for each purpose. Only versions whose text is already in the app can be chosen; the notice text is legal wording, so it is not edited here but changed through code review.",
+        "choose": "Notice version",
+        "unset": "— not set —",
+        "unsetNote": "No version yet: this purpose cannot be used until a version is set.",
+        "effect": {
+          "reconsent": "Changing the version: users who agreed to the old text must agree again before they can continue (CV Studio and the hand-over to a practice interview are blocked until they do).",
+          "nextApplications": "Changing the version: applies only to applications submitted afterwards and to late agreements; consent given on applications already submitted stays valid."
+        },
+        "pending": "Takes effect after you save"
       },
       "history": {
         "filter": "Filter by setting",

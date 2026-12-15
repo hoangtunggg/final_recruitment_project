@@ -11,6 +11,7 @@ export const useValueText = () => {
   const { t } = useTranslation("adminOps");
   return (value) => {
     if (typeof value === "boolean") return t(value ? "settings.runtime.on" : "settings.runtime.off");
+    if (value === "") return t("settings.runtime.consent.unset"); // an enum with no value yet (consent notice version)
     return value !== null && typeof value === "object" ? JSON.stringify(value) : String(value);
   };
 };

@@ -25,6 +25,10 @@ const runtimeRequest = async (label, method, path, { data, params } = {}) => {
 };
 
 const settingService = {
+  // Feature flags for the web app, before anyone logs in (spec 021 US4): no token, nothing but `{ flags }` in the answer.
+  // Rejects on any error: the caller (runtime-flags-loader.js) turns that into "use the build flags". `options.signal` aborts it.
+  getPublicFlags: async ({ signal } = {}) => (await axios.get(`${API_BASE_URL}/api/settings/public`, { signal })).data,
+
   // Every runtime key with its effective value, source (ui | env | default) and version, plus the read-only ai-service flags (admin only)
   getRuntime: () => runtimeRequest("fetching runtime settings", "get", ""),
 

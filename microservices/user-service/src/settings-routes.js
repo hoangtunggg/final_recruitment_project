@@ -6,6 +6,8 @@
 const express = require("express");
 const { roles, internalAuth, asyncHandler } = require("@jobportal/service-kit");
 const { runtimeSettingsRouter } = require("./runtime-settings-routes");
+const { publicFlags, publicKeys } = require("./runtime-settings-view");
+const { loadRows } = require("./runtime-settings-store");
 
 const LEGACY_ONLY = "category NOT LIKE '%.%'";
 
@@ -14,6 +16,14 @@ const LEGACY_ONLY = "category NOT LIKE '%.%'";
 function settingsRouter(pool, options) {
   const r = express.Router();
   r.use(runtimeSettingsRouter(pool, options)); // /settings/runtime[/reset]: admin editing of the dotted keys
+
+  // The web app asks for its feature flags before anyone has logged in (spec 021 US4, FR-016): NO auth here on purpose, not even an
+  // optional one (a stale or garbage Authorization header must not turn this into a 401). It answers only the on / off of the
+  // `public: true` flags, never a limit, a weight or a version. The gateway maps /api/settings/* to /api/users/settings/*.
+  r.get("/settings/public", asyncHandler(async (_req, res) => {
+    const rows = await loadRows(pool, publicKeys());
+    res.set("cache-control", "public, max-age=30").json({ flags: publicFlags(rows, options?.env ?? process.env) });
+  }));
 
   r.get("/settings", ...roles("admin"), asyncHandler(async (_req, res) => {
     const { rows } = await pool.query(`SELECT category,value FROM system_settings WHERE ${LEGACY_ONLY} ORDER BY category`);

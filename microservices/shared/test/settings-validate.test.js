@@ -8,13 +8,15 @@ const one = (key, value) => validateSettings([{ key, value }]);
 const reasons = (key, value) => one(key, value).map((failure) => failure.reason);
 const weights = (patch = {}) => ({ ...structuredClone(defaultOf(SETTINGS_REGISTRY.find((d) => d.key === "scoring.defaults"))), ...patch });
 
-test("the registry matches the P1 table: 13 keys, flags default off, parents exist", () => {
-  assert.equal(SETTINGS_REGISTRY.length, 13);
+test("the registry matches the P1 table + the 3 consent notice keys of P2: 16 keys, flags default off, parents exist", () => {
+  assert.equal(SETTINGS_REGISTRY.length, 16);
   const keys = new Set(SETTINGS_REGISTRY.map((definition) => definition.key));
-  assert.equal(keys.size, 13);
+  assert.equal(keys.size, 16);
   for (const definition of SETTINGS_REGISTRY) {
     if (definition.parent) assert.ok(keys.has(definition.parent), `${definition.key}: parent ${definition.parent} is not a key`);
     if (definition.type === "bool") assert.equal(definition.default, false);
+    // "" is the one default outside `allowed`: an enum with no notice, the purpose is unavailable (the legacy empty env)
+    if (definition.type === "enum" && definition.default === "") continue;
     assert.equal(checkValue(definition, defaultOf(definition)), null, `${definition.key}: its own default must be valid`);
   }
   assert.deepEqual(SETTINGS_REGISTRY.filter((d) => d.public).map((d) => d.key).sort(), [
@@ -95,4 +97,24 @@ test("scoring.defaults: wrong shape -> type (missing group, extra field, string 
   for (const wrong of [null, 5, "x", [], {}, { importance_weight: {}, factor: {}, group_weight: {} }]) assert.deepEqual(reasons("scoring.defaults", wrong), ["type"]);
   assert.deepEqual(reasons("scoring.defaults", weights({ factor: { strong: 1, weak: 0.4, missing: 0, extra: 1 } })), ["type"]);
   assert.deepEqual(reasons("scoring.defaults", weights({ factor: { strong: "1", weak: 0.4, missing: 0 } })), ["type"]);
+});
+
+// T033: the consent notice versions. `allowed` = versions whose text exists in the code; "" (purpose unavailable) is only ever a default.
+const NOTICE_KEYS = ["consent.cv_studio.notice_version", "consent.interview_handoff.notice_version", "consent.screening.notice_version"];
+
+test("consent notice keys: enum, group consent, never public, allowed versions only, \"\" and unknown versions refused", () => {
+  const definitions = NOTICE_KEYS.map((key) => SETTINGS_REGISTRY.find((definition) => definition.key === key));
+  assert.ok(definitions.every(Boolean), "all three keys exist");
+  assert.deepEqual(definitions.map((d) => [d.type, d.group, d.public, d.parent]), NOTICE_KEYS.map(() => ["enum", "consent", false, null]));
+  assert.deepEqual(definitions.map((d) => d.allowed), [["v1"], ["handoff-v1"], ["2026-12-15"]]);
+  assert.deepEqual(definitions.map((d) => d.env), ["CV_STUDIO_NOTICE_VERSION", "INTERVIEW_HANDOFF_NOTICE_VERSION", null]);
+  assert.deepEqual(definitions.map((d) => d.default), ["v1", "", ""], "handoff / screening: no notice until one is set (empty env = purpose unavailable)");
+  for (const definition of definitions) {
+    for (const version of definition.allowed) assert.deepEqual(one(definition.key, version), []);
+    assert.deepEqual(reasons(definition.key, ""), ["not_allowed"], "an admin cannot save an empty notice version");
+    assert.deepEqual(reasons(definition.key, "v99"), ["not_allowed"]);
+    assert.deepEqual(reasons(definition.key, 1), ["type"]);
+    assert.throws(() => definition.allowed.push("x"), TypeError, "the allowed list is frozen");
+  }
+  assert.deepEqual(reasons("consent.cv_studio.notice_version", "handoff-v1"), ["not_allowed"], "a version of another purpose is not accepted");
 });

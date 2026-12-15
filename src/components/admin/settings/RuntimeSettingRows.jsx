@@ -70,3 +70,49 @@ export const LimitRow = ({ item, raw, errors, onChange }) => {
     </div>
   );
 };
+
+// Consent notice versions that need a re-agreement from users (cv_studio, interview_handoff); the screening notice (spec 022) only applies from the next application.
+const effectKey = (item) => (item.key === "consent.screening.notice_version" ? "nextApplications" : "reconsent");
+
+// One consent notice version (spec 021 US5): a select over `item.allowed` (versions whose text exists in the app) and what changing it does.
+// A value outside `allowed` (the empty "not set") is shown as a disabled first option and can never be picked. The effect text turns into
+// a warning once the draft differs from the saved value (`pending`).
+export const ConsentRow = ({ item, raw, errors, onChange }) => {
+  const { t } = useTranslation("adminOps");
+  const id = `runtime-${item.key}`;
+  const reason = errors[SCALAR_PATH];
+  const pending = raw !== "" && raw !== item.value;
+  return (
+    <div className="py-3 grid grid-cols-1 md:grid-cols-[1fr_auto] gap-x-6 gap-y-2 items-start">
+      <div>
+        <label htmlFor={id} className="block text-sm font-medium text-ink">{t(`settings.runtime.labels.${labelKey(item.key)}`)}</label>
+        <p className="text-xs text-muted"><code>{item.key}</code></p>
+        <SettingMeta item={item} />
+        <p
+          data-testid={`consent-effect-${item.key}`}
+          data-pending={pending ? "true" : "false"}
+          className={`mt-1 text-xs ${pending ? "font-medium text-warning" : "text-muted"}`}
+        >
+          {pending && <span className="mr-1">{t("settings.runtime.consent.pending")}.</span>}
+          {t(`settings.runtime.consent.effect.${effectKey(item)}`)}
+        </p>
+      </div>
+      <div className="w-full md:w-48">
+        <select
+          id={id}
+          data-testid={`runtime-field-${item.key}`}
+          className={inputClass(Boolean(reason))}
+          value={raw}
+          aria-invalid={reason ? true : undefined}
+          aria-describedby={reason ? `${id}-error` : undefined}
+          onChange={(event) => onChange(event.target.value)}
+        >
+          {!item.allowed.includes(raw) && <option value={raw} disabled>{raw || t("settings.runtime.consent.unset")}</option>}
+          {item.allowed.map((version) => <option key={version} value={version}>{version}</option>)}
+        </select>
+        <FieldError id={`${id}-error`} reason={reason} />
+        {item.value === "" && <p className="mt-1 text-xs text-muted" data-testid={`consent-unset-${item.key}`}>{t("settings.runtime.consent.unsetNote")}</p>}
+      </div>
+    </div>
+  );
+};

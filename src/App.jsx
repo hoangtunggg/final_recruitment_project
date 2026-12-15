@@ -17,10 +17,12 @@ import Navbar from "./components/layout/Navbar";
 import Footer from "./components/layout/Footer";
 import { Spinner } from "./components/ui";
 import { useTranslation } from "react-i18next";
-import { CV_STUDIO_ENABLED } from "./components/cv-studio/cv-studio-flag";
 
 // Keep core landing page eager for instantaneous first contentful paint
 import HomePage from "./pages/public/HomePage";
+// CV Studio is gated at run time (flag from GET /api/settings/public, build value as fallback): the route is always registered and the
+// gate loads the page only while the flag is on.
+import CvStudioGate from "./pages/cv-studio/CvStudioGate";
 
 // Lazy-loaded public & auth routes
 const JobDetailPage = lazy(() => import("./pages/public/JobDetailPage"));
@@ -34,7 +36,6 @@ const InterviewPage = lazy(() => import("./pages/interview/InterviewPage"));
 const InterviewHistoryPage = lazy(() => import("./pages/interview/InterviewHistoryPage"));
 const InterviewHistoryDetailPage = lazy(() => import("./pages/interview/InterviewHistoryDetailPage"));
 const InterviewRoadmapPage = lazy(() => import("./pages/interview/InterviewRoadmapPage"));
-const CvStudioPage = CV_STUDIO_ENABLED ? lazy(() => import("./pages/cv-studio/CvStudioPage")) : null;
 
 // Lazy-loaded Admin routes
 const AdminLayout = lazy(() => import("./pages/admin/AdminLayout"));
@@ -158,11 +159,10 @@ function App() {
                                 <Route path="/interview/history" element={<InterviewHistoryPage />} />
                                 <Route path="/interview/roadmap" element={<InterviewRoadmapPage />} />
                                 <Route path="/interview/history/:sessionId" element={<InterviewHistoryDetailPage />} />
-                                {/* CV Studio is off unless VITE_CV_STUDIO_ENABLED=true. */}
-                                {CvStudioPage &&
-                                  ["/cv-studio", "/cv-studio/:documentId"].map((path) => (
-                                    <Route key={path} path={path} element={<CvStudioPage />} />
-                                  ))}
+                                {/* CV Studio: CvStudioGate shows the page, or "temporarily off" while the flag is off. */}
+                                {["/cv-studio", "/cv-studio/:documentId"].map((path) => (
+                                  <Route key={path} path={path} element={<CvStudioGate />} />
+                                ))}
                               </Route>
 
                               {/* Admin Routes - Protected and Admin Only */}

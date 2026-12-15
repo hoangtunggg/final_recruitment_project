@@ -4,7 +4,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { INTERVIEW_HANDOFF_ENABLED } from "../../components/cv-studio/cv-studio-flag";
+import { useFeatureFlags } from "../../components/cv-studio/cv-studio-flag";
 import InterviewConfirmDialog from "../../components/interview/InterviewConfirmDialog";
 import InterviewHandoffStartLine from "../../components/interview/InterviewHandoffStartLine";
 import InterviewPermissionScreen from "../../components/interview/InterviewPermissionScreen";
@@ -24,6 +24,7 @@ import { handoffReviewIdFor } from "../../utils/interview-handoff/handoff-wiring
 const InterviewRun = ({ onRestart }) => {
   const { t } = useTranslation("interview");
   const [searchParams, setSearchParams] = useSearchParams();
+  const { INTERVIEW_HANDOFF_ENABLED } = useFeatureFlags();
   const handleUnauthorized = useInterviewUnauthorizedRedirect(); // expired / revoked login: log in again, come back
 
   // Browser tab title in the active language.

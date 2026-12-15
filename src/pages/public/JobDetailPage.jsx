@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { FaArrowLeft } from "react-icons/fa";
 import useAuth from "../../hooks/useAuth";
-import { CV_STUDIO_JD_ENABLED } from "../../components/cv-studio/cv-studio-flag";
+import { useFeatureFlags } from "../../components/cv-studio/cv-studio-flag";
 import { canShowJobCta, studioJobUrl } from "../../utils/resume-studio/jd-model";
 import { useSavedJobs } from "../../context/SavedJobsContext";
 import JobMatchAnalysis from "../../components/candidate/JobMatchAnalysis";
@@ -27,6 +27,7 @@ const JobDetailPage = () => {
   const { t } = useTranslation("public");
   const { isAuthenticated, user } = useAuth();
   const { saveJob, unsaveJob, isJobSaved, savedItemsReady } = useSavedJobs();
+  const { CV_STUDIO_JD_ENABLED } = useFeatureFlags();
   const navigate = useNavigate();
   const { job, loading, failed, companyProfile } = useJobDetail(id);
   const application = useJobApplication(id, user?.name);

@@ -1,6 +1,6 @@
 // How a runtime setting looks to the admin screen (spec 021 T012, contracts/settings-api.md "GET /api/settings/runtime").
 // Pure: a registry entry + the stored row (or none) + this service's env -> one item. No I/O.
-const { validateSettings, envValue, defaultOf } = require("@jobportal/service-kit");
+const { validateSettings, envValue, defaultOf, getDefinition, SETTINGS_REGISTRY } = require("@jobportal/service-kit");
 
 // ai-service flags shown read-only (FR-010). The spec also named RESUME_REWORDING_ENABLED, but no code reads it, so it is left out. user-service holds a copy of their env values (compose passes them); it never writes them.
 const READONLY_FLAGS = [
@@ -39,6 +39,27 @@ function buildItem(definition, row, env) {
   };
 }
 
+// GET /api/settings/public (T028): the on / off of every `public: true` flag, as the services themselves read it (ui -> env -> default,
+// then a child is off while its parent is off). The name drops the ".enabled" tail of the key and swaps the dots: cv_studio.jd.enabled
+// -> cv_studio_jd (contracts/settings-api.md). Only booleans of public keys come out: no limit, weight, version or other value.
+const publicName = (key) => key.replace(/\.enabled$/, "").replaceAll(".", "_");
+const PUBLIC_DEFINITIONS = SETTINGS_REGISTRY.filter((definition) => definition.public);
+
+// Keys whose rows the endpoint needs: the public flags and the parents that can switch them off.
+function publicKeys() {
+  const keys = new Set();
+  for (const definition of PUBLIC_DEFINITIONS) for (let current = definition; current; current = current.parent ? getDefinition(current.parent) : null) keys.add(current.key);
+  return [...keys];
+}
+
+function publicFlags(rows, env) {
+  const on = (key) => {
+    const definition = getDefinition(key);
+    return buildItem(definition, rows.get(key), env).value === true && (!definition.parent || on(definition.parent));
+  };
+  return Object.fromEntries(PUBLIC_DEFINITIONS.map((definition) => [publicName(definition.key), on(definition.key)]));
+}
+
 // A history value as the screen needs it: the {"v": ...} wrapper removed; null stays null (no row before / reset).
 const unwrap = (stored) => {
   if (stored === null || stored === undefined) return null;
@@ -55,4 +76,4 @@ function historyItem(row, names) {
   };
 }
 
-module.exports = { buildItem, readonlyFlags, historyItem };
+module.exports = { buildItem, readonlyFlags, historyItem, publicFlags, publicKeys };

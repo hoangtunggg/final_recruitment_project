@@ -350,6 +350,7 @@
       "featured": "Tin nổi bật",
       "runtimeLimits": "AI & hạn mức",
       "scoring": "Trọng số chấm",
+      "consent": "Consent",
       "history": "Lịch sử thay đổi"
     },
     "general": {
@@ -465,7 +466,10 @@
         "screening_company_daily_limit": "Chấm ứng viên: lượt mỗi công ty mỗi ngày",
         "ai_roadmap_agent_enabled": "Agent lộ trình ôn tập",
         "ai_rag_textbook_enabled": "Tra cứu giáo trình (RAG)",
-        "scoring_defaults": "Trọng số chấm mặc định"
+        "scoring_defaults": "Trọng số chấm mặc định",
+        "consent_cv_studio_notice_version": "Thông báo consent CV Studio",
+        "consent_interview_handoff_notice_version": "Thông báo consent chuyển từ CV Studio sang phỏng vấn thử",
+        "consent_screening_notice_version": "Thông báo consent chấm ứng viên (nhà tuyển dụng)"
       },
       "reasons": {
         "type": "Nhập một số hợp lệ",
@@ -524,6 +528,18 @@
           "other": "Khác"
         },
         "total": "Tổng: {{total}} / {{target}}"
+      },
+      "consent": {
+        "resetNote": "Lưu ý: nếu phiên bản mặc định khác phiên bản đang dùng, người dùng đã đồng ý sẽ phải đồng ý lại; mục chuyển CV sang phỏng vấn có thể tạm không dùng được cho tới khi chọn lại phiên bản.",
+        "intro": "Chọn phiên bản thông báo consent hiện hành cho từng mục đích. Chỉ chọn được các phiên bản đã có nội dung trong ứng dụng; nội dung thông báo là văn bản pháp lý nên không sửa ở đây mà đổi qua code review.",
+        "choose": "Phiên bản thông báo",
+        "unset": "— chưa đặt —",
+        "unsetNote": "Chưa có phiên bản: mục đích này chưa dùng được cho tới khi có phiên bản.",
+        "effect": {
+          "reconsent": "Đổi phiên bản: người dùng đã đồng ý bản cũ phải đồng ý lại trước khi dùng tiếp (CV Studio và chuyển sang phỏng vấn thử bị chặn cho tới khi họ đồng ý).",
+          "nextApplications": "Đổi phiên bản: chỉ áp dụng cho đơn nộp sau đó và cho lần đồng ý muộn; sự đồng ý của các đơn đã nộp vẫn giữ hiệu lực."
+        },
+        "pending": "Sẽ có hiệu lực sau khi lưu"
       },
       "history": {
         "filter": "Lọc theo cài đặt",

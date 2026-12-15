@@ -9,6 +9,7 @@ export const SCALAR_PATH = "value"; // the "path" of an error on a key that is a
 // Which registry groups a tab shows (the hook keeps only these items).
 export const LIMITS_TAB_GROUPS = ["flags", "limits"];
 export const SCORING_TAB_GROUPS = ["scoring"];
+export const CONSENT_TAB_GROUPS = ["consent"];
 
 // i18n keys are split on ".", so a registry key ("cv_studio.daily_limit") is looked up as "cv_studio_daily_limit".
 export const labelKey = (key) => key.replaceAll(".", "_");
@@ -24,13 +25,14 @@ export function deepEqual(a, b) {
 export function toRaw(item) {
   if (item.type === "bool") return Boolean(item.value);
   if (item.type === "weights") return scoringToRaw(item.value);
-  return String(item.value ?? "");
+  return String(item.value ?? ""); // a number input's text, or the chosen version of an enum ("" = none yet)
 }
 
 /** Draft -> typed value (a number input left blank or half typed is NaN). */
 export function fromRaw(item, raw) {
   if (item.type === "bool") return raw === true;
   if (item.type === "weights") return rawToScoring(raw);
+  if (item.type === "enum") return typeof raw === "string" ? raw : "";
   return typeof raw === "string" && raw.trim() !== "" ? Number(raw) : NaN;
 }
 
@@ -38,6 +40,7 @@ export function fromRaw(item, raw) {
 export function clientErrors(item, raw) {
   if (item.type === "weights") return scoringErrors(raw);
   if (item.type === "bool") return {};
+  if (item.type === "enum") return item.allowed?.includes(raw) ? {} : { [SCALAR_PATH]: "not_allowed" }; // "" (none yet) is only ever shown, never sent
   const value = fromRaw(item, raw);
   if (!Number.isFinite(value) || (item.type === "int" && !Number.isInteger(value))) return { [SCALAR_PATH]: "type" };
   if (item.min !== undefined && value < item.min) return { [SCALAR_PATH]: "below_min" };

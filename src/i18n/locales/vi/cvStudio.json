@@ -4,6 +4,9 @@
     "lead": "Đọc CV của bạn, gợi ý chỉnh sửa có căn cứ và xuất bản in gọn gàng.",
     "documentTitle": "CV Studio | HireReady",
     "disabled": "CV Studio hiện chưa mở. Bạn vẫn dùng kho CV và ứng tuyển như bình thường.",
+    "loading": "Đang tải CV Studio...",
+    "offTitle": "CV Studio đang tạm tắt",
+    "offText": "Tính năng này đang được tạm tắt. Kho CV và việc ứng tuyển của bạn vẫn dùng như bình thường; hãy quay lại sau.",
     "forbiddenTitle": "CV Studio dành cho ứng viên",
     "forbiddenText": "Tài khoản của bạn không dùng được CV Studio. Hãy đăng nhập bằng tài khoản ứng viên.",
     "home": "Về trang chủ"

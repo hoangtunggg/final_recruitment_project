@@ -4,7 +4,7 @@ import { useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import ApplyNotice from "../../components/cv-studio/ApplyNotice";
 import ConfirmDialog from "../../components/cv-studio/ConfirmDialog";
-import { CV_STUDIO_HINTS_ENABLED, CV_STUDIO_JD_ENABLED, INTERVIEW_HANDOFF_ENABLED } from "../../components/cv-studio/cv-studio-flag";
+import { useFeatureFlags } from "../../components/cv-studio/cv-studio-flag";
 import ConflictBanner from "../../components/cv-studio/ConflictBanner";
 import NewResumeGuide from "../../components/cv-studio/NewResumeGuide";
 import DocumentToolbar from "../../components/cv-studio/DocumentToolbar";
@@ -43,6 +43,7 @@ import { validateResume } from "../../utils/resume-studio/validate-resume";
 const StudioDocumentPage = ({ documentId }) => {
   const { t, i18n } = useTranslation("cvStudio");
   const relogin = useInterviewUnauthorizedRedirect();
+  const { CV_STUDIO_HINTS_ENABLED, CV_STUDIO_JD_ENABLED, INTERVIEW_HANDOFF_ENABLED } = useFeatureFlags();
   const doc = useStudioDocument(documentId);
   const capabilities = useStudioCapabilities().data;
   const consent = useStudioConsent().consent;

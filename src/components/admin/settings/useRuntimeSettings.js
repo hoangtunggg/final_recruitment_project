@@ -101,8 +101,10 @@ export default function useRuntimeSettings(groups) {
   };
 
   // Back to env / default for every key of the tab (a key without a saved value is skipped by the server).
-  const reset = async (tabLabel) => {
-    if (!window.confirm(t("settings.runtime.confirmReset", { tab: tabLabel }))) return;
+  // resetNote: extra warning a tab adds to the confirm (Consent: users may have to agree again).
+  const reset = async (tabLabel, resetNote) => {
+    const question = t("settings.runtime.confirmReset", { tab: tabLabel });
+    if (!window.confirm(resetNote ? `${question}\n\n${resetNote}` : question)) return;
     setBusy("reset");
     setNotice(null);
     try {

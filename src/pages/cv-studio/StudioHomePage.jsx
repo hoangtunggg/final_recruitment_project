@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { CV_STUDIO_JD_ENABLED, INTERVIEW_HANDOFF_ENABLED } from "../../components/cv-studio/cv-studio-flag";
+import { useFeatureFlags } from "../../components/cv-studio/cv-studio-flag";
 import ConfirmDialog from "../../components/cv-studio/ConfirmDialog";
 import ConsentPanel, { ConsentStatus } from "../../components/cv-studio/ConsentPanel";
 import DocumentsList from "../../components/cv-studio/DocumentsList";
@@ -29,6 +29,7 @@ const StudioHomePage = () => {
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const relogin = useInterviewUnauthorizedRedirect();
+  const { CV_STUDIO_JD_ENABLED, INTERVIEW_HANDOFF_ENABLED } = useFeatureFlags();
   const consent = useStudioConsent();
   const granted = consent.consent?.granted === true;
   const capabilities = useStudioCapabilities(granted);
