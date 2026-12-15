@@ -86,6 +86,17 @@ function canManage(req, row) {
 
 function router(pool) {
   const r = express.Router();
+  r.get('/all', ...roles('admin'), asyncHandler(async (req, res) => {
+    const { limit, offset } = pageParams(req.query, 50);
+    const rows = (await pool.query('SELECT * FROM companies ORDER BY created_at DESC LIMIT $1 OFFSET $2', [limit, offset])).rows;
+    res.json({ success: true, data: rows.map(company) });
+  }));
+  r.patch('/:id/status', ...roles('admin'), asyncHandler(async (req, res) => {
+    if (!['active', 'inactive'].includes(req.body.status)) return res.status(400).json({ success: false, error: 'Invalid company status' });
+    const row = (await pool.query('UPDATE companies SET status=$2,updated_at=now() WHERE id=$1 RETURNING *', [req.params.id, req.body.status])).rows[0];
+    if (!row) return res.status(404).json({ success: false, error: 'Company not found' });
+    res.json({ success: true, data: company(row) });
+  }));
 
   r.get("/", asyncHandler(async (req, res) => {
     const { limit, offset } = pageParams(req.query, 24);

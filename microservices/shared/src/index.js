@@ -9,7 +9,7 @@ const { Pool } = require("pg");
 const { createClient } = require("redis");
 const { Registry, Counter, Histogram, collectDefaultMetrics } = require("prom-client");
 
-const redact = ["req.headers.authorization", "req.headers.cookie", "password", "passwordHash", "fileData"];
+const redact = ["req.headers.authorization", "req.headers.cookie", 'req.headers["x-internal-service-token"]', "password", "passwordHash", "fileData"];
 
 function createLogger(service) {
   return pino({ name: service, level: process.env.LOG_LEVEL || "info", redact });
@@ -39,14 +39,28 @@ function requestId(req, res, next) {
 }
 
 function auth(required = true) {
-  return (req, res, next) => {
+  return async (req, res, next) => {
     const value = req.get("authorization") || "";
     if (!value.startsWith("Bearer ")) return required ? res.status(401).json({ success: false, error: "Authentication required" }) : next();
     try {
       req.user = jwt.verify(value.slice(7), process.env.JWT_SECRET, { algorithms: ["HS256"] });
-      return next();
     } catch {
       return res.status(401).json({ success: false, error: "Invalid or expired token" });
+    }
+    // Administrative blocking and role changes must also revoke existing JWT privileges.
+    try {
+      const response = await fetch(`${process.env.IDENTITY_SERVICE_URL || "http://identity-service:3000"}/api/auth/internal/users/${encodeURIComponent(req.user.id)}`, {
+        headers: { "x-internal-service-token": process.env.INTERNAL_SERVICE_TOKEN }, signal: AbortSignal.timeout(3000),
+      });
+      if (response.status === 404) return res.status(401).json({ success: false, error: "Account no longer exists" });
+      if (!response.ok) return res.status(503).json({ success: false, error: "Account verification unavailable" });
+      const current = (await response.json()).data;
+      if (current.status !== "active") return res.status(403).json({ success: false, error: "Account is not active" });
+      if (current.role !== req.user.role) return res.status(401).json({ success: false, error: "Role changed; please sign in again" });
+      req.user = { ...req.user, name: current.name, email: current.email };
+      return next();
+    } catch {
+      return res.status(503).json({ success: false, error: "Account verification unavailable" });
     }
   };
 }
@@ -133,8 +147,9 @@ function createService({ name, mount = "/", router, extraReady }) {
   app.use((req, res) => res.status(404).json({ success: false, error: "Route not found" }));
   app.use((error, req, res, _next) => {
     req.log?.error({ err: error }, "request failed");
-    const status = error.status || (isDependencyError(error) ? 503 : 500);
-    res.status(status).json({ success: false, error: error.expose ? error.message : (status === 503 ? "Service temporarily unavailable" : "Server error"), requestId: req.id });
+    const invalid = ['22P02', '22007', '22008', '23514'].includes(error.code) || error.name === 'MulterError' || error.message === 'Only PDF and DOCX are supported';
+    const status = error.status || (invalid ? 400 : error.code === '23505' ? 409 : isDependencyError(error) ? 503 : 500);
+    res.status(status).json({ success: false, error: error.expose ? error.message : (status === 400 ? "Invalid input or unsupported file. Use PDF/DOCX up to 5 MB." : status === 409 ? "This record already exists" : status === 503 ? "Service temporarily unavailable" : "Server error"), requestId: req.id });
   });
   let server;
   async function start() { server = app.listen(Number(process.env.PORT || 3000), "0.0.0.0", () => logger.info({ port: Number(process.env.PORT || 3000) }, "service started")); }

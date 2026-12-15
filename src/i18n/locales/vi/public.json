@@ -26,6 +26,8 @@
     "back": "Quay lại"
   },
   "jobDetail": {
+    "saveJob": "Lưu việc làm",
+    "unsaveJob": "Bỏ lưu việc làm",
     "backToDashboard": "Quay lại bảng điều khiển",
     "backToJobs": "Quay lại danh sách việc làm",
     "applyNow": "Ứng tuyển ngay",

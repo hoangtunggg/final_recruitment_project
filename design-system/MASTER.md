@@ -1,6 +1,6 @@
 # HireReady design system
 
-Visual direction taken from the Figma "AI Video Interview App" (the AI interview page): teal brand, Overpass type, pill buttons, 5-colour top bar, soft offset card shadows, generous whitespace. The whole app follows it. Preserve routes, behavior, data, and the light/dark themes. UI text is Vietnamese first with an English toggle (see Language below).
+The current product direction uses blue #1D4ED8 and Inter, as explicitly approved in the final product request (15 December 2026). Preserve reusable components, pill buttons, light/dark themes, routes and behavior. UI text is Vietnamese first with an English toggle. The historical teal/Overpass palette is superseded for current product UI.
 
 ## Tokens
 
@@ -8,39 +8,39 @@ Defined in `tailwind.config.js` (static scales) and `src/index.css` (theme varia
 
 | Role | Tailwind class | Light | Dark |
 | --- | --- | --- | --- |
-| Brand teal (fills without text, rings, top bar, icons) | `primary-500` / `brand-teal` | `#00A398` | `#00A398` |
-| Filled button background | `primary-600` (`bg-primary` default) | `#008077` (white text 4.8:1) | `#008077` |
-| Teal text / hover | `text-primary-text` | `#006B64` | `#4DBDB5` |
-| Teal tint (cards, hover rows) | `bg-tint` / `primary-50` | `#F7FCFC` | `#172A29` |
-| Teal line (card border) | `border-tint-line` | `#D1EEEC` | `#1F4A47` |
-| Page background | `bg-canvas` | `#FFFFFF` | `#0E1717` |
-| Surface (cards, inputs, menus) | `bg-surface` | `#FFFFFF` | `#142121` |
-| Primary text | `text-ink` | `#1A1A1A` | `#F2F5F5` |
-| Secondary text | `text-muted` | `#5F5F5F` (6.4:1) | `#A9B8B7` |
-| Border (inputs, dividers) | `border-line` / `border-line-strong` | `#E4E4E4` / `#D6D6D6` | `#2C3F3E` / `#3D5251` |
-| Success text | `text-success` | `#2F7A1A` | `#8AC43F` |
-| Warning text | `text-warning` | `#9A5205` | `#F5901D` |
-| Error text / field border | `text-danger` / `border-danger` | `#C5221F` | `#FF7A77` |
-| Focus ring | global `:focus-visible` outline, `shadow-focus` on controls | `#00A398` | `#4DBDB5` |
+| Brand accent | `primary-500` / legacy `brand-teal` | `#3B82F6` | `#3B82F6` |
+| Filled button background | `primary-600` (`bg-primary` default) | `#1D4ED8` | `#1D4ED8` |
+| Primary action text | `text-primary-text` | `#1D4ED8` | `#93C5FD` |
+| Tint | `bg-tint` / `primary-50` | `#EFF6FF` | `#172554` |
+| Tint border | `border-tint-line` | `#BFDBFE` | `#1E40AF` |
+| Page background | `bg-canvas` | `#F8FAFC` | `#0F172A` |
+| Surface | `bg-surface` | `#FFFFFF` | `#1E293B` |
+| Primary text | `text-ink` | `#0F172A` | `#F8FAFC` |
+| Secondary text | `text-muted` | `#475569` | `#CBD5E1` |
+| Border | `border-line` / `border-line-strong` | `#CBD5E1` / `#94A3B8` | `#475569` / `#64748B` |
+| Success text | `text-success` | `#15803D` | `#8AC43F` |
+| Warning text | `text-warning` | `#B45309` | `#F5901D` |
+| Error text | `text-danger` | `#DC2626` | `#FF7A77` |
+| Focus ring | `:focus-visible`, `shadow-focus` | `#1D4ED8` | `#60A5FA` |
 
-Top-bar / accent colours (decorative, never the only signal): `brand-red #E0302D`, `brand-orange #F5901D`, `brand-parrot #D5DE23`, `brand-green #8AC43F`, `brand-teal #00A398`. `brand-red` with white text is 4.5:1, so it is used for the danger button fill.
+Top-bar accent colours are decorative, never the only signal: red, orange, green and blue. The legacy `brand-teal` token now maps to blue #3B82F6. Semantic status text uses the palette in the table above.
 
-Legacy: `blue-*` utilities are aliased to the teal scale so untouched pages follow the palette; write new code with `primary-*` and the semantic tokens. `bg-primary` is the filled-button teal (`primary-600`).
+Legacy `blue-*` utilities alias the primary blue scale. Write new code with `primary-*` and semantic tokens. `bg-primary` is #1D4ED8 (`primary-600`).
 
-Never put white text on `primary-500` (3.1:1). Evaluate every foreground/background pair in both themes; body text targets at least 4.5:1 contrast.
+Use `primary-600` for filled buttons with white text. Evaluate foreground/background pairs in both themes; body text targets at least 4.5:1 contrast.
 
 ## Typography and spacing
 
-Overpass (weights 400-800, loaded from Google Fonts with the Vietnamese subset in `index.html`), then system sans-serif. Body is 16px / 1.5. Page titles 30-40px weight 800, card titles 20-28px bold, secondary labels 14px. Avoid tiny status labels and truncated titles where wrapping is possible.
+Inter (weights 400-800, Vietnamese glyphs loaded in `index.html`), then system sans-serif when offline. Body is 16px / 1.5. Page titles 30-40px weight 800, card titles 20-28px bold, secondary labels 14px. Avoid tiny status labels and truncated titles where wrapping is possible.
 
-4px spacing scale: 4, 8, 12, 16, 24, 32, 40, 48. Page gutters 16px mobile, 24px tablet, 32px desktop; content max width `max-w-7xl` (1280px). Radii: controls `rounded-control` 6px, cards `rounded-card` (12px 12px 6px 12px, the Figma soft corner), buttons and badges `rounded-pill` (70px). Cards use the offset shadow `shadow-card` (5px solid offset in teal-line, dark: teal-dark); the hover lift is `shadow-card-hover`.
+4px spacing scale: 4, 8, 12, 16, 24, 32, 40, 48. Page gutters 16px mobile, 24px tablet, 32px desktop; content max width `max-w-7xl` (1280px). Radii: controls `rounded-control` 6px, cards `rounded-card` (12px 12px 6px 12px), buttons and badges `rounded-pill` (70px). Cards retain offset shadows using blue tint tokens in both themes.
 
 ## Components (`src/components/ui`)
 
 Import from `src/components/ui`: `Button`, `Card`, `Badge`, `StatusBadge`, `TopBar`, `PageHeader`, `Input`, `Textarea`, `Select`, `Spinner`, `EmptyState`, `Brand`, `cx`. Also `LanguageToggle` and `ThemeToggle` in `src/components/common`.
 
 - Buttons: pill, 44px (`md`), one clear primary action per region; visible hover, pressed, disabled, loading and keyboard focus states. Variants: primary, outline, ghost, danger, link.
-- Inputs: persistent visible label, 44px height, error text adjacent to the field (`role="alert"`), hint text, teal border and soft ring on focus.
+- Inputs: persistent visible label, 44px height, error text adjacent to the field (`role="alert"`), hint text, primary border and soft ring on focus.
 - Cards: `Card` with tone default / tint / grey; whole-card links use `interactive`.
 - Badges: pill, text always accompanies colour; `StatusBadge` translates and colours API enum values without changing them.
 - Navigation: sticky header with the 5-colour `TopBar`; the active link has a tint pill plus `aria-current`; mobile controls (language, bell, menu) stay one tap away.

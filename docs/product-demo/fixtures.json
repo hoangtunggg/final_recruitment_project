@@ -1,0 +1,23 @@
+{
+  "scope": "isolated-fictional-local",
+  "jobId": "cbec0f4b-dc91-4506-aa86-91b7c292dd31",
+  "resumeId": "c269f1b3-139b-4bfa-9651-6383b4fff3ee",
+  "companyId": "c4051e50-22ed-402d-b09e-4846fa297817",
+  "accounts": {
+    "candidate": {
+      "id": "c51aa35d-98e5-4725-aa19-1240e4682ddc",
+      "email": "candidate@demo.example.test",
+      "role": "jobseeker"
+    },
+    "employer": {
+      "id": "dfd9c4fe-779f-407f-bb2f-df0027091b0d",
+      "email": "employer@demo.example.test",
+      "role": "employer"
+    },
+    "admin": {
+      "id": "9dccfa3e-1887-4c85-8e48-6fd2774ee1f6",
+      "email": "admin@demo.example.test",
+      "role": "admin"
+    }
+  }
+}

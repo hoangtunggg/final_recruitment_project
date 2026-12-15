@@ -1,28 +1,27 @@
 import defaultTheme from "tailwindcss/defaultTheme";
 
 /**
- * HireReady design tokens (Figma "AI Video Interview App" palette).
+ * HireReady product tokens: approved blue / Inter palette.
  *
- * - `primary-*`  : teal scale. 500 = brand #00a398 (fills without text, rings, top bar);
- *                  600/700 = AA-contrast steps for filled buttons and text on white.
- * - `brand-*`    : the 5 Figma accent colours (red, orange, parrot, green, teal); the top bar is now a teal gradient.
+ * - `primary-*`  : blue scale. 600 = #1D4ED8 for filled buttons and action text.
+ * - `brand-*`    : legacy accent aliases; the existing top-bar gradient is retained.
  * - semantic     : canvas / surface / tint / ink / muted / line / primary-text / danger / warning / success
  *                  are CSS variables (see src/index.css) so `bg-surface text-ink border-line`
  *                  flips automatically in dark mode and still supports opacity modifiers.
- * - legacy       : `blue-*` is aliased to the teal scale so pages not yet redesigned follow the palette.
+ * - legacy       : `blue-*` aliases the same primary scale.
  */
 const primary = {
-  50: "#f7fcfc",
-  100: "#e6f6f5",
-  200: "#d1eeec",
-  300: "#8fd5d0",
-  400: "#4dbdb5",
-  500: "#00a398",
-  600: "#008077",
-  700: "#006b64",
-  800: "#00524d",
-  900: "#003b37",
-  950: "#00282a",
+  50: "#eff6ff",
+  100: "#dbeafe",
+  200: "#bfdbfe",
+  300: "#93c5fd",
+  400: "#60a5fa",
+  500: "#3b82f6",
+  600: "#1d4ed8",
+  700: "#1e40af",
+  800: "#1e3a8a",
+  900: "#172554",
+  950: "#0f172a",
 };
 
 // Colour backed by an "R G B" CSS variable so Tailwind opacity modifiers keep working.
@@ -61,7 +60,7 @@ export default {
         light: "#f9fafb",
       },
       fontFamily: {
-        sans: ["Overpass", ...defaultTheme.fontFamily.sans],
+        sans: ["Inter", ...defaultTheme.fontFamily.sans],
       },
       borderRadius: {
         control: "6px",
@@ -71,7 +70,7 @@ export default {
       boxShadow: {
         card: "5px 5px 0 0 var(--shadow-offset)",
         "card-hover": "7px 7px 0 0 var(--shadow-offset)",
-        focus: "0 0 0 3px rgb(0 163 152 / 0.36)",
+        focus: "0 0 0 3px rgb(29 78 216 / 0.36)",
       },
       maxWidth: {
         page: "1250px",

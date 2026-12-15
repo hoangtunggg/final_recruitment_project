@@ -30,6 +30,16 @@ function auditLog(row) {
 const csvCell = (value) => `"${String(value ?? "").replaceAll('"', '""')}"`;
 function router(pool) {
   const r = express.Router();
+  r.get('/saved-items', auth(), asyncHandler(async (req, res) => {
+    const row = (await pool.query('SELECT jobs,companies FROM saved_items WHERE user_id=$1', [req.user.id])).rows[0];
+    res.set('Cache-Control', 'private, no-store').json({ success: true, data: row || { jobs: [], companies: [] } });
+  }));
+  r.put('/saved-items', auth(), asyncHandler(async (req, res) => {
+    const { jobs, companies } = req.body;
+    if (!Array.isArray(jobs) || !Array.isArray(companies) || jobs.length > 500 || companies.length > 500 || jobs.some(j => !j || typeof j.id !== 'string') || companies.some(c => !c || typeof c.name !== 'string')) return res.status(400).json({ success: false, error: 'Invalid saved items; limit 500' });
+    await pool.query('INSERT INTO saved_items(user_id,jobs,companies) VALUES($1,$2::jsonb,$3::jsonb) ON CONFLICT(user_id) DO UPDATE SET jobs=excluded.jobs,companies=excluded.companies,updated_at=now()', [req.user.id, JSON.stringify(jobs), JSON.stringify(companies)]);
+    res.set('Cache-Control', 'private, no-store').json({ success: true, data: { jobs, companies } });
+  }));
   r.get("/settings", ...roles("admin"), asyncHandler(async (_req, res) => { const rows=(await pool.query("SELECT category,value FROM system_settings ORDER BY category")).rows; res.json({success:true,data:Object.fromEntries(rows.map(x=>[x.category,x.value]))}); }));
   r.put("/settings", ...roles("admin"), asyncHandler(async (req,res)=>{for(const[category,value]of Object.entries(req.body||{}))await pool.query("INSERT INTO system_settings(category,value,updated_by) VALUES($1,$2::jsonb,$3) ON CONFLICT(category) DO UPDATE SET value=excluded.value,updated_by=excluded.updated_by,updated_at=now()",[category,JSON.stringify(value),req.user.id]);res.json({success:true,message:"Settings updated successfully",data:req.body});}));
   const resetSettings=asyncHandler(async(req,res)=>{if(req.params.category)await pool.query("DELETE FROM system_settings WHERE category=$1",[req.params.category]);else await pool.query("DELETE FROM system_settings");res.json({success:true,message:"Settings reset successfully",data:{}});});

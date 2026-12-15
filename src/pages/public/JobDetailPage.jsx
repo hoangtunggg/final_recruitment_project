@@ -5,6 +5,7 @@ import { FaArrowLeft } from "react-icons/fa";
 import useAuth from "../../hooks/useAuth";
 import { CV_STUDIO_JD_ENABLED } from "../../components/cv-studio/cv-studio-flag";
 import { canShowJobCta, studioJobUrl } from "../../utils/resume-studio/jd-model";
+import { useSavedJobs } from "../../context/SavedJobsContext";
 import JobMatchAnalysis from "../../components/candidate/JobMatchAnalysis";
 import useJobDetail from "./job-detail/useJobDetail";
 import useJobApplication from "./job-detail/useJobApplication";
@@ -25,6 +26,7 @@ const JobDetailPage = () => {
   const { id } = useParams();
   const { t } = useTranslation("public");
   const { isAuthenticated, user } = useAuth();
+  const { saveJob, unsaveJob, isJobSaved, savedItemsReady } = useSavedJobs();
   const navigate = useNavigate();
   const { job, loading, failed, companyProfile } = useJobDetail(id);
   const application = useJobApplication(id, user?.name);
@@ -100,6 +102,10 @@ const JobDetailPage = () => {
           onCoverError={() => setCoverFailed(true)}
           onApply={handleApply}
           cvCheckTo={cvCheckTo}
+          canSave={!isAuthenticated || user?.role === "jobseeker"}
+          saved={isJobSaved(job.id)}
+          saveReady={savedItemsReady}
+          onToggleSave={() => isJobSaved(job.id) ? unsaveJob(job.id) : saveJob(job)}
         />
 
         <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">

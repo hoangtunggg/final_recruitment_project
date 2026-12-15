@@ -31,8 +31,17 @@ dist-ssr
 *.sln
 *.sw?
 backend/.env
+.env.product-demo.local
 .env
 backend/check_*.js
 backend/clear_*.js
 backend/check_db.js
 backend/uploads/
+
+# Dataset V3: never version raw/private CVs or derived sensitive text.
+ml-service/artifacts-e5/dataset-v3/raw/**
+ml-service/artifacts-e5/dataset-v3/normalized/**
+ml-service/artifacts-e5/dataset-v3/quarantined/**
+ml-service/artifacts-e5/dataset-v3/annotation-pending/private/**
+ml-service/artifacts-e5/dataset-v3/approved/**
+!ml-service/artifacts-e5/dataset-v3/**/.gitkeep

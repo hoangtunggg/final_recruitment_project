@@ -55,7 +55,7 @@ const Navbar = () => {
           </Link>
 
           {/* Desktop */}
-          <div className="hidden items-center gap-1 md:flex lg:gap-2">
+          <div className="hidden items-center gap-2 lg:flex">
             {showPublicLinks && <NavbarLinks items={items} />}
 
             <div className="ml-2 flex items-center gap-2 border-l border-line pl-3">
@@ -75,7 +75,7 @@ const Navbar = () => {
           </div>
 
           {/* Mobile: language switch + bell stay one tap away, the rest lives in the drawer */}
-          <div className="flex items-center gap-1 md:hidden">
+          <div className="flex items-center gap-1 lg:hidden">
             <LanguageToggle size="sm" />
             {isAuthenticated && <NotificationDropdown />}
             <button

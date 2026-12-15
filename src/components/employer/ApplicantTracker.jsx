@@ -7,6 +7,7 @@ import { jobService } from "../../services/jobService";
 import { Button, Card, EmptyState, Input, PageHeader, Select } from "../ui";
 import { useEnumLabel } from "../../i18n/helpers";
 import ApplicantTable from "./applicant-tracker/ApplicantTable";
+import ApplicantRanking from "./ApplicantRanking";
 import ApplicantDetailModal from "./applicant-tracker/ApplicantDetailModal";
 import ApplicantStatusModal from "./applicant-tracker/ApplicantStatusModal";
 import { APPLICATION_STATUSES } from "./applicant-tracker/applicant-tracker-helpers";
@@ -272,6 +273,9 @@ const ApplicantTracker = ({ jobId = null }) => {
         ))}
       </div>
 
+      {jobId && import.meta.env.VITE_CVJD_MATCHING_ENABLED === "true" && (
+        <ApplicantRanking jobId={jobId} onReview={(id) => setActiveApplicant(applicants.find((app) => app.id === id) || null)} />
+      )}
       <Card padding="sm">
         <div className="grid grid-cols-1 items-end gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4">
           <Input

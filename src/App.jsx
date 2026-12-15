@@ -43,6 +43,7 @@ const JobsManagement = lazy(() => import("./pages/admin/JobsManagement"));
 const AddJob = lazy(() => import("./pages/admin/AddJob"));
 const UsersManagement = lazy(() => import("./pages/admin/UsersManagementEnhanced"));
 const EmployerManagement = lazy(() => import("./pages/admin/EmployerManagement"));
+const CompanyManagement = lazy(() => import("./pages/admin/CompanyManagement"));
 const ApplicationsManagement = lazy(() => import("./pages/admin/ApplicationsManagement"));
 const ReportsAnalytics = lazy(() => import("./pages/admin/ReportsAnalytics"));
 const SystemSettings = lazy(() => import("./pages/admin/SystemSettings"));
@@ -61,7 +62,7 @@ const EmployerAnalytics = lazy(() => import("./pages/employer/EmployerAnalytics"
 const EmployerSettings = lazy(() => import("./pages/employer/EmployerSettings"));
 
 // Lazy load Devtools only in development to prevent bloating production bundle
-const ReactQueryDevtools = import.meta.env.DEV
+const ReactQueryDevtools = import.meta.env.DEV && import.meta.env.VITE_PRODUCT_DEMO !== "true"
   ? lazy(() =>
       import("@tanstack/react-query-devtools").then((m) => ({
         default: m.ReactQueryDevtools,
@@ -121,6 +122,7 @@ function App() {
                   <NotificationProvider>
                     <SavedJobsProvider>
                       <div className="flex flex-col min-h-screen">
+                        {import.meta.env.VITE_PRODUCT_DEMO === "true" && <div className="border-b border-tint-line bg-tint px-4 py-2 text-center text-sm text-ink" role="note">Demo local · Dữ liệu hư cấu · Điểm CV–JD chỉ hỗ trợ con người, không tự động loại ứng viên · Không dùng cho tuyển dụng thực tế</div>}
                         <Navbar />
                         <main className="flex-1">
                           <Suspense fallback={<PageLoadingFallback />}>
@@ -177,6 +179,7 @@ function App() {
                                 <Route path="jobs/add" element={<AddJob />} />
                                 <Route path="users" element={<UsersManagement />} />
                                 <Route path="employers" element={<EmployerManagement />} />
+                                <Route path="companies" element={<CompanyManagement />} />
                                 <Route
                                   path="applications"
                                   element={<ApplicationsManagement />}

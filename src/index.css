@@ -1,6 +1,6 @@
 /*
  * HireReady global styles.
- * Font: Overpass (Latin + Vietnamese subsets) is loaded by <link> tags in index.html
+ * Font: Inter (Latin + Vietnamese subsets) is loaded by <link> tags in index.html
  * (Google Fonts css2 serves the `vietnamese` unicode-range block automatically).
  * Tokens: colours live in tailwind.config.js; theme-aware semantic colours are the
  * CSS variables below ("R G B" channels so Tailwind opacity modifiers work).
@@ -11,38 +11,38 @@
 
 /* ---- Theme variables (light baseline, class-based dark via ThemeContext) ---- */
 :root {
-  --canvas: 255 255 255;
+  --canvas: 248 250 252;
   --surface: 255 255 255;
-  --tint: 247 252 252; /* teal-50 */
-  --ink: 26 26 26;
-  --muted: 95 95 95;
-  --line: 228 228 228; /* Figma input line */
-  --line-strong: 214 214 214; /* Figma grey line */
-  --tint-line: 209 238 236; /* Figma teal line */
-  --primary-text: 0 107 100; /* teal-700, 6.4:1 on white */
-  --ring: 0 163 152;
-  --danger: 197 34 31; /* 5.8:1 on white (brand red #e0302d is for fills only) */
-  --warning: 154 82 5;
-  --success: 47 122 26;
-  --shadow-offset: #d1eeec;
+  --tint: 239 246 255;
+  --ink: 15 23 42;
+  --muted: 71 85 105;
+  --line: 203 213 225;
+  --line-strong: 148 163 184;
+  --tint-line: 191 219 254;
+  --primary-text: 29 78 216;
+  --ring: 29 78 216;
+  --danger: 220 38 38;
+  --warning: 180 83 9;
+  --success: 21 128 61;
+  --shadow-offset: #dbeafe;
   color-scheme: light;
 }
 
 .dark {
-  --canvas: 14 23 23;
-  --surface: 20 33 33;
-  --tint: 23 42 41;
-  --ink: 242 245 245;
-  --muted: 169 184 183;
-  --line: 44 63 62;
-  --line-strong: 61 82 81;
-  --tint-line: 31 74 71;
-  --primary-text: 77 189 181; /* teal-400 */
-  --ring: 77 189 181;
+  --canvas: 15 23 42;
+  --surface: 30 41 59;
+  --tint: 23 37 84;
+  --ink: 248 250 252;
+  --muted: 203 213 225;
+  --line: 71 85 105;
+  --line-strong: 100 116 139;
+  --tint-line: 30 64 175;
+  --primary-text: 147 197 253;
+  --ring: 96 165 250;
   --danger: 255 122 119;
   --warning: 245 144 29;
   --success: 138 196 63;
-  --shadow-offset: #1f4a47;
+  --shadow-offset: #172554;
   color-scheme: dark;
 }
 
@@ -67,7 +67,7 @@
   }
 
   ::selection {
-    background: rgb(0 163 152 / 0.28);
+    background: rgb(var(--ring) / 0.28);
   }
 
   input::placeholder,

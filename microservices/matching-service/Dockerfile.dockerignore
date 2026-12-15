@@ -1,0 +1,16 @@
+**
+!microservices/
+!microservices/matching-service/
+!microservices/matching-service/requirements.txt
+!microservices/matching-service/app.py
+!microservices/matching-service/migrate.py
+!microservices/matching-service/migrations/
+!microservices/matching-service/migrations/**
+!ml-service/
+!ml-service/model.py
+!ml-service/server.py
+!ml-service/text_chunks.py
+!ml-service/e5_model.py
+!ml-service/e5_requirements.py
+!ml-service/e5_constraints.py
+!ml-service/e5_server.py

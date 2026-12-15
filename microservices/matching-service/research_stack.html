@@ -1,0 +1,19 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,"><title>T0 · Research Matching</title>
+<style>[hidden]{display:none!important}body{font:16px system-ui;background:#f4f7fa;color:#17243a;margin:0}main{max-width:960px;margin:32px auto;padding:24px}section{background:white;border-radius:16px;padding:24px;margin:20px 0}button,select{padding:12px;border-radius:8px;border:1px solid #acbbce;max-width:100%}button{background:#165dce;color:white;cursor:pointer}button:disabled{opacity:.5}pre{white-space:pre-wrap;overflow-wrap:anywhere}li{margin:12px 0}h1{font-size:clamp(24px,5vw,36px)}.notice{border-left:4px solid #d99216;padding:12px}label{display:inline-block;margin:8px}article{border-top:1px solid #dde4ec;padding:16px 0}</style>
+<main><h1>CV–JD · T0 Research</h1><p class="notice">Chỉ dùng hồ sơ hư cấu. Điểm hỗ trợ nghiên cứu, không phải xác suất tuyển dụng. Không tự động loại ứng viên.</p>
+<section><label>Chế độ <select id="mode"><option value="candidate">Ứng viên</option><option value="employer">Nhà tuyển dụng</option></select></label>
+<label id="cv-label">CV hư cấu <select id="fixture"><option value="practical">Kinh nghiệm thực tế</option><option value="learning">Đang học</option><option value="contradiction">Phủ định kinh nghiệm</option></select></label>
+<p>JD hư cấu: Data Engineer — SQL, Apache Airflow, tối thiểu 3 năm kinh nghiệm.</p><button id="run">Đánh giá CV</button><p id="state" role="status"></p><div id="results"></div></section></main>
+<script>
+const mode=document.querySelector('#mode'),button=document.querySelector('#run'),state=document.querySelector('#state'),results=document.querySelector('#results');
+mode.onchange=()=>{document.querySelector('#cv-label').hidden=mode.value==='employer';button.textContent=mode.value==='employer'?'Xếp hạng ứng viên':'Đánh giá CV';results.replaceChildren();state.textContent='';};
+function text(tag,value,parent){let e=document.createElement(tag);e.textContent=value;parent.append(e);return e;}
+function render(data){let card=document.createElement('article');text('h2',data.fixtureId+' · '+data.result.overallScore+'/100',card);text('p','Điểm nghiên cứu; phiên bản '+data.researchModelVersion,card);
+text('h3','Điểm mạnh',card);let ul=document.createElement('ul');for(let s of data.result.strengths)text('li',s,ul);card.append(ul);
+text('h3','Yêu cầu xác nhận mâu thuẫn',card);text('p',data.confirmedMissing.map(x=>x.requirement+': '+x.evidence).join('; ')||'Chưa có bằng chứng mâu thuẫn được xác nhận.',card);
+text('h3','Chưa đủ bằng chứng',card);text('p',data.insufficientEvidence.map(x=>x.requirement).join('; ')||'Không có mục unverified trong kết quả này.',card);
+let detail=document.createElement('details');text('summary','Bằng chứng và thành phần điểm',detail);text('pre',JSON.stringify(data.result,null,2),detail);card.append(detail);results.append(card);}
+button.onclick=async()=>{button.disabled=true;state.textContent='Đang đánh giá…';results.replaceChildren();try{let s=await fetch('/research/session/'+mode.value,{method:'POST'});if(!s.ok)throw Error('Không mở được phiên demo');let token=(await s.json()).token;
+let url=mode.value==='employer'?'/research/jobs/00000000-0000-4000-8000-000000000010/ranking':'/research/matches/'+document.querySelector('#fixture').value;
+let r=await fetch(url,{headers:{authorization:'Bearer '+token}}),body=await r.json();if(!r.ok)throw Error(body.detail||'Dịch vụ tạm không khả dụng');if(body.candidates)body.candidates.forEach(x=>render(x.data));else render(body.data);state.textContent='Hoàn tất';}catch(e){state.textContent='Không khả dụng: '+e.message;}finally{button.disabled=false;}};
+</script></html>

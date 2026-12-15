@@ -1,0 +1,9 @@
+{
+  "browser": {
+    "launchOptions": {
+      "headless": true,
+      "executablePath": "/home/htung/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome"
+    },
+    "contextOptions": {"viewport": {"width": 1440, "height": 900}}
+  }
+}

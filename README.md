@@ -1,5 +1,7 @@
 # HireReady
 
+**Demo sản phẩm microservices (PostgreSQL/pgvector + Redis + MinIO + T0 local):** chạy `bash scripts/product-demo.sh start`, mở <http://localhost:5173>. Hướng dẫn, tài khoản hư cấu, giới hạn và kiểm thử: [docs/product-demo/README.vi.md](docs/product-demo/README.vi.md). Matching production vẫn tắt; đây không phải hệ thống đã được phê duyệt cho tuyển dụng thực tế. Phần MySQL bên dưới mô tả hồ sơ monolith lịch sử.
+
 **Tác giả:** Tôi
 
 HireReady là nền tảng tuyển dụng full-stack dành cho ba nhóm người dùng: **Ứng viên**, **Nhà tuyển dụng** và **Quản trị viên**. Dự án gồm frontend React, REST API Express, MySQL, xác thực JWT, phân quyền theo vai trò và bộ dữ liệu demo lớn để có thể trải nghiệm gần như toàn bộ quy trình tuyển dụng.

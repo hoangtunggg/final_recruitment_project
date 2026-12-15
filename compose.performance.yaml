@@ -1,0 +1,6 @@
+services:
+  matching:
+    command: [uvicorn, performance_stack:app, --host, 0.0.0.0, --port, '8000', --workers, '1', --no-access-log]
+    environment:
+      T0_PERFORMANCE_MODE: reuse
+      E5_TORCH_THREADS: '2'

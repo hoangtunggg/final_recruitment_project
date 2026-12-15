@@ -38,6 +38,7 @@ const NAV_ITEMS = [
     children: [
       { id: "users", labelKey: "nav.allUsers" },
       { id: "employers", labelKey: "nav.employers" },
+      { id: "companies", labelKey: "nav.companies" },
     ],
   },
   { id: "applications", icon: FiFileText, labelKey: "nav.applications" },

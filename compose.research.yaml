@@ -1,0 +1,60 @@
+name: jobportal-t0-research
+services:
+  postgres:
+    image: pgvector/pgvector:pg16-bookworm
+    environment:
+      POSTGRES_DB: research
+      POSTGRES_USER: research
+      POSTGRES_PASSWORD: fictional-local-only
+    tmpfs: [/var/lib/postgresql/data]
+    mem_limit: 256m
+    volumes:
+      - ./microservices/matching-service/migrations:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: [CMD-SHELL, pg_isready -U research -d research]
+      interval: 2s
+      retries: 30
+  redis:
+    image: redis:7.4.2-alpine
+    command: [redis-server, --save, '', --appendonly, 'no', --maxmemory, 48mb, --maxmemory-policy, allkeys-lru]
+    mem_limit: 96m
+  matching:
+    image: job-portal-matching-e5:requirement-v2
+    working_dir: /workspace/microservices/matching-service
+    command: [uvicorn, research_stack:app, --host, 0.0.0.0, --port, '8000', --workers, '1', --no-access-log]
+    volumes:
+      - ./:/workspace:ro
+    environment:
+      DATABASE_URL: postgresql://research:fictional-local-only@postgres:5432/research
+      REDIS_URL: redis://redis:6379/0
+      JWT_SECRET: fictional-research-only-not-production-secret
+      CVJD_RESEARCH_DEMO_ENABLED: 'true'
+      CVJD_MATCHING_ENABLED: 'false'
+      CVJD_MODEL_VERSION: t0-final-research-v1
+      E5_MODEL_DIR: /workspace/ml-service/artifacts-e5/pretrained
+      MATCHER_ARTIFACTS: /workspace/ml-service/artifacts-e5/final-candidate
+      E5_TORCH_THREADS: '2'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+    mem_limit: 1536m
+    memswap_limit: 1536m
+    cpus: 2
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+  gateway:
+    image: jobportal-ms-test-api-gateway:latest
+    user: '0:0'
+    volumes:
+      - ./microservices/matching-service/research_nginx.conf:/etc/nginx/nginx.conf:ro
+    ports: ['127.0.0.1:8011:80']
+    mem_limit: 64m
+    healthcheck:
+      test: [CMD-SHELL, 'wget -qO- http://127.0.0.1/ready >/dev/null || exit 1']
+      interval: 5s
+      timeout: 3s
+      retries: 6
+    depends_on: [matching]

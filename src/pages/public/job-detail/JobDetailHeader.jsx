@@ -36,7 +36,7 @@ const Fact = ({ icon, label, value }) => (
  * one row of key facts (location, level, salary, deadline) and the two primary actions
  * (apply + practise an AI interview for this exact job).
  */
-const JobDetailHeader = ({ job, companyLogoUrl, coverFailed, onCoverError, onApply, cvCheckTo = null }) => {
+const JobDetailHeader = ({ job, companyLogoUrl, coverFailed, onCoverError, onApply, cvCheckTo = null, canSave, saved, saveReady, onToggleSave }) => {
   const { t } = useTranslation("public");
   const enumLabel = useEnumLabel();
   const locale = useLocale();
@@ -102,6 +102,7 @@ const JobDetailHeader = ({ job, companyLogoUrl, coverFailed, onCoverError, onApp
           <Button leftIcon={<FaPaperPlane />} onClick={onApply} data-testid="job-apply-button">
             {t("jobDetail.applyNow")}
           </Button>
+          {canSave && <Button variant="outline" disabled={!saveReady} onClick={onToggleSave} aria-pressed={saved} data-testid="job-save-button">{t(saved ? "jobDetail.unsaveJob" : "jobDetail.saveJob")}</Button>}
           <Button
             as={Link}
             to={`/interview?jobId=${encodeURIComponent(job.id)}`}

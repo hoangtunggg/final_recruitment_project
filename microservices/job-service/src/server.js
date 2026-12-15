@@ -11,6 +11,7 @@ const {
 const {
   createService,
   createEventPublisher,
+  auth,
   roles,
   internalAuth,
   asyncHandler,
@@ -39,6 +40,18 @@ const columns = {
   status: "status",
   approvalStatus: "approval_status",
 };
+
+function invalidJobFields(body) {
+  for (const [field, options] of Object.entries({
+    type: ['Full-time', 'Part-time', 'Contract', 'Internship', 'Temporary'],
+    experience: ['Entry Level', 'Mid Level', 'Senior Level', 'Lead', 'Manager'],
+    status: ['active', 'inactive', 'filled', 'Draft', 'Published', 'Closed'],
+    approvalStatus: ['pending', 'approved', 'rejected'],
+  })) {
+    if (body[field] !== undefined && !options.includes(body[field])) return `Invalid ${field}`;
+  }
+  return null;
+}
 
 const allowedImageTypes = new Set(["image/jpeg", "image/png", "image/webp"]);
 const upload = multer({
@@ -132,7 +145,7 @@ function router(pool) {
   r.get("/", asyncHandler(async (req, res) => {
     const { page, limit, offset } = pageParams(req.query, 10);
     const values = [];
-    const where = ["status IN ('Published','active')"];
+    const where = ["status IN ('Published','active')", "approval_status='approved'"];
     for (const [key, column] of [["location", "location"], ["type", "type"], ["experience", "experience"]]) {
       if (!req.query[key]) continue;
       values.push(req.query[key]);
@@ -212,9 +225,10 @@ function router(pool) {
     object.Body.pipe(res);
   }));
 
-  r.get("/:id", asyncHandler(async (req, res) => {
+  r.get("/:id", auth(false), asyncHandler(async (req, res) => {
     const row = (await pool.query("SELECT * FROM jobs WHERE id=$1", [req.params.id])).rows[0];
     if (!row) return res.status(404).json({ success: false, error: "Job not found" });
+    if ((!['active', 'Published'].includes(row.status) || row.approval_status !== 'approved') && !(req.user && canManage(req, row))) return res.status(404).json({ success: false, error: 'Job not found' });
     res.json({ success: true, data: job(row) });
   }));
 
@@ -222,6 +236,8 @@ function router(pool) {
     for (const key of ["title", "company", "location", "description", "requirements", "type", "experience"]) {
       if (!req.body[key]) return res.status(400).json({ success: false, error: `${key} is required` });
     }
+    const invalid = invalidJobFields(req.body);
+    if (invalid) return res.status(400).json({ success: false, error: invalid });
     const row = await withTransaction(pool, async (client) => {
       const result = await client.query(
         "INSERT INTO jobs(company_id,company,employer_id,title,location,description,requirements,responsibilities,education,benefits,application_deadline,contact_email,contact_phone,salary,type,experience,skills,status,approval_status) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17::jsonb,$18,$19) RETURNING *",
@@ -244,7 +260,7 @@ function router(pool) {
           req.body.experience,
           skillsJson(req.body.skills),
           req.body.status || "active",
-          req.body.approvalStatus || "approved",
+          req.user.role === "admin" ? (req.body.approvalStatus || "approved") : "pending",
         ]
       );
       await addOutbox(client, "job", result.rows[0].id, "job.created", job(result.rows[0]));
@@ -258,6 +274,11 @@ function router(pool) {
     if (!current) return res.status(404).json({ success: false, error: "Job not found" });
     if (!canManage(req, current)) {
       return res.status(403).json({ success: false, error: "You can only update your own jobs" });
+    }
+    const invalid = invalidJobFields(req.body);
+    if (invalid) return res.status(400).json({ success: false, error: invalid });
+    if (req.user.role !== "admin" && req.body.approvalStatus !== undefined) {
+      return res.status(403).json({ success: false, error: "Only admins can moderate jobs" });
     }
     const entries = Object.entries(req.body).filter(([key]) => columns[key]);
     if (!entries.length) return res.json({ success: true, data: job(current) });

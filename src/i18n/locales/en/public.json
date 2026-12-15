@@ -26,6 +26,8 @@
     "back": "Go back"
   },
   "jobDetail": {
+    "saveJob": "Save job",
+    "unsaveJob": "Unsave job",
     "backToDashboard": "Back to dashboard",
     "backToJobs": "Back to jobs",
     "applyNow": "Apply now",

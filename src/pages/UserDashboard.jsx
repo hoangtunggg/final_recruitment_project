@@ -16,6 +16,7 @@ import ApplicationList from "../components/dashboard/ApplicationList";
 import ResumeManager from "../components/dashboard/ResumeManager";
 import ResumeStudioDocumentsCard from "../components/dashboard/ResumeStudioDocumentsCard";
 import { CV_STUDIO_ENABLED } from "../components/cv-studio/cv-studio-flag";
+import ResumeTextEditor from "../components/dashboard/ResumeTextEditor";
 import ProfileIntegrityCard from "../components/dashboard/ProfileIntegrityCard";
 import FeedbackBanner from "../components/dashboard/FeedbackBanner";
 import DashboardConfirmDialogs from "../components/dashboard/DashboardConfirmDialogs";
@@ -213,6 +214,7 @@ const UserDashboard = () => {
                   onDelete={resumeState.requestDelete}
                   onRetry={resumeState.refetch}
                 />
+                {import.meta.env.VITE_CVJD_MATCHING_ENABLED === "true" && <ResumeTextEditor resumes={resumeState.resumes} onSaved={resumeState.refetch} />}
                 {/* CV Studio lives under "CV của tôi": its documents and the way into the studio. */}
                 {CV_STUDIO_ENABLED && <ResumeStudioDocumentsCard />}
                 <ProfileIntegrityCard user={{ ...user, resumePath: defaultResume?.filePath || defaultResume?.fileName || user?.resumePath }} />

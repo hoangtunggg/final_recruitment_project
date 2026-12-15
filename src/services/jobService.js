@@ -35,7 +35,8 @@ export const jobService = {
   // Get single job
   getJobById: async (id) => {
     try {
-      const response = await axios.get(`${API_BASE_URL}/jobs/${id}`);
+      const token = localStorage.getItem("token");
+      const response = await axios.get(`${API_BASE_URL}/jobs/${id}`, { headers: token ? { Authorization: `Bearer ${token}` } : {} });
       return response.data;
     } catch (error) {
       console.error("Error fetching job:", error);

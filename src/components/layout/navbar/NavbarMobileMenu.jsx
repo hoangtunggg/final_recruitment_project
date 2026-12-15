@@ -19,7 +19,7 @@ const NavbarMobileMenu = ({ items, user, isAuthenticated, isCandidate, onNavigat
   return (
     <div
       id="mobile-navigation"
-      className="space-y-1 border-t border-line py-3 md:hidden"
+      className="space-y-1 border-t border-line py-3 lg:hidden"
       data-testid="mobile-menu"
     >
       {(!isAuthenticated || isCandidate) && <NavbarLinks items={items} variant="mobile" />}

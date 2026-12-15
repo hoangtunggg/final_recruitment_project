@@ -14,9 +14,45 @@ process.env.INTERNAL_SERVICE_TOKEN = INTERNAL_TOKEN;
 const HAS_DB = Boolean(process.env.TEST_DATABASE_URL);
 const uuid = () => crypto.randomUUID();
 const b64 = (value) => Buffer.from(JSON.stringify(value)).toString("base64url");
+const identities = new Map();
+let identityFixture;
+let identityUsers = 0;
+
+// The shared auth middleware now validates current account status with identity-service.
+// Keep this domain test double local; never bypass account checks in production code.
+async function openIdentityFixture() {
+  if (!identityFixture) {
+    const previousUrl = process.env.IDENTITY_SERVICE_URL;
+    identityFixture = (async () => {
+      const server = http.createServer((req, res) => {
+        const id = req.url.match(/^\/api\/auth\/internal\/users\/([^/?]+)$/)?.[1];
+        const account = identities.get(id);
+        const authorized = req.headers["x-internal-service-token"] === INTERNAL_TOKEN;
+        res.writeHead(!authorized ? 401 : account ? 200 : 404, { "content-type": "application/json" });
+        res.end(JSON.stringify({ success: authorized && Boolean(account), data: account }));
+      });
+      await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+      process.env.IDENTITY_SERVICE_URL = `http://127.0.0.1:${server.address().port}`;
+      return { server, previousUrl };
+    })();
+  }
+  identityUsers++;
+  return identityFixture;
+}
+
+async function closeIdentityFixture() {
+  if (--identityUsers) return;
+  const { server, previousUrl } = await identityFixture;
+  await new Promise((resolve) => { server.closeAllConnections?.(); server.close(resolve); });
+  if (previousUrl === undefined) delete process.env.IDENTITY_SERVICE_URL;
+  else process.env.IDENTITY_SERVICE_URL = previousUrl;
+  identityFixture = undefined;
+  identities.clear();
+}
 
 // HS256 JWT signed by hand so the tests need no direct jsonwebtoken dependency.
 function token(user) {
+  identities.set(user.id, { status: "active", ...user });
   const body = `${b64({ alg: "HS256", typ: "JWT" })}.${b64({ ...user, exp: Math.floor(Date.now() / 1000) + 600 })}`;
   return `${body}.${crypto.createHmac("sha256", SECRET).update(body).digest("base64url")}`;
 }
@@ -81,6 +117,7 @@ async function insertResume(pool, userId) {
 
 // Express app mounting only the studio router (same mount point as server.js: router mounted at "/").
 async function startApp(router, { logger } = {}) {
+  await openIdentityFixture();
   const app = express();
   if (logger) app.use((req, _res, next) => { req.log = logger; next(); });
   app.use(express.json({ limit: "6mb" }));
@@ -97,7 +134,10 @@ async function startApp(router, { logger } = {}) {
     const text = await res.text();
     return { status: res.status, headers: res.headers, body: text ? JSON.parse(text) : null };
   };
-  return { call, close: () => new Promise((resolve) => { server.closeAllConnections?.(); server.close(resolve); }) };
+  return { call, close: async () => {
+    await new Promise((resolve) => { server.closeAllConnections?.(); server.close(resolve); });
+    await closeIdentityFixture();
+  } };
 }
 
 // Logger double that records everything it is given (fully expanded), to prove CV text never reaches the logs.

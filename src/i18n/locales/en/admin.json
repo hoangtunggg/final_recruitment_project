@@ -3,6 +3,7 @@
     "skipToContent": "Skip to main content"
   },
   "nav": {
+    "companies": "Companies",
     "ariaLabel": "Admin navigation",
     "panelTitle": "Admin panel",
     "closeSidebar": "Close sidebar",

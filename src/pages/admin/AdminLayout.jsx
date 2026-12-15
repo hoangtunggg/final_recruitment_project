@@ -41,6 +41,7 @@ const AdminLayout = () => {
       return path.includes("add") ? "add-job" : "jobs";
     if (path.startsWith("/admin/users")) return "users";
     if (path.startsWith("/admin/employers")) return "employers";
+    if (path.startsWith("/admin/companies")) return "companies";
     if (path.startsWith("/admin/applications")) return "applications";
     if (path.startsWith("/admin/reports")) return "reports";
     if (path.startsWith("/admin/notifications")) return "notifications";
@@ -55,6 +56,7 @@ const AdminLayout = () => {
       "add-job": "/admin/jobs/add",
       users: "/admin/users",
       employers: "/admin/employers",
+      companies: "/admin/companies",
       applications: "/admin/applications",
       reports: "/admin/reports",
       settings: "/admin/settings",

@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useEffect } from "react";
 import useAuth from "../hooks/useAuth";
+import { API_URL } from "../utils/apiConfig";
 
 const SavedJobsContext = createContext();
 
@@ -18,75 +19,43 @@ export const SavedJobsProvider = ({ children }) => {
 
   const [savedJobs, setSavedJobs] = useState([]);
   const [savedCompanies, setSavedCompanies] = useState([]);
-  const [isInitialized, setIsInitialized] = useState(false);
-
-  // Load user-scoped saved jobs and companies whenever authenticated user changes
+  const [hydratedKey, setHydratedKey] = useState(null);
+  const [syncError, setSyncError] = useState(false);
   useEffect(() => {
-    try {
-      const storedJobs = localStorage.getItem(jobsStorageKey);
-      if (storedJobs) {
-        setSavedJobs(JSON.parse(storedJobs));
-      } else {
-        // Fallback migration for existing data
-        const legacyJobs = localStorage.getItem("savedJobs");
-        if (legacyJobs && user?.id) {
-          try {
-            const parsed = JSON.parse(legacyJobs);
-            setSavedJobs(parsed);
-            localStorage.setItem(jobsStorageKey, legacyJobs);
-          } catch {
-            setSavedJobs([]);
-          }
-        } else {
-          setSavedJobs([]);
-        }
-      }
-
-      const storedCompanies = localStorage.getItem(companiesStorageKey);
-      if (storedCompanies) {
-        setSavedCompanies(JSON.parse(storedCompanies));
-      } else {
-        const legacyCompanies = localStorage.getItem("savedCompanies");
-        if (legacyCompanies && user?.id) {
-          try {
-            const parsed = JSON.parse(legacyCompanies);
-            setSavedCompanies(parsed);
-            localStorage.setItem(companiesStorageKey, legacyCompanies);
-          } catch {
-            setSavedCompanies([]);
-          }
-        } else {
-          setSavedCompanies([]);
-        }
-      }
-    } catch (e) {
-      console.error("Failed to load saved items from localStorage:", e);
-      setSavedJobs([]);
-      setSavedCompanies([]);
-    } finally {
-      setIsInitialized(true);
-    }
+    let active = true;
+    const read = (key) => {
+      try { const value = JSON.parse(localStorage.getItem(key) || '[]'); return Array.isArray(value) ? value : []; }
+      catch { return []; }
+    };
+    const request = user?.id
+      ? fetch(`${API_URL}/users/saved-items`, { headers: { Authorization: `Bearer ${localStorage.getItem('token')}` } })
+        .then(async (response) => { if (!response.ok) throw new Error('Saved items unavailable'); return response.json(); })
+      : Promise.resolve({ data: { jobs: read(jobsStorageKey), companies: read(companiesStorageKey) } });
+    request
+      .then(({ data }) => { if (active) { setSavedJobs(data.jobs); setSavedCompanies(data.companies); setHydratedKey(jobsStorageKey); setSyncError(false); } })
+      .catch(() => { if (active) { setSavedJobs(read(jobsStorageKey)); setSavedCompanies(read(companiesStorageKey)); setSyncError(true); setHydratedKey(jobsStorageKey); } });
+    return () => { active = false; };
   }, [jobsStorageKey, companiesStorageKey, user?.id]);
-
-  // Persist saved jobs when state changes (after initialization)
   useEffect(() => {
-    if (!isInitialized) return;
-    try {
-      localStorage.setItem(jobsStorageKey, JSON.stringify(savedJobs));
-    } catch (e) {
-      console.error("Failed to persist saved jobs:", e);
-    }
-  }, [savedJobs, jobsStorageKey, isInitialized]);
-
-  // Persist saved companies when state changes (after initialization)
+    if (hydratedKey !== jobsStorageKey) return;
+    try { localStorage.setItem(jobsStorageKey, JSON.stringify(savedJobs)); }
+    catch (error) { console.error("Failed to save jobs", error); }
+  }, [savedJobs, jobsStorageKey, hydratedKey]);
   useEffect(() => {
-    if (!isInitialized) return;
-    try {
-      localStorage.setItem(companiesStorageKey, JSON.stringify(savedCompanies));
-    } catch (e) {
-      console.error("Failed to persist saved companies:", e);
-    }
-  }, [savedCompanies, companiesStorageKey, isInitialized]);
+    if (hydratedKey !== jobsStorageKey) return;
+    try { localStorage.setItem(companiesStorageKey, JSON.stringify(savedCompanies)); }
+    catch (error) { console.error("Failed to save companies", error); }
+  }, [savedCompanies, companiesStorageKey, jobsStorageKey, hydratedKey]);
+  useEffect(() => {
+    if (!user?.id || hydratedKey !== jobsStorageKey || syncError) return;
+    const controller = new AbortController();
+    const timer = setTimeout(() => {
+      fetch(`${API_URL}/users/saved-items`, { method: 'PUT', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${localStorage.getItem('token')}` }, body: JSON.stringify({ jobs: savedJobs, companies: savedCompanies }), signal: controller.signal })
+        .then((response) => { if (!response.ok) throw new Error('Sync failed'); })
+        .catch((error) => { if (error.name !== 'AbortError') setSyncError(true); });
+    }, 300);
+    return () => { clearTimeout(timer); controller.abort(); };
+  }, [savedJobs, savedCompanies, hydratedKey, jobsStorageKey, user?.id, syncError]);
 
   // Save a job
   const saveJob = (job) => {
@@ -176,6 +145,7 @@ export const SavedJobsProvider = ({ children }) => {
   };
 
   const value = {
+    savedItemsReady: hydratedKey === jobsStorageKey,
     savedJobs,
     savedCompanies,
     saveJob,
@@ -194,6 +164,7 @@ export const SavedJobsProvider = ({ children }) => {
 
   return (
     <SavedJobsContext.Provider value={value}>
+      {syncError && <p role="status" className="bg-tint px-4 py-2 text-sm text-warning">Chưa đồng bộ mục đã lưu. Thay đổi chỉ lưu trên thiết bị này; tải lại trang để thử kết nối lại. / Saved items are local until connection recovers.</p>}
       {children}
     </SavedJobsContext.Provider>
   );
