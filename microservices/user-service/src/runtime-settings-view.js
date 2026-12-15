@@ -39,4 +39,20 @@ function buildItem(definition, row, env) {
   };
 }
 
-module.exports = { buildItem, readonlyFlags };
+// A history value as the screen needs it: the {"v": ...} wrapper removed; null stays null (no row before / reset).
+const unwrap = (stored) => {
+  if (stored === null || stored === undefined) return null;
+  return typeof stored === "object" && Object.hasOwn(stored, "v") ? stored.v : stored;
+};
+
+// One system_settings_history row -> contract shape. `names` = Map id -> name; an id it does not know keeps name null (the screen shows the id).
+function historyItem(row, names) {
+  return {
+    id: String(row.id), key: row.key, action: row.action,
+    old_value: unwrap(row.old_value), new_value: unwrap(row.new_value),
+    changed_by: { id: row.changed_by, name: names.get(row.changed_by) ?? null },
+    changed_at: new Date(row.changed_at).toISOString(), request_id: row.request_id,
+  };
+}
+
+module.exports = { buildItem, readonlyFlags, historyItem };

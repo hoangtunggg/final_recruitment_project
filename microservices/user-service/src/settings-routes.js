@@ -10,6 +10,7 @@ const { runtimeSettingsRouter } = require("./runtime-settings-routes");
 const LEGACY_ONLY = "category NOT LIKE '%.%'";
 
 // options.env: the env the admin screen compares against (process.env in production; a test passes its own).
+// options.userNames(ids): Promise<Map id -> name> for the history screen (server.js asks identity-service).
 function settingsRouter(pool, options) {
   const r = express.Router();
   r.use(runtimeSettingsRouter(pool, options)); // /settings/runtime[/reset]: admin editing of the dotted keys

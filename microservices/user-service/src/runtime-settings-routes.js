@@ -4,9 +4,9 @@
 // leaves one structured log line (keys, who, request_id) next to the history rows.
 const crypto = require("node:crypto");
 const express = require("express");
-const { roles, asyncHandler, SETTINGS_REGISTRY, getDefinition, validateSettings } = require("@jobportal/service-kit");
-const { buildItem, readonlyFlags } = require("./runtime-settings-view");
-const { loadRows, saveChanges, resetKeys, SettingsConflict } = require("./runtime-settings-store");
+const { roles, asyncHandler, pageParams, SETTINGS_REGISTRY, getDefinition, validateSettings } = require("@jobportal/service-kit");
+const { buildItem, readonlyFlags, historyItem } = require("./runtime-settings-view");
+const { loadRows, saveChanges, resetKeys, loadHistory, SettingsConflict } = require("./runtime-settings-store");
 
 const isPlainObject = (value) => value !== null && typeof value === "object" && !Array.isArray(value);
 const invalidRequest = (res, error) => res.status(400).json({ success: false, error, code: "invalid_request" });
@@ -26,7 +26,14 @@ function parseChanges(body) {
   return { changes: list.map(({ key, value, version }) => ({ key, value, version })) };
 }
 
-function runtimeSettingsRouter(pool, { env = process.env } = {}) {
+// userNames(ids) -> Promise<Map id -> name> comes from the caller (names live in identity-service, not in this database). A failed
+// lookup must not break the history: those ids simply come back without a name.
+async function namesOf(userNames, ids) {
+  if (!userNames || ids.length === 0) return new Map();
+  try { return await userNames(ids); } catch { return new Map(); }
+}
+
+function runtimeSettingsRouter(pool, { env = process.env, userNames } = {}) {
   const r = express.Router();
   const itemsOf = (rows, keys) => keys.map((key) => buildItem(getDefinition(key), rows.get(key), env));
   const requestIdOf = (req) => req.id ?? crypto.randomUUID(); // one id for every history row of the same call
@@ -65,6 +72,25 @@ function runtimeSettingsRouter(pool, { env = process.env } = {}) {
     const removed = await resetKeys(pool, { keys: unique, userId: req.user.id, requestId });
     if (removed.length) req.log?.info({ event: "runtime_settings_reset", keys: removed, changed_by: req.user.id, request_id: requestId }, "runtime settings reset");
     res.json({ success: true, data: { items: itemsOf(new Map(), unique) } }); // the rows are gone: version 0, source env / default
+  }));
+
+  // ?key= (optional, a registry key) &page= &limit= (pageParams: 1-100, default 20). Newest save first; values are unwrapped from
+  // {"v": ...}; old_value null = the key had no row, new_value null = reset. Declared after /settings/runtime: distinct path.
+  r.get("/settings/runtime/history", ...roles("admin"), asyncHandler(async (req, res) => {
+    const rawKey = req.query.key;
+    if (rawKey !== undefined && typeof rawKey !== "string") return invalidRequest(res, "key must be a single string");
+    const key = rawKey || null; // "" = no filter
+    if (key !== null && !getDefinition(key)) return invalidSetting(res, [{ key, reason: "unknown_key" }]);
+    const { page, limit, offset } = pageParams(req.query);
+    const { rows, total } = await loadHistory(pool, { key, limit, offset });
+    const names = await namesOf(userNames, [...new Set(rows.map((row) => row.changed_by))]);
+    res.json({
+      success: true,
+      data: {
+        items: rows.map((row) => historyItem(row, names)),
+        pagination: { currentPage: page, totalPages: Math.ceil(total / limit) || 1, total, limit, hasNext: page * limit < total, hasPrev: page > 1 },
+      },
+    });
   }));
 
   return r;

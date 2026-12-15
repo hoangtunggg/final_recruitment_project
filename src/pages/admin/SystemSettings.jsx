@@ -13,10 +13,16 @@ import {
   FiAlertCircle,
   FiCheckCircle,
   FiShield,
+  FiSliders,
+  FiPercent,
+  FiClock,
 } from "react-icons/fi";
 import { useTranslation } from "react-i18next";
 import settingService from "../../services/settingService";
 import { Button, PageHeader } from "../../components/ui";
+import RuntimeLimitsTab from "../../components/admin/settings/RuntimeLimitsTab";
+import ScoringDefaultsTab from "../../components/admin/settings/ScoringDefaultsTab";
+import SettingsHistoryTab from "../../components/admin/settings/SettingsHistoryTab";
 
 const DEFAULT_SETTINGS = {
   general: {
@@ -203,7 +209,12 @@ const SystemSettings = () => {
     { id: "subscriptions", icon: FiCreditCard },
     { id: "notifications", icon: FiBell },
     { id: "featured", icon: FiStar },
+    // Runtime settings (spec 021): own load / save / reset, own footer; they do not touch the settings state above.
+    { id: "runtimeLimits", icon: FiSliders },
+    { id: "scoring", icon: FiPercent },
+    { id: "history", icon: FiClock },
   ];
+  const isRuntimeTab = ["runtimeLimits", "scoring", "history"].includes(activeTab);
 
   // Plan values come from the API as free text; translate the known ones.
   const planValue = (v) => (v === "Unlimited" ? t("settings.subscriptions.unlimited") : v);
@@ -843,31 +854,38 @@ const SystemSettings = () => {
               </div>
             </div>
           )}
+
+          {/* Runtime settings tabs (spec 021) */}
+          {activeTab === "runtimeLimits" && <RuntimeLimitsTab />}
+          {activeTab === "scoring" && <ScoringDefaultsTab />}
+          {activeTab === "history" && <SettingsHistoryTab />}
         </div>
 
-        {/* Action Footer */}
-        <div className="px-6 py-4 bg-tint border-t border-line flex flex-col sm:flex-row items-center justify-between gap-3">
-          <Button
-            variant="outline"
-            disabled={saving || resetting}
-            onClick={() => handleResetSettings(activeTab)}
-            className="w-full sm:w-auto"
-          >
-            {resetting
-              ? t("settings.actions.resetting")
-              : t("settings.actions.reset", { tab: t(`settings.tabs.${activeTab}`) })}
-          </Button>
+        {/* Action Footer (legacy tabs; the runtime tabs bring their own) */}
+        {!isRuntimeTab && (
+          <div className="px-6 py-4 bg-tint border-t border-line flex flex-col sm:flex-row items-center justify-between gap-3">
+            <Button
+              variant="outline"
+              disabled={saving || resetting}
+              onClick={() => handleResetSettings(activeTab)}
+              className="w-full sm:w-auto"
+            >
+              {resetting
+                ? t("settings.actions.resetting")
+                : t("settings.actions.reset", { tab: t(`settings.tabs.${activeTab}`) })}
+            </Button>
 
-          <Button
-            disabled={saving || resetting}
-            loading={saving}
-            onClick={handleSaveSettings}
-            leftIcon={<FiSave className="w-4 h-4" />}
-            className="w-full sm:w-auto"
-          >
-            {saving ? t("settings.actions.saving") : t("settings.actions.save")}
-          </Button>
-        </div>
+            <Button
+              disabled={saving || resetting}
+              loading={saving}
+              onClick={handleSaveSettings}
+              leftIcon={<FiSave className="w-4 h-4" />}
+              className="w-full sm:w-auto"
+            >
+              {saving ? t("settings.actions.saving") : t("settings.actions.save")}
+            </Button>
+          </div>
+        )}
       </div>
     </div>
   );

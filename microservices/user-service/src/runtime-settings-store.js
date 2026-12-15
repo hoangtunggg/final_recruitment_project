@@ -58,4 +58,15 @@ function resetKeys(pool, { keys, userId, requestId }) {
   });
 }
 
-module.exports = { loadRows, saveChanges, resetKeys, SettingsConflict };
+// One page of the history, newest save first. `now()` is fixed for a whole transaction, so the rows of one save share their
+// changed_at; the id keeps them in the order they were written and keeps paging stable. `key` null = every key.
+const HISTORY_COLUMNS = "id, key, action, old_value, new_value, changed_by, changed_at, request_id";
+async function loadHistory(db, { key, limit, offset }) {
+  const [page, count] = await Promise.all([
+    db.query(`SELECT ${HISTORY_COLUMNS} FROM system_settings_history WHERE ($1::text IS NULL OR key = $1) ORDER BY changed_at DESC, id ASC LIMIT $2 OFFSET $3`, [key, limit, offset]),
+    db.query("SELECT count(*) AS total FROM system_settings_history WHERE ($1::text IS NULL OR key = $1)", [key]),
+  ]);
+  return { rows: page.rows, total: Number(count.rows[0].total) };
+}
+
+module.exports = { loadRows, saveChanges, resetKeys, loadHistory, SettingsConflict };

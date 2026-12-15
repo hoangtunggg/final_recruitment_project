@@ -15,6 +15,11 @@ async function allIdentityUsers() {
   const rest = await Promise.all(Array.from({ length: Math.max(0, pages - 1) }, (_, index) => identity(`/users?limit=100&page=${index + 2}`)));
   return [first, ...rest].flatMap((result) => result.data.users);
 }
+// Names of the admins in the settings history. identity-service owns the users; a lookup that fails is left out (the screen shows the id).
+async function userNames(ids) {
+  const found = await Promise.allSettled(ids.map(async (id) => [id, (await identity(`/users/${id}`)).data.name]));
+  return new Map(found.filter((result) => result.status === "fulfilled" && result.value[1]).map((result) => result.value));
+}
 async function domainStats(baseUrl) {
   const response = await fetch(`${baseUrl}/internal/stats`, { headers: { "x-internal-service-token": process.env.INTERNAL_SERVICE_TOKEN } });
   if (!response.ok) { const error = new Error("Domain statistics unavailable"); error.status = 503; throw error; }
@@ -41,7 +46,7 @@ function router(pool) {
     await pool.query('INSERT INTO saved_items(user_id,jobs,companies) VALUES($1,$2::jsonb,$3::jsonb) ON CONFLICT(user_id) DO UPDATE SET jobs=excluded.jobs,companies=excluded.companies,updated_at=now()', [req.user.id, JSON.stringify(jobs), JSON.stringify(companies)]);
     res.set('Cache-Control', 'private, no-store').json({ success: true, data: { jobs, companies } });
   }));
-  r.use(settingsRouter(pool)); // /settings, /settings/reset[/:category] and /internal/settings/runtime; ahead of the /:id routes
+  r.use(settingsRouter(pool, { userNames })); // /settings, /settings/reset[/:category], /settings/runtime[/...] and /internal/settings/runtime; ahead of the /:id routes
   r.post("/audit/log", ...roles("admin"), asyncHandler(async(req,res)=>{const row=(await pool.query("INSERT INTO audit_logs(action,target_user_id,performed_by,details,ip_address,user_agent) VALUES($1,$2,$3,$4::jsonb,$5,$6) RETURNING *",[req.body.action,req.body.targetUserId||null,req.user.id,JSON.stringify(req.body.details||{}),req.ip,req.get("user-agent")])).rows[0];res.status(201).json({success:true,data:auditLog(row)});}));
   r.get("/audit/export", ...roles("admin"), asyncHandler(async(req,res)=>{const values=[];const where=[];if(req.query.action&&req.query.action!=="all"){values.push(req.query.action);where.push(`action=$${values.length}`);}if(req.query.userId&&req.query.userId!=="all"){values.push(req.query.userId);where.push(`(performed_by=$${values.length} OR target_user_id=$${values.length})`);}if(req.query.startDate){values.push(req.query.startDate);where.push(`created_at >= $${values.length}::timestamptz`);}if(req.query.endDate){values.push(req.query.endDate);where.push(`created_at <= $${values.length}::timestamptz`);}const rows=(await pool.query(`SELECT * FROM audit_logs ${where.length?`WHERE ${where.join(" AND ")}`:""} ORDER BY created_at DESC LIMIT 10000`,values)).rows.map(auditLog);const header=["id","createdAt","action","performedBy","targetUserId","details","ipAddress"];const csv=[header.join(","),...rows.map(row=>header.map(key=>csvCell(row[key])).join(","))].join("\n");res.set({"content-type":"text/csv; charset=utf-8","content-disposition":`attachment; filename="audit-logs-${new Date().toISOString().slice(0,10)}.csv"`}).send(`\uFEFF${csv}`);}));
   r.get("/audit/logs", ...roles("admin"), asyncHandler(async(req,res)=>{const{page,limit,offset}=pageParams(req.query);const rows=(await pool.query("SELECT * FROM audit_logs ORDER BY created_at DESC LIMIT $1 OFFSET $2",[limit,offset])).rows;const count=Number((await pool.query("SELECT count(*) FROM audit_logs")).rows[0].count);res.json({success:true,data:{logs:rows.map(auditLog),pagination:{currentPage:page,totalPages:Math.ceil(count/limit)||1,totalLogs:count,hasNext:page*limit<count,hasPrev:page>1}}});}));

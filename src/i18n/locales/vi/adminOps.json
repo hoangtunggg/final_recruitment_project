@@ -347,7 +347,10 @@
       "security": "Bảo mật",
       "subscriptions": "Gói dịch vụ",
       "notifications": "Thông báo",
-      "featured": "Tin nổi bật"
+      "featured": "Tin nổi bật",
+      "runtimeLimits": "AI & hạn mức",
+      "scoring": "Trọng số chấm",
+      "history": "Lịch sử thay đổi"
     },
     "general": {
       "siteName": "Tên trang web",
@@ -424,6 +427,126 @@
       "load": "Không thể tải cài đặt hệ thống từ máy chủ.",
       "save": "Không thể lưu cài đặt lên máy chủ.",
       "reset": "Không thể đặt lại cài đặt nhóm “{{tab}}”."
+    },
+    "runtime": {
+      "loading": "Đang tải cấu hình hệ thống...",
+      "on": "Bật",
+      "off": "Tắt",
+      "sources": {
+        "ui": "UI",
+        "env": "env",
+        "default": "Mặc định"
+      },
+      "defaultValue": "Mặc định: {{value}}",
+      "envValue": "env: {{value}}",
+      "range": "{{min}}–{{max}}",
+      "needsParent": "cần bật “{{parent}}”",
+      "confirmReset": "Đặt lại tab “{{tab}}” về giá trị env / mặc định? Các giá trị đã lưu trên giao diện sẽ bị xóa (việc này được ghi vào lịch sử).",
+      "sections": {
+        "flags": "Công tắc tính năng",
+        "flagsHint": "Có tác dụng trên mọi dịch vụ trong vòng 60 giây, không cần triển khai lại. Tắt công tắc cha thì các tính năng con cũng tắt.",
+        "limits": "Hạn mức mỗi ngày",
+        "limitsHint": "Số nguyên trong khoảng cho phép; 0 = chặn mọi lượt mới.",
+        "readonly": "Cờ của ai-service (chỉ đọc)",
+        "readonlyHint": "Giá trị biến môi trường hiện tại của ai-service. Chưa sửa được trên giao diện."
+      },
+      "labels": {
+        "cv_studio_enabled": "CV Studio",
+        "cv_studio_jd_enabled": "Kiểm tra CV với tin tuyển dụng",
+        "cv_studio_jd_worker_enabled": "Tách kỹ năng tin tuyển dụng ở chế độ nền (worker)",
+        "cv_studio_section_review_enabled": "Đánh giá từng mục của CV",
+        "cv_studio_hints_enabled": "Gợi ý chỉnh sửa CV",
+        "interview_handoff_enabled": "Chuyển từ CV Studio sang phỏng vấn thử",
+        "screening_enabled": "Chấm ứng viên cho nhà tuyển dụng",
+        "cv_studio_daily_limit": "CV Studio: lượt mỗi người dùng mỗi ngày",
+        "cv_studio_jd_worker_daily_limit": "Tách kỹ năng tin tuyển dụng nền: lượt mỗi ngày (toàn hệ thống)",
+        "interview_daily_limit": "Phỏng vấn thử: số phiên mỗi người dùng mỗi ngày",
+        "interview_helper_daily_limit": "Phỏng vấn thử (trợ giúp): lượt mỗi ngày",
+        "screening_company_daily_limit": "Chấm ứng viên: lượt mỗi công ty mỗi ngày",
+        "ai_roadmap_agent_enabled": "Agent lộ trình ôn tập",
+        "ai_rag_textbook_enabled": "Tra cứu giáo trình (RAG)",
+        "scoring_defaults": "Trọng số chấm mặc định"
+      },
+      "reasons": {
+        "type": "Nhập một số hợp lệ",
+        "below_min": "Giá trị tối thiểu là {{min}}",
+        "above_max": "Giá trị tối đa là {{max}}",
+        "sum_not_100": "Tổng trọng số nhóm phải bằng {{target}} (hiện là {{total}})",
+        "order_importance_weight": "Trọng số kỹ năng bắt buộc phải lớn hơn hoặc bằng kỹ năng ưu tiên",
+        "order_factor": "Hệ số phải giảm dần: mạnh ≥ yếu ≥ thiếu",
+        "order": "Thứ tự các giá trị không hợp lệ",
+        "not_allowed": "Giá trị không được chấp nhận",
+        "unknown_key": "Khóa cấu hình không tồn tại",
+        "invalid": "Giá trị không hợp lệ"
+      },
+      "errors": {
+        "load": "Không tải được cấu hình hệ thống.",
+        "save": "Không lưu được cấu hình.",
+        "reset": "Không đặt lại được cấu hình.",
+        "invalid": "Có giá trị không hợp lệ. Sửa các ô được đánh dấu rồi lưu lại.",
+        "conflict": "Cấu hình đã bị thay đổi bởi người khác. Đã tải lại giá trị mới nhất, hãy kiểm tra rồi lưu lại."
+      },
+      "feedback": {
+        "saved": "Đã lưu cấu hình. Có tác dụng trong vòng 60 giây.",
+        "resetDone": "Đã đặt lại tab “{{tab}}” về giá trị env / mặc định."
+      },
+      "actions": {
+        "save": "Lưu cấu hình",
+        "saving": "Đang lưu...",
+        "reset": "Đặt lại tab “{{tab}}” về mặc định",
+        "resetting": "Đang đặt lại..."
+      },
+      "scoring": {
+        "intro": "Bộ trọng số mặc định cho tiêu chí chấm ứng viên mới. Tiêu chí đã lưu của các tin cũ không đổi; bộ này chỉ dùng khi tạo mới hoặc khi nhà tuyển dụng chọn “lấy lại mặc định”.",
+        "groups": {
+          "importance_weight": {
+            "title": "Trọng số kỹ năng",
+            "hint": "Số nguyên từ 1 đến 5. Kỹ năng bắt buộc phải lớn hơn hoặc bằng kỹ năng ưu tiên."
+          },
+          "factor": {
+            "title": "Hệ số theo mức bằng chứng",
+            "hint": "Từ 0 đến 1, giảm dần: mạnh ≥ yếu ≥ thiếu."
+          },
+          "group_weight": {
+            "title": "Trọng số các nhóm",
+            "hint": "Số nguyên từ 0, tổng bằng 100."
+          }
+        },
+        "fields": {
+          "required": "Bắt buộc",
+          "nice_to_have": "Ưu tiên",
+          "strong": "Mạnh (strong)",
+          "weak": "Yếu (weak)",
+          "missing": "Thiếu (missing)",
+          "skills": "Kỹ năng",
+          "experience": "Kinh nghiệm",
+          "education": "Học vấn",
+          "other": "Khác"
+        },
+        "total": "Tổng: {{total}} / {{target}}"
+      },
+      "history": {
+        "filter": "Lọc theo cài đặt",
+        "allKeys": "Tất cả cài đặt",
+        "loading": "Đang tải lịch sử thay đổi...",
+        "loadFailed": "Không tải được lịch sử thay đổi.",
+        "emptyTitle": "Chưa có thay đổi nào",
+        "emptyBody": "Mỗi lần lưu hoặc đặt lại cấu hình sẽ được ghi ở đây.",
+        "noun": "thay đổi",
+        "columns": {
+          "when": "Thời điểm",
+          "who": "Người đổi",
+          "setting": "Cài đặt",
+          "action": "Thao tác",
+          "change": "Giá trị cũ → mới"
+        },
+        "actions": {
+          "set": "Lưu",
+          "reset": "Đặt lại"
+        },
+        "fallback": "env / mặc định",
+        "to": "thành"
+      }
     }
   },
   "auditActions": {

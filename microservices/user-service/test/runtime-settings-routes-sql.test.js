@@ -77,3 +77,22 @@ test("reset: the row is deleted and history records the old value; a key without
   const after = await (await app.call("GET", "/settings/runtime")).json();
   assert.deepEqual(after.data.items.find((item) => item.key === "cv_studio.daily_limit").version, 0);
 }));
+
+test("history endpoint: the real query returns the save newest first, one request_id, unwrapped values, bigint id as a string, filter and paging", { skip }, () => withApp(async ({ app }) => {
+  await put(app, [{ key: "cv_studio.daily_limit", value: 40, version: 0 }, { key: "screening.enabled", value: true, version: 0 }]);
+  await put(app, [{ key: "cv_studio.daily_limit", value: 41, version: 1 }]);
+  await app.call("POST", "/settings/runtime/reset", { body: { keys: ["screening.enabled"] } });
+  const read = async (query) => (await (await app.call("GET", `/settings/runtime/history${query}`)).json()).data;
+
+  const all = await read("");
+  assert.deepEqual(all.items.map((item) => [item.key, item.action, item.old_value, item.new_value]), [
+    ["screening.enabled", "reset", true, null], ["cv_studio.daily_limit", "set", 40, 41], ["cv_studio.daily_limit", "set", null, 40], ["screening.enabled", "set", null, true],
+  ]);
+  assert.equal(typeof all.items[0].id, "string");
+  assert.equal(all.items[2].request_id, all.items[3].request_id, "the two keys of the first save share their request_id");
+  assert.deepEqual(all.pagination, { currentPage: 1, totalPages: 1, total: 4, limit: 20, hasNext: false, hasPrev: false });
+
+  const filtered = await read("?key=cv_studio.daily_limit&limit=1&page=2");
+  assert.deepEqual(filtered.items.map((item) => item.new_value), [40]);
+  assert.deepEqual([filtered.pagination.total, filtered.pagination.totalPages, filtered.pagination.hasPrev], [2, 2, true]);
+}));
