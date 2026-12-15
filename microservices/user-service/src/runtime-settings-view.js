@@ -1,0 +1,42 @@
+// How a runtime setting looks to the admin screen (spec 021 T012, contracts/settings-api.md "GET /api/settings/runtime").
+// Pure: a registry entry + the stored row (or none) + this service's env -> one item. No I/O.
+const { validateSettings, envValue, defaultOf } = require("@jobportal/service-kit");
+
+// ai-service flags shown read-only (FR-010). The spec also named RESUME_REWORDING_ENABLED, but no code reads it, so it is left out. user-service holds a copy of their env values (compose passes them); it never writes them.
+const READONLY_FLAGS = [
+  { key: "ai.roadmap_agent.enabled", env: "ROADMAP_AGENT_ENABLED" },
+  { key: "ai.rag_textbook.enabled", env: "RAG_TEXTBOOK_ENABLED" },
+];
+// ai-service reads a flag as: trimmed, lower-cased, one of 1/true/yes/on; unset or empty = off (llm/settings.py `_flag`).
+const aiFlag = (raw) => ["1", "true", "yes", "on"].includes(String(raw ?? "").trim().toLowerCase());
+
+const readonlyFlags = (env) => READONLY_FLAGS.map(({ key, env: name }) => ({ key, value: aiFlag(env[name]), source: "env" }));
+
+// The saved {"v": ...} of a row, or undefined when there is no usable one. A row that is malformed or fails the registry check
+// is skipped, exactly as the readers in the other services skip it (shared/src/runtime-settings.js accept()).
+function storedValue(definition, row) {
+  const saved = row?.value;
+  if (saved === null || typeof saved !== "object" || !Object.hasOwn(saved, "v")) return undefined;
+  return validateSettings([{ key: definition.key, value: saved.v }]).length ? undefined : saved.v;
+}
+
+// value / source are the key's OWN: ui (saved) -> env -> default. The parent-flag rule is not applied here: an admin who saved a
+// child flag must see what they saved; `parent` tells the screen which flag can switch it off.
+function buildItem(definition, row, env) {
+  const stored = storedValue(definition, row);
+  const fromEnv = envValue(definition, env);
+  let own = { value: defaultOf(definition), source: "default" };
+  if (stored !== undefined) own = { value: stored, source: "ui" };
+  else if (fromEnv !== undefined) own = { value: fromEnv, source: "env" };
+  return {
+    key: definition.key, group: definition.group, type: definition.type,
+    min: definition.min, max: definition.max, allowed: definition.allowed, parent: definition.parent, // undefined fields drop out of the JSON
+    ...own,
+    version: row?.version ?? 0, // 0 = no row: the client sends 0 to create it
+    default: defaultOf(definition), env_value: fromEnv ?? null,
+    updated_by: row?.updated_by ?? null, updated_at: row?.updated_at ? new Date(row.updated_at).toISOString() : null,
+    editable: true,
+  };
+}
+
+module.exports = { buildItem, readonlyFlags };

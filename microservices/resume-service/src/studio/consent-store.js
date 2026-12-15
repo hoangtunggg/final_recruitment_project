@@ -1,10 +1,11 @@
 // Per-purpose consent. Every write path locks the active consent row FOR SHARE; revoking UPDATEs that same row,
 // so a revoke waits for in-flight writers and writers that start later find no active row.
-const { withTransaction, addOutbox } = require("@jobportal/service-kit");
+const { withTransaction, addOutbox, runtimeSettings } = require("@jobportal/service-kit");
 const { fail } = require("./api-error");
 
 const PURPOSES = ["cv_studio", "interview_handoff"];
-const studioEnabled = () => process.env.CV_STUDIO_ENABLED === "true";
+// Read on every call: admin screen value -> CV_STUDIO_ENABLED -> off.
+const studioEnabled = () => runtimeSettings.get("cv_studio.enabled");
 
 // Current notice version of a purpose ("" = purpose unavailable).
 function noticeVersion(purpose) {

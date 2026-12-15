@@ -15,11 +15,15 @@ function token(role) {
   return `${body}.${crypto.createHmac("sha256", process.env.JWT_SECRET).update(body).digest("base64url")}`;
 }
 
-async function startApp(pool) {
+// routerOptions: { env } for the admin screen's env column (defaults to process.env). log: what req.log is (pino-http in production).
+async function startApp(pool, routerOptions, { log } = {}) {
   await openIdentityFixture();
   const app = express();
   app.use(express.json());
-  app.use("/api/users", settingsRouter(pool));
+  app.use((req, _res, next) => { req.log = log; next(); });
+  app.use("/api/users", settingsRouter(pool, routerOptions));
+  // like the one in createService: an error that reaches here is a 500 with no detail (and no stack printed into the test run)
+  app.use((error, _req, res, _next) => res.status(error.status || 500).json({ success: false, error: "Server error" }));
   const server = http.createServer(app);
   await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
   const base = `http://127.0.0.1:${server.address().port}`;

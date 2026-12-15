@@ -2,7 +2,7 @@
 // the authenticated router and BEFORE the allowlist passthrough. Every AI call: flag -> consent -> quota -> AI ->
 // consent again (nothing is stored here for parse / rewrite, so the answer is withheld if consent went away meanwhile).
 const express = require("express");
-const { asyncHandler, isUuid } = require("@jobportal/service-kit");
+const { asyncHandler, isUuid, runtimeSettings } = require("@jobportal/service-kit");
 const { forward } = require("../upstream-proxy");
 const usageStore = require("./usage-store");
 const { callAi, aiFailure, refundIfBusy } = require("./ai-json-client");
@@ -43,7 +43,7 @@ function cvStudioRouter(pool, { usage = usageStore, jdStore = jdStoreModule, job
   const ctxOf = (req) => ({ requestId: req.id, log: req.log });
 
   r.use((_req, res, next) => {
-    if (process.env.CV_STUDIO_ENABLED !== "true") {
+    if (!runtimeSettings.get("cv_studio.enabled")) {
       return send(res, failure(404, "cv_studio_disabled", "CV Studio is not available"));
     }
     next();

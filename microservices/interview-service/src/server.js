@@ -31,7 +31,7 @@ function router(pool, deps = {}) {
 
   r.get("/quota", asyncHandler(async (req, res) => {
     const used = await store.usedToday(pool, req.user.id);
-    const limit = store.DAILY_LIMIT;
+    const limit = store.dailyLimit();
     res.json({ success: true, data: { limit, used, remaining: Math.max(limit - used, 0) } });
   }));
 

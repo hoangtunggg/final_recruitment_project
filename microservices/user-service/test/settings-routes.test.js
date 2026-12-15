@@ -3,32 +3,8 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { startApp } = require("../test-support/settings-app");
+const { fakeSettingsPool: fakePool } = require("../test-support/fake-settings-pool"); // the table + statements, see that file
 const { createRuntimeSettings } = require("@jobportal/service-kit");
-
-// Stands in for pg: a table of rows plus the five statements of settings-routes.js. It applies the dot filter only when the
-// SQL text asks for it, so a route that forgets `category NOT LIKE '%.%'` is caught.
-function fakePool(initial = {}) {
-  const rows = new Map(Object.entries(initial)); // category -> { value, version }
-  const calls = [];
-  const legacyOnly = (sql) => sql.includes("category NOT LIKE '%.%'");
-  const visible = (sql) => [...rows].filter(([category]) => !legacyOnly(sql) || !category.includes("."));
-  return {
-    rows, calls,
-    async query(sql, params = []) {
-      calls.push({ sql, params });
-      if (/^SELECT category,value FROM system_settings/.test(sql)) return { rows: visible(sql).map(([category, row]) => ({ category, value: row.value })) };
-      if (/^SELECT category,value,version FROM system_settings WHERE category LIKE/.test(sql)) {
-        return { rows: [...rows].filter(([category]) => category.includes(".")).map(([category, row]) => ({ category, ...row })) };
-      }
-      if (/^INSERT INTO system_settings/.test(sql)) { rows.set(params[0], { value: JSON.parse(params[1]), version: 1 }); return { rowCount: 1 }; }
-      if (/^DELETE FROM system_settings/.test(sql)) {
-        for (const [category] of visible(sql)) if (!sql.includes("category=$1") || category === params[0]) rows.delete(category);
-        return { rowCount: 1 };
-      }
-      throw new Error(`unexpected SQL: ${sql}`);
-    },
-  };
-}
 
 const legacy = { general: { value: { siteName: "HireReady" } }, security: { value: { minPassword: 8 } } };
 const runtime = (value, version = 1) => ({ value: { v: value }, version });

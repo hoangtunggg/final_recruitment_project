@@ -2,28 +2,9 @@
 // works as SQL, version defaults to 1, the history table accepts a row, and the real reader loads what the table holds.
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const crypto = require("node:crypto");
-const fs = require("node:fs");
-const path = require("node:path");
 const { startApp } = require("../test-support/settings-app");
+const { url, createSchema } = require("../test-support/postgres-schema");
 const { createRuntimeSettings } = require("@jobportal/service-kit");
-
-const url = process.env.TEST_DATABASE_URL;
-const MIGRATIONS = path.join(__dirname, "../migrations");
-
-async function createSchema() {
-  const { Pool } = require(require.resolve("pg", { paths: [require.resolve("@jobportal/service-kit")] }));
-  const schema = `us_${crypto.randomBytes(6).toString("hex")}`;
-  const admin = new Pool({ connectionString: url, max: 1 });
-  await admin.query("CREATE EXTENSION IF NOT EXISTS pgcrypto");
-  await admin.query(`CREATE SCHEMA ${schema}`);
-  const pool = new Pool({ connectionString: url, max: 4, options: `-c search_path=${schema},public` });
-  await pool.query(fs.readFileSync(path.join(MIGRATIONS, "001_users.sql"), "utf8").replace(/CREATE EXTENSION[^;]*;/, ""));
-  const runtime = fs.readFileSync(path.join(MIGRATIONS, "002_runtime_settings.sql"), "utf8");
-  await pool.query(runtime);
-  await pool.query(runtime); // rerunnable
-  return { pool, drop: async () => { await pool.end(); await admin.query(`DROP SCHEMA ${schema} CASCADE`); await admin.end(); } };
-}
 
 test("migration 002 + settings routes on Postgres", { skip: !url && "TEST_DATABASE_URL not set" }, async () => {
   const { pool, drop } = await createSchema();

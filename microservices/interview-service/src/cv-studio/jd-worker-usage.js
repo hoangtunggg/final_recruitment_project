@@ -1,6 +1,8 @@
 // Global daily cap of worker AI calls (all replicas) in interview_db.job_skill_worker_days, plus the lease-reclaim counter.
-const DEFAULT_LIMIT = 250;
-const dailyLimit = () => Number(process.env.CV_STUDIO_JD_WORKER_DAILY_LIMIT || DEFAULT_LIMIT);
+const { runtimeSettings } = require("@jobportal/service-kit");
+
+// Read on every call: admin screen value -> CV_STUDIO_JD_WORKER_DAILY_LIMIT -> 250.
+const dailyLimit = () => runtimeSettings.get("cv_studio.jd_worker.daily_limit");
 
 async function hasBudget(db, limit = dailyLimit()) {
   const { rows } = await db.query("SELECT calls FROM job_skill_worker_days WHERE day = current_date");

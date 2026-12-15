@@ -2,7 +2,7 @@
 // extractor version -> branch. A job is extracted at most once per (content, extractor version) through a lease in
 // job_skill_extractions shared with the worker; a ready result of the current version is free. Pasted text is never stored.
 const crypto = require("node:crypto");
-const { isUuid } = require("@jobportal/service-kit");
+const { isUuid, runtimeSettings } = require("@jobportal/service-kit");
 const { getJdExtractorVersion } = require("./ai-json-client");
 const { extractJdSkills } = require("./jd-skills-client");
 const { jobFacts, MIN_CHARS, MAX_CHARS } = require("./job-content");
@@ -31,7 +31,7 @@ function parseBody(body) {
 const payload = (jd, jobId, source, version, degraded) => success({ jd_structured: jd, job_id: jobId, jd_hash: jdHash({ source, extractorVersion: version, jd }), degraded });
 
 async function postJd({ pool, usage, store, jobs, workerUsage, userId, body, signal, ctx, consentFailure }) {
-  if (process.env.CV_STUDIO_JD_ENABLED !== "true") return failure(404, "cv_studio_jd_disabled", "JD analysis is not available");
+  if (!runtimeSettings.get("cv_studio.jd.enabled")) return failure(404, "cv_studio_jd_disabled", "JD analysis is not available");
   const input = parseBody(body);
   if (input.status) return input;
   const denied = await consentFailure(userId, ctx);

@@ -1,8 +1,9 @@
 // Daily budget of CV Studio AI attempts per user (interview_db.cv_studio_usage).
-const DEFAULT_DAILY_LIMIT = 30; // ~ 2 sessions of 1 parse + 5 reviews + 9 rewrites
+const { runtimeSettings } = require("@jobportal/service-kit");
 
-// Read on every call so the limit can change without a code path caching it.
-const dailyLimit = () => Number(process.env.CV_STUDIO_DAILY_LIMIT || DEFAULT_DAILY_LIMIT);
+// Read on every call (admin screen value -> CV_STUDIO_DAILY_LIMIT -> 30, see shared/src/settings-registry.js), so a saved limit
+// applies without a restart and no code path caches it. Default 30 ~ 2 sessions of 1 parse + 5 reviews + 9 rewrites.
+const dailyLimit = () => runtimeSettings.get("cv_studio.daily_limit");
 
 async function usedToday(db, userId) {
   const { rows } = await db.query("SELECT calls FROM cv_studio_usage WHERE user_id=$1 AND day=current_date", [userId]);

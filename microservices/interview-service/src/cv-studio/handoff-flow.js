@@ -1,7 +1,7 @@
 // POST /ai/start: quota claim -> (with a review) checks -> kind lock -> stream from ai-service -> refund on failure.
 // The browser's `handoff`, `interview_handoff` and `handoff_review_id` never reach ai-service, in every flag state: the AI `handoff`
-// is built from the stored review only (handoff-access.js). Flag off (INTERVIEW_HANDOFF_ENABLED + CV_STUDIO_ENABLED) = the old flow.
-const { isUuid } = require("@jobportal/service-kit");
+// is built from the stored review only (handoff-access.js). Flag off (interview.handoff.enabled + cv_studio.enabled) = the old flow.
+const { isUuid, runtimeSettings } = require("@jobportal/service-kit");
 const { forward } = require("../upstream-proxy");
 const sessions = require("../session-store");
 const handoffStore = require("./handoff-store");
@@ -17,9 +17,11 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const CLAIM_ERRORS = {
   forbidden: [403, "Session belongs to another user", "session_forbidden"],
   reused: [409, "This session id was already used; start a new session", "session_id_reused"],
-  quota: [429, `Daily limit of ${sessions.DAILY_LIMIT} interview sessions reached`, "interview_quota_exceeded"],
+  // a getter: the limit in the message is the one in force now, not the one at module load
+  get quota() { return [429, `Daily limit of ${sessions.dailyLimit()} interview sessions reached`, "interview_quota_exceeded"]; },
 };
-const handoffEnabled = () => process.env.INTERVIEW_HANDOFF_ENABLED === "true" && process.env.CV_STUDIO_ENABLED === "true";
+// Admin screen value -> env -> default, with the parent rule (cv_studio.enabled) applied by the reader: the old two-env check.
+const handoffEnabled = () => runtimeSettings.get("interview.handoff.enabled");
 
 function defaults(pool) {
   return {

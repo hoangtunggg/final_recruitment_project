@@ -134,4 +134,4 @@ const runtimeSettings = createRuntimeSettings();
 // Effective `scoring.defaults` (copy): spec 022 reads it when it creates a criteria set.
 const getScoringDefaults = () => runtimeSettings.getScoringDefaults();
 
-module.exports = { createRuntimeSettings, runtimeSettings, getScoringDefaults, INTERNAL_PATH };
+module.exports = { createRuntimeSettings, runtimeSettings, getScoringDefaults, envValue, INTERNAL_PATH };

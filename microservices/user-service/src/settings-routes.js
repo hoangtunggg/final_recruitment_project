@@ -5,11 +5,14 @@
 //   - runtime keys ("cv_studio.daily_limit", ...): dotted, value stored as {"v": <value>}, edited through /settings/runtime.
 const express = require("express");
 const { roles, internalAuth, asyncHandler } = require("@jobportal/service-kit");
+const { runtimeSettingsRouter } = require("./runtime-settings-routes");
 
 const LEGACY_ONLY = "category NOT LIKE '%.%'";
 
-function settingsRouter(pool) {
+// options.env: the env the admin screen compares against (process.env in production; a test passes its own).
+function settingsRouter(pool, options) {
   const r = express.Router();
+  r.use(runtimeSettingsRouter(pool, options)); // /settings/runtime[/reset]: admin editing of the dotted keys
 
   r.get("/settings", ...roles("admin"), asyncHandler(async (_req, res) => {
     const { rows } = await pool.query(`SELECT category,value FROM system_settings WHERE ${LEGACY_ONLY} ORDER BY category`);
