@@ -247,36 +247,6 @@ services:
       JSON_LIMIT: 1mb
     depends_on: { interview-migrate: { condition: service_completed_successfully } }
 
-  matching-migrate:
-    profiles: ["ml"]
-    build: { context: ., dockerfile: microservices/matching-service/Dockerfile }
-    command: ["python", "migrate.py"]
-    environment: { DATABASE_URL: "postgresql://matching_service:${MATCHING_DB_PASSWORD}@postgres:5432/matching_db" }
-    depends_on: { postgres: { condition: service_healthy } }
-    networks: [internal]
-    restart: "no"
-  matching-service:
-    profiles: ["ml"]
-    build: { context: ., dockerfile: microservices/matching-service/Dockerfile }
-    environment:
-      DATABASE_URL: postgresql://matching_service:${MATCHING_DB_PASSWORD}@postgres:5432/matching_db
-      JWT_SECRET: ${JWT_SECRET}
-      INTERNAL_SERVICE_TOKEN: ${INTERNAL_SERVICE_TOKEN}
-      JOB_SERVICE_URL: http://job-service:3000
-      RESUME_SERVICE_URL: http://resume-service:3000
-      MATCHER_ARTIFACTS: /app/artifacts-e5
-      E5_MODEL_DIR: /app/artifacts-e5/model
-      CVJD_MATCHING_ENABLED: ${CVJD_MATCHING_ENABLED:-false}
-      CVJD_MODEL_VERSION: ${CVJD_MODEL_VERSION:-multilingual-e5-small-r614241f-section-v1}
-      DB_POOL_MAX: 3
-      REDIS_URL: redis://redis:6379
-      EVENT_STREAM: jobportal.events.v1
-    volumes: [./ml-service/artifacts-e5/runtime:/app/artifacts-e5:ro]
-    depends_on: { matching-migrate: { condition: service_completed_successfully }, job-service: { condition: service_healthy }, resume-service: { condition: service_healthy } }
-    networks: [internal]
-    restart: unless-stopped
-    deploy: { resources: { limits: { cpus: "1.50", memory: 1G } } }
-
   api-gateway:
     build: { context: ./microservices, dockerfile: gateway/Dockerfile }
     ports: ["127.0.0.1:${MICROSERVICES_GATEWAY_PORT:-8088}:8080"]
@@ -295,7 +265,7 @@ services:
   frontend:
     profiles: ["frontend"]
     build: { context: ., dockerfile: Dockerfile }
-    environment: { VITE_API_URL: "http://localhost:${MICROSERVICES_GATEWAY_PORT:-8088}", VITE_CVJD_MATCHING_ENABLED: "${CVJD_MATCHING_ENABLED:-false}", VITE_CV_STUDIO_ENABLED: "${CV_STUDIO_ENABLED:-false}", VITE_CV_STUDIO_JD_ENABLED: "${CV_STUDIO_JD_ENABLED:-false}", VITE_CV_STUDIO_SECTION_REVIEW_ENABLED: "${CV_STUDIO_SECTION_REVIEW_ENABLED:-false}", VITE_CV_STUDIO_HINTS_ENABLED: "${CV_STUDIO_HINTS_ENABLED:-false}", VITE_INTERVIEW_HANDOFF_ENABLED: "${INTERVIEW_HANDOFF_ENABLED:-false}" }
+    environment: { VITE_API_URL: "http://localhost:${MICROSERVICES_GATEWAY_PORT:-8088}", VITE_CV_STUDIO_ENABLED: "${CV_STUDIO_ENABLED:-false}", VITE_CV_STUDIO_JD_ENABLED: "${CV_STUDIO_JD_ENABLED:-false}", VITE_CV_STUDIO_SECTION_REVIEW_ENABLED: "${CV_STUDIO_SECTION_REVIEW_ENABLED:-false}", VITE_CV_STUDIO_HINTS_ENABLED: "${CV_STUDIO_HINTS_ENABLED:-false}", VITE_INTERVIEW_HANDOFF_ENABLED: "${INTERVIEW_HANDOFF_ENABLED:-false}" }
     ports: ["127.0.0.1:5173:5173"]
     networks: [public]
     depends_on: { api-gateway: { condition: service_started } }

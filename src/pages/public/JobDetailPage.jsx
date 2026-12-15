@@ -5,7 +5,6 @@ import { FaArrowLeft } from "react-icons/fa";
 import useAuth from "../../hooks/useAuth";
 import { CV_STUDIO_JD_ENABLED } from "../../components/cv-studio/cv-studio-flag";
 import { canShowJobCta, studioJobUrl } from "../../utils/resume-studio/jd-model";
-import JobMatchAnalysis from "../../components/candidate/JobMatchAnalysis";
 import useJobDetail from "./job-detail/useJobDetail";
 import useJobApplication from "./job-detail/useJobApplication";
 import { JobDetailSkeleton, JobDetailNotFound } from "./job-detail/JobDetailStates";
@@ -88,10 +87,6 @@ const JobDetailPage = () => {
             </Link>
           )}
         </div>
-
-        {import.meta.env.VITE_CVJD_MATCHING_ENABLED === "true" &&
-          isAuthenticated &&
-          user?.role === "jobseeker" && <JobMatchAnalysis jobId={id} />}
 
         <JobDetailHeader
           job={job}

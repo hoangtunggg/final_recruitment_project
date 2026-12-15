@@ -28,7 +28,6 @@ export default defineConfig({
     timeout: 120_000,
     env: {
       VITE_API_URL: API_URL,
-      VITE_CVJD_MATCHING_ENABLED: "false",
       VITE_CV_STUDIO_ENABLED: process.env.E2E_CV_STUDIO === "1" ? "true" : "false",
       VITE_CV_STUDIO_JD_ENABLED: process.env.E2E_CV_STUDIO_JD === "1" ? "true" : "false",
       VITE_INTERVIEW_HANDOFF_ENABLED: process.env.E2E_INTERVIEW_HANDOFF === "1" ? "true" : "false",

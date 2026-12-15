@@ -20,7 +20,7 @@ NGINX gateway giữ nguyên public path. Tám runtime độc lập nằm trên i
 - `job-service`: job lifecycle, tìm kiếm, employer ownership.
 - `resume-service`: metadata, private object, authorized download.
 - `application-service`: application lifecycle, duplicate guard, job snapshot.
-- `matching-service`: quality gate, neural score hiện hữu, vector và exact retrieval.
+- ~~`matching-service`: quality gate, neural score hiện hữu, vector và exact retrieval.~~ Đã gỡ (12/2026) cùng `ml-service` và route `/api/matches`: đối chiếu CV với job nay là CV Studio (`/cv-studio?jobId=`, gọi ai-service). `matching_db` vẫn được tạo để không đổi volume Postgres đang chạy.
 - `notification-service`: inbox và consumer application events.
 
 Shared package chỉ chứa logging, auth middleware, DB pool, metrics, outbox/event infrastructure; không chứa ORM model hay business rule.

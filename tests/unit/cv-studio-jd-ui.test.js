@@ -31,7 +31,9 @@ test("job page button: only with cvCheckTo, only for signed-in jobseekers behind
   assert.match(header, /cvCheckTo && [\s\S]*job-cv-check-cta/);
   const page = src("pages/public/JobDetailPage.jsx");
   assert.match(page, /CV_STUDIO_JD_ENABLED/);
-  assert.match(page, /"jobseeker"/);
+  // the role rule lives in canShowJobCta; the page must pass the user's role to it
+  assert.match(page, /canShowJobCta\(\{[^}]*role: user\?\.role/);
+  assert.match(src("utils/resume-studio/jd-model.js"), /export const canShowJobCta = [^\n]*role === "jobseeker"/);
   assert.match(page, /studioJobUrl\(/);
 });
 

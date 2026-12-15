@@ -5,9 +5,9 @@ Internal calls use Docker DNS, `X-Internal-Service-Token`, `X-Request-ID`, JSON 
 - `GET /api/auth/internal/users/:id`: identity projection for user-service.
 - `PATCH /api/auth/internal/users/:id`: identity fields controlled by admin workflows.
 - `GET /api/resumes/internal/:id`: private resume metadata.
-- `GET /api/resumes/internal/:id/content`: base64 content for authorized matching-service processing.
+- `GET /api/resumes/internal/:id/content`: base64 content. Its only caller, matching-service, was removed (12/2026); no service calls it now.
 
-The matching-service must additionally validate that the resume owner from resume-service equals the JWT subject. No service is allowed to query another service database.
+Any caller of the content endpoint must additionally validate that the resume owner from resume-service equals the JWT subject. No service is allowed to query another service database.
 
 ## CV Studio (phase 06)
 
