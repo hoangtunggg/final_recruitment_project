@@ -104,7 +104,7 @@ test("ConsentRow shows the reason when the server or the screen refuses the vers
 test("SystemSettings has the Consent tab: in the tab list, among the runtime tabs (own footer), mounted", () => {
   const page = text("src/pages/admin/SystemSettings.jsx");
   assert.match(page, /\{ id: "consent", icon: FiCheckSquare \}/);
-  assert.match(page, /\["runtimeLimits", "scoring", "consent", "statusOptions", "history"\]\.includes\(activeTab\)/);
+  assert.match(page, /\["runtimeLimits", "scoring", "consent", "statusOptions", "skillCatalog", "history"\]\.includes\(activeTab\)/);
   assert.match(page, /activeTab === "consent" && <ConsentTab \/>/);
   assert.match(text("src/components/admin/settings/ConsentTab.jsx"), /useRuntimeSettings\(CONSENT_TAB_GROUPS\)/);
 });

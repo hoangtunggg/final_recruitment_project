@@ -8,10 +8,10 @@ const one = (key, value) => validateSettings([{ key, value }]);
 const reasons = (key, value) => one(key, value).map((failure) => failure.reason);
 const weights = (patch = {}) => ({ ...structuredClone(defaultOf(SETTINGS_REGISTRY.find((d) => d.key === "scoring.defaults"))), ...patch });
 
-test("the registry matches the P1 table + the 3 consent notice keys of P2 + the status list of P3: 17 keys, flags default off, parents exist", () => {
-  assert.equal(SETTINGS_REGISTRY.length, 17);
+test("the registry matches the P1 table + the 3 consent notice keys + the skill catalog pair of P2 + the status list of P3: 19 keys, flags default off, parents exist", () => {
+  assert.equal(SETTINGS_REGISTRY.length, 19);
   const keys = new Set(SETTINGS_REGISTRY.map((definition) => definition.key));
-  assert.equal(keys.size, 17);
+  assert.equal(keys.size, 19);
   for (const definition of SETTINGS_REGISTRY) {
     if (definition.parent) assert.ok(keys.has(definition.parent), `${definition.key}: parent ${definition.parent} is not a key`);
     if (definition.type === "bool") assert.equal(definition.default, false);
@@ -183,4 +183,14 @@ test("applications.status_options: labels are 1..60 characters of text, order is
 
 test("applications.status_options: not a list -> type", () => {
   for (const wrong of [null, 5, "x", {}, [], [null], [[]], { v: defaultOf(statusDefinition) }]) assert.deepEqual(reasons(STATUS_KEY, wrong), ["type"], JSON.stringify(wrong));
+});
+
+test("skill catalog: the flag is private and off, the version pointer is a managed sha256 or empty", () => {
+  const flag = SETTINGS_REGISTRY.find((d) => d.key === "skill_catalog.enabled");
+  assert.deepEqual([flag.type, flag.default, flag.env, flag.public, flag.parent], ["bool", false, "SKILL_CATALOG_ENABLED", false, null]);
+  const pointer = SETTINGS_REGISTRY.find((d) => d.key === "skills.catalog_version");
+  assert.deepEqual([pointer.type, pointer.default, pointer.managed, pointer.public], ["catalog_version", "", true, false]);
+  assert.deepEqual(SETTINGS_REGISTRY.filter((d) => d.managed).map((d) => d.key), ["skills.catalog_version"]);
+  for (const good of ["", "a".repeat(64), "0123456789abcdef".repeat(4)]) assert.deepEqual(one("skills.catalog_version", good), [], good);
+  for (const wrong of ["A".repeat(64), "a".repeat(63), "a".repeat(65), "draft-1", " ", null, 7, undefined]) assert.deepEqual(reasons("skills.catalog_version", wrong), ["type"], String(wrong));
 });

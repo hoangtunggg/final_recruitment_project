@@ -6,6 +6,7 @@
 const express = require("express");
 const { auth, roles, internalAuth, asyncHandler } = require("@jobportal/service-kit");
 const { runtimeSettingsRouter } = require("./runtime-settings-routes");
+const { skillCatalogRouter } = require("./skill-catalog-routes");
 const { publicFlags, publicKeys, uiSettings, STATUS_OPTIONS_KEY } = require("./runtime-settings-view");
 const { loadRows } = require("./runtime-settings-store");
 
@@ -13,9 +14,11 @@ const LEGACY_ONLY = "category NOT LIKE '%.%'";
 
 // options.env: the env the admin screen compares against (process.env in production; a test passes its own).
 // options.userNames(ids): Promise<Map id -> name> for the history screen (server.js asks identity-service).
+// options.catalogStore: replaces the skill catalog SQL layer (tests only).
 function settingsRouter(pool, options) {
   const r = express.Router();
   r.use(runtimeSettingsRouter(pool, options)); // /settings/runtime[/reset]: admin editing of the dotted keys
+  r.use(skillCatalogRouter(pool, { store: options?.catalogStore })); // /settings/skill-catalog/... (admin) and /internal/skill-catalog/:id
 
   // The web app asks for its feature flags before anyone has logged in (spec 021 US4, FR-016): NO auth here on purpose, not even an
   // optional one (a stale or garbage Authorization header must not turn this into a 401). It answers only the on / off of the

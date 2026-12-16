@@ -18,6 +18,7 @@ import {
   FiClock,
   FiCheckSquare,
   FiList,
+  FiTag,
 } from "react-icons/fi";
 import { useTranslation } from "react-i18next";
 import settingService from "../../services/settingService";
@@ -27,6 +28,7 @@ import ConsentTab from "../../components/admin/settings/ConsentTab";
 import StatusOptionsTab from "../../components/admin/settings/StatusOptionsTab";
 import ScoringDefaultsTab from "../../components/admin/settings/ScoringDefaultsTab";
 import SettingsHistoryTab from "../../components/admin/settings/SettingsHistoryTab";
+import SkillCatalogTab from "../../components/admin/settings/SkillCatalogTab";
 
 const DEFAULT_SETTINGS = {
   general: {
@@ -218,9 +220,10 @@ const SystemSettings = () => {
     { id: "scoring", icon: FiPercent },
     { id: "consent", icon: FiCheckSquare },
     { id: "statusOptions", icon: FiList },
+    { id: "skillCatalog", icon: FiTag },
     { id: "history", icon: FiClock },
   ];
-  const isRuntimeTab = ["runtimeLimits", "scoring", "consent", "statusOptions", "history"].includes(activeTab);
+  const isRuntimeTab = ["runtimeLimits", "scoring", "consent", "statusOptions", "skillCatalog", "history"].includes(activeTab);
 
   // Plan values come from the API as free text; translate the known ones.
   const planValue = (v) => (v === "Unlimited" ? t("settings.subscriptions.unlimited") : v);
@@ -866,6 +869,7 @@ const SystemSettings = () => {
           {activeTab === "scoring" && <ScoringDefaultsTab />}
           {activeTab === "consent" && <ConsentTab />}
           {activeTab === "statusOptions" && <StatusOptionsTab />}
+          {activeTab === "skillCatalog" && <SkillCatalogTab />}
           {activeTab === "history" && <SettingsHistoryTab />}
         </div>
 

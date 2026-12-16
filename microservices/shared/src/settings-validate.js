@@ -3,7 +3,7 @@
 // A failure is { key, reason } with reason one of below_min | above_max | type | sum_not_100 | order | unknown_key |
 // not_allowed. `scoring.defaults` failures also carry `path` ("factor.strong") so the screen can mark the field; so do the failures of
 // `applications.status_options` ("interviewed.label_vi", or "3.code" while the code of item 3 is not known yet).
-const { getDefinition, APPLICATION_STATUS_CODES, ALWAYS_VISIBLE_STATUSES, STATUS_LABEL_MAX } = require("./settings-registry");
+const { getDefinition, APPLICATION_STATUS_CODES, ALWAYS_VISIBLE_STATUSES, STATUS_LABEL_MAX, CATALOG_VERSION_PATTERN } = require("./settings-registry");
 
 const WEIGHT_SHAPE = {
   importance_weight: ["required", "nice_to_have"],
@@ -97,6 +97,7 @@ function checkValue(definition, value) {
       return (definition.allowed || []).includes(value) ? null : { reason: "not_allowed" };
     case "weights": return checkWeights(value);
     case "status_options": return checkStatusOptions(value);
+    case "catalog_version": return typeof value === "string" && (value === "" || CATALOG_VERSION_PATTERN.test(value)) ? null : { reason: "type" };
     default: return { reason: "type" };
   }
 }
