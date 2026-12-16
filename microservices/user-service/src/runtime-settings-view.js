@@ -35,7 +35,7 @@ function buildItem(definition, row, env) {
     version: row?.version ?? 0, // 0 = no row: the client sends 0 to create it
     default: defaultOf(definition), env_value: fromEnv ?? null,
     updated_by: row?.updated_by ?? null, updated_at: row?.updated_at ? new Date(row.updated_at).toISOString() : null,
-    editable: !definition.managed,
+    editable: true,
   };
 }
 

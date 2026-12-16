@@ -71,7 +71,7 @@ function createJdWorker({ pool, logger, deps = {} }) {
     if (out.failure) return (await store.afterFailure(pool, failing)) === "failed" ? "failed" : "retry";
     if (out.degraded) { await store.afterFailure(pool, failing); return "degraded"; } // never stored as ready
     if (peekVersion() !== loaded.version) { await store.release(pool, { jobId: lease.jobId, token }); return "discarded"; }
-    if (!(await store.saveReady(pool, { ...lease, version: loaded.version, result: out.jd, catalogVersion: out.catalogVersion }))) {
+    if (!(await store.saveReady(pool, { ...lease, version: loaded.version, result: out.jd }))) {
       await store.release(pool, { jobId: lease.jobId, token });
       return "discarded";
     }

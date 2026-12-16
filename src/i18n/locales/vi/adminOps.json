@@ -352,8 +352,7 @@
       "scoring": "Trọng số chấm",
       "consent": "Consent",
       "statusOptions": "Trạng thái hồ sơ",
-      "history": "Lịch sử thay đổi",
-      "skillCatalog": "Danh mục kỹ năng"
+      "history": "Lịch sử thay đổi"
     },
     "general": {
       "siteName": "Tên trang web",
@@ -472,9 +471,7 @@
         "consent_cv_studio_notice_version": "Thông báo consent CV Studio",
         "consent_interview_handoff_notice_version": "Thông báo consent chuyển từ CV Studio sang phỏng vấn thử",
         "consent_screening_notice_version": "Thông báo consent chấm ứng viên (nhà tuyển dụng)",
-        "applications_status_options": "Danh sách trạng thái hồ sơ",
-        "skill_catalog_enabled": "Dùng danh mục kỹ năng do admin quản lý khi tách kỹ năng tin tuyển dụng",
-        "skills_catalog_version": "Phiên bản danh mục kỹ năng đang dùng"
+        "applications_status_options": "Danh sách trạng thái hồ sơ"
       },
       "reasons": {
         "type": "Nhập một số hợp lệ",
@@ -580,90 +577,6 @@
         },
         "fallback": "env / mặc định",
         "to": "thành"
-      }
-    },
-    "skillCatalog": {
-      "intro": "Danh mục kỹ năng và tên gọi khác (alias) mà hệ thống dùng để đọc tin tuyển dụng. Sửa trên bản nháp, xuất bản để áp dụng: các dịch vụ chuyển sang phiên bản mới trong khoảng 30 giây; kết quả đã tạo bằng phiên bản cũ vẫn giữ nhãn phiên bản cũ. Không xóa được kỹ năng, chỉ ngừng dùng hoặc gộp.",
-      "published": "Đang dùng",
-      "noPublished": "Chưa có phiên bản nào được xuất bản.",
-      "skillCount": "{{count}} kỹ năng đang dùng",
-      "draftBadge": "Bản nháp: +{{added}} · sửa {{changed}} · ngừng {{retired}}",
-      "viewLabel": "Phiên bản đang xem",
-      "view": {
-        "published": "Bản đang dùng",
-        "draft": "Bản nháp"
-      },
-      "search": "Tìm theo mã, tên hoặc alias",
-      "showInactive": "Hiện kỹ năng đã ngừng dùng",
-      "shown": "Đang hiện {{count}} kỹ năng",
-      "empty": "Không có kỹ năng nào khớp.",
-      "retired": "Đã ngừng dùng",
-      "mergedInto": "Đã gộp vào {{into}}",
-      "groups": {
-        "backend": "Backend",
-        "frontend": "Frontend",
-        "mobile_fullstack": "Mobile / Fullstack",
-        "devops": "DevOps",
-        "ai_data": "AI / Dữ liệu"
-      },
-      "marks": {
-        "added": "Mới",
-        "changed": "Đã sửa",
-        "retired": "Ngừng dùng",
-        "merged": "Đã gộp"
-      },
-      "actions": {
-        "createDraft": "Tạo bản nháp",
-        "publish": "Xuất bản",
-        "discard": "Bỏ bản nháp",
-        "edit": "Sửa",
-        "save": "Lưu",
-        "cancel": "Hủy",
-        "retire": "Ngừng dùng",
-        "merge": "Gộp vào…"
-      },
-      "add": {
-        "title": "Thêm kỹ năng",
-        "slug": "Mã (slug)",
-        "name": "Tên hiển thị",
-        "group": "Nhóm",
-        "aliases": "Alias (cách nhau bởi dấu phẩy hoặc xuống dòng)",
-        "submit": "Thêm vào bản nháp"
-      },
-      "merge": {
-        "choose": "Chọn kỹ năng đích",
-        "into": "Gộp vào"
-      },
-      "confirm": {
-        "publish": "Xuất bản bản nháp (+{{added}}, sửa {{changed}}, ngừng {{retired}})? Các dịch vụ sẽ dùng phiên bản mới trong khoảng 30 giây.",
-        "discard": "Bỏ bản nháp? Mọi thay đổi chưa xuất bản sẽ mất.",
-        "retire": "Ngừng dùng “{{name}}”? Kỹ năng vẫn còn trong lịch sử nhưng không được dùng để đọc tin nữa.",
-        "merge": "Gộp “{{slug}}” vào “{{into}}”? Alias của “{{slug}}” sẽ được tính cho kỹ năng đích."
-      },
-      "feedback": {
-        "published": "Đã xuất bản. Các dịch vụ chuyển sang phiên bản mới trong khoảng 30 giây."
-      },
-      "errors": {
-        "load": "Không tải được danh mục kỹ năng.",
-        "request_failed": "Không thực hiện được thao tác. Thử lại sau.",
-        "invalid_slug": "Mã chỉ gồm chữ thường, số và . + # -, tối đa 60 ký tự, bắt đầu bằng chữ hoặc số.",
-        "invalid_name": "Tên hiển thị không hợp lệ (tối đa 80 ký tự).",
-        "invalid_group": "Nhóm không hợp lệ.",
-        "invalid_skill": "Kỹ năng không hợp lệ.",
-        "invalid_alias": "Alias không hợp lệ.",
-        "too_many_aliases": "Quá nhiều alias cho một kỹ năng.",
-        "invalid_content": "Nội dung danh mục không hợp lệ.",
-        "too_many_skills": "Danh mục có quá nhiều kỹ năng.",
-        "duplicate_slug": "Mã “{{slug}}” đã tồn tại.",
-        "invalid_merge": "Không gộp được “{{slug}}” vào kỹ năng đã chọn.",
-        "alias_conflict": "Alias “{{term}}” đã thuộc kỹ năng “{{owner}}”.",
-        "skill_not_found": "Không tìm thấy kỹ năng “{{slug}}”.",
-        "skill_inactive": "Kỹ năng “{{slug}}” đã ngừng dùng.",
-        "invalid_request": "Yêu cầu không hợp lệ.",
-        "draft_exists": "Đã có bản nháp; đã tải lại.",
-        "no_published_version": "Chưa có phiên bản được xuất bản để sao chép.",
-        "no_draft": "Bản nháp không còn (có thể người khác đã xuất bản hoặc bỏ); đã tải lại.",
-        "no_changes": "Bản nháp không khác bản đang dùng."
       }
     }
   },

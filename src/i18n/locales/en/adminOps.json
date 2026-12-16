@@ -352,8 +352,7 @@
       "scoring": "Scoring weights",
       "consent": "Consent",
       "statusOptions": "Application statuses",
-      "history": "Change history",
-      "skillCatalog": "Skill catalog"
+      "history": "Change history"
     },
     "general": {
       "siteName": "Site name",
@@ -472,9 +471,7 @@
         "consent_cv_studio_notice_version": "CV Studio consent notice",
         "consent_interview_handoff_notice_version": "Consent notice for handing over from CV Studio to a practice interview",
         "consent_screening_notice_version": "Candidate screening consent notice (employers)",
-        "applications_status_options": "Application status list",
-        "skill_catalog_enabled": "Use the admin-managed skill catalog when extracting job skills",
-        "skills_catalog_version": "Skill catalog version in use"
+        "applications_status_options": "Application status list"
       },
       "reasons": {
         "type": "Enter a valid number",
@@ -580,90 +577,6 @@
         },
         "fallback": "env / default",
         "to": "to"
-      }
-    },
-    "skillCatalog": {
-      "intro": "Skills and their aliases used to read job descriptions. Edit a draft, then publish it: services switch to the new version within about 30 seconds; results made with an older version keep its label. Skills cannot be deleted, only retired or merged.",
-      "published": "In use",
-      "noPublished": "No version has been published yet.",
-      "skillCount": "{{count}} active skills",
-      "draftBadge": "Draft: +{{added}} · {{changed}} changed · {{retired}} retired",
-      "viewLabel": "Version shown",
-      "view": {
-        "published": "In use",
-        "draft": "Draft"
-      },
-      "search": "Search by slug, name or alias",
-      "showInactive": "Show retired skills",
-      "shown": "Showing {{count}} skills",
-      "empty": "No matching skills.",
-      "retired": "Retired",
-      "mergedInto": "Merged into {{into}}",
-      "groups": {
-        "backend": "Backend",
-        "frontend": "Frontend",
-        "mobile_fullstack": "Mobile / Fullstack",
-        "devops": "DevOps",
-        "ai_data": "AI / Data"
-      },
-      "marks": {
-        "added": "New",
-        "changed": "Changed",
-        "retired": "Retired",
-        "merged": "Merged"
-      },
-      "actions": {
-        "createDraft": "Create draft",
-        "publish": "Publish",
-        "discard": "Discard draft",
-        "edit": "Edit",
-        "save": "Save",
-        "cancel": "Cancel",
-        "retire": "Retire",
-        "merge": "Merge into…"
-      },
-      "add": {
-        "title": "Add skill",
-        "slug": "Slug",
-        "name": "Display name",
-        "group": "Group",
-        "aliases": "Aliases (comma or new line separated)",
-        "submit": "Add to draft"
-      },
-      "merge": {
-        "choose": "Choose target skill",
-        "into": "Merge into"
-      },
-      "confirm": {
-        "publish": "Publish the draft (+{{added}}, {{changed}} changed, {{retired}} retired)? Services will use the new version within about 30 seconds.",
-        "discard": "Discard the draft? All unpublished changes will be lost.",
-        "retire": "Retire “{{name}}”? It stays in history but is no longer used to read job descriptions.",
-        "merge": "Merge “{{slug}}” into “{{into}}”? Aliases of “{{slug}}” will count for the target skill."
-      },
-      "feedback": {
-        "published": "Published. Services switch to the new version within about 30 seconds."
-      },
-      "errors": {
-        "load": "Could not load the skill catalog.",
-        "request_failed": "The action failed. Try again later.",
-        "invalid_slug": "Slug: lowercase letters, digits and . + # -, up to 60 characters, starting with a letter or digit.",
-        "invalid_name": "Invalid display name (up to 80 characters).",
-        "invalid_group": "Invalid group.",
-        "invalid_skill": "Invalid skill.",
-        "invalid_alias": "Invalid alias.",
-        "too_many_aliases": "Too many aliases for one skill.",
-        "invalid_content": "Invalid catalog content.",
-        "too_many_skills": "The catalog has too many skills.",
-        "duplicate_slug": "Slug “{{slug}}” already exists.",
-        "invalid_merge": "Cannot merge “{{slug}}” into the chosen skill.",
-        "alias_conflict": "Alias “{{term}}” already belongs to “{{owner}}”.",
-        "skill_not_found": "Skill “{{slug}}” not found.",
-        "skill_inactive": "Skill “{{slug}}” is retired.",
-        "invalid_request": "Invalid request.",
-        "draft_exists": "A draft already exists; reloaded.",
-        "no_published_version": "No published version to copy yet.",
-        "no_draft": "The draft is gone (someone may have published or discarded it); reloaded.",
-        "no_changes": "The draft does not differ from the version in use."
       }
     }
   },

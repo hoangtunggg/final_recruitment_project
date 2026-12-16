@@ -1,4 +1,4 @@
-// A throwaway Postgres schema holding the user-service tables up to migration 003 (needs TEST_DATABASE_URL; the SQL tests skip
+// A throwaway Postgres schema holding the user-service tables up to migration 002 (needs TEST_DATABASE_URL; the SQL tests skip
 // without it). `drop()` removes the schema and closes both pools.
 const crypto = require("node:crypto");
 const fs = require("node:fs");
@@ -18,9 +18,6 @@ async function createSchema() {
   const runtime = fs.readFileSync(path.join(MIGRATIONS, "003_runtime_settings.sql"), "utf8");
   await pool.query(runtime);
   await pool.query(runtime); // rerunnable
-  const catalog = fs.readFileSync(path.join(MIGRATIONS, "004_skill_catalog_versions.sql"), "utf8");
-  await pool.query(catalog);
-  await pool.query(catalog); // rerunnable
   return { pool, drop: async () => { await pool.end(); await admin.query(`DROP SCHEMA ${schema} CASCADE`); await admin.end(); } };
 }
 

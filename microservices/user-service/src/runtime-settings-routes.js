@@ -11,8 +11,6 @@ const { loadRows, saveChanges, resetKeys, loadHistory, SettingsConflict } = requ
 const isPlainObject = (value) => value !== null && typeof value === "object" && !Array.isArray(value);
 const invalidRequest = (res, error) => res.status(400).json({ success: false, error, code: "invalid_request" });
 const invalidSetting = (res, details) => res.status(400).json({ success: false, error: "Invalid setting value", code: "invalid_setting", details });
-// Keys that code sets (skills.catalog_version) can be neither saved nor reset here: a reset would drop the pointer to the published version.
-const readOnlyKeys = (keys) => keys.filter((key) => getDefinition(key)?.managed).map((key) => ({ key, reason: "read_only" }));
 
 // Body envelope of PUT: { changes: [{ key, value, version }] }. Returns { changes } or { error }.
 function parseChanges(body) {
@@ -49,7 +47,7 @@ function runtimeSettingsRouter(pool, { env = process.env, userNames } = {}) {
   r.put("/settings/runtime", ...roles("admin"), asyncHandler(async (req, res) => {
     const parsed = parseChanges(req.body);
     if (parsed.error) return invalidRequest(res, parsed.error);
-    const failures = [...validateSettings(parsed.changes), ...readOnlyKeys(parsed.changes.map((change) => change.key))];
+    const failures = validateSettings(parsed.changes);
     if (failures.length) return invalidSetting(res, failures);
     try {
       const requestId = requestIdOf(req);
@@ -70,7 +68,6 @@ function runtimeSettingsRouter(pool, { env = process.env, userNames } = {}) {
     const unique = [...new Set(keys)];
     const unknown = unique.filter((key) => !getDefinition(key));
     if (unknown.length) return invalidSetting(res, unknown.map((key) => ({ key, reason: "unknown_key" })));
-    if (readOnlyKeys(unique).length) return invalidSetting(res, readOnlyKeys(unique));
     const requestId = requestIdOf(req);
     const removed = await resetKeys(pool, { keys: unique, userId: req.user.id, requestId });
     if (removed.length) req.log?.info({ event: "runtime_settings_reset", keys: removed, changed_by: req.user.id, request_id: requestId }, "runtime settings reset");

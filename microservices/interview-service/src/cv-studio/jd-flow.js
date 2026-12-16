@@ -92,7 +92,7 @@ async function fromJob(run, jobId) {
   if (out.aborted || out.refundable) { await store.release(pool, lease); return out.aborted ? null : out.failure; }
   if (out.failure) { await store.afterFailure(pool, { ...lease, version: run.version }); return out.failure; }
   if (out.degraded) { await store.afterFailure(pool, { ...lease, version: run.version }); return (await run.consentFailure(userId, ctx)) || done(out.jd, true); } // used once, never stored as ready
-  if (!(await store.saveReady(pool, { ...lease, version: run.version, result: out.jd, catalogVersion: out.catalogVersion }))) { await store.release(pool, lease); return processing(); }
+  if (!(await store.saveReady(pool, { ...lease, version: run.version, result: out.jd }))) { await store.release(pool, lease); return processing(); }
   return (await run.consentFailure(userId, ctx)) || done(out.jd);
 }
 

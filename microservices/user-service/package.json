@@ -1,5 +1,5 @@
 {
   "name": "@jobportal/user-service", "version": "1.0.0", "private": true,
-  "scripts": { "start": "node src/server.js", "migrate": "SERVICE_NAME=user-service node node_modules/@jobportal/service-kit/src/migrate.js", "seed:skill-catalog": "node scripts/seed-skill-catalog-v1.js", "test": "node --test" },
-  "dependencies": { "@jobportal/service-kit": "file:../shared", "express": "5.1.0", "js-yaml": "4.3.2" }
+  "scripts": { "start": "node src/server.js", "migrate": "SERVICE_NAME=user-service node node_modules/@jobportal/service-kit/src/migrate.js", "test": "node --test" },
+  "dependencies": { "@jobportal/service-kit": "file:../shared", "express": "5.1.0" }
 }

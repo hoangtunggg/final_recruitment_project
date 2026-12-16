@@ -3,7 +3,7 @@
 // job changed in the meantime can never overwrite the newer state. No JD text is stored, only hashes and the result.
 const { withTransaction } = require("@jobportal/service-kit");
 
-const RESET = `status = 'pending', result = NULL, extractor_version = NULL, catalog_version = NULL, error_code = NULL, attempts = 0, updated_at = now()`;
+const RESET = `status = 'pending', result = NULL, extractor_version = NULL, error_code = NULL, attempts = 0, updated_at = now()`;
 // A held lease is left alone (the holder's save then fails on the hash); a free one stops delaying the retry.
 const KEEP_LEASE = `lease_until = CASE WHEN lease_token IS NULL THEN NULL ELSE lease_until END`;
 
@@ -40,7 +40,7 @@ async function applyJobEvent(client, facts) {
   if (facts.lengthError) {
     await client.query(
       `UPDATE job_skill_extractions SET content_hash = $2, source_updated_at = GREATEST(source_updated_at, $3), status = 'failed',
-         error_code = $4, result = NULL, extractor_version = NULL, catalog_version = NULL, attempts = 0, ${KEEP_LEASE}, updated_at = now() WHERE job_id = $1`,
+         error_code = $4, result = NULL, extractor_version = NULL, attempts = 0, ${KEEP_LEASE}, updated_at = now() WHERE job_id = $1`,
       [jobId, hash, updatedAt, facts.lengthError]);
     return "failed";
   }
@@ -85,7 +85,7 @@ function claimJob(db, { jobId, hash, version, updatedAt, token, leaseSeconds = 6
     if (row.leased) return { state: "busy" };
     await client.query(
       `UPDATE job_skill_extractions SET content_hash = $2, source_updated_at = GREATEST(source_updated_at, $3), status = 'pending',
-         result = NULL, extractor_version = NULL, catalog_version = NULL, error_code = NULL, attempts = CASE WHEN content_hash = $2 THEN attempts ELSE 0 END,
+         result = NULL, extractor_version = NULL, error_code = NULL, attempts = CASE WHEN content_hash = $2 THEN attempts ELSE 0 END,
          lease_token = $4, lease_until = now() + make_interval(secs => $5), updated_at = now() WHERE job_id = $1`,
       [jobId, hash, updatedAt, token, leaseSeconds]);
     return { state: "claimed", reclaimed: row.lease_token !== null };
@@ -107,12 +107,11 @@ async function undoAttempt(db, { jobId, token, hash }) {
       WHERE job_id = $1 AND lease_token = $2 AND content_hash = $3`, [jobId, token, hash]);
 }
 
-/** `catalogVersion`: the skill catalog version ai-service says it used (spec 021 US6), or null when it named none. */
-async function saveReady(db, { jobId, token, hash, version, result, catalogVersion = null }) {
+async function saveReady(db, { jobId, token, hash, version, result }) {
   const { rowCount } = await db.query(
-    `UPDATE job_skill_extractions SET status = 'ready', result = $5, extractor_version = $4, catalog_version = $6, error_code = NULL,
+    `UPDATE job_skill_extractions SET status = 'ready', result = $5, extractor_version = $4, error_code = NULL,
        lease_token = NULL, lease_until = NULL, updated_at = now() WHERE job_id = $1 AND lease_token = $2 AND content_hash = $3`,
-    [jobId, token, hash, version, JSON.stringify(result), catalogVersion]);
+    [jobId, token, hash, version, JSON.stringify(result)]);
   return rowCount === 1;
 }
 
@@ -151,7 +150,7 @@ async function repoint(db, { jobId, token, hash, updatedAt }) {
 /** Worker: the live content (liveHash) is too long / too short. `hash` is the CLAIMED one: a row an event re-pointed since is left alone. */
 async function markFailed(db, { jobId, token, hash, liveHash, code }) {
   const { rowCount } = await db.query(
-    `UPDATE job_skill_extractions SET content_hash = $5, status = 'failed', error_code = $4, result = NULL, extractor_version = NULL, catalog_version = NULL,
+    `UPDATE job_skill_extractions SET content_hash = $5, status = 'failed', error_code = $4, result = NULL, extractor_version = NULL,
        attempts = 0, lease_token = NULL, lease_until = NULL, updated_at = now() WHERE job_id = $1 AND lease_token = $2 AND content_hash = $3`,
     [jobId, token, hash, code, liveHash]);
   return rowCount === 1;

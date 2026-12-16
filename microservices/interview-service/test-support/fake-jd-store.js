@@ -17,7 +17,7 @@ function fakeJdStore() {
 
   store.getRow = async (_db, jobId) => rows.get(jobId) || null;
   store.seed = (jobId, over = {}) => rows.set(jobId, {
-    job_id: jobId, content_hash: "0".repeat(64), extractor_version: null, catalog_version: null, source_updated_at: null, status: "pending",
+    job_id: jobId, content_hash: "0".repeat(64), extractor_version: null, source_updated_at: null, status: "pending",
     error_code: null, attempts: 0, lease_token: null, lease_until: null, ...over, result: roundTrip(over.result), // stored like jsonb
   }).get(jobId);
   store.claimJob = async (_db, { jobId, hash, version, updatedAt, token, leaseSeconds = 60 }) => {
@@ -27,7 +27,7 @@ function fakeJdStore() {
     if (held(row)) return { state: "busy" };
     const reclaimed = row.lease_token !== null;
     Object.assign(row, {
-      attempts: row.content_hash === hash ? row.attempts : 0, content_hash: hash, status: "pending", result: null, extractor_version: null, catalog_version: null,
+      attempts: row.content_hash === hash ? row.attempts : 0, content_hash: hash, status: "pending", result: null, extractor_version: null,
       error_code: null, lease_token: token, lease_until: Date.now() + leaseSeconds * 1000,
     });
     return { state: "claimed", reclaimed };
@@ -42,10 +42,10 @@ function fakeJdStore() {
     const row = rows.get(jobId);
     if (mine(row, jobId, token, hash)) row.attempts = Math.max(row.attempts - 1, 0);
   };
-  store.saveReady = async (_db, { jobId, token, hash, version, result, catalogVersion = null }) => {
+  store.saveReady = async (_db, { jobId, token, hash, version, result }) => {
     const row = rows.get(jobId);
     if (!mine(row, jobId, token, hash)) return false;
-    Object.assign(row, { status: "ready", result: roundTrip(result), extractor_version: version, catalog_version: catalogVersion, lease_token: null, lease_until: null });
+    Object.assign(row, { status: "ready", result: roundTrip(result), extractor_version: version, lease_token: null, lease_until: null });
     return true;
   };
   store.afterFailure = async (_db, { jobId, token, hash, maxAttempts = 3, code = "extraction_failed" }) => {

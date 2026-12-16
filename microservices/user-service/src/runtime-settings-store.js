@@ -35,26 +35,17 @@ function saveChanges(pool, { changes, userId, requestId }) {
     if (stale.length) throw new SettingsConflict(stale);
 
     const saved = [];
-    for (const { key, value } of changes) saved.push(await writeRow(client, { key, value, before: current.get(key), userId, requestId }));
+    for (const { key, value } of changes) {
+      const before = current.get(key);
+      const stored = json({ v: value });
+      const { rows } = before
+        ? await client.query(`UPDATE system_settings SET value=$2::jsonb, version=version+1, updated_by=$3, updated_at=now() WHERE category=$1 RETURNING ${COLUMNS}`, [key, stored, userId])
+        : await client.query(`INSERT INTO system_settings(category, value, version, updated_by) VALUES ($1, $2::jsonb, 1, $3) RETURNING ${COLUMNS}`, [key, stored, userId]);
+      await client.query(HISTORY, [key, "set", json(before?.value), stored, userId, requestId]);
+      saved.push(rows[0]);
+    }
     return saved;
   });
-}
-
-// Writes one key (insert or version + 1) and its history row; the caller holds LOCK inside a transaction. `before` = the row as loaded, or undefined.
-async function writeRow(client, { key, value, before, userId, requestId }) {
-  const stored = json({ v: value });
-  const { rows } = before
-    ? await client.query(`UPDATE system_settings SET value=$2::jsonb, version=version+1, updated_by=$3, updated_at=now() WHERE category=$1 RETURNING ${COLUMNS}`, [key, stored, userId])
-    : await client.query(`INSERT INTO system_settings(category, value, version, updated_by) VALUES ($1, $2::jsonb, 1, $3) RETURNING ${COLUMNS}`, [key, stored, userId]);
-  await client.query(HISTORY, [key, "set", json(before?.value), stored, userId, requestId]);
-  return rows[0];
-}
-
-/** Sets ONE key from code that runs its own transaction (publishing a skill catalog version moves `skills.catalog_version`), skipping the version check of an admin save. */
-async function setValue(client, { key, value, userId, requestId }) {
-  await client.query(LOCK);
-  const before = (await loadRows(client, [key])).get(key);
-  return writeRow(client, { key, value, before, userId, requestId });
 }
 
 /** Deletes the rows of `keys` (a key without a row is skipped: nothing to reset, no history). Returns the keys that had a row. */
@@ -78,4 +69,4 @@ async function loadHistory(db, { key, limit, offset }) {
   return { rows: page.rows, total: Number(count.rows[0].total) };
 }
 
-module.exports = { loadRows, saveChanges, setValue, resetKeys, loadHistory, SettingsConflict };
+module.exports = { loadRows, saveChanges, resetKeys, loadHistory, SettingsConflict };
