@@ -1,7 +1,7 @@
 // GET /documents/:id/reviews/latest?job_id=|jd_hash=&ui_language=: the newest stored review for one JD. Reads only: no consent
 // check, no quota, no LLM (the only ai-service call possible is GET capabilities, for the extractor version). resume-service
 // answers 404 when the document is not the caller's, so the owner check is its.
-const { isUuid, runtimeSettings } = require("@jobportal/service-kit");
+const { isUuid } = require("@jobportal/service-kit");
 const { findLatestReview, ResumeUnavailable } = require("./resume-client");
 const { currentJobJd } = require("./jd-selection");
 const { jdStatus } = require("./review-freshness");
@@ -20,7 +20,7 @@ function parseQuery(query) {
 }
 
 async function latestReview({ pool, store, jobs, userId, documentId, query, ctx, signal }) {
-  if (!runtimeSettings.get("cv_studio.jd.enabled")) return failure(404, "cv_studio_jd_disabled", "JD analysis is not available");
+  if (process.env.CV_STUDIO_JD_ENABLED !== "true") return failure(404, "cv_studio_jd_disabled", "JD analysis is not available");
   if (!isUuid(documentId)) return failure(404, "document_not_found", "Document not found");
   const input = parseQuery(query);
   if (input.status) return input;

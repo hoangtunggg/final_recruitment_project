@@ -76,7 +76,7 @@ test("POST /settings/reset/:category: a legacy tab goes, a dotted key named in t
 test("GET /internal/settings/runtime: internal token only; { values: { key: { value, version } }, at }", async () => {
   const pool = fakePool({
     ...legacy, "cv_studio.daily_limit": runtime(40, 3), "cv_studio.enabled": runtime(false, 2), "interview.helper_daily_limit": runtime(0),
-    "scoring.defaults": runtime({ factor: { strong: 1 } }, 5), "broken.row": { value: { nope: 1 }, version: 1 },
+    "applications.status_options": runtime([{ code: "pending" }], 5), "broken.row": { value: { nope: 1 }, version: 1 },
   });
   const app = await startApp(pool);
   try {
@@ -90,7 +90,7 @@ test("GET /internal/settings/runtime: internal token only; { values: { key: { va
       "cv_studio.daily_limit": { value: 40, version: 3 },
       "cv_studio.enabled": { value: false, version: 2 },
       "interview.helper_daily_limit": { value: 0, version: 1 },
-      "scoring.defaults": { value: { factor: { strong: 1 } }, version: 5 },
+      "applications.status_options": { value: [{ code: "pending" }], version: 5 },
     });
     assert.ok(!Number.isNaN(Date.parse(body.at)));
   } finally { await app.stop(); }
@@ -105,15 +105,15 @@ test("empty store: the endpoint answers { values: {} }", async () => {
 });
 
 test("end to end: the real reader loads from the real route (path, token, shape) and applies the value", async () => {
-  const pool = fakePool({ "cv_studio.daily_limit": runtime(40, 3), "cv_studio.enabled": runtime(true, 1), "cv_studio.jd.enabled": runtime(false, 1), "interview.helper_daily_limit": runtime(0, 1) });
+  const pool = fakePool({ "cv_studio.daily_limit": runtime(40, 3), "cv_studio.enabled": runtime(true, 1), "cv_studio.hints.enabled": runtime(false, 1), "interview.helper_daily_limit": runtime(0, 1) });
   const app = await startApp(pool);
   try {
-    const reader = createRuntimeSettings({ env: { CV_STUDIO_JD_ENABLED: "true", CV_STUDIO_DAILY_LIMIT: "35" }, baseUrl: app.base, token: "svc-token" });
+    const reader = createRuntimeSettings({ env: { CV_STUDIO_HINTS_ENABLED: "true", CV_STUDIO_DAILY_LIMIT: "35" }, baseUrl: app.base, token: "svc-token" });
     assert.equal(reader.get("cv_studio.daily_limit"), 35, "before the first load: env");
     assert.equal(await reader.refresh(), true);
     assert.equal(reader.get("cv_studio.daily_limit"), 40);
     assert.equal(reader.get("cv_studio.enabled"), true);
-    assert.equal(reader.get("cv_studio.jd.enabled"), false, "UI false beats env true");
+    assert.equal(reader.get("cv_studio.hints.enabled"), false, "UI false beats env true");
     assert.equal(reader.get("interview.helper_daily_limit"), 0);
     assert.deepEqual(reader.describe("cv_studio.daily_limit"), { value: 40, source: "ui" });
 

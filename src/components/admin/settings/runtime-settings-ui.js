@@ -6,7 +6,7 @@ export const inputClass = (hasError) =>
     hasError ? "border-danger focus:ring-danger/40" : "border-line focus:ring-primary-500"
   }`;
 
-/** A value as plain text: Bật / Tắt for a flag, the number for a limit, compact JSON for the scoring weights. */
+/** A value as plain text: Bật / Tắt for a flag, the number for a limit, compact JSON for an object. */
 export const useValueText = () => {
   const { t } = useTranslation("adminOps");
   return (value) => {

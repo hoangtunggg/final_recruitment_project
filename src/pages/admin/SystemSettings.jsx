@@ -14,7 +14,6 @@ import {
   FiCheckCircle,
   FiShield,
   FiSliders,
-  FiPercent,
   FiClock,
   FiCheckSquare,
   FiList,
@@ -25,7 +24,6 @@ import { Button, PageHeader } from "../../components/ui";
 import RuntimeLimitsTab from "../../components/admin/settings/RuntimeLimitsTab";
 import ConsentTab from "../../components/admin/settings/ConsentTab";
 import StatusOptionsTab from "../../components/admin/settings/StatusOptionsTab";
-import ScoringDefaultsTab from "../../components/admin/settings/ScoringDefaultsTab";
 import SettingsHistoryTab from "../../components/admin/settings/SettingsHistoryTab";
 
 const DEFAULT_SETTINGS = {
@@ -215,12 +213,11 @@ const SystemSettings = () => {
     { id: "featured", icon: FiStar },
     // Runtime settings (spec 021): own load / save / reset, own footer; they do not touch the settings state above.
     { id: "runtimeLimits", icon: FiSliders },
-    { id: "scoring", icon: FiPercent },
     { id: "consent", icon: FiCheckSquare },
     { id: "statusOptions", icon: FiList },
     { id: "history", icon: FiClock },
   ];
-  const isRuntimeTab = ["runtimeLimits", "scoring", "consent", "statusOptions", "history"].includes(activeTab);
+  const isRuntimeTab = ["runtimeLimits", "consent", "statusOptions", "history"].includes(activeTab);
 
   // Plan values come from the API as free text; translate the known ones.
   const planValue = (v) => (v === "Unlimited" ? t("settings.subscriptions.unlimited") : v);
@@ -863,7 +860,6 @@ const SystemSettings = () => {
 
           {/* Runtime settings tabs (spec 021) */}
           {activeTab === "runtimeLimits" && <RuntimeLimitsTab />}
-          {activeTab === "scoring" && <ScoringDefaultsTab />}
           {activeTab === "consent" && <ConsentTab />}
           {activeTab === "statusOptions" && <StatusOptionsTab />}
           {activeTab === "history" && <SettingsHistoryTab />}

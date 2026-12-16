@@ -114,12 +114,11 @@ Then mark the event as done: `INSERT INTO processed_events(event_id, event_type)
 
 First start of the consumer: the shared `createEventConsumer` creates every group at stream id `0`, like all other consumers, so `resume-service.v1` reads the whole retained stream once. This is deliberate and harmless here: no CV Studio data exists before this release, the handler is idempotent, and every event type is recorded in `processed_events` (one small row per event, which also covers resume-service's own `resume.*` events). Prune that table with the other services' ones if it ever matters.
 
-## Runtime settings and skill catalog (spec 021)
+## Runtime settings (spec 021)
 
 Owned by user-service. Internal routes need `X-Internal-Service-Token`; the gateway answers 404 for `/api/users/internal/*`.
 
 - `GET /api/users/internal/settings/runtime`: `200 {values:{<dotted key>:{value,version}}, at}`, `cache-control: no-store`. Only keys an admin saved; each service applies its own env, then the registry default (`shared/src/settings-registry.js`) to the rest. Read by `shared/src/runtime-settings.js` every 30 s (5 s timeout) from `USER_SERVICE_URL` (host only). Down or unset: the service keeps the last values it loaded, or env/default when it never loaded any, so a user-service outage never changes behaviour on its own. A parent flag that is off turns its children off.
-- `GET /api/users/internal/skill-catalog/:id` (`id` = sha256 hex): `200 {id,status,content}` for a `published` or `retired` version; a draft, an unknown id or a missing token is 404/401. Versions never change: callers cache by id. interview-service reads the published id from setting `skills.catalog_version` (written by user-service in the publish transaction, `managed`: not editable through PUT/reset) and sends `skill_catalog:{version,skills:[{slug,name,aliases}]}` (active skills only) to ai-service `POST /api/jd/skills` only while flag `skill_catalog.enabled` is on (default off, until ai-service accepts the field). The answer must carry `catalog_version` equal to the version sent, else 502 `catalog_version_mismatch`; flag on but the version unreadable is 503 `skill_catalog_unavailable` (refunded, nothing stored). `job_skill_extractions.catalog_version` records the version a result was made with.
 
 Browser routes (gateway `/api/settings/*` → `/api/users/settings/*`):
 
@@ -128,9 +127,8 @@ Browser routes (gateway `/api/settings/*` → `/api/users/settings/*`):
 | `GET /settings/public` | anyone | `{flags}`: the `public: true` flags only (CV Studio family, screening); `cache-control: public, max-age=30`. The FE uses these over its build-time `VITE_*` values once answered (2 s fallback) |
 | `GET /settings/ui` | any signed-in role | `{status_options}`: application status labels (vi/en), order, visibility; an invalid stored value falls back to the default |
 | `GET /settings/runtime` | admin | every registry key with `value, source (ui/env/default), version, default, env_value, editable, updated_by, updated_at`, plus ai-service read-only flags |
-| `PUT /settings/runtime` `{changes:[{key,value,version}]}` | admin | all-or-nothing: 400 `invalid_setting` with `details:[{key,reason,path?}]` (also `read_only` for managed keys); 409 `setting_conflict` when a `version` is stale; one history row per changed key |
+| `PUT /settings/runtime` `{changes:[{key,value,version}]}` | admin | all-or-nothing: 400 `invalid_setting` with `details:[{key,reason,path?}]`; 409 `setting_conflict` when a `version` is stale; one history row per changed key |
 | `POST /settings/runtime/reset` `{keys}` | admin | drops the saved rows (back to env/default), with history rows; unknown keys 400 |
 | `GET /settings/runtime/history?key=&page=` | admin | change history, newest first |
-| `GET /settings/skill-catalog`, draft / skills / publish routes | admin | see the header of `user-service/src/skill-catalog-routes.js`; no route deletes a skill (retire or merge only); alias unique across active skills (409 `alias_conflict` names the holder) |
 
 Legacy `GET/PUT /settings` and `POST /settings/reset[/:category]` touch only the dot-free legacy tab rows; `PUT /settings` with any dotted key is 400 and writes nothing.

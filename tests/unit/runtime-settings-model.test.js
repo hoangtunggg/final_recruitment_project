@@ -13,13 +13,13 @@ const flat = (object, prefix = "") => Object.entries(object).flatMap(([key, valu
 
 const flag = (key, value, parent) => ({ key, type: "bool", group: "flags", value, version: 2, source: "env", default: false, env_value: null, ...(parent ? { parent } : {}) });
 const limit = (key, value, extra = {}) => ({ key, type: "int", group: "limits", min: 0, max: 500, value, version: 3, source: "ui", default: 30, env_value: 35, ...extra });
-const items = [flag("cv_studio.enabled", true), flag("cv_studio.jd.enabled", false, "cv_studio.enabled"), limit("cv_studio.daily_limit", 40)];
+const items = [flag("cv_studio.enabled", true), flag("cv_studio.hints.enabled", false, "cv_studio.enabled"), limit("cv_studio.daily_limit", 40)];
 const rawOf = (edits = {}) => (key) => (Object.hasOwn(edits, key) ? edits[key] : toRaw(items.find((item) => item.key === key)));
 
 test("changes: only the keys whose draft differs, typed, each with the version that was loaded", () => {
   assert.deepEqual(buildChanges(items, rawOf()), []);
-  assert.deepEqual(buildChanges(items, rawOf({ "cv_studio.daily_limit": "41", "cv_studio.jd.enabled": true })), [
-    { key: "cv_studio.jd.enabled", value: true, version: 2 }, { key: "cv_studio.daily_limit", value: 41, version: 3 },
+  assert.deepEqual(buildChanges(items, rawOf({ "cv_studio.daily_limit": "41", "cv_studio.hints.enabled": true })), [
+    { key: "cv_studio.hints.enabled", value: true, version: 2 }, { key: "cv_studio.daily_limit", value: 41, version: 3 },
   ]);
   assert.deepEqual(buildChanges(items, rawOf({ "cv_studio.daily_limit": "40" })), [], "typing the same number back is no change");
 });
@@ -46,8 +46,8 @@ test("a child flag counts as off while its parent is off in the draft", () => {
 test("a failed save: 400 gives the reasons per key and path, 409 is a conflict, anything else keeps the server text", () => {
   const failure = (status, data) => describeSaveError({ response: { status, data } });
   assert.deepEqual(failure(400, { code: "invalid_setting", details: [
-    { key: "cv_studio.daily_limit", reason: "above_max" }, { key: "scoring.defaults", reason: "sum_not_100", path: "group_weight" }, { key: "scoring.defaults", reason: "order", path: "factor" },
-  ] }), { kind: "invalid", byKey: { "cv_studio.daily_limit": { value: "above_max" }, "scoring.defaults": { group_weight: "sum_not_100", factor: "order" } } });
+    { key: "cv_studio.daily_limit", reason: "above_max" }, { key: "applications.status_options", reason: "order", path: "interviewed.order" }, { key: "applications.status_options", reason: "above_max", path: "offered.label_vi" },
+  ] }), { kind: "invalid", byKey: { "cv_studio.daily_limit": { value: "above_max" }, "applications.status_options": { "interviewed.order": "order", "offered.label_vi": "above_max" } } });
   assert.deepEqual(failure(409, { code: "setting_conflict", details: [{ key: "cv_studio.daily_limit", current_version: 4 }] }), { kind: "conflict" });
   assert.deepEqual(failure(400, { code: "invalid_request", error: "changes must be a non-empty array" }), { kind: "other", message: "changes must be a non-empty array" });
   assert.deepEqual(failure(500, undefined), { kind: "other", message: null });
@@ -63,7 +63,7 @@ test("FlagRow: a child under a parent that is off is disabled and says which swi
   assert.match(render({ item: child, raw: true, parentOff: true, onChange() {} }, "en"), /turn on “CV Studio” first/);
   const on = render({ item: child, raw: false, parentOff: false, onChange() {} });
   assert.doesNotMatch(on, /disabled=|cần bật/);
-  assert.match(on, /data-testid="runtime-source-cv_studio.jd.enabled" data-source="env"/, "the source badge says where the value comes from");
+  assert.match(on, /data-testid="runtime-source-cv_studio.hints.enabled" data-source="env"/, "the source badge says where the value comes from");
   assert.match(on, /Mặc định: Tắt/);
 });
 

@@ -127,11 +127,9 @@ function createRuntimeSettings({
   // Test helper: replaces the loaded values directly ({ key: value }), as if user-service had sent them.
   function setValuesForTests(next = {}) { values = new Map(Object.entries(next)); }
 
-  return { get, describe, refresh, start, stop, setValuesForTests, getScoringDefaults: () => get("scoring.defaults") };
+  return { get, describe, refresh, start, stop, setValuesForTests };
 }
 
 const runtimeSettings = createRuntimeSettings();
-// Effective `scoring.defaults` (copy): spec 022 reads it when it creates a criteria set.
-const getScoringDefaults = () => runtimeSettings.getScoringDefaults();
 
-module.exports = { createRuntimeSettings, runtimeSettings, getScoringDefaults, envValue, INTERNAL_PATH };
+module.exports = { createRuntimeSettings, runtimeSettings, envValue, INTERNAL_PATH };

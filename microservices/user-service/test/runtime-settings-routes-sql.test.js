@@ -4,6 +4,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const { startApp } = require("../test-support/settings-app");
 const { url, createSchema } = require("../test-support/postgres-schema");
+const { getDefinition, defaultOf } = require("@jobportal/service-kit");
 
 const skip = !url && "TEST_DATABASE_URL not set";
 const put = (app, changes) => app.call("PUT", "/settings/runtime", { body: { changes } });
@@ -17,14 +18,15 @@ async function withApp(run) {
 }
 
 test("save: rows get version 1, history rows share one request_id, the next save bumps the version", { skip }, () => withApp(async ({ pool, app }) => {
-  const weights = { importance_weight: { required: 3, nice_to_have: 1 }, factor: { strong: 1, weak: 0.4, missing: 0 }, group_weight: { skills: 50, experience: 20, education: 20, other: 10 } };
+  const statuses = defaultOf(getDefinition("applications.status_options"));
+  statuses[1].label_vi = "Đang rà soát";
   const response = await put(app, [
-    { key: "cv_studio.daily_limit", value: 40, version: 0 }, { key: "screening.enabled", value: true, version: 0 }, { key: "scoring.defaults", value: weights, version: 0 },
+    { key: "cv_studio.daily_limit", value: 40, version: 0 }, { key: "screening.enabled", value: true, version: 0 }, { key: "applications.status_options", value: statuses, version: 0 },
   ]);
   assert.equal(response.status, 200);
   const rows = await runtimeRows(pool);
-  assert.deepEqual(rows.map((row) => [row.category, row.version]), [["cv_studio.daily_limit", 1], ["scoring.defaults", 1], ["screening.enabled", 1]]);
-  assert.deepEqual(rows[1].value, { v: weights }, "decimals and nesting survive the jsonb round trip");
+  assert.deepEqual(rows.map((row) => [row.category, row.version]), [["applications.status_options", 1], ["cv_studio.daily_limit", 1], ["screening.enabled", 1]]);
+  assert.deepEqual(rows[0].value, { v: statuses }, "nesting survives the jsonb round trip");
   const first = await history(pool);
   assert.equal(first.length, 3);
   assert.equal(new Set(first.map((entry) => entry.request_id)).size, 1);

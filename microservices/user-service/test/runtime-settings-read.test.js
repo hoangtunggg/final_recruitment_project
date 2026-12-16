@@ -21,8 +21,8 @@ test("GET /settings/runtime: admin only", async () => {
 });
 
 test("GET /settings/runtime: ui beats env beats default, per key, with the version and the contract fields", async () => {
-  const pool = fakeSettingsPool({ "cv_studio.daily_limit": row(40, 3), "cv_studio.jd.enabled": row(false, 2) });
-  const env = { CV_STUDIO_DAILY_LIMIT: "35", CV_STUDIO_JD_ENABLED: "true", INTERVIEW_DAILY_LIMIT: "5" };
+  const pool = fakeSettingsPool({ "cv_studio.daily_limit": row(40, 3), "cv_studio.hints.enabled": row(false, 2) });
+  const env = { CV_STUDIO_DAILY_LIMIT: "35", CV_STUDIO_HINTS_ENABLED: "true", INTERVIEW_DAILY_LIMIT: "5" };
   const app = await startApp(pool, { env });
   try {
     const data = await read(app);
@@ -34,8 +34,8 @@ test("GET /settings/runtime: ui beats env beats default, per key, with the versi
       updated_by: "11111111-1111-4111-8111-111111111111", updated_at: "2026-12-15T05:00:00.000Z", editable: true,
     });
     // UI false beats env true; the parent flag is reported, not applied (the admin sees what was saved)
-    assert.deepEqual([itemOf(data, "cv_studio.jd.enabled").value, itemOf(data, "cv_studio.jd.enabled").source, itemOf(data, "cv_studio.jd.enabled").parent], [false, "ui", "cv_studio.enabled"]);
-    assert.deepEqual(itemOf(data, "cv_studio.jd.enabled").env_value, true);
+    assert.deepEqual([itemOf(data, "cv_studio.hints.enabled").value, itemOf(data, "cv_studio.hints.enabled").source, itemOf(data, "cv_studio.hints.enabled").parent], [false, "ui", "cv_studio.enabled"]);
+    assert.deepEqual(itemOf(data, "cv_studio.hints.enabled").env_value, true);
 
     const fromEnv = itemOf(data, "interview.daily_limit");
     assert.deepEqual([fromEnv.value, fromEnv.source, fromEnv.version, fromEnv.env_value, fromEnv.updated_by, fromEnv.updated_at], [5, "env", 0, 5, null, null]);
@@ -54,17 +54,6 @@ test("GET /settings/runtime: env text that is not a whole number is not an env v
     assert.deepEqual([broken.value, broken.source, broken.version], [35, "env", 4], "the reader ignores this row too; the version stays so a save can replace it");
     assert.deepEqual([itemOf(data, "interview.daily_limit").value, itemOf(data, "interview.daily_limit").source], [3, "default"]);
     assert.deepEqual([itemOf(data, "interview.helper_daily_limit").value, itemOf(data, "interview.helper_daily_limit").env_value], [300, null]);
-  } finally { await app.stop(); }
-});
-
-test("GET /settings/runtime: scoring.defaults shows the registry weights as value and default, with no env value", async () => {
-  const app = await startApp(fakeSettingsPool());
-  try {
-    const weights = itemOf(await read(app), "scoring.defaults");
-    assert.equal(weights.type, "weights");
-    assert.equal(weights.value.group_weight.skills, 60);
-    assert.deepEqual(weights.value, weights.default);
-    assert.equal(weights.env_value, null);
   } finally { await app.stop(); }
 });
 

@@ -349,7 +349,6 @@
       "notifications": "Notifications",
       "featured": "Featured jobs",
       "runtimeLimits": "AI & limits",
-      "scoring": "Scoring weights",
       "consent": "Consent",
       "statusOptions": "Application statuses",
       "history": "Change history"
@@ -454,20 +453,16 @@
       },
       "labels": {
         "cv_studio_enabled": "CV Studio",
-        "cv_studio_jd_enabled": "Check a CV against a job posting",
-        "cv_studio_jd_worker_enabled": "Extract job skills in the background (worker)",
         "cv_studio_section_review_enabled": "Review each CV section",
         "cv_studio_hints_enabled": "CV editing hints",
         "interview_handoff_enabled": "Hand over from CV Studio to a practice interview",
         "screening_enabled": "Candidate screening for employers",
         "cv_studio_daily_limit": "CV Studio: calls per user per day",
-        "cv_studio_jd_worker_daily_limit": "Background job skill extraction: calls per day (whole system)",
         "interview_daily_limit": "Practice interview: sessions per user per day",
         "interview_helper_daily_limit": "Practice interview (helper): calls per day",
         "screening_company_daily_limit": "Candidate screening: calls per company per day",
         "ai_roadmap_agent_enabled": "Study roadmap agent",
         "ai_rag_textbook_enabled": "Textbook lookup (RAG)",
-        "scoring_defaults": "Default scoring weights",
         "consent_cv_studio_notice_version": "CV Studio consent notice",
         "consent_interview_handoff_notice_version": "Consent notice for handing over from CV Studio to a practice interview",
         "consent_screening_notice_version": "Candidate screening consent notice (employers)",
@@ -477,9 +472,6 @@
         "type": "Enter a valid number",
         "below_min": "The minimum is {{min}}",
         "above_max": "The maximum is {{max}}",
-        "sum_not_100": "The group weights must add up to {{target}} (now {{total}})",
-        "order_importance_weight": "The required-skill weight must be at least the nice-to-have weight",
-        "order_factor": "Factors must not increase: strong ≥ weak ≥ missing",
         "order": "The values are in the wrong order",
         "not_allowed": "This value is not accepted",
         "unknown_key": "Unknown setting",
@@ -503,35 +495,6 @@
         "saving": "Saving...",
         "reset": "Reset “{{tab}}” to default",
         "resetting": "Resetting..."
-      },
-      "scoring": {
-        "intro": "The default weights a new candidate-scoring criteria set starts from. Criteria already saved on older jobs do not change; this set is only used when creating a new one or when an employer picks “restore defaults”.",
-        "groups": {
-          "importance_weight": {
-            "title": "Skill weights",
-            "hint": "Whole numbers from 1 to 5. The required-skill weight must be at least the nice-to-have weight."
-          },
-          "factor": {
-            "title": "Evidence factors",
-            "hint": "From 0 to 1, not increasing: strong ≥ weak ≥ missing."
-          },
-          "group_weight": {
-            "title": "Group weights",
-            "hint": "Whole numbers from 0; they must add up to 100."
-          }
-        },
-        "fields": {
-          "required": "Required",
-          "nice_to_have": "Nice to have",
-          "strong": "Strong",
-          "weak": "Weak",
-          "missing": "Missing",
-          "skills": "Skills",
-          "experience": "Experience",
-          "education": "Education",
-          "other": "Other"
-        },
-        "total": "Total: {{total}} / {{target}}"
       },
       "consent": {
         "resetNote": "Note: if the default version differs from the one in force, users who already agreed must agree again; handing the CV to the interview may be unavailable until a version is chosen again.",

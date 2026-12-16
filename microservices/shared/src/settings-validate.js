@@ -1,18 +1,9 @@
 // Checks a value against its registry entry (spec 021 T004). Pure: no I/O, so user-service (before it saves) and the
 // runtime reader (before it trusts what user-service sent) apply the same rules.
-// A failure is { key, reason } with reason one of below_min | above_max | type | sum_not_100 | order | unknown_key |
-// not_allowed. `scoring.defaults` failures also carry `path` ("factor.strong") so the screen can mark the field; so do the failures of
-// `applications.status_options` ("interviewed.label_vi", or "3.code" while the code of item 3 is not known yet).
+// A failure is { key, reason } with reason one of below_min | above_max | type | order | unknown_key | not_allowed.
+// The failures of `applications.status_options` also carry `path` ("interviewed.label_vi", or "3.code" while the code of item 3 is not
+// known yet) so the screen can mark the field.
 const { getDefinition, APPLICATION_STATUS_CODES, ALWAYS_VISIBLE_STATUSES, STATUS_LABEL_MAX } = require("./settings-registry");
-
-const WEIGHT_SHAPE = {
-  importance_weight: ["required", "nice_to_have"],
-  factor: ["strong", "weak", "missing"],
-  group_weight: ["skills", "experience", "education", "other"],
-};
-const IMPORTANCE_RANGE = { min: 1, max: 5 };
-const FACTOR_RANGE = { min: 0, max: 1 };
-const GROUP_SUM = 100;
 
 const isPlainObject = (value) => value !== null && typeof value === "object" && !Array.isArray(value);
 const sameKeys = (object, keys) => Object.keys(object).length === keys.length && keys.every((key) => Object.hasOwn(object, key));
@@ -21,34 +12,6 @@ const sameKeys = (object, keys) => Object.keys(object).length === keys.length &&
 function rangeReason(value, { min = -Infinity, max = Infinity }) {
   if (value < min) return "below_min";
   if (value > max) return "above_max";
-  return null;
-}
-
-// Reason for a single field of `scoring.defaults`: `integer` demands whole numbers, `range` is inclusive.
-function fieldReason(value, { integer, ...range }) {
-  if (typeof value !== "number" || !Number.isFinite(value) || (integer && !Number.isInteger(value))) return "type";
-  return rangeReason(value, range);
-}
-
-function checkWeights(value) {
-  if (!isPlainObject(value) || !sameKeys(value, Object.keys(WEIGHT_SHAPE))) return { reason: "type" };
-  const fieldRules = {
-    importance_weight: { integer: true, ...IMPORTANCE_RANGE },
-    factor: { integer: false, ...FACTOR_RANGE },
-    group_weight: { integer: true, min: 0 },
-  };
-  for (const [group, fields] of Object.entries(WEIGHT_SHAPE)) {
-    if (!isPlainObject(value[group]) || !sameKeys(value[group], fields)) return { reason: "type", path: group };
-    for (const field of fields) {
-      const reason = fieldReason(value[group][field], fieldRules[group]);
-      if (reason) return { reason, path: `${group}.${field}` };
-    }
-  }
-  const { importance_weight: importance, factor, group_weight: groups } = value;
-  if (importance.required < importance.nice_to_have) return { reason: "order", path: "importance_weight" };
-  if (factor.strong < factor.weak || factor.weak < factor.missing) return { reason: "order", path: "factor" };
-  const total = Object.values(groups).reduce((sum, weight) => sum + weight, 0);
-  if (total !== GROUP_SUM) return { reason: "sum_not_100", path: "group_weight" };
   return null;
 }
 
@@ -95,7 +58,6 @@ function checkValue(definition, value) {
     case "enum":
       if (typeof value !== "string") return { reason: "type" };
       return (definition.allowed || []).includes(value) ? null : { reason: "not_allowed" };
-    case "weights": return checkWeights(value);
     case "status_options": return checkStatusOptions(value);
     default: return { reason: "type" };
   }

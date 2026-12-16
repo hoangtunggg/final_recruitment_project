@@ -1,7 +1,7 @@
 // Which JD a review / rewrite is made against: the stored ready result of a job (job_id) or a pasted jd_structured, never both.
 // The job is fetched from job-service on EVERY call (also when a stored review will answer) so a closed or edited job is noticed.
 // Extraction never happens here: no ready current result -> 409 jd_not_ready and the browser calls POST /jd first.
-const { isUuid, runtimeSettings } = require("@jobportal/service-kit");
+const { isUuid } = require("@jobportal/service-kit");
 const { getJdExtractorVersion } = require("./ai-json-client");
 const { jobFacts } = require("./job-content");
 const { clientJd } = require("./jd-client-input");
@@ -18,7 +18,7 @@ const disabled = () => failure(404, "cv_studio_jd_disabled", "JD analysis is not
 function parseJdInput(body) {
   const { job_id: jobId, jd_structured: structured } = body || {};
   if (!present(jobId) && !present(structured)) return { none: true };
-  if (!runtimeSettings.get("cv_studio.jd.enabled")) return { failure: disabled() };
+  if (process.env.CV_STUDIO_JD_ENABLED !== "true") return { failure: disabled() };
   if (present(jobId) && present(structured)) return { failure: invalid("Send job_id or jd_structured, not both") };
   if (present(jobId)) return isUuid(jobId) ? { jobId: jobId.toLowerCase() } : { failure: invalid("job_id must be a uuid") };
   const canonical = clientJd(structured);
@@ -54,7 +54,7 @@ const NOT_AVAILABLE = {
 /** Resolves { jd: null, jdHash: "", jobId: null } | { jd, jdHash, jobId } | { failure } | { aborted }. `input` = parseJdInput(body). */
 async function resolveJd({ store, jobs, pool, input, ctx, signal }) {
   if (input.none) return { jd: null, jdHash: "", jobId: null };
-  if (!runtimeSettings.get("cv_studio.jd.enabled")) return { failure: disabled() };
+  if (process.env.CV_STUDIO_JD_ENABLED !== "true") return { failure: disabled() };
   if (input.pasted) {
     const loaded = await getJdExtractorVersion(signal, ctx.requestId);
     if (loaded.aborted) return { aborted: true };

@@ -6,7 +6,7 @@ const getAuthHeaders = () => {
   return token ? { Authorization: `Bearer ${token}` } : {};
 };
 
-// Runtime settings (spec 021): limits, feature flags and scoring weights that take effect on the services without a deploy.
+// Runtime settings (spec 021): limits, feature flags, consent versions and status labels that take effect on the services without a deploy.
 // The error is rethrown untouched: callers read error.response.status / .data.code / .data.details (400 invalid_setting, 409 setting_conflict).
 const runtimeRequest = async (label, method, path, { data, params } = {}) => {
   try {

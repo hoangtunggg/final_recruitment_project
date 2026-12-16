@@ -8,19 +8,18 @@ const recorder = () => { const lines = []; const at = (level) => (object, messag
 const make = (options = {}) => createRuntimeSettings({ env: {}, baseUrl: "http://user-service:3000", token: "svc", logger: recorder(), ...options });
 
 test("empty store: env wins over the default, with the old reading (flag only for the exact text 'true')", () => {
-  const settings = make({ env: { CV_STUDIO_ENABLED: "true", CV_STUDIO_JD_ENABLED: "TRUE", CV_STUDIO_DAILY_LIMIT: "40", INTERVIEW_DAILY_LIMIT: "0" } });
+  const settings = make({ env: { CV_STUDIO_ENABLED: "true", CV_STUDIO_HINTS_ENABLED: "TRUE", CV_STUDIO_DAILY_LIMIT: "40", INTERVIEW_DAILY_LIMIT: "0" } });
   assert.equal(settings.get("cv_studio.enabled"), true);
-  assert.equal(settings.get("cv_studio.jd.enabled"), false, "'TRUE' was never on in the old code either");
+  assert.equal(settings.get("cv_studio.hints.enabled"), false, "'TRUE' was never on in the old code either");
   assert.equal(settings.get("cv_studio.daily_limit"), 40);
   assert.equal(settings.get("interview.daily_limit"), 0, "'0' is a real value, not 'unset'");
   assert.deepEqual(settings.describe("cv_studio.daily_limit"), { value: 40, source: "env" });
 });
 
 test("empty store and empty env: the registry defaults; empty / garbage env text falls back to the default", () => {
-  const settings = make({ env: { CV_STUDIO_DAILY_LIMIT: "", INTERVIEW_DAILY_LIMIT: "many", CV_STUDIO_JD_WORKER_DAILY_LIMIT: "2.5" } });
+  const settings = make({ env: { CV_STUDIO_DAILY_LIMIT: "", INTERVIEW_DAILY_LIMIT: "many", INTERVIEW_HELPER_DAILY_LIMIT: "2.5" } });
   assert.deepEqual(settings.describe("cv_studio.daily_limit"), { value: 30, source: "default" });
   assert.equal(settings.get("interview.daily_limit"), 3);
-  assert.equal(settings.get("cv_studio.jd_worker.daily_limit"), 250);
   assert.equal(settings.get("interview.helper_daily_limit"), 300);
   assert.equal(settings.get("screening.company_daily_limit"), 200);
   assert.equal(settings.get("screening.enabled"), false);
@@ -42,15 +41,15 @@ test("UI value wins over env and default, including false and 0", () => {
 });
 
 test("parent flag off -> child off, whichever source set the child", () => {
-  const settings = make({ env: { CV_STUDIO_ENABLED: "false", CV_STUDIO_JD_ENABLED: "true" } });
-  assert.equal(settings.get("cv_studio.jd.enabled"), false);
-  assert.equal(settings.describe("cv_studio.jd.enabled").source, "parent");
-  settings.setValuesForTests({ "cv_studio.jd.enabled": true, "interview.handoff.enabled": true });
-  assert.equal(settings.get("cv_studio.jd.enabled"), false, "a UI 'on' under an env-off parent is still off");
-  settings.setValuesForTests({ "cv_studio.enabled": true, "cv_studio.jd.enabled": true, "interview.handoff.enabled": true });
-  assert.equal(settings.get("cv_studio.jd.enabled"), true);
+  const settings = make({ env: { CV_STUDIO_ENABLED: "false", CV_STUDIO_HINTS_ENABLED: "true" } });
+  assert.equal(settings.get("cv_studio.hints.enabled"), false);
+  assert.equal(settings.describe("cv_studio.hints.enabled").source, "parent");
+  settings.setValuesForTests({ "cv_studio.hints.enabled": true, "interview.handoff.enabled": true });
+  assert.equal(settings.get("cv_studio.hints.enabled"), false, "a UI 'on' under an env-off parent is still off");
+  settings.setValuesForTests({ "cv_studio.enabled": true, "cv_studio.hints.enabled": true, "interview.handoff.enabled": true });
+  assert.equal(settings.get("cv_studio.hints.enabled"), true);
   assert.equal(settings.get("interview.handoff.enabled"), true);
-  settings.setValuesForTests({ "cv_studio.enabled": false, "cv_studio.jd.enabled": true, "cv_studio.hints.enabled": true });
+  settings.setValuesForTests({ "cv_studio.enabled": false, "cv_studio.section_review.enabled": true, "cv_studio.hints.enabled": true });
   assert.equal(settings.get("cv_studio.hints.enabled"), false, "turning the parent off in the UI turns every child off");
   assert.equal(settings.get("screening.enabled"), false, "screening has no parent");
 });
@@ -194,25 +193,4 @@ test("start never rejects and never blocks on a dead user-service", async () => 
   const settings = make({ fetchFn: async () => { throw new Error("ECONNREFUSED"); }, setIntervalFn: () => ({ unref() {} }) });
   assert.equal(await settings.start(), false);
   assert.equal(settings.get("cv_studio.daily_limit"), 30);
-});
-
-test("getScoringDefaults: registry default, then the saved value, always a copy", async () => {
-  const settings = make({ fetchFn: reply({}) });
-  const first = settings.getScoringDefaults();
-  assert.deepEqual(first, { importance_weight: { required: 2, nice_to_have: 1 }, factor: { strong: 1, weak: 0.4, missing: 0 }, group_weight: { skills: 60, experience: 20, education: 10, other: 10 } });
-  first.group_weight.skills = 1;
-  assert.equal(settings.getScoringDefaults().group_weight.skills, 60, "editing the returned object does not change the registry");
-  const saved = { ...first, group_weight: { skills: 50, experience: 30, education: 10, other: 10 } };
-  const loaded = make({ fetchFn: reply({ "scoring.defaults": { value: saved, version: 2 } }) });
-  await loaded.refresh();
-  assert.deepEqual(loaded.getScoringDefaults(), saved);
-  loaded.getScoringDefaults().group_weight.skills = 99;
-  assert.equal(loaded.getScoringDefaults().group_weight.skills, 50);
-});
-
-test("a saved scoring.defaults that breaks the rules (sum != 100) is ignored", async () => {
-  const bad = { importance_weight: { required: 2, nice_to_have: 1 }, factor: { strong: 1, weak: 0.4, missing: 0 }, group_weight: { skills: 90, experience: 20, education: 10, other: 10 } };
-  const settings = make({ fetchFn: reply({ "scoring.defaults": { value: bad, version: 2 } }) });
-  await settings.refresh();
-  assert.equal(settings.getScoringDefaults().group_weight.skills, 60);
 });

@@ -14,20 +14,19 @@ const history = async (app, query = "", options) => {
   return { status: response.status, body: await response.json() };
 };
 const names = (map) => async (ids) => new Map(ids.filter((id) => map[id]).map((id) => [id, map[id]]));
-const weights = { importance_weight: { required: 3, nice_to_have: 1 }, factor: { strong: 1, weak: 0.4, missing: 0 }, group_weight: { skills: 50, experience: 20, education: 20, other: 10 } };
 
 test("history: one save of 3 keys = 3 rows with the same request_id, values unwrapped, who and when filled in", async () => {
   const app = await startApp(fakeSettingsPool({ "cv_studio.enabled": stored(false, 4) }), { userNames: names({ [ADMIN]: "Admin An" }) });
   try {
     const save = await put(app, [
-      { key: "cv_studio.enabled", value: true, version: 4 }, { key: "interview.daily_limit", value: 5, version: 0 }, { key: "scoring.defaults", value: weights, version: 0 },
+      { key: "cv_studio.enabled", value: true, version: 4 }, { key: "interview.daily_limit", value: 5, version: 0 }, { key: "screening.enabled", value: true, version: 0 },
     ]);
     assert.equal(save.status, 200);
     const { status, body } = await history(app);
     assert.equal(status, 200);
     const { items, pagination } = body.data;
     assert.deepEqual(items.map(({ key, action, old_value, new_value }) => [key, action, old_value, new_value]), [
-      ["cv_studio.enabled", "set", false, true], ["interview.daily_limit", "set", null, 5], ["scoring.defaults", "set", null, weights],
+      ["cv_studio.enabled", "set", false, true], ["interview.daily_limit", "set", null, 5], ["screening.enabled", "set", null, true],
     ]);
     assert.equal(new Set(items.map((item) => item.request_id)).size, 1);
     assert.ok(items[0].request_id);

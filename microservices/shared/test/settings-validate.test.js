@@ -1,4 +1,4 @@
-// T005: every registry key rejects values below min, above max, of the wrong type; unknown keys; scoring.defaults rules.
+// T005: every registry key rejects values below min, above max, of the wrong type; unknown keys.
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { SETTINGS_REGISTRY, defaultOf } = require("../src/settings-registry");
@@ -6,12 +6,11 @@ const { validateSettings, checkValue } = require("../src/settings-validate");
 
 const one = (key, value) => validateSettings([{ key, value }]);
 const reasons = (key, value) => one(key, value).map((failure) => failure.reason);
-const weights = (patch = {}) => ({ ...structuredClone(defaultOf(SETTINGS_REGISTRY.find((d) => d.key === "scoring.defaults"))), ...patch });
 
-test("the registry matches the P1 table + the 3 consent notice keys of P2 + the status list of P3: 17 keys, flags default off, parents exist", () => {
-  assert.equal(SETTINGS_REGISTRY.length, 17);
+test("the registry matches the P1 table (minus the CV Studio JD keys and scoring weights, dropped 12-16) + the 3 consent notice keys of P2 + the status list of P3: 13 keys, flags default off, parents exist", () => {
+  assert.equal(SETTINGS_REGISTRY.length, 13);
   const keys = new Set(SETTINGS_REGISTRY.map((definition) => definition.key));
-  assert.equal(keys.size, 17);
+  assert.equal(keys.size, 13);
   for (const definition of SETTINGS_REGISTRY) {
     if (definition.parent) assert.ok(keys.has(definition.parent), `${definition.key}: parent ${definition.parent} is not a key`);
     if (definition.type === "bool") assert.equal(definition.default, false);
@@ -20,7 +19,7 @@ test("the registry matches the P1 table + the 3 consent notice keys of P2 + the 
     assert.equal(checkValue(definition, defaultOf(definition)), null, `${definition.key}: its own default must be valid`);
   }
   assert.deepEqual(SETTINGS_REGISTRY.filter((d) => d.public).map((d) => d.key).sort(), [
-    "cv_studio.enabled", "cv_studio.hints.enabled", "cv_studio.jd.enabled", "cv_studio.section_review.enabled", "interview.handoff.enabled", "screening.enabled",
+    "cv_studio.enabled", "cv_studio.hints.enabled", "cv_studio.section_review.enabled", "interview.handoff.enabled", "screening.enabled",
   ]);
 });
 
@@ -60,43 +59,6 @@ test("number type accepts fractions inside its range", () => {
   assert.equal(checkValue(definition, 0.25), null);
   assert.deepEqual(checkValue(definition, 1.5), { reason: "above_max" });
   assert.deepEqual(checkValue(definition, "0.5"), { reason: "type" });
-});
-
-test("scoring.defaults: the defaults pass; a valid change passes", () => {
-  assert.deepEqual(one("scoring.defaults", weights()), []);
-  const next = weights({ group_weight: { skills: 50, experience: 30, education: 10, other: 10 }, factor: { strong: 1, weak: 0.5, missing: 0.1 } });
-  assert.deepEqual(one("scoring.defaults", next), []);
-});
-
-test("scoring.defaults: group weights must add up to 100", () => {
-  assert.deepEqual(one("scoring.defaults", weights({ group_weight: { skills: 60, experience: 20, education: 10, other: 5 } })),
-    [{ key: "scoring.defaults", reason: "sum_not_100", path: "group_weight" }]);
-  assert.deepEqual(reasons("scoring.defaults", weights({ group_weight: { skills: 70, experience: 20, education: 10, other: 10 } })), ["sum_not_100"]);
-});
-
-test("scoring.defaults: factor strong >= weak >= missing, required >= nice_to_have", () => {
-  assert.deepEqual(one("scoring.defaults", weights({ factor: { strong: 0.3, weak: 0.4, missing: 0 } })),
-    [{ key: "scoring.defaults", reason: "order", path: "factor" }]);
-  assert.deepEqual(reasons("scoring.defaults", weights({ factor: { strong: 1, weak: 0.4, missing: 0.5 } })), ["order"]);
-  assert.deepEqual(reasons("scoring.defaults", weights({ importance_weight: { required: 1, nice_to_have: 2 } })), ["order"]);
-  assert.deepEqual(one("scoring.defaults", weights({ importance_weight: { required: 3, nice_to_have: 3 } })), [], "equal is allowed");
-});
-
-test("scoring.defaults: ranges of each field (importance 1-5 whole, factor 0-1, group weight whole >= 0)", () => {
-  const importance = (required, nice) => weights({ importance_weight: { required, nice_to_have: nice } });
-  assert.deepEqual(reasons("scoring.defaults", importance(6, 1)), ["above_max"]);
-  assert.deepEqual(reasons("scoring.defaults", importance(2, 0)), ["below_min"]);
-  assert.deepEqual(reasons("scoring.defaults", importance(2.5, 1)), ["type"]);
-  assert.deepEqual(reasons("scoring.defaults", weights({ factor: { strong: 1.1, weak: 0.4, missing: 0 } })), ["above_max"]);
-  assert.deepEqual(reasons("scoring.defaults", weights({ factor: { strong: 1, weak: 0.4, missing: -0.1 } })), ["below_min"]);
-  assert.deepEqual(reasons("scoring.defaults", weights({ group_weight: { skills: 110, experience: -10, education: 0, other: 0 } })), ["below_min"]);
-  assert.deepEqual(reasons("scoring.defaults", weights({ group_weight: { skills: 60.5, experience: 19.5, education: 10, other: 10 } })), ["type"]);
-});
-
-test("scoring.defaults: wrong shape -> type (missing group, extra field, string number, not an object)", () => {
-  for (const wrong of [null, 5, "x", [], {}, { importance_weight: {}, factor: {}, group_weight: {} }]) assert.deepEqual(reasons("scoring.defaults", wrong), ["type"]);
-  assert.deepEqual(reasons("scoring.defaults", weights({ factor: { strong: 1, weak: 0.4, missing: 0, extra: 1 } })), ["type"]);
-  assert.deepEqual(reasons("scoring.defaults", weights({ factor: { strong: "1", weak: 0.4, missing: 0 } })), ["type"]);
 });
 
 // T033: the consent notice versions. `allowed` = versions whose text exists in the code; "" (purpose unavailable) is only ever a default.

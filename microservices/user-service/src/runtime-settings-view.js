@@ -40,8 +40,8 @@ function buildItem(definition, row, env) {
 }
 
 // GET /api/settings/public (T028): the on / off of every `public: true` flag, as the services themselves read it (ui -> env -> default,
-// then a child is off while its parent is off). The name drops the ".enabled" tail of the key and swaps the dots: cv_studio.jd.enabled
-// -> cv_studio_jd (contracts/settings-api.md). Only booleans of public keys come out: no limit, weight, version or other value.
+// then a child is off while its parent is off). The name drops the ".enabled" tail of the key and swaps the dots: cv_studio.hints.enabled
+// -> cv_studio_hints (contracts/settings-api.md). Only booleans of public keys come out: no limit, version or other value.
 const publicName = (key) => key.replace(/\.enabled$/, "").replaceAll(".", "_");
 const PUBLIC_DEFINITIONS = SETTINGS_REGISTRY.filter((definition) => definition.public);
 

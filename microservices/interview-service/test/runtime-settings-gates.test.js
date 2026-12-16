@@ -7,7 +7,6 @@ const { runtimeSettings } = require("@jobportal/service-kit");
 const { startHarness, DOC } = require("../test-support/cv-studio-harness");
 const { startServerApp } = require("../test-support/server-app");
 
-const PASTED = "We need a backend engineer with Node.js and PostgreSQL experience for payment APIs.";
 const ui = (values) => runtimeSettings.setValuesForTests(values);
 const scenario = (name, run) => test(name, async () => { try { await run(); } finally { ui({}); } });
 const body = async (response) => ({ status: response.status, ...(await response.json()) });
@@ -50,22 +49,6 @@ scenario("cv_studio.daily_limit: nothing saved -> the env value as before; env t
   await withEnv({ CV_STUDIO_DAILY_LIMIT: "1" }, async () => assert.equal(await limit(), 7, "saved beats env"));
 }));
 
-scenario("cv_studio.jd.enabled: saved off -> 404 cv_studio_jd_disabled although env is on; saved on beats env off; nothing saved -> env", async () => {
-  await withHarness(async (h) => {
-    ui({ "cv_studio.jd.enabled": false });
-    const off = await body(await h.post("/jd", { jd_text: PASTED }));
-    assert.deepEqual([off.status, off.code], [404, "cv_studio_jd_disabled"]);
-    assert.equal(h.state.calls.ai.length + h.state.calls.resume.length, 0, "refused before consent, quota and AI");
-    ui({});
-    assert.equal((await h.post("/jd", { jd_text: PASTED })).status, 200, "env on, nothing saved");
-  });
-  await withHarness(async (h) => {
-    assert.equal((await h.post("/jd", { jd_text: PASTED })).status, 404, "env off, nothing saved");
-    ui({ "cv_studio.jd.enabled": true });
-    assert.equal((await h.post("/jd", { jd_text: PASTED })).status, 200);
-  }, { jd: false });
-});
-
 scenario("cv_studio.enabled: the master switch is read per request; a child flag saved on does not outlive its parent", async () => {
   await withHarness(async (h) => {
     ui({ "cv_studio.enabled": false });
@@ -74,9 +57,9 @@ scenario("cv_studio.enabled: the master switch is read per request; a child flag
     assert.equal((await body(await h.get("/quota"))).data.limit, 9);
   });
   await withHarness(async (h) => {
-    ui({ "cv_studio.jd.enabled": true });
+    ui({ "cv_studio.hints.enabled": true });
     assert.equal((await h.get("/quota")).status, 404, "env master switch off, nothing saved for it");
-    assert.equal(runtimeSettings.get("cv_studio.jd.enabled"), false, "the parent rule: JD cannot be on while CV Studio is off");
+    assert.equal(runtimeSettings.get("cv_studio.hints.enabled"), false, "the parent rule: hints cannot be on while CV Studio is off");
   }, { enabled: false });
 });
 
@@ -152,14 +135,15 @@ scenario("POST /ai/start: the quota message carries the limit in force now; the 
   } finally { await app.stop(); }
 });
 
-scenario("cv_studio.jd_worker.enabled: checked on every tick, so the admin screen can start and stop a running worker", async () => {
+scenario("the JD worker: its own flag is the env; the cv_studio.enabled switch is checked on every tick, so the admin screen can stop a running worker", async () => {
   const { createJdWorker } = require("../src/cv-studio/jd-extraction-worker");
   const pool = { query: () => { throw new Error("database touched"); }, connect: () => { throw new Error("database touched"); } };
   const usage = { hasBudget: async () => false, dailyLimit: () => 250 }; // an enabled worker stops here: no budget, still no database
   const worker = createJdWorker({ pool, logger: {}, deps: { usage } });
-  await withEnv({ CV_STUDIO_JD_WORKER_ENABLED: undefined }, async () => assert.equal(await worker.runOnce(), "disabled"));
-  ui({ "cv_studio.enabled": true, "cv_studio.jd_worker.enabled": true });
-  assert.equal(await worker.runOnce(), "daily_limit", "saved on: past the gate");
-  ui({ "cv_studio.enabled": true, "cv_studio.jd_worker.enabled": false });
-  await withEnv({ CV_STUDIO_ENABLED: "true", CV_STUDIO_JD_WORKER_ENABLED: "true" }, async () => assert.equal(await worker.runOnce(), "disabled", "saved off beats env on"));
+  await withEnv({ CV_STUDIO_ENABLED: "true", CV_STUDIO_JD_WORKER_ENABLED: undefined }, async () => assert.equal(await worker.runOnce(), "disabled", "worker flag unset"));
+  await withEnv({ CV_STUDIO_ENABLED: "true", CV_STUDIO_JD_WORKER_ENABLED: "true" }, async () => {
+    assert.equal(await worker.runOnce(), "daily_limit", "both on: past the gate");
+    ui({ "cv_studio.enabled": false });
+    assert.equal(await worker.runOnce(), "disabled", "saved off beats env on");
+  });
 });

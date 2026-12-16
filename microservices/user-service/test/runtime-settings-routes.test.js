@@ -5,6 +5,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const { startApp } = require("../test-support/settings-app");
 const { fakeSettingsPool } = require("../test-support/fake-settings-pool");
+const { getDefinition, defaultOf } = require("@jobportal/service-kit");
 
 const ADMIN = "11111111-1111-4111-8111-111111111111"; // the id inside the test token
 const stored = (value, version = 1) => ({ value: { v: value }, version });
@@ -69,19 +70,20 @@ test("PUT: an invalid value is a 400 with the reason, nothing is queried or writ
   const before = [["cv_studio.daily_limit", stored(40, 3)]];
   const pool = fakeSettingsPool(Object.fromEntries(before));
   const app = await startApp(pool);
-  const badWeights = { importance_weight: { required: 2, nice_to_have: 1 }, factor: { strong: 1, weak: 0.4, missing: 0 }, group_weight: { skills: 50, experience: 20, education: 10, other: 10 } };
+  const badStatuses = defaultOf(getDefinition("applications.status_options"));
+  badStatuses[1].order = 1; // two statuses on place 1
   try {
     const response = await put(app, [
       { key: "cv_studio.daily_limit", value: 41, version: 3 },
       { key: "interview.daily_limit", value: -5, version: 0 }, { key: "interview.helper_daily_limit", value: 100000, version: 0 },
-      { key: "screening.enabled", value: "yes", version: 0 }, { key: "cv_studio.nonsense", value: 1, version: 0 }, { key: "scoring.defaults", value: badWeights, version: 0 },
+      { key: "screening.enabled", value: "yes", version: 0 }, { key: "cv_studio.nonsense", value: 1, version: 0 }, { key: "applications.status_options", value: badStatuses, version: 0 },
     ]);
     assert.equal(response.status, 400);
     const body = await response.json();
     assert.equal(body.code, "invalid_setting");
     assert.deepEqual(body.details.map(({ key, reason }) => [key, reason]), [
       ["interview.daily_limit", "below_min"], ["interview.helper_daily_limit", "above_max"], ["screening.enabled", "type"],
-      ["cv_studio.nonsense", "unknown_key"], ["scoring.defaults", "sum_not_100"],
+      ["cv_studio.nonsense", "unknown_key"], ["applications.status_options", "order"],
     ]);
     assert.equal(pool.calls.length, 0, "rejected before the first query");
     untouched(pool, before);

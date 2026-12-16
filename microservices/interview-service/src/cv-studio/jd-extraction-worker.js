@@ -1,5 +1,5 @@
 // Background extraction of the structured JD of pending jobs (job_skill_extractions): newest job first, one 60 s lease per
-// row, at most 3 AI attempts per content, a global daily cap. Off unless the flags cv_studio.enabled and cv_studio.jd_worker.enabled are on (admin screen or env).
+// row, at most 3 AI attempts per content, a global daily cap. Off unless cv_studio.enabled (admin screen or env) and CV_STUDIO_JD_WORKER_ENABLED are "true".
 // The claim commits first; the job is fetched AFTER it, so the content that is extracted is always the live one.
 const crypto = require("node:crypto");
 const { runtimeSettings } = require("@jobportal/service-kit");
@@ -12,8 +12,8 @@ const { jobFacts } = require("./job-content");
 
 const MAX_ATTEMPTS = 3;
 const RETRY_LATER_SECONDS = 60;
-// Checked on every tick (the timer always runs), so the admin screen can switch the worker on or off without a restart.
-const enabled = () => runtimeSettings.get("cv_studio.jd_worker.enabled");
+// Checked on every tick (the timer always runs), so the CV Studio switch on the admin screen also stops a running worker.
+const enabled = () => runtimeSettings.get("cv_studio.enabled") && process.env.CV_STUDIO_JD_WORKER_ENABLED === "true";
 
 function createJdWorker({ pool, logger, deps = {} }) {
   const {

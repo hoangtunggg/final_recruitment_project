@@ -83,10 +83,10 @@ test("admin changes a limit on the UI, sees source UI, resets it, and both chang
 
     // A child flag is held back while its parent is off in the draft (nothing is saved; the reload below drops the draft).
     const parent = page.getByTestId("runtime-field-cv_studio.enabled");
-    const childNote = page.getByTestId("runtime-needs-parent-cv_studio.jd.enabled");
+    const childNote = page.getByTestId("runtime-needs-parent-cv_studio.hints.enabled");
     await parent.uncheck();
     await expect(childNote).toBeVisible();
-    await expect(page.getByTestId("runtime-field-cv_studio.jd.enabled")).toBeDisabled();
+    await expect(page.getByTestId("runtime-field-cv_studio.hints.enabled")).toBeDisabled();
     await parent.check();
     await expect(childNote).toBeHidden();
     await openTab(dict.tabs.runtimeLimits);
@@ -118,27 +118,4 @@ test("admin changes a limit on the UI, sees source UI, resets it, and both chang
   } finally {
     await restore(client, before);
   }
-});
-
-test("the scoring tab shows the running total and keeps Save off until the group weights add up to 100", async ({ page }) => {
-  const problems = collectProblems(page);
-  await page.addInitScript(() => localStorage.setItem("lang", "vi"));
-  const dict = dictionary("vi").settings;
-  await loginAsAdmin(page);
-  await page.goto("/admin/settings");
-  await page.getByRole("navigation", { name: dict.tabsLabel }).getByRole("button", { name: dict.tabs.scoring, exact: true }).click();
-
-  const skills = page.getByTestId("scoring-field-group_weight.skills");
-  const total = page.getByTestId("scoring-total");
-  await expect(skills).toBeVisible({ timeout: 20_000 });
-  await expect(total).toContainText("100 / 100");
-  await skills.fill(String(Number(await skills.inputValue()) - 5)); // nothing is saved: Save stays off
-  await expect(total).toContainText("95 / 100");
-  await expect(page.getByTestId("runtime-save")).toBeDisabled();
-  await expect(page.getByRole("alert").filter({ hasText: "95" })).toBeVisible();
-
-  const strong = page.getByTestId("scoring-field-factor.strong");
-  await strong.fill("0");
-  await expect(page.getByRole("alert").filter({ hasText: dict.runtime.reasons.order_factor })).toBeVisible();
-  expect(problems).toEqual([]);
 });

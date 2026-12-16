@@ -11,7 +11,7 @@ const root = resolve(fileURLToPath(new URL("../../../", import.meta.url)));
 const cache = new Map();
 
 /**
- * @param {string} file module under src/components/admin/settings, e.g. "ScoringDefaultsForm.jsx"
+ * @param {string} file module under src/components/admin/settings, e.g. "StatusOptionsTab.jsx"
  * @param {string} exportName the component to render: "default" or a named export such as "FlagRow"
  * @returns render(props, lng = "vi") -> static HTML
  */

@@ -14,7 +14,7 @@ export const SourceBadge = ({ source, testId }) => {
   );
 };
 
-/** Source badge + the two fallbacks the admin can go back to ("Mặc định: 30 · env: 35"); a weights object only gets the badge. */
+/** Source badge + the two fallbacks the admin can go back to ("Mặc định: 30 · env: 35"); an object value only gets the badge. */
 export const SettingMeta = ({ item }) => {
   const { t } = useTranslation("adminOps");
   const text = useValueText();
