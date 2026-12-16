@@ -3,7 +3,7 @@
 // state: what the fakes answer; calls: what they saw. Tests mutate state between calls.
 const http = require("node:http");
 const express = require("express");
-const { token } = require("./server-app");
+const { token, openIdentityFixture, closeIdentityFixture } = require("./server-app");
 const { createFakeSessionStore } = require("./fake-session-store");
 
 process.env.AI_JSON_TIMEOUT_MS = "400";
@@ -37,6 +37,7 @@ function newState() {
 
 // `pool` (an own test schema): the REAL session / handoff stores run on it instead of the in-memory twin (race tests, SQL only).
 async function startHandoffHarness({ handoff = true, studio = true, limit = 3, pool = null } = {}) {
+  await openIdentityFixture();
   const state = newState();
   const resume = http.createServer(async (req, res) => {
     const url = new URL(req.url, "http://x");
@@ -97,7 +98,7 @@ async function startHandoffHarness({ handoff = true, studio = true, limit = 3, p
     state, sessions, start, startFixed, aiStarts, sentBody, used: () => sessions.usedToday(pool, USER),
     row: (id) => sessions.rows?.get(id),
     sqlRow: async (id) => (await pool.query("SELECT * FROM interview_sessions WHERE session_id=$1", [id])).rows[0],
-    async stop() { await close(server); await close(resume); await close(ai); delete process.env.INTERVIEW_HANDOFF_ENABLED; },
+    async stop() { await close(server); await close(resume); await close(ai); await closeIdentityFixture(); delete process.env.INTERVIEW_HANDOFF_ENABLED; },
   };
 }
 
