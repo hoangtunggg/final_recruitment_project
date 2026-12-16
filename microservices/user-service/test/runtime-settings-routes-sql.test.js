@@ -33,7 +33,7 @@ test("save: rows get version 1, history rows share one request_id, the next save
   assert.ok(first.every((entry) => entry.action === "set" && entry.old_value === null));
 
   assert.equal((await put(app, [{ key: "cv_studio.daily_limit", value: 0, version: 1 }])).status, 200);
-  assert.deepEqual((await runtimeRows(pool))[0], { category: "cv_studio.daily_limit", value: { v: 0 }, version: 2 });
+  assert.deepEqual((await runtimeRows(pool)).find((row) => row.category === "cv_studio.daily_limit"), { category: "cv_studio.daily_limit", value: { v: 0 }, version: 2 });
   const last = (await history(pool)).at(-1);
   assert.deepEqual([last.old_value, last.new_value], [{ v: 40 }, { v: 0 }]);
   assert.notEqual(last.request_id, first[0].request_id);
