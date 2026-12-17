@@ -3,6 +3,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 task_env=.env.product-demo.local
 if [ ! -f "$task_env" ]; then
+  (
   umask 077
   python3 - <<'PY' > "$task_env"
 import secrets
@@ -12,10 +13,11 @@ print('S3_ACCESS_KEY=fictional-local-demo')
 print('ALLOWED_ORIGINS=http://localhost:5173,http://127.0.0.1:5173')
 print('CVJD_MATCHING_ENABLED=false')
 PY
+  )
 fi
 case "${1:-start}" in
   start)
-    python3 scripts/verify-product-invariants.py > /dev/null
+    python3 scripts/e5-demo.py T0
     if ! docker image inspect job-portal-matching-e5:requirement-v2 > /dev/null 2>&1; then
       docker build -t job-portal-matching-e5:requirement-v2 -f microservices/matching-service/Dockerfile .
     fi

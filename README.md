@@ -1,5 +1,7 @@
 # HireReady
 
+**Model E5 trên [GitHub Releases](https://github.com/hoangtunggg/final_recruitment_project/releases/tag/e5-inference-v1)** — Dùng nhánh `main` để chạy demo. Lần đầu script tự tải T0 và kiểm tra SHA-256. Để tải cả T0, T1, T2 và T3, chạy `python3 scripts/e5-demo.py all`. Không cần GPU hay Git LFS.
+
 **Demo sản phẩm microservices (PostgreSQL/pgvector + Redis + MinIO + T0 local):** chạy `bash scripts/product-demo.sh start`, mở <http://localhost:5173>. Hướng dẫn, tài khoản hư cấu, giới hạn và kiểm thử: [docs/product-demo/README.vi.md](docs/product-demo/README.vi.md). Thành viên mới xem thêm [hướng dẫn chuẩn bị artifact và chạy local](docs/product-demo/TEAM_SETUP.vi.md). Matching production vẫn tắt; đây không phải hệ thống đã được phê duyệt cho tuyển dụng thực tế. Phần MySQL bên dưới mô tả hồ sơ monolith lịch sử.
 
 **Tác giả:** Tôi

@@ -1,84 +1,42 @@
-# Hướng dẫn chạy local cho thành viên nhóm
+# Chạy HireReady với E5 trên CPU
 
-## 1. Clone và chuẩn bị môi trường
-
-Yêu cầu: Ubuntu/macOS/Windows WSL, Git, Docker Engine + Docker Compose v2, Python 3 và tối thiểu khoảng 6 GB RAM trống.
+Cần Git, Bash, Docker Compose v2 và Python 3.10 trở lên. Trên Windows dùng WSL2 và clone trong hệ thống tệp Linux để giữ nguyên LF. Để trống cổng 5173 và 8088. Cần Internet khi tải gói lần đầu và build Docker.
 
 ```bash
 git clone https://github.com/hoangtunggg/final_recruitment_project.git
 cd final_recruitment_project
-```
-
-Repository **không chứa secrets hoặc model weights**. Không commit `.env`, CV thật,
-`model.safetensors` hay các thư mục `artifacts-e5` vào GitHub.
-
-## 2. Nhận bộ artifact được duyệt
-
-Nhận artifact từ kho nội bộ/trao đổi bảo mật của nhóm, rồi đặt đúng các file sau:
-
-```text
-ml-service/artifacts-e5/pretrained/model.safetensors
-ml-service/artifacts-e5/pretrained/tokenizer.json
-ml-service/artifacts-e5/pretrained/       # các file tokenizer/config đi kèm
-ml-service/artifacts-e5/final-candidate/calibration.json
-ml-service/artifacts-e5/final-candidate/release-candidate-manifest.json
-ml-service/artifacts-e5/domain-v3/locked-v8-evaluation-state.json
-```
-
-Các checksum RC1 hiện hành:
-
-| File | SHA-256 |
-|---|---|
-| `model.safetensors` | `1a55775f53449dac10a2bcbc312469fac40b96d53198c407081a831f81c98477` |
-| `tokenizer.json` | `0b44a9d7b51c3c62626640cda0e2c2f70fdacdc25bbbd68038369d14ebdf4c39` |
-| `calibration.json` | `66236cc921251d6a9957aff7bdffb884ac7f53b365f17d9d867d593ee07e6f63` |
-| `release-candidate-manifest.json` | `7059a87bce5355847d15ff6802e9babcec4ac3c00077e4c2814d83d8157c4c9b` |
-
-Kiểm tra trước khi khởi động:
-
-```bash
-python3 scripts/verify-product-invariants.py
-```
-
-Lệnh phải xác nhận `locked_state=COMPLETE`, `evaluations=1` và
-`production_matching_enabled=false`. Nếu thiếu artifact hoặc checksum sai, dừng lại;
-không tải model từ Hugging Face và không thay bằng checkpoint khác.
-
-## 3. Khởi động demo
-
-```bash
 bash scripts/product-demo.sh start
+bash scripts/product-demo.sh ps
+curl -fsS http://localhost:8088/health
 ```
 
-Script tự tạo `.env.product-demo.local` với quyền hạn chế, tạo secrets local và build
-image matching dùng PyTorch CPU. Không cần GPU; model được nạp offline từ thư mục
-`pretrained`. Mở:
+Mở http://localhost:5173 rồi dùng [tài khoản và kịch bản hư cấu](README.vi.md). Script tự tạo secrets local trong `.env.product-demo.local`. Giữ file này cùng các volume khi chạy lại. Không chia sẻ secrets hoặc tải CV thật.
 
-- Frontend: http://localhost:5173
-- API gateway health: http://localhost:8088/health
+## Bộ model trên GitHub Releases
 
-Tài khoản demo là fictional và được ghi trong
-[`README.vi.md`](README.vi.md). Không dùng dữ liệu cá nhân thật.
+[Tải các gói e5-inference-v1](https://github.com/hoangtunggg/final_recruitment_project/releases/tag/e5-inference-v1). Không cần Git LFS hay tài khoản Hugging Face. Demo tự tải T0 nếu thiếu. Trọng số, tokenizer, cấu hình và thẻ model nằm trong `ml-service/artifacts-e5/pretrained`. Calibration và manifest gốc nằm trong `final-candidate` cùng cấp. Chừa khoảng 1 GiB cho việc cài T0 ngoài dung lượng Docker.
 
-## 4. Kiểm tra và dừng
+| Gói | Mục đích |
+|---|---|
+| e5-T0.tar | Multilingual E5 Small pretrained, mặc định trong demo |
+| e5-T1.tar | LoRA cấp tài liệu |
+| e5-T2.tar | LoRA cấp yêu cầu |
+| e5-T3.tar | LoRA đa nhiệm |
+
+T1–T3 là checkpoint gộp epoch 10 của run-002. Các gói này dành cho nghiên cứu và không tự đổi model của ứng dụng. Chưa có trọng số epoch 5 hay T2-Optimized trong bản phát hành. Nguồn [intfloat/multilingual-e5-small](https://huggingface.co/intfloat/multilingual-e5-small/tree/614241f622f53c4eeff9890bdc4f31cfecc418b3) (MIT) và [mô tả dữ liệu tổng hợp](../../ml-service/DATASET.md).
 
 ```bash
-python3 scripts/test-product-api.py
-npm run build
-bash scripts/product-demo.sh ps
+# Tùy chọn tải riêng T2 hoặc toàn bộ bốn model
+python3 scripts/e5-demo.py T2
+python3 scripts/e5-demo.py all
+# Chỉ kiểm tra T0 đã cài, không tải
+python3 scripts/e5-demo.py --offline T0
 bash scripts/product-demo.sh logs --tail=30 matching-service
 bash scripts/product-demo.sh stop
 ```
 
-`stop` giữ lại named volumes. Không dùng `down -v`, `docker system prune` hoặc xóa
-database nếu muốn giữ dữ liệu demo.
+Script kiểm tra SHA-256 theo [danh sách file](../../scripts/e5-assets.json). Nếu sai hash, giữ bản hiện có để kiểm tra, chuyển tệp sai sang vị trí dự phòng rồi chạy lại. Các checkpoint nghiên cứu nằm ở `ml-service/artifacts-e5/kaggle-results/run-002/checkpoints/T1`, `T2`, `T3`.
 
-## 5. Ghi chú vận hành
+## Phạm vi kiểm tra
 
-- `CVJD_MATCHING_ENABLED=false` luôn được giữ cho production; product demo có guard
-  riêng và chỉ dùng fixture hư cấu local.
-- Điểm matching là chỉ số nghiên cứu, không phải xác suất tuyển dụng và không được
-  dùng để tự động loại ứng viên.
-- Khi cập nhật code, chạy lại `verify-product-invariants.py` trước khi khởi động.
-- Nếu cần phân phối artifact, dùng kho nội bộ có quyền truy cập và checksum; không
-  đưa weights hoặc secrets vào commit GitHub.
+Demo xác minh mã chấm điểm và model theo RC1, đồng thời dùng hash riêng cho app.py và compose.microservices.yaml sau rebase. Bộ kiểm toán lịch sử verify-product-invariants.py vẫn yêu cầu mã tại thời điểm đóng băng và metadata riêng. Không sao chép trạng thái benchmark sang máy chạy demo. Không có dữ liệu benchmark, dự đoán, trạng thái optimizer hay khóa truy cập trong gói. Production giữ CVJD_MATCHING_ENABLED=false.
