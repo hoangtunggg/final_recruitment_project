@@ -1,5 +1,5 @@
 // POST /ai/start: quota claim -> (with a review) checks -> kind lock -> stream from ai-service -> refund on failure.
-// The browser's `handoff`, `interview_handoff` and `handoff_review_id` never reach ai-service, in every flag state: the AI `handoff`
+// The browser's `handoff`, `interview_handoff`, `handoff_review_id` and `previous_results` never reach ai-service, in every flag state: the AI `handoff`
 // is built from the stored review only (handoff-access.js). Flag off (INTERVIEW_HANDOFF_ENABLED + CV_STUDIO_ENABLED) = the old flow.
 const { isUuid } = require("@jobportal/service-kit");
 const { forward } = require("../upstream-proxy");
@@ -12,6 +12,7 @@ const jdStore = require("./jd-extraction-store");
 const { currentJobJd } = require("./jd-selection");
 const { checkHandoff } = require("./handoff-access");
 const { failure, send } = require("./failure");
+const { loadPreviousResults } = require("../previous-results");
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const CLAIM_ERRORS = {
@@ -23,7 +24,7 @@ const handoffEnabled = () => process.env.INTERVIEW_HANDOFF_ENABLED === "true" &&
 
 function defaults(pool) {
   return {
-    sessions, handoffStore, resume: resumeClient, ai: aiClient,
+    sessions, handoffStore, previousResults: loadPreviousResults, resume: resumeClient, ai: aiClient,
     currentJobJd: (jobId, signal, ctx) => currentJobJd({ store: jdStore, jobs: jobClient, pool, jobId, ctx, signal }),
   };
 }
@@ -44,7 +45,7 @@ async function startInterview({ pool, req, res, deps: injected = {} }) {
   if (typeof sessionId !== "string" || !sessions.SESSION_ID.test(sessionId)) {
     return res.status(400).json({ success: false, error: "session_id must be 8-128 characters [A-Za-z0-9_-]" });
   }
-  const { job_id: _j, job_title: _t, handoff_review_id: askedReview, handoff: _h, interview_handoff: _ih, ...upstreamBody } = req.body;
+  const { job_id: _j, job_title: _t, handoff_review_id: askedReview, handoff: _h, interview_handoff: _ih, previous_results: _pr, ...upstreamBody } = req.body;
   const on = handoffEnabled();
   // Flag off: the old flow, but a browser that asked for a review is told it will not be used (nothing is added for other requests).
   if (!on && askedReview !== undefined && askedReview !== null) exposeHandoffStatus(res);
@@ -100,7 +101,14 @@ async function startInterview({ pool, req, res, deps: injected = {} }) {
     req.log?.info({ event: "interview_handoff", kind, outcome: checked.ok ? "ok" : "unavailable" });
   }
 
-  req.body = { ...upstreamBody, ...(handoff ? { handoff } : {}) };
+  // Only ours (from this service's database) ever reaches ai-service; a CV-review session already has its focus.
+  let previousResults = null;
+  if (!handoff) {
+    try { previousResults = await deps.previousResults(pool, sessionId, userId); } catch (thrown) {
+      req.log?.warn({ event: "previous_results_failed", error: thrown?.message });
+    }
+  }
+  req.body = { ...upstreamBody, ...(handoff ? { handoff } : {}), ...(previousResults ? { previous_results: previousResults } : {}) };
   const response = await forward(req, res, "ai", "/api/start");
   // Rejected start (bad track, AI 422 invalid_handoff, ai-service down...): give the slot back, only if THIS request charged it.
   if (!response?.ok) {
