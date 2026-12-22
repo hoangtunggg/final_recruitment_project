@@ -146,9 +146,22 @@
     "emptyTitle": "No saved jobs yet",
     "emptyDescription": "Bookmark interesting job postings while exploring to review or apply to them later."
   },
+  "skillsEditor": {
+    "label": "Your skills",
+    "placeholder": "For example: Java, React, SQL",
+    "add": "Add",
+    "remove": "Remove skill {{skill}}",
+    "full": "Up to {{max}} skills",
+    "loadError": "Your skills could not be loaded.",
+    "saveError": "Your skills were not saved. Please try again."
+  },
   "recommended": {
     "title": "Recommended opportunities ({{n}})",
-    "rankedBy": "Ranked using your profile skills ({{skills}})",
+    "rankedBySkills": "Jobs matching at least one of your skills, most matches first",
+    "latestTitle": "Newest jobs",
+    "addSkillsPrompt": "Add your skills above to get recommendations. Meanwhile, here are the newest jobs.",
+    "noMatchTitle": "No job matches your skills yet",
+    "noMatchDescription": "Add more skills in the Recommended tab, or come back when new jobs are posted.",
     "latest": "Latest published roles from verified organisations",
     "emptyTitle": "No recommendations right now",
     "emptyDescription": "New job openings will appear here as employers publish positions.",

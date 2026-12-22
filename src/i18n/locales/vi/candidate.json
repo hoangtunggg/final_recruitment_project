@@ -146,9 +146,22 @@
     "emptyTitle": "Bạn chưa lưu việc làm nào",
     "emptyDescription": "Đánh dấu các tin tuyển dụng bạn quan tâm để xem lại hoặc ứng tuyển sau."
   },
+  "skillsEditor": {
+    "label": "Kỹ năng của bạn",
+    "placeholder": "Ví dụ: Java, React, SQL",
+    "add": "Thêm",
+    "remove": "Xóa kỹ năng {{skill}}",
+    "full": "Tối đa {{max}} kỹ năng",
+    "loadError": "Không tải được kỹ năng của bạn.",
+    "saveError": "Chưa lưu được kỹ năng. Vui lòng thử lại."
+  },
   "recommended": {
     "title": "Cơ hội gợi ý ({{n}})",
-    "rankedBy": "Xếp hạng theo kỹ năng trong hồ sơ ({{skills}})",
+    "rankedBySkills": "Các tin khớp ít nhất một kỹ năng của bạn, khớp nhiều xếp trước",
+    "latestTitle": "Việc làm mới nhất",
+    "addSkillsPrompt": "Thêm kỹ năng ở trên để nhận gợi ý phù hợp. Trong lúc chờ, đây là các tin mới đăng.",
+    "noMatchTitle": "Chưa có tin nào khớp kỹ năng của bạn",
+    "noMatchDescription": "Hãy thêm kỹ năng khác trong tab Gợi ý, hoặc quay lại khi có tin mới.",
     "latest": "Các vị trí mới nhất từ nhà tuyển dụng đã xác minh",
     "emptyTitle": "Chưa có gợi ý nào",
     "emptyDescription": "Việc làm mới sẽ xuất hiện ở đây khi nhà tuyển dụng đăng tin.",

@@ -2,6 +2,7 @@
  * Pure derivations for the candidate dashboard (no React, no translation):
  * profile skills, saved jobs resolved against live listings, skill-ranked recommendations, KPI counters.
  */
+import { containsTerm, fold, jobFields } from "../../pages/public/home/job-search-matching.js";
 
 /**
  * Profile `skills` may be an array, a JSON string or "a, b, c" -> trimmed list
@@ -33,16 +34,41 @@ export const resolveSavedJobs = (savedJobs, publishedJobs) => {
 
 const postedTime = (job) => new Date(job.createdAt || job.posted || 0).getTime();
 
-/** Published jobs ranked by matching profile skills, then by newest. */
+const RECOMMENDED_LIMIT = 20;
+const LATEST_LIMIT = 6;
+
+/**
+ * Does a job ask for this skill? Whole words only ("Java" is not "JavaScript"), but "React" also finds "ReactJS" / "React.js".
+ * One or two letters ("C", "R", "Go") are ordinary words in a long text, so they count in the title and skills only,
+ * and "C" is neither "C#" nor "C++".
+ */
+const jobNeedsSkill = (fields, skill) => {
+  const term = fold(skill);
+  if (!term) return false;
+  const headline = `${fields.title} | ${fields.skills}`;
+  if (/^[a-z0-9]{1,2}$/.test(term)) return new RegExp(`(^|[^a-z0-9])${term}(?![a-z0-9+#])`).test(headline);
+  const text = `${headline} | ${fields.body}`;
+  const stem = term.replace(/\.?js$/, "");
+  if (stem.length < 3) return containsTerm(text, term);
+  if ([term, `${stem}js`, `${stem}.js`].some((spelling) => containsTerm(text, spelling))) return true;
+  return stem !== term && containsTerm(headline, stem); // "ReactJS" finds "React", not the word "next" in a sentence
+};
+
+/**
+ * Jobs that match at least one profile skill, most matches first, then newest (at most 20).
+ * Without skills there is nothing to recommend from: only the few newest jobs, which the UI must label as such.
+ */
 export const rankRecommendedJobs = (publishedJobs, candidateSkills) => {
-  if (!publishedJobs || publishedJobs.length === 0) return [];
-  return publishedJobs
+  const newestFirst = [...(publishedJobs || [])].sort((a, b) => postedTime(b) - postedTime(a));
+  if (candidateSkills.length === 0) return newestFirst.slice(0, LATEST_LIMIT);
+  return newestFirst
     .map((job) => {
-      const haystack = `${job.skills || ""} ${job.title || ""} ${job.description || ""}`.toLowerCase();
-      const matchedSkills = candidateSkills.filter((skill) => skill && haystack.includes(skill));
-      return { ...job, matchedSkills, score: matchedSkills.length };
+      const fields = jobFields(job);
+      return { ...job, matchedSkills: candidateSkills.filter((skill) => jobNeedsSkill(fields, skill)) };
     })
-    .sort((a, b) => (b.score !== a.score ? b.score - a.score : postedTime(b) - postedTime(a)));
+    .filter((job) => job.matchedSkills.length > 0)
+    .sort((a, b) => b.matchedSkills.length - a.matchedSkills.length) // stable: ties stay newest first
+    .slice(0, RECOMMENDED_LIMIT);
 };
 
 /** KPI counters shown in the dashboard header cards. */

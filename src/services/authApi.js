@@ -56,6 +56,14 @@ const authApi = {
     }
   },
 
+  // Stored profile (skills, phone, bio, ...); /auth/me returns the account fields only
+  getProfile: async () => {
+    const response = await axios.get(`${API_BASE_URL}/api/users/profile`, {
+      headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
+    });
+    return response.data;
+  },
+
   // Update user profile
   updateProfile: async (userData) => {
     try {
