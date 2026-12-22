@@ -14,7 +14,7 @@ import { API_URL } from "./support/test-users.js";
 const WEB_URL = process.env.E2E_WEB_URL || "https://hireready.tuannm.app";
 const EMAIL = process.env.E2E_CANDIDATE_EMAIL;
 const PASSWORD = process.env.E2E_CANDIDATE_PASSWORD;
-const MAX_DETAILS = 8; // same cap as learning-roadmap-data.js
+const MAX_DETAILS = 8; // per-track cap, same as learning-roadmap-view.js
 
 test.skip(!EMAIL || !PASSWORD, "set E2E_CANDIDATE_EMAIL / E2E_CANDIDATE_PASSWORD");
 
@@ -25,7 +25,10 @@ async function login(request) {
   return data.token || data.accessToken || data.access_token;
 }
 
-/** The roadmap report the page should show: newest finished session (of the newest 8) whose report has a roadmap. */
+/**
+ * The roadmap report the page shows by default: newest finished session whose report has a roadmap, among the newest
+ * MAX_DETAILS finished sessions of each track (the page opens sessions per track and defaults to the newest roadmap).
+ */
 async function currentRoadmap(request, token) {
   const headers = { Authorization: `Bearer ${token}` };
   const get = async (path) => {
@@ -33,7 +36,12 @@ async function currentRoadmap(request, token) {
     expect(response.ok(), `history${path} ${response.status()}`).toBeTruthy();
     return (await response.json()).data;
   };
-  const finished = (await get("")).filter((item) => item.has_report).slice(0, MAX_DETAILS);
+  const perTrack = new Map();
+  const finished = (await get("")).filter((item) => {
+    if (!item.has_report) return false;
+    perTrack.set(item.track, (perTrack.get(item.track) || 0) + 1);
+    return perTrack.get(item.track) <= MAX_DETAILS;
+  });
   for (const item of finished) {
     const detail = await get(`/${encodeURIComponent(item.session_id)}`);
     const report = detail.report || {};
