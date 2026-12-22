@@ -371,8 +371,12 @@
       "empty": "The skills job postings ask for most have all been asked."
     },
     "practiceNew": "Practise a new session",
+    "tracks": {
+      "label": "Choose a practised position",
+      "hint": "You practised several positions; each has its own roadmap:"
+    },
     "planTitle": "Improvement plan",
-    "planHint": "Drawn from your latest interview: only what to do next, not the whole track. See the whole track above.",
+    "planHint": "Drawn from your latest interview for this position: only what to do next, not the whole track. See the whole track above.",
     "presentation": {
       "title": "Presentation skills",
       "hint": "Not a technical topic: prepare with the checklist, then practise introducing your projects again."

@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { buildCheckpoints, stageTitleText } from "../../src/components/interview/roadmap/roadmap-checkpoints.js";
 import { buildTrackMap } from "../../src/components/interview/roadmap/roadmap-track-map.js";
+import { buildRoadmapView, detailIdsToOpen, MAX_DETAILS } from "../../src/components/interview/roadmap/learning-roadmap-view.js";
 
 const SOURCE_AT = "2026-12-05T10:00:00Z";
 const entry = (score, startedAt, phase = "technical") => ({ session_id: startedAt, started_at: startedAt, score, phase });
@@ -134,4 +135,60 @@ test("stage titles drop the agent's own 'Giai đoạn N:' prefix", () => {
   assert.equal(stageTitleText("Stage 2 - Concurrency"), "Concurrency");
   assert.equal(stageTitleText("Củng cố bất đồng bộ"), "Củng cố bất đồng bộ");
   assert.equal(stageTitleText(null), "");
+});
+
+// --- Per-track roadmaps: a candidate who practised two positions (spec 016 US6) ---
+const roadmapReport = (topic, score) => ({
+  overall: { score },
+  study_plan: [{ topic }],
+  topics: [{ title: topic, score, phase: "technical" }],
+});
+const session = (id, track, startedAt, report) => ({ session_id: id, track, started_at: startedAt, has_report: true, report });
+
+test("two tracks: newest roadmap's track is the default, the other stays selectable with its own history", () => {
+  const details = [
+    session("java-1", "java_backend", "2026-12-20T10:00:00Z", roadmapReport("Spring Boot", 5)),
+    session("ai-2", "ai_engineer", "2026-12-18T10:00:00Z", roadmapReport("RAG", 6)),
+    session("ai-1", "ai_engineer", "2026-12-15T10:00:00Z", roadmapReport("RAG", 4)),
+  ];
+  const list = details.map((item) => ({ ...item, report: undefined }));
+
+  const java = buildRoadmapView(list, details);
+  assert.deepEqual(java.tracks, ["java_backend", "ai_engineer"]);
+  assert.equal(java.track, "java_backend");
+  assert.equal(java.source.session_id, "java-1");
+  assert.deepEqual(java.scoreTrend, [5]);
+  assert.equal(java.topicHistory.has("RAG"), false);
+
+  const ai = buildRoadmapView(list, details, "ai_engineer");
+  assert.equal(ai.track, "ai_engineer");
+  assert.equal(ai.source.session_id, "ai-2");
+  assert.deepEqual(ai.scoreTrend, [4, 6]);
+  assert.deepEqual(ai.topicHistory.get("RAG").map((e) => e.score), [4, 6]);
+
+  // unknown track falls back to the default instead of an empty page
+  assert.equal(buildRoadmapView(list, details, "nope").track, "java_backend");
+});
+
+test("a track whose sessions have no roadmap (ended in the intro) gets no tab", () => {
+  const details = [
+    session("go-1", "golang_backend", "2026-12-21T10:00:00Z", { overall: { score: 3 }, topics: [] }),
+    session("ai-1", "ai_engineer", "2026-12-15T10:00:00Z", roadmapReport("RAG", 4)),
+  ];
+  const view = buildRoadmapView(details, details);
+  assert.deepEqual(view.tracks, ["ai_engineer"]);
+  assert.equal(view.track, "ai_engineer");
+});
+
+test("ids to open: newest sessions per track, so many sessions of one track never hide the other", () => {
+  const list = [
+    ...Array.from({ length: 10 }, (_, i) => ({ session_id: `j${i}`, track: "java_backend", has_report: true })),
+    { session_id: "unfinished", track: "ai_engineer", has_report: false },
+    { session_id: "a0", track: "ai_engineer", has_report: true },
+  ];
+  const ids = detailIdsToOpen(list);
+  assert.equal(ids.filter((id) => id.startsWith("j")).length, MAX_DETAILS);
+  assert.ok(ids.includes("a0"));
+  assert.ok(!ids.includes("unfinished"));
+  assert.equal(detailIdsToOpen(list, 8, 3).length, 3); // total cap
 });
