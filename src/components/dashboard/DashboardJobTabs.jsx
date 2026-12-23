@@ -5,6 +5,7 @@ import { Button, Card } from "../ui";
 import CompactEmptyState from "../common/CompactEmptyState";
 import SavedJobCard from "./SavedJobCard";
 import RecommendedJobCard from "./RecommendedJobCard";
+import CandidateSkillsEditor from "./CandidateSkillsEditor";
 
 const GRID = "grid grid-cols-1 gap-3 md:grid-cols-2 2xl:grid-cols-3";
 
@@ -45,21 +46,28 @@ export const SavedJobsTab = ({ jobs, onRemove, onExplore }) => {
   );
 };
 
-/** Recommended jobs tab: ranked by profile skills when the candidate has some. */
-export const RecommendedJobsTab = ({ jobs, loading, candidateSkills, isJobSaved, onToggleSave }) => {
+/** Recommended jobs tab: skills editor + the jobs matching those skills (or, without skills, a few newest jobs). */
+export const RecommendedJobsTab = ({ jobs, loading, profileSkills, isJobSaved, onToggleSave }) => {
   const { t } = useTranslation("candidate");
-  const skillPreview = candidateSkills.slice(0, 4).join(", ") + (candidateSkills.length > 4 ? "..." : "");
+  const { skills, loading: skillsLoading, loadFailed } = profileSkills;
+  const hasSkills = skills.length > 0;
+  const subtitle = hasSkills ? "recommended.rankedBySkills" : loadFailed ? "recommended.latest" : "recommended.addSkillsPrompt";
+  const pending = loading || skillsLoading;
 
   return (
     <div id="dashboard-panel-recommended" role="tabpanel" aria-label={t("tabs.recommended")} className="space-y-3">
-      <div className="min-w-0">
-        <h2 className="text-base font-bold text-ink">{t("recommended.title", { n: jobs.length })}</h2>
-        <p className="truncate text-sm text-muted">
-          {candidateSkills.length > 0 ? t("recommended.rankedBy", { skills: skillPreview }) : t("recommended.latest")}
-        </p>
-      </div>
+      <CandidateSkillsEditor profileSkills={profileSkills} />
 
-      {loading ? (
+      {!pending && (
+        <div className="min-w-0">
+          <h2 className="text-base font-bold text-ink">
+            {hasSkills ? t("recommended.title", { n: jobs.length }) : t("recommended.latestTitle")}
+          </h2>
+          <p className="text-sm text-muted">{t(subtitle)}</p>
+        </div>
+      )}
+
+      {pending ? (
         <div className={GRID} aria-hidden="true">
           {[1, 2, 3].map((i) => (
             <div key={i} className="h-40 animate-pulse rounded-card bg-tint" />
@@ -73,7 +81,11 @@ export const RecommendedJobsTab = ({ jobs, loading, candidateSkills, isJobSaved,
         </div>
       ) : (
         <Card padding="none">
-          <CompactEmptyState icon={<FiStar />} title={t("recommended.emptyTitle")} description={t("recommended.emptyDescription")} />
+          <CompactEmptyState
+            icon={<FiStar />}
+            title={t(hasSkills ? "recommended.noMatchTitle" : "recommended.emptyTitle")}
+            description={t(hasSkills ? "recommended.noMatchDescription" : "recommended.emptyDescription")}
+          />
         </Card>
       )}
     </div>

@@ -23,9 +23,9 @@ import DashboardConfirmDialogs from "../components/dashboard/DashboardConfirmDia
 import useWithdrawApplication from "../components/dashboard/useWithdrawApplication";
 import useCandidateApplications from "../components/dashboard/useCandidateApplications";
 import useCandidateResumes from "../components/dashboard/useCandidateResumes";
+import useCandidateSkills from "../components/dashboard/useCandidateSkills";
 import {
   computeApplicationStats,
-  parseCandidateSkills,
   rankRecommendedJobs,
   resolveSavedJobs,
 } from "../components/dashboard/candidate-dashboard-insights";
@@ -78,7 +78,8 @@ const UserDashboard = () => {
   const resumeState = useCandidateResumes(showFeedback);
   const withdraw = useWithdrawApplication(applications.refetch, showFeedback);
 
-  const candidateSkills = useMemo(() => parseCandidateSkills(user?.skills), [user?.skills]);
+  const profileSkills = useCandidateSkills(user);
+  const candidateSkills = profileSkills.skills;
   const savedResolved = useMemo(() => resolveSavedJobs(savedJobs, publishedJobs), [savedJobs, publishedJobs]);
   const recommendedJobs = useMemo(() => rankRecommendedJobs(publishedJobs, candidateSkills), [publishedJobs, candidateSkills]);
   const stats = computeApplicationStats(applications.applications, getSavedJobsCount());
@@ -161,7 +162,7 @@ const UserDashboard = () => {
               <DashboardOverview
                 applications={applications.applications}
                 applicationsLoading={applications.loading}
-                jobsLoading={jobsLoading}
+                jobsLoading={jobsLoading || profileSkills.loading}
                 recommendedJobs={recommendedJobs}
                 hasSkills={candidateSkills.length > 0}
                 isJobSaved={isJobSaved}
@@ -194,7 +195,7 @@ const UserDashboard = () => {
               <RecommendedJobsTab
                 jobs={recommendedJobs}
                 loading={jobsLoading}
-                candidateSkills={candidateSkills}
+                profileSkills={profileSkills}
                 isJobSaved={isJobSaved}
                 onToggleSave={handleSaveJob}
               />
@@ -217,7 +218,7 @@ const UserDashboard = () => {
                 {import.meta.env.VITE_CVJD_MATCHING_ENABLED === "true" && <ResumeTextEditor resumes={resumeState.resumes} onSaved={resumeState.refetch} />}
                 {/* CV Studio lives under "CV của tôi": its documents and the way into the studio. */}
                 {CV_STUDIO_ENABLED && <ResumeStudioDocumentsCard />}
-                <ProfileIntegrityCard user={{ ...user, resumePath: defaultResume?.filePath || defaultResume?.fileName || user?.resumePath }} />
+                <ProfileIntegrityCard user={{ ...user, skills: candidateSkills, resumePath: defaultResume?.filePath || defaultResume?.fileName || user?.resumePath }} />
               </div>
             )}
           </div>

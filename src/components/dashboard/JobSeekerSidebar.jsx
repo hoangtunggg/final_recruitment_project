@@ -8,7 +8,7 @@ const TABS = [
   { id: "overview", icon: FiGrid },
   { id: "applications", icon: FiBriefcase, countKey: "applications" },
   { id: "saved", icon: FiBookmark, countKey: "saved" },
-  // no count: "recommended" lists every open job, so its number read as "209 picks for you"
+  // no count: without profile skills "recommended" only shows the newest jobs, which are not picks
   { id: "recommended", icon: FiStar },
   { id: "resumes", icon: FiFileText, countKey: "resumes" },
 ];

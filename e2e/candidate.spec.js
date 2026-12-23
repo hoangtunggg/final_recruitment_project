@@ -123,6 +123,28 @@ test.describe("candidate: auth and dashboard", () => {
       await expect(page.locator("#main-dashboard-interview-link")).toContainText("AI interview");
       expect(problems).toEqual([]);
     });
+
+    test("skills typed in the recommended tab are stored and filter the jobs", async ({ page, request }) => {
+      const problems = watchConsole(page);
+      // Fields this screen does not edit must survive the save (the profile API replaces the whole row).
+      const headers = { Authorization: `Bearer ${user.token}` };
+      const api = process.env.E2E_API_URL || "https://api.hireready.tuannm.app";
+      const seeded = await request.put(`${api}/api/users/profile`, { headers, data: { phone: "0900000000", bio: "E2E bio" } });
+      expect(seeded.ok()).toBe(true);
+
+      await signInWithToken(page, user, "/dashboard#recommended");
+      const panel = page.locator("#dashboard-panel-recommended");
+      await expect(panel.getByRole("heading", { name: "Việc làm mới nhất" })).toBeVisible();
+      await page.locator("#candidate-skill-input").fill("SQL");
+      await page.locator("#candidate-skill-input").press("Enter");
+      await expect(panel.getByRole("heading", { name: /Cơ hội gợi ý/ })).toBeVisible();
+
+      await page.reload();
+      await expect(panel.getByRole("button", { name: "Xóa kỹ năng SQL" })).toBeVisible();
+      const stored = await (await request.get(`${api}/api/users/profile`, { headers })).json();
+      expect(stored.data).toMatchObject({ phone: "0900000000", bio: "E2E bio", skills: ["SQL"] });
+      expect(problems).toEqual([]);
+    });
   });
 });
 
