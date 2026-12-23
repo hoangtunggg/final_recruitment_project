@@ -31,7 +31,7 @@ const RankedApplicantDetail = ({ result, skills, declaredExperience }) => {
                   {skill.required && <Badge size="sm" tone="primary">{t("ranking.required")}</Badge>}
                   {skill.status !== "matched" && <Badge size="sm" tone="warning">{t(`ranking.skillStatus.${skill.status}`)}</Badge>}
                 </p>
-                {skill.line && <p className="mt-1 break-words text-sm text-muted">{t("ranking.quote", { text: skill.line })}</p>}
+                {skill.line && skill.line !== skill.name && <p className="mt-1 break-words text-sm text-muted">{t("ranking.quote", { text: skill.line })}</p>}
               </li>
             ))}
           </ul>
