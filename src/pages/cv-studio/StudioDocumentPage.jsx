@@ -14,6 +14,7 @@ import LivePreviewPane from "../../components/cv-studio/LivePreviewPane";
 import StudioPaneSwitch from "../../components/cv-studio/StudioPaneSwitch";
 import PrintView from "../../components/cv-studio/PrintView";
 import ResumeEditor from "../../components/cv-studio/ResumeEditor";
+import OriginalFitCard from "../../components/cv-studio/OriginalFitCard";
 import ReviewPanel from "../../components/cv-studio/ReviewPanel";
 import RewriteDialog from "../../components/cv-studio/RewriteDialog";
 import StudioError from "../../components/cv-studio/StudioError";
@@ -24,6 +25,7 @@ import useLeaveGuard from "../../hooks/useLeaveGuard";
 import useStudioDocument from "../../hooks/useStudioDocument";
 import { useStudioCapabilities, useStudioConsent } from "../../hooks/useStudioQueries";
 import useStudioHints from "../../hooks/useStudioHints";
+import useOriginalFit from "../../hooks/useOriginalFit";
 import useStudioReview from "../../hooks/useStudioReview";
 import useStudioJob from "../../hooks/useStudioJob";
 import useSectionTools from "../../hooks/useSectionTools";
@@ -54,6 +56,9 @@ const StudioDocumentPage = ({ documentId }) => {
   const rev = useStudioReview({ documentId, revision: doc.revision, uiLanguage, jd: source.jd, onJdError: source.markServerOff });
   const handoff = handoffEntry({ flag: INTERVIEW_HANDOFF_ENABLED, capabilities, review: rev.review, docFresh: rev.docFresh, dirty: doc.dirty, running: rev.running });
   const jdOn = source.selection.kind !== "none";
+  // The job page's comparison of the uploaded file: only until suggestions for this job exist (they judge the edited CV).
+  const awaitsReview = source.selection.kind === "job" && !rev.isLoading && !rev.review;
+  const originalFit = useOriginalFit({ jobId: awaitsReview ? jobId : null, resumeId: doc.document?.source_resume_id ?? null });
   const contractVersion = capabilities?.contract_version;
   const rewriteOn = capabilities ? featureOn(capabilities, "rewrite") : undefined; // undefined while loading
   const flow = useSuggestionFlow({ applyToDraft: doc.applyToDraft, markApplied: rev.markApplied, contractOk: isContractSupported(contractVersion) });
@@ -148,10 +153,11 @@ const StudioDocumentPage = ({ documentId }) => {
             <JobSourcePicker source={source} hasJobId={Boolean(jobId)} reviewError={rev.reviewError} busy={rev.running || rev.rewriting || source.analyzing} onRetry={rev.runReview} onRelogin={relogin} />
           )}
           {pane === "review" && <ReviewPanel
-            review={rev.review} docFresh={rev.docFresh} revision={doc.revision} resume={doc.document?.content} runLabel={jdOn ? t("jd.runWithJob") : undefined} running={rev.running} error={rev.reviewError ?? rev.latestError} dirty={doc.dirty}
+            review={rev.review} docFresh={rev.docFresh} revision={doc.revision} resume={doc.document?.content} running={rev.running} error={rev.reviewError ?? rev.latestError} dirty={doc.dirty}
             canReview={consent?.granted !== false} featureEnabled={capabilities ? featureOn(capabilities, "review") : undefined} contractVersion={contractVersion} needsRecheck={rev.needsRecheck}
             isConflictDisabled={rev.isConflictDisabled} handoff={handoff} sectionNote={tools.sectionReviewOn} onRun={rev.runReview} onApply={requestApply} onRelogin={relogin} onReload={doc.reload}
           />}
+          {pane === "review" && awaitsReview && originalFit && <OriginalFitCard result={originalFit} />}
         </div>
       </div>
       <SuggestionDialog suggestion={flow.pending} onConfirm={flow.confirm} onCancel={flow.cancel} />

@@ -9,6 +9,9 @@ import {
   FaPaperPlane,
   FaMicrophoneAlt,
   FaFileAlt,
+  FaChartPie,
+  FaHeart,
+  FaRegHeart,
 } from "react-icons/fa";
 import CompanyLogo from "../../../components/common/CompanyLogo";
 import { Badge, Button } from "../../../components/ui";
@@ -33,10 +36,10 @@ const Fact = ({ icon, label, value }) => (
 
 /**
  * Hero card of the job detail page, built to fit above the fold: identity (logo, badges, title, company + posted age),
- * one row of key facts (location, level, salary, deadline) and the two primary actions
- * (apply + practise an AI interview for this exact job).
+ * a heart to save the job, one row of key facts (location, level, salary, deadline) and the actions: apply, check how well
+ * a CV fits (`onCheckFit`, null when that check is off) and practise an AI interview for this exact job.
  */
-const JobDetailHeader = ({ job, companyLogoUrl, coverFailed, onCoverError, onApply, cvCheckTo = null, canSave, saved, saveReady, onToggleSave }) => {
+const JobDetailHeader = ({ job, companyLogoUrl, coverFailed, onCoverError, onApply, onCheckFit = null, cvCheckTo = null, canSave, saved, saveReady, onToggleSave }) => {
   const { t } = useTranslation("public");
   const enumLabel = useEnumLabel();
   const locale = useLocale();
@@ -48,6 +51,7 @@ const JobDetailHeader = ({ job, companyLogoUrl, coverFailed, onCoverError, onApp
       ? parsed.toLocaleDateString(locale, { day: "numeric", month: "short", year: "numeric" })
       : null;
   };
+  const saveLabel = t(saved ? "jobDetail.unsaveJob" : "jobDetail.saveJob");
   const deadline = date(job.applicationDeadline);
 
   return (
@@ -88,6 +92,20 @@ const JobDetailHeader = ({ job, companyLogoUrl, coverFailed, onCoverError, onApp
               {(job.createdAt || job.posted) && <span>{t("jobDetail.postedAgo", { when: timeAgo(job.createdAt || job.posted) })}</span>}
             </p>
           </div>
+          {canSave && (
+            <button
+              type="button"
+              disabled={!saveReady}
+              onClick={onToggleSave}
+              aria-pressed={saved}
+              aria-label={saveLabel}
+              title={saveLabel}
+              className="grid h-11 w-11 shrink-0 cursor-pointer place-items-center rounded-full border border-line text-xl text-muted transition-colors hover:border-brand-red hover:text-brand-red focus-visible:shadow-focus focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 aria-pressed:border-brand-red aria-pressed:text-brand-red"
+              data-testid="job-save-button"
+            >
+              {saved ? <FaHeart aria-hidden="true" /> : <FaRegHeart aria-hidden="true" />}
+            </button>
+          )}
         </div>
 
         <div className="mt-4 grid grid-cols-1 gap-x-4 gap-y-3 border-t border-line pt-4 min-[480px]:grid-cols-2 sm:grid-cols-[repeat(auto-fit,minmax(11rem,1fr))]">
@@ -102,12 +120,17 @@ const JobDetailHeader = ({ job, companyLogoUrl, coverFailed, onCoverError, onApp
           <Button leftIcon={<FaPaperPlane />} onClick={onApply} data-testid="job-apply-button">
             {t("jobDetail.applyNow")}
           </Button>
-          {canSave && <Button variant="outline" disabled={!saveReady} onClick={onToggleSave} aria-pressed={saved} data-testid="job-save-button">{t(saved ? "jobDetail.unsaveJob" : "jobDetail.saveJob")}</Button>}
+          {onCheckFit && (
+            <Button variant="outline" leftIcon={<FaChartPie />} onClick={onCheckFit} data-testid="job-check-fit">
+              {t("jobDetail.checkFit")}
+            </Button>
+          )}
           <Button
             as={Link}
             to={`/interview?jobId=${encodeURIComponent(job.id)}`}
             variant="outline"
             leftIcon={<FaMicrophoneAlt />}
+            title={t("jobDetail.practiceHint")}
             data-testid="job-ai-interview-cta"
           >
             {t("jobDetail.practiceInterview")}
@@ -117,7 +140,6 @@ const JobDetailHeader = ({ job, companyLogoUrl, coverFailed, onCoverError, onApp
               {t("jobDetail.checkCv")}
             </Button>
           )}
-          <p className="text-sm text-muted sm:min-w-0 sm:flex-1 sm:basis-56">{t("jobDetail.practiceHint")}</p>
         </div>
       </div>
     </section>

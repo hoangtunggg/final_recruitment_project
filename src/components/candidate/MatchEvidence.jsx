@@ -11,13 +11,13 @@ const Heading = ({ icon: Icon, tone, children }) => (
   </h3>
 );
 
-/** The candidate's fit result. Never infers a missing skill from absent evidence, and prints no English text of the scorer. */
+/** The candidate's fit result. Never infers a missing skill from absent evidence, and prints no English text of the scorer.
+ *  How to improve the CV is left to CV Studio, the next step under this result. */
 export default function MatchEvidence({ result }) {
   const { t } = useTranslation("candidate");
   const skills = summarizeSkills(result);
   const seen = [...skills.found, ...skills.partial];
   const facts = factRows(result);
-  const toAdd = skills.missing.filter((skill) => skill.required);
 
   return (
     <div className="space-y-6" data-testid="match-evidence">
@@ -73,15 +73,6 @@ export default function MatchEvidence({ result }) {
             </div>
           ))}
         </dl>
-      )}
-
-      {toAdd.length > 0 && (
-        <section className="space-y-2">
-          <Heading>{t("match.recommendations")}</Heading>
-          <ul className="list-disc space-y-1 pl-5 text-sm text-ink">
-            {toAdd.map((skill) => <li key={skill.name}>{t("match.addExample", { skill: skill.name })}</li>)}
-          </ul>
-        </section>
       )}
     </div>
   );

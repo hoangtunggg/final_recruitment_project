@@ -17,6 +17,7 @@ export const studioKeysFor = (userId) => {
     // Section reviews live under their own prefix: the whole-CV "review" entries are never read or written by them.
     sectionReview: (id, uiLanguage, scopeKey) => [...scope, "section-review", id, uiLanguage, scopeKey],
     job: (jobId) => [...scope, "job", jobId],
+    originalFit: (jobId, resumeId) => [...scope, "original-fit", jobId, resumeId],
     library: () => [...scope, "library"],
   };
 };

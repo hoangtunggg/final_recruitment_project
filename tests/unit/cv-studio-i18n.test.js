@@ -33,8 +33,8 @@ test("every error descriptor key exists in both languages", () => {
   }
 });
 
-test("wording rules: fit level, no ATS score, no percent on confidence labels", () => {
-  assert.equal(vi.review.title, "Mức độ phù hợp");
+test("wording rules: suggestions, no ATS score, no percent on confidence labels", () => {
+  assert.equal(vi.review.title, "Gợi ý sửa CV");
   assert.doesNotMatch(JSON.stringify(vi), /điểm ATS/i);
   assert.doesNotMatch(JSON.stringify(en), /ATS score/i);
   for (const label of Object.values({ ...vi.confidence, note: "" })) assert.doesNotMatch(label, /%/);

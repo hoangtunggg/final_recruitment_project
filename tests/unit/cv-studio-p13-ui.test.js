@@ -38,13 +38,11 @@ test("SectionReview never names a score and reuses IssueCard without impact poin
   for (const f of [`${C}SectionReview.jsx`, "hooks/useSectionReview.js"]) assert.doesNotMatch(src(f), /fit_score|sub_scores|score_basis|ScoreBreakdown|impactPoints|\/100/, f);
   const code = src(`${C}SectionReview.jsx`);
   assert.match(code, /idPrefix=/);
-  assert.match(code, /showImpact=\{false\}/);
   assert.match(code, /data-testid="section-review-button"/);
   assert.match(code, /data-testid="section-review-result"/);
   assert.match(code, /aria-describedby/);
   assert.match(code, /sectionFresh\(/);
   assert.match(src(`${C}IssueCard.jsx`), /idPrefix/);
-  assert.match(src(`${C}IssueCard.jsx`), /showImpact/);
 });
 
 test("SuggestionDialog no longer knows generated suggestions; ApplyNotice keeps the stale action", () => {

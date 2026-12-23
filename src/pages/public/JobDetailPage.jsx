@@ -31,6 +31,7 @@ const JobDetailPage = () => {
   const navigate = useNavigate();
   const { job, loading, failed, companyProfile } = useJobDetail(id);
   const application = useJobApplication(id, user?.name);
+  const [fitJobId, setFitJobId] = useState(null); // the job whose fit panel is open: another job starts closed
   const [copied, setCopied] = useState(false);
   const [coverFailed, setCoverFailed] = useState(false);
 
@@ -39,6 +40,10 @@ const JobDetailPage = () => {
   const showAnalysis = import.meta.env.VITE_CVJD_MATCHING_ENABLED === "true" && isAuthenticated && user?.role === "jobseeker";
   const studioEnabled = canShowJobCta({ flag: CV_STUDIO_JD_ENABLED, isAuthenticated, role: user?.role });
   const cvCheckTo = studioEnabled && !showAnalysis ? studioJobUrl(job?.id ?? id) : null;
+  const checkFit = () => {
+    setFitJobId(id);
+    document.getElementById("cvjd-title")?.scrollIntoView({ behavior: "smooth", block: "center" }); // already open: go back to it
+  };
   const goBack = () => navigate(backTarget(user?.role));
   const backLabel = isAuthenticated ? t("jobDetail.backToDashboard") : t("jobDetail.backToJobs");
 
@@ -95,14 +100,13 @@ const JobDetailPage = () => {
           )}
         </div>
 
-        {showAnalysis && <JobMatchAnalysis jobId={id} studioEnabled={studioEnabled} />}
-
         <JobDetailHeader
           job={job}
           companyLogoUrl={companyProfile?.logoUrl}
           coverFailed={coverFailed}
           onCoverError={() => setCoverFailed(true)}
           onApply={handleApply}
+          onCheckFit={showAnalysis ? checkFit : null}
           cvCheckTo={cvCheckTo}
           canSave={!isAuthenticated || user?.role === "jobseeker"}
           saved={isJobSaved(job.id)}
@@ -110,7 +114,9 @@ const JobDetailPage = () => {
           onToggleSave={() => isJobSaved(job.id) ? unsaveJob(job.id) : saveJob(job)}
         />
 
-        <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
+        {showAnalysis && fitJobId === id && <JobMatchAnalysis key={id} jobId={id} studioEnabled={studioEnabled} />}
+
+        <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
           <JobDetailBody job={job} />
           <JobDetailSidebar
             job={job}

@@ -222,36 +222,26 @@
     "copyFailed": "Không sao chép được. Hãy chọn và sao chép thủ công."
   },
   "review": {
-    "title": "Mức độ phù hợp",
-    "run": "Chấm CV",
-    "running": "Đang chấm…",
-    "rerun": "Chấm lại",
-    "onlySaved": "Chỉ chấm được bản đã lưu. Hãy lưu thay đổi trước.",
-    "noJd": "Chưa so với công việc cụ thể.",
+    "title": "Gợi ý sửa CV",
+    "run": "Xem gợi ý sửa",
+    "running": "Đang tìm chỗ cần sửa…",
+    "rerun": "Xem lại gợi ý",
+    "onlySaved": "Gợi ý chỉ dựa trên bản đã lưu. Hãy lưu thay đổi trước.",
     "needsRecheck": "Cần kiểm tra lại",
-    "needsRecheckHint": "Bạn đã áp dụng gợi ý hoặc sửa CV sau lần chấm này. Hãy lưu rồi chấm lại.",
-    "stale": "Kết quả này chấm cho bản cũ của CV.",
+    "needsRecheckHint": "Bạn đã áp dụng gợi ý hoặc sửa CV. Hãy lưu rồi xem lại gợi ý.",
+    "stale": "Gợi ý này dành cho bản cũ của CV.",
     "degraded": "Kết quả dùng chế độ dự phòng nên chỉ mang tính tham khảo, không so sánh với kết quả khác.",
     "basisWithoutJd": "Không có tin tuyển dụng",
     "basisWithJd": "So với tin tuyển dụng",
-    "score": "{{score}}/100",
-    "groups": "Các nhóm tiêu chí",
-    "issues": "Vấn đề cần xem",
-    "noIssues": "Không có vấn đề nổi bật.",
+    "issues": "Chỗ nên sửa",
+    "noIssues": "Không có chỗ nào cần sửa nổi bật.",
     "evidence": "Trích dẫn từ CV",
-    "impact": "Có thể lấy lại tối đa {{points}} điểm",
     "suggestionUnavailable": "Chưa có gợi ý sửa tự động cho mục này.",
     "location": "Ở đâu: {{place}}",
     "goTo": "Sửa ở đây",
     "fixYourself": "Chưa có gợi ý tự động. Bấm \"Sửa ở đây\" để tự sửa dòng này theo nhận xét trên.",
     "versionUnsupported": "Phiên bản gợi ý {{version}} chưa được hỗ trợ ở màn này, nên không thể áp dụng.",
     "degradedBadge": "Chế độ dự phòng",
-    "group": {
-      "jd_match": "Phù hợp với công việc",
-      "content": "Nội dung",
-      "format": "Định dạng",
-      "standards": "Chuẩn mực CV"
-    },
     "severity": {
       "critical": "Nghiêm trọng",
       "high": "Cao",
@@ -261,8 +251,9 @@
       "minor": "Nhẹ",
       "info": "Gợi ý"
     },
-    "featureOff": "Tính năng chấm CV chưa mở.",
-    "sectionNote": "Kiểm tra từng mục không thay đổi mức độ phù hợp ở đây."
+    "featureOff": "Tính năng gợi ý sửa CV chưa mở.",
+    "sectionNote": "Bạn cũng có thể kiểm tra riêng từng mục ngay trong phần chỉnh sửa.",
+    "quotaNote": "Dùng một lượt trong ngày nếu bản đã lưu này chưa có gợi ý."
   },
   "apply": {
     "button": "Áp dụng",
@@ -275,8 +266,8 @@
     "cancel": "Hủy",
     "appliedHint": "Đã áp dụng vào bản đang sửa. Hãy bấm Lưu để lưu lại.",
     "disabledApplied": "Đã có gợi ý khác thay đổi cùng chỗ này.",
-    "stale": "Nội dung đã thay đổi từ lúc chấm nên gợi ý này không còn đúng. CV không bị đổi. Hãy chấm lại.",
-    "reviewAgain": "Chấm lại",
+    "stale": "Nội dung đã thay đổi từ lúc có gợi ý nên gợi ý này không còn đúng. CV không bị đổi. Hãy xem lại gợi ý.",
+    "reviewAgain": "Xem lại gợi ý",
     "invalidInput": "Không dùng dấu [ ] trong nội dung nhập.",
     "failed": "Không áp dụng được gợi ý này. CV không bị đổi."
   },
@@ -326,7 +317,7 @@
   },
   "pane": {
     "aria": "Chọn nội dung cột bên phải",
-    "review": "Chấm điểm & gợi ý",
+    "review": "Gợi ý sửa",
     "preview": "Xem trước",
     "previewHint": "Bản xem trước cập nhật ngay khi bạn gõ. Bấm vào một phần của CV để tới ô sửa phần đó."
   },
@@ -384,7 +375,7 @@
     "notAResume": "File này có vẻ không phải CV. Hãy chọn file khác.",
     "invalidRequest": "Yêu cầu không hợp lệ. Hãy tải lại trang rồi thử lại.",
     "invalidDocument": "Nội dung CV chưa hợp lệ. Hãy kiểm tra các mục rồi lưu lại.",
-    "reviewMissing": "Chưa có kết quả chấm cho bản này. Hãy chấm lại.",
+    "reviewMissing": "Chưa có gợi ý cho bản này. Hãy xem lại gợi ý.",
     "quotaExceeded": "Bạn đã dùng hết lượt hôm nay. Hãy quay lại vào ngày mai.",
     "consentUnavailable": "Chưa kiểm tra được trạng thái đồng ý. Hãy thử lại sau ít phút.",
     "versionMismatch": "Hệ thống đang cập nhật. Hãy thử lại sau ít phút.",
@@ -433,7 +424,7 @@
       "detected": "Kỹ năng nhận diện được từ JD (hãy kiểm tra lại):",
       "noneDetected": "Không nhận diện được kỹ năng nào.",
       "degraded": "Chưa phân tích được JD này. Hãy thử lại hoặc dán JD khác.",
-      "off": "Kiểm tra CV với job hiện chưa mở, nên chỉ chấm CV không theo JD.",
+      "off": "Hiện chưa so được CV với công việc, nên gợi ý không theo công việc cụ thể.",
       "tooShort": "JD quá ngắn (tối thiểu 50 ký tự).",
       "tooLong": "JD quá dài (tối đa 20.000 ký tự).",
       "invalidChars": "JD có ký tự không hợp lệ.",
@@ -444,14 +435,12 @@
     "context": "Đang kiểm tra CV với job: {{title}} — {{company}}",
     "contextNoTitle": "Đang kiểm tra CV với một job",
     "waiting": "JD của job đang được phân tích, thử lại sau {{seconds}} giây (lần {{attempt}}/{{max}})",
-    "runWithJob": "Kiểm tra với job",
     "table": {
       "title": "Kỹ năng theo JD",
-      "caption": "Mức độ phù hợp của từng kỹ năng trong JD với CV của bạn",
+      "caption": "Từng kỹ năng công việc cần và phần tương ứng trong CV của bạn",
       "skill": "Kỹ năng",
       "importance": "Mức",
       "status": "Trạng thái",
-      "score": "Điểm",
       "evidence": "Bằng chứng",
       "required": "Bắt buộc",
       "nice": "Ưu tiên",
@@ -464,14 +453,14 @@
       "confirm": "Tôi đã dùng kỹ năng này…",
       "seeIssue": "Xem gợi ý",
       "missingNote": "Không thấy trong CV. Chỉ thêm nếu bạn thật sự có kỹ năng này.",
-      "noSkills": "JD không có kỹ năng nhận diện được; điểm tính không theo JD.",
+      "noSkills": "Không nhận diện được kỹ năng nào từ công việc này, nên gợi ý không theo kỹ năng của công việc.",
       "degraded": "Chưa xác nhận được bằng chứng; kỹ năng có dấu hiệu tạm xếp \"Chỉ nhắc tới\"."
     },
     "notice": {
-      "documentStale": "Kết quả này chấm cho bản cũ của CV.",
-      "jdStale": "Job đã thay đổi từ lúc chấm. Hãy kiểm tra lại.",
-      "jdUnknown": "Chưa kiểm được JD của job này — điểm theo JD có thể không còn đúng.",
-      "reviewAgain": "Kiểm tra lại"
+      "documentStale": "Gợi ý này dành cho bản cũ của CV.",
+      "jdStale": "Công việc đã thay đổi từ lúc có gợi ý. Hãy xem lại.",
+      "jdUnknown": "Hiện chưa kiểm tra được công việc này, nên gợi ý có thể không còn đúng.",
+      "reviewAgain": "Xem lại gợi ý"
     }
   },
   "handoff": {
@@ -563,5 +552,12 @@
     "revisionChanged": "CV đã đổi trong lúc chờ nên gợi ý bị bỏ. Hãy bấm lại.",
     "countOne": "1 gợi ý cho bản đã lưu. Xem dưới từng bullet, mục và phần tóm tắt.",
     "countMany": "{{count}} gợi ý cho bản đã lưu. Xem dưới từng bullet, mục và phần tóm tắt."
+  },
+  "originalFit": {
+    "title": "CV gốc so với công việc này",
+    "note": "Lấy từ file CV bạn đã tải lên, chưa tính những gì bạn sửa ở đây.",
+    "missing": "Chưa thấy trong CV",
+    "partial": "CV ghi mới học hoặc chưa có kinh nghiệm",
+    "found": "Đã có trong CV"
   }
 }

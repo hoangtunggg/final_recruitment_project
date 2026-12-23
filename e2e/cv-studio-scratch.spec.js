@@ -82,7 +82,7 @@ test.describe("with section review and hints", () => {
     await expect(page.getByTestId("section-review-result").first()).toBeVisible();
     expect(posts).toHaveLength(1);
     expect(JSON.parse(posts[0].body).scope).toEqual({ section: "skills", item_id: null });
-    await expect(page.getByTestId("fit-score")).toHaveCount(0);
+    await expect(page.getByTestId("review-status")).toHaveCount(0);
     await expect(page.getByTestId("review-panel").getByTestId("issue-card")).toHaveCount(0); // the whole-CV review is untouched
     // Nothing runs by itself: view change, tab focus / visibility, typing and saving add no review or hints request.
     const baseline = calls.length;

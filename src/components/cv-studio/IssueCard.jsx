@@ -1,21 +1,20 @@
 import { useTranslation } from "react-i18next";
 import { Badge, Button } from "../ui";
-import { impactPoints, issueSuggestion } from "../../utils/resume-studio/review-model";
+import { issueSuggestion } from "../../utils/resume-studio/review-model";
 import { issueLocation, issueTarget } from "../../utils/resume-studio/issue-location";
 import { focusEditorTarget } from "../../utils/resume-studio/focus-editor-target";
 
 const SEVERITY_TONE = { high: "danger", medium: "warning", low: "neutral" };
 
 /**
- * One review issue: message, severity (as text), best-case impact, the CV quote it is about, and the apply button.
- * `idPrefix` keeps DOM ids unique when a second list of issues is on the page; `showImpact={false}` hides the points line.
+ * One review issue: message, severity (as text), the CV quote it is about, and the apply button.
+ * `idPrefix` keeps DOM ids unique when a second list of issues is on the page.
  * `apply` = {allowed (saved revision, contract 1.0), disabledByConflict, onApply(suggestion)}.
  * `resume` (the CV in the editor) lets the card say where the issue is ("Kinh nghiệm 2 › Gạch đầu dòng 3") and jump there.
  */
-const IssueCard = ({ issue, apply, resume = null, idPrefix = "", showImpact = true }) => {
+const IssueCard = ({ issue, apply, resume = null, idPrefix = "" }) => {
   const { t } = useTranslation("cvStudio");
   const suggestion = issueSuggestion(issue);
-  const points = showImpact ? impactPoints(issue) : 0;
   const where = issueLocation(issueTarget(issue), resume);
   const whereParts = where
     ? [
@@ -33,7 +32,6 @@ const IssueCard = ({ issue, apply, resume = null, idPrefix = "", showImpact = tr
         <Badge size="sm" tone={SEVERITY_TONE[issue.severity] ?? "neutral"}>
           {t(`review.severity.${issue.severity}`, { defaultValue: issue.severity })}
         </Badge>
-        {points > 0 && <span className="text-xs text-muted">{t("review.impact", { points })}</span>}
       </div>
       {where && (
         <p className="mt-2 text-xs font-semibold text-primary-text" data-testid="issue-location">

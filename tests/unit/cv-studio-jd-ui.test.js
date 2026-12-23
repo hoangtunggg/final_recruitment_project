@@ -36,6 +36,9 @@ test("job page button: only with cvCheckTo, only for signed-in jobseekers behind
   // The fit panel owns the button; the header shows it only while that panel is off.
   assert.match(page, /studioEnabled && !showAnalysis \?/);
   assert.match(src("components/candidate/JobMatchAnalysis.jsx"), /showStudio && [\s\S]*job-cv-check-cta/);
+  // The fit check starts from the action row of the header; the panel opens under it.
+  assert.match(header, /onCheckFit && [\s\S]*job-check-fit/);
+  assert.ok(page.indexOf("<JobDetailHeader") < page.indexOf("<JobMatchAnalysis"));
 });
 
 test("CV Studio UI never touches JobMatchAnalysis, storage or console", () => {
@@ -57,7 +60,7 @@ test("panel and pages wire the new parts", () => {
   assert.match(page, /<JobSourcePicker/);
   assert.match(page, /parseJobIdParam\(/);
   assert.match(src("components/cv-studio/IssueCard.jsx"), /id=\{`\$\{idPrefix\}issue-/);
-  assert.doesNotMatch(src("components/cv-studio/ScoreBreakdown.jsx"), /review-stale/);
+  assert.doesNotMatch(src("components/cv-studio/ReviewStatus.jsx"), /review-stale/);
   assert.match(src("components/cv-studio/ReviewFreshness.jsx"), /review-stale/);
 });
 
