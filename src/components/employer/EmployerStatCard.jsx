@@ -4,16 +4,16 @@ import { Card } from "../ui";
 
 const TONES = {
   primary: { icon: "bg-tint border-tint-line text-primary-text", chip: "bg-tint text-primary-text" },
-  success: { icon: "bg-success/10 border-success/30 text-success", chip: "bg-success/10 text-success" },
-  warning: { icon: "bg-warning/10 border-warning/30 text-warning", chip: "bg-warning/10 text-warning" },
+  success: { icon: "bg-success/10 border-success/30 text-success [--icon-accent:currentColor]", chip: "bg-success/10 text-success" },
+  warning: { icon: "bg-warning/10 border-warning/30 text-warning [--icon-accent:currentColor]", chip: "bg-warning/10 text-warning" },
   neutral: { icon: "bg-tint border-line text-muted", chip: "bg-tint text-muted" },
 };
 
 /**
- * Compact headline metric card (about 88-104px tall) shared by the employer dashboard / analytics / interviews
+ * Compact headline metric card (about 96-112px tall) shared by the employer dashboard / analytics / interviews
  * pages and the admin dashboard.
- *   row 1: 28px tinted icon + 13px muted label (sentence case)      row 2: 26px bold value      row 3: 12px caption
- * Props: icon (react-icons component), tone, label, value, footnote (one-line caption, truncated),
+ *   row 1: 36px tinted icon + 13px muted label (sentence case)      row 2: 26px bold value      row 3: 12px caption
+ * Props: icon (from ui/workspace-icons), tone, label, value, footnote (one-line caption, truncated),
  *        chip {text, tone?} (optional pill on the label row: only pass one that carries a number),
  *        to (optional route; renders the whole card as a link).
  */
@@ -23,9 +23,9 @@ const EmployerStatCard = ({ to, icon, tone = "primary", chip, label, value, foot
     <Card interactive={Boolean(to)} className="h-full min-w-0 py-3" padding="sm">
       <div className="flex items-center gap-2">
         <span
-          className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-control border ${TONES[tone].icon}`}
+          className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-control border ${TONES[tone].icon}`}
         >
-          <Icon className="h-4 w-4" aria-hidden="true" />
+          <Icon className="h-[22px] w-[22px]" aria-hidden="true" />
         </span>
         <p className="min-w-0 flex-1 truncate text-[13px] font-medium text-muted" title={label}>
           {label}

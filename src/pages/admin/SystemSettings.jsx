@@ -1,11 +1,6 @@
 import React, { useState, useEffect } from "react";
 import {
-  FiSettings,
-  FiMail,
-  FiLock,
-  FiCreditCard,
   FiStar,
-  FiBell,
   FiSave,
   FiEye,
   FiEyeOff,
@@ -14,6 +9,7 @@ import {
   FiCheckCircle,
   FiShield,
 } from "react-icons/fi";
+import { BellIcon, LockIcon, MailIcon, PlanIcon, SettingsIcon, StarIcon } from "../../components/ui/workspace-icons";
 import { useTranslation } from "react-i18next";
 import settingService from "../../services/settingService";
 import { Button, PageHeader } from "../../components/ui";
@@ -197,12 +193,12 @@ const SystemSettings = () => {
   };
 
   const tabs = [
-    { id: "general", icon: FiSettings },
-    { id: "email", icon: FiMail },
-    { id: "security", icon: FiLock },
-    { id: "subscriptions", icon: FiCreditCard },
-    { id: "notifications", icon: FiBell },
-    { id: "featured", icon: FiStar },
+    { id: "general", icon: SettingsIcon },
+    { id: "email", icon: MailIcon },
+    { id: "security", icon: LockIcon },
+    { id: "subscriptions", icon: PlanIcon },
+    { id: "notifications", icon: BellIcon },
+    { id: "featured", icon: StarIcon },
   ];
 
   // Plan values come from the API as free text; translate the known ones.
@@ -285,7 +281,7 @@ const SystemSettings = () => {
                       : "border-transparent text-muted hover:text-ink hover:border-line-strong"
                   }`}
                 >
-                  <Icon className="h-4 w-4 mr-2" />
+                  <Icon className="mr-2 h-5 w-5" />
                   {t(`settings.tabs.${tab.id}`)}
                 </button>
               );

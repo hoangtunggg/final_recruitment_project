@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState, useRef } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { FiBell, FiCheck, FiX } from "react-icons/fi";
+import { BellIcon } from "../ui/workspace-icons";
 import notificationService from "../../services/notificationService";
 import { useLocale } from "../../i18n/helpers";
 import useNotificationText from "../../hooks/useNotificationText";
@@ -103,7 +104,7 @@ const AdminNotificationsMenu = () => {
         data-testid="admin-notifications-button"
         className="inline-flex h-11 w-11 items-center justify-center text-ink rounded-control hover:bg-tint relative"
       >
-        <FiBell className="w-5 h-5" />
+        <BellIcon className="h-[22px] w-[22px]" />
         {computedUnreadCount > 0 && (
           <span className="absolute top-1 right-1 block h-2 w-2 rounded-full bg-brand-red ring-2 ring-surface"></span>
         )}
