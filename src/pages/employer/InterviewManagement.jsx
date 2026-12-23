@@ -16,6 +16,7 @@ import { jobService } from "../../services/jobService";
 import { Button, Card, EmptyState, Input, PageHeader, Select } from "../../components/ui";
 import { useEnumLabel } from "../../i18n/helpers";
 import StatCard from "../../components/employer/EmployerStatCard";
+import ApplicantResumeModal from "../../components/employer/applicant-tracker/ApplicantResumeModal";
 import InterviewCandidateCard from "./interviews/InterviewCandidateCard";
 import { candidateNameOf } from "./interviews/interview-helpers";
 import InterviewStatusModal from "./interviews/InterviewStatusModal";
@@ -41,6 +42,7 @@ const InterviewManagement = () => {
   const [newStatus, setNewStatus] = useState("interviewed");
   const [statusNotes, setStatusNotes] = useState("");
   const [isSubmittingStatus, setIsSubmittingStatus] = useState(false);
+  const [previewTarget, setPreviewTarget] = useState(null);
   const [downloadingResumeId, setDownloadingResumeId] = useState(null);
 
   const showToast = (message, type = "success") => {
@@ -50,13 +52,15 @@ const InterviewManagement = () => {
 
   // Close modal on Escape key
   useEffect(() => {
-    if (!statusModalTarget) return undefined;
+    if (!statusModalTarget && !previewTarget) return undefined;
     const handleKeyDown = (e) => {
-      if (e.key === "Escape") setStatusModalTarget(null);
+      if (e.key !== "Escape") return;
+      if (previewTarget) setPreviewTarget(null);
+      else setStatusModalTarget(null);
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [statusModalTarget]);
+  }, [statusModalTarget, previewTarget]);
 
   // Load real applications and jobs
   const fetchInterviewData = useCallback(async (isManual = false) => {
@@ -320,12 +324,20 @@ const InterviewManagement = () => {
             <InterviewCandidateCard
               key={app.id}
               app={app}
-              downloading={downloadingResumeId === app.id}
-              onDownloadResume={handleDownloadResume}
+              onPreviewResume={setPreviewTarget}
               onUpdateStatus={openStatusModal}
             />
           ))}
         </div>
+      )}
+
+      {previewTarget && (
+        <ApplicantResumeModal
+          applicant={{ ...previewTarget, applicantName: candidateNameOf(previewTarget) || t("employer:interviews.candidate") }}
+          downloading={downloadingResumeId === previewTarget.id}
+          onDownloadResume={handleDownloadResume}
+          onClose={() => setPreviewTarget(null)}
+        />
       )}
 
       {statusModalTarget && (
