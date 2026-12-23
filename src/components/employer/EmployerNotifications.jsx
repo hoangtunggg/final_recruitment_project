@@ -142,7 +142,7 @@ const EmployerNotifications = () => {
       </button>
 
       {showDropdown && (
-        <div className="absolute right-0 z-50 mt-2 w-80 overflow-hidden rounded-card border border-line-strong bg-surface shadow-card sm:w-96">
+        <div className="fixed inset-x-3 top-36 z-50 overflow-hidden rounded-card border border-line-strong bg-surface shadow-card sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2 sm:w-96">
           <div className="flex items-center justify-between border-b border-line bg-tint/50 px-4 py-3">
             <div className="flex items-center space-x-2">
               <h3 className="text-sm font-bold text-ink">{t("employer:notifications.title")}</h3>
