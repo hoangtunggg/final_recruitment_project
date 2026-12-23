@@ -1,12 +1,12 @@
 import React from "react";
-import { FiBriefcase, FiMail, FiCalendar, FiDownload, FiEdit2 } from "react-icons/fi";
+import { FiBriefcase, FiMail, FiCalendar, FiFileText, FiEdit2 } from "react-icons/fi";
 import { useTranslation } from "react-i18next";
 import { Button, Card, StatusBadge } from "../../../components/ui";
 import { useLocale } from "../../../i18n/helpers";
 import { candidateNameOf } from "./interview-helpers";
 
-/** One candidate in the interview stage: identity, job, notes, resume download and status update. */
-const InterviewCandidateCard = ({ app, downloading, onDownloadResume, onUpdateStatus }) => {
+/** One candidate in the interview stage: identity, job, notes, CV preview and status update. */
+const InterviewCandidateCard = ({ app, onPreviewResume, onUpdateStatus }) => {
   const { t } = useTranslation("employer");
   const locale = useLocale();
   const candidateName = candidateNameOf(app) || t("interviews.candidate");
@@ -53,14 +53,8 @@ const InterviewCandidateCard = ({ app, downloading, onDownloadResume, onUpdateSt
       </div>
 
       <div className="flex shrink-0 flex-wrap items-center gap-2 self-end md:self-center">
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => onDownloadResume(app)}
-          disabled={downloading}
-          leftIcon={<FiDownload className={downloading ? "animate-bounce" : ""} />}
-        >
-          {downloading ? t("interviews.downloading") : t("interviews.resume")}
+        <Button variant="outline" size="sm" onClick={() => onPreviewResume(app)} leftIcon={<FiFileText />}>
+          {t("applicants.viewResume")}
         </Button>
         <Button size="sm" onClick={() => onUpdateStatus(app)} leftIcon={<FiEdit2 />}>
           {t("interviews.updateStatus")}

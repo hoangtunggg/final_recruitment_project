@@ -67,8 +67,6 @@
     "retryLoading": "Tải lại",
     "roleFallback": "Vị trí #{{id}}",
     "yourCompany": "Công ty của bạn",
-    "downloading": "Đang tải...",
-    "resume": "CV",
     "noResumeShort": "Không có",
     "review": "Xem hồ sơ",
     "statusButton": "Trạng thái",
@@ -140,6 +138,20 @@
       "notesPlaceholder": "Nhận xét về ứng viên, ấn tượng khi sàng lọc, mức lương mong muốn, điểm nổi bật khi phỏng vấn...",
       "savingNotes": "Đang lưu ghi chú...",
       "saveNotes": "Chỉ lưu ghi chú"
+    },
+    "viewResume": "Xem CV",
+    "resumePreview": {
+      "title": "CV của {{name}}",
+      "close": "Đóng CV",
+      "openTab": "Mở tab mới",
+      "download": "Tải về",
+      "loading": "Đang mở CV…",
+      "unsupportedTitle": "Không xem trực tiếp được tệp này",
+      "unsupportedText": "CV này là tệp Word. Hãy tải về để mở.",
+      "errorTitle": "Không mở được CV",
+      "errorText": "Tệp có thể không còn trên hệ thống. Hãy đóng cửa sổ và thử lại.",
+      "noViewerTitle": "Trình duyệt này không hiển thị được PDF",
+      "noViewerText": "Hãy mở CV ở tab mới hoặc tải về để xem."
     }
   },
   "company": {
@@ -271,8 +283,6 @@
     "jobPosting": "Tin tuyển dụng",
     "applied": "Ứng tuyển: {{date}}",
     "notesLabel": "Ghi chú / Đánh giá:",
-    "resume": "CV",
-    "downloading": "Đang tải...",
     "updateStatus": "Cập nhật trạng thái",
     "searchLabel": "Tìm ứng viên đang phỏng vấn",
     "searchPlaceholder": "Tìm tên, email, chức danh",
@@ -620,5 +630,49 @@
         "line2": "Mọi thay đổi đều được ghi lại trong cơ sở dữ liệu"
       }
     }
+  },
+  "ranking": {
+    "title": "Xếp hạng theo độ phù hợp",
+    "subtitle": "Điểm do AI chấm từ nội dung CV so với tin tuyển dụng, chỉ để tham khảo. Hồ sơ bằng điểm được xếp theo số kỹ năng có trong CV.",
+    "tabRanking": "Xếp hạng phù hợp",
+    "tabList": "Danh sách hồ sơ",
+    "tabsLabel": "Cách xem ứng viên",
+    "limited": "Xếp hạng {{limit}} hồ sơ mới nhất trong tổng số {{total}} hồ sơ.",
+    "refresh": "Cập nhật xếp hạng",
+    "analyzing": "Đang phân tích",
+    "analyzingHint": "Đang đọc và chấm CV. Lần đầu có thể mất khoảng một phút.",
+    "noRequiredSkills": "Phần yêu cầu của tin này chưa nêu tên kỹ năng cụ thể nên điểm giữa các hồ sơ chênh nhau ít. Hãy ghi rõ kỹ năng cần có trong phần yêu cầu để xếp hạng rõ hơn.",
+    "emptyText": "Khi có hồ sơ ứng tuyển vào tin này, bảng xếp hạng sẽ xuất hiện tại đây.",
+    "rankLabel": "Hạng",
+    "appliedOn": "Nộp ngày {{date}}",
+    "skillCount": "{{found}}/{{total}} kỹ năng có trong CV",
+    "notScored": "Chưa chấm",
+    "foundTitle": "Kỹ năng tìm thấy trong CV",
+    "foundNone": "CV chưa nhắc đến kỹ năng nào của tin này.",
+    "quote": "“{{text}}”",
+    "required": "Bắt buộc",
+    "skillStatus": {
+      "partial": "Đang học",
+      "contradicted": "CV ghi chưa có"
+    },
+    "missingTitle": "Chưa thấy trong CV",
+    "missingRequired": "{{skill}} (bắt buộc)",
+    "missingHint": "Ứng viên có thể vẫn có kỹ năng này nhưng không ghi trong CV. Nên hỏi thêm khi phỏng vấn.",
+    "experienceTitle": "Kinh nghiệm",
+    "experienceRequired": "Tin yêu cầu {{years}} năm",
+    "experienceUnknown": "Ứng viên không khai số năm kinh nghiệm",
+    "rowError": {
+      "unreadable": "Không đọc được CV. Tệp có thể là ảnh chụp hoặc bị lỗi.",
+      "busy": "Hệ thống đang bận. Hãy cập nhật xếp hạng để chấm lại.",
+      "missing": "Không tìm thấy tệp CV.",
+      "generic": "Chưa chấm được CV này. Hãy cập nhật xếp hạng để thử lại."
+    },
+    "error": {
+      "busy": "Hệ thống đang bận. Vui lòng thử lại sau ít phút.",
+      "unavailable": "Tính năng xếp hạng tạm thời chưa dùng được. Vui lòng thử lại sau.",
+      "notFound": "Không tìm thấy tin tuyển dụng này.",
+      "generic": "Không thể xếp hạng lúc này. Vui lòng thử lại."
+    },
+    "experienceDeclared": "Ứng viên khai: {{text}}"
   }
 }

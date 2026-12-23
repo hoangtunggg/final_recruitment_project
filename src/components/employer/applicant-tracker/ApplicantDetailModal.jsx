@@ -20,7 +20,7 @@ const Field = ({ label, children }) => (
 );
 
 /** Full candidate profile dialog with resume download and a shortcut to the status dialog. */
-const ApplicantDetailModal = ({ applicant, downloading, onClose, onDownloadResume, onChangeStatus }) => {
+const ApplicantDetailModal = ({ applicant, downloading, onClose, onPreviewResume, onDownloadResume, onChangeStatus }) => {
   const { t } = useTranslation("employer");
   const locale = useLocale();
   const skills = applicant.skills ? toSkillList(applicant.skills) : [];
@@ -73,7 +73,8 @@ const ApplicantDetailModal = ({ applicant, downloading, onClose, onDownloadResum
             })}
           </Field>
           <Field label={t("applicants.detail.availability")}>
-            {applicant.availability || t("applicants.detail.immediate")}
+            {/* "Immediate" is the API default, not text the applicant wrote */}
+            {!applicant.availability || applicant.availability === "Immediate" ? t("applicants.detail.immediate") : applicant.availability}
           </Field>
           <Field label={t("applicants.detail.expectedSalary")}>
             {applicant.expectedSalary || t("applicants.detail.notSpecified")}
@@ -141,15 +142,20 @@ const ApplicantDetailModal = ({ applicant, downloading, onClose, onDownloadResum
 
         <div className="flex flex-col items-center justify-between gap-3 border-t border-line pt-4 sm:flex-row">
           {applicant.resumePath ? (
-            <Button
-              variant="outline"
-              onClick={() => onDownloadResume(applicant)}
-              disabled={downloading}
-              leftIcon={<FiDownload />}
-              className="w-full sm:w-auto"
-            >
-              {downloading ? t("applicants.detail.downloadingResume") : t("applicants.detail.downloadResume")}
-            </Button>
+            <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
+              <Button variant="outline" onClick={() => onPreviewResume(applicant)} leftIcon={<FiFileText />}>
+                {t("applicants.viewResume")}
+              </Button>
+              <Button
+                variant="ghost"
+                onClick={() => onDownloadResume(applicant)}
+                disabled={downloading}
+                leftIcon={<FiDownload />}
+                className="w-full sm:w-auto"
+              >
+                {downloading ? t("applicants.detail.downloadingResume") : t("applicants.detail.downloadResume")}
+              </Button>
+            </div>
           ) : (
             <span className="text-xs italic text-muted">{t("applicants.detail.noResume")}</span>
           )}

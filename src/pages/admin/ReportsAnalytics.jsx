@@ -26,10 +26,13 @@ import { useTranslation } from "react-i18next";
 import AuditActionBadge from "../../components/admin/AuditActionBadge";
 import { Button, PageHeader } from "../../components/ui";
 import { useEnumLabel, useLocale } from "../../i18n/helpers";
+import useAuditText from "../../hooks/useAuditText";
+import { shortId } from "../../utils/audit-log-text";
 
 const ReportsAnalytics = () => {
   const { t } = useTranslation("adminOps");
   const enumLabel = useEnumLabel();
+  const auditText = useAuditText();
   const locale = useLocale();
   const [dateRange, setDateRange] = useState("30days");
   const [reportType, setReportType] = useState("overview");
@@ -823,20 +826,20 @@ const ReportsAnalytics = () => {
                     <td className="px-5 py-3.5 whitespace-nowrap">
                       <AuditActionBadge action={log.action} />
                     </td>
-                    <td className="px-5 py-3.5 whitespace-nowrap text-ink font-medium">
+                    <td className="px-5 py-3.5 whitespace-nowrap text-ink font-medium" title={log.performedBy || undefined}>
                       {log.performedByUser?.name ||
                         (log.performedBy
-                          ? t("reports.audit.userId", { id: log.performedBy })
+                          ? t("reports.audit.userId", { id: shortId(log.performedBy) })
                           : t("reports.audit.system"))}
                     </td>
-                    <td className="px-5 py-3.5 whitespace-nowrap text-muted">
+                    <td className="px-5 py-3.5 whitespace-nowrap text-muted" title={log.targetUserId || undefined}>
                       {log.targetUser?.name ||
                         (log.targetUserId
-                          ? t("reports.audit.userId", { id: log.targetUserId })
+                          ? t("reports.audit.userId", { id: shortId(log.targetUserId) })
                           : t("reports.audit.notAvailable"))}
                     </td>
                     <td className="px-5 py-3.5 text-ink max-w-xs truncate" title={log.details}>
-                      {log.details || "—"}
+                      {auditText(log) || "—"}
                     </td>
                     <td className="px-5 py-3.5 whitespace-nowrap text-muted font-mono">
                       {log.ipAddress || "—"}

@@ -4,11 +4,13 @@ import { useTranslation } from "react-i18next";
 import { FiBell, FiCheck, FiX } from "react-icons/fi";
 import notificationService from "../../services/notificationService";
 import { useLocale } from "../../i18n/helpers";
+import useNotificationText from "../../hooks/useNotificationText";
 
 /** Bell button + dropdown with the 5 latest notifications of the signed-in admin (top bar, right side). */
 const AdminNotificationsMenu = () => {
   const { t } = useTranslation("admin");
   const locale = useLocale();
+  const textOf = useNotificationText();
   const [isNotificationOpen, setIsNotificationOpen] = useState(false);
   const [notifications, setNotifications] = useState([]);
   const [unreadCount, setUnreadCount] = useState(0);
@@ -138,6 +140,7 @@ const AdminNotificationsMenu = () => {
             ) : (
               notifications.map((notification) => {
                 const isUnread = !notification.isRead;
+                const { title, message } = textOf(notification);
                 return (
                   <div
                     key={notification.id}
@@ -158,10 +161,10 @@ const AdminNotificationsMenu = () => {
                             isUnread ? "text-ink font-semibold" : "text-ink font-medium"
                           } line-clamp-1`}
                         >
-                          {notification.title}
+                          {title}
                         </p>
                         <p className="text-xs text-muted line-clamp-2 mt-0.5">
-                          {notification.message}
+                          {message}
                         </p>
                         <p className="text-[10px] text-muted mt-1">
                           {new Date(notification.createdAt).toLocaleDateString(locale)}

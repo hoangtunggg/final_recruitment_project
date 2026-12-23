@@ -8,6 +8,9 @@ import { Badge, Button, Card, PageHeader } from "../../components/ui";
 import { API_URL } from "../../utils/apiConfig";
 import auditService from "../../services/auditService";
 import { useEnumLabel, useLocale } from "../../i18n/helpers";
+import useAuth from "../../hooks/useAuth";
+import useAuditText from "../../hooks/useAuditText";
+import { shortId } from "../../utils/audit-log-text";
 import {
   FiRefreshCw,
   FiActivity,
@@ -44,6 +47,8 @@ const AdminDashboard = () => {
   const { t } = useTranslation("adminOps");
   const enumLabel = useEnumLabel();
   const locale = useLocale();
+  const auditText = useAuditText();
+  const { user } = useAuth();
   const [stats, setStats] = useState({
     totalUsers: 0,
     totalJobs: 0,
@@ -100,7 +105,8 @@ const AdminDashboard = () => {
     fetchDashboardData();
   }, [fetchDashboardData]);
 
-  const userLabel = (id) => t("dashboard.audit.userId", { id });
+  // The log holds account ids only: name the signed-in admin, shorten the others (full id in the tooltip)
+  const userLabel = (id) => (id === user?.id && user?.name) || t("dashboard.audit.userId", { id: shortId(id) });
 
   return (
     <div className="space-y-5">
@@ -170,20 +176,20 @@ const AdminDashboard = () => {
                 return (
                   <li
                     key={log.id}
-                    className="flex flex-col gap-2 px-5 py-2.5 transition-colors hover:bg-tint sm:flex-row sm:items-center sm:justify-between sm:gap-3"
+                    className="flex flex-col gap-2 px-5 py-3 transition-colors hover:bg-tint sm:flex-row sm:items-start sm:justify-between sm:gap-3"
                   >
                     <div className="flex min-w-0 items-start space-x-3">
-                      <AuditActionBadge action={log.action} className="mt-0.5" />
+                      <AuditActionBadge action={log.action} className="shrink-0 whitespace-nowrap" />
                       <div className="min-w-0">
-                        <p className="text-sm font-medium text-ink">
-                          {log.details || log.action?.replace(/_/g, " ")}
+                        <p className="break-words text-sm font-medium text-ink" title={log.details || undefined}>
+                          {auditText(log) || log.action?.replace(/_/g, " ")}
                         </p>
                         <div className="mt-0.5 flex flex-wrap items-center gap-x-2 text-xs text-muted">
-                          <span>
+                          <span title={log.performedBy || undefined}>
                             {t("dashboard.audit.by")}: <strong className="font-medium text-ink">{performedBy}</strong>
                           </span>
                           {targetUser && (
-                            <span>
+                            <span title={log.targetUserId || undefined}>
                               • {t("dashboard.audit.target")}: <strong className="font-medium text-ink">{targetUser}</strong>
                             </span>
                           )}
@@ -196,7 +202,7 @@ const AdminDashboard = () => {
                       </div>
                     </div>
 
-                    <div className="flex shrink-0 items-center text-xs text-muted sm:text-right">
+                    <div className="flex shrink-0 items-center whitespace-nowrap pt-0.5 text-xs text-muted sm:text-right">
                       <FiClock className="mr-1 h-3 w-3" aria-hidden="true" />
                       {new Date(log.createdAt).toLocaleString(locale, {
                         month: "short",
