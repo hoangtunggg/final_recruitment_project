@@ -448,5 +448,10 @@
     "inactive": "Inactive",
     "blocked": "Blocked",
     "pending": "Pending"
+  },
+  "auditDetails": {
+    "deleted": "Deleted the account {{name}} ({{email}}), role {{role}}",
+    "role": "Role changed to {{value}}",
+    "status": "Status changed to {{value}}"
   }
 }

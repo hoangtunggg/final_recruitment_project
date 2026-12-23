@@ -268,16 +268,18 @@ const SystemSettings = () => {
       {/* Settings Card */}
       <div className="bg-surface rounded-card shadow-card border border-tint-line overflow-hidden">
         {/* Tab Navigation */}
-        <div className="border-b border-line overflow-x-auto">
-          <nav className="flex space-x-4 sm:space-x-8 px-4 sm:px-6 min-w-max" aria-label={t("settings.tabsLabel")}>
+        <div className="border-b border-line">
+          <nav className="flex flex-wrap gap-x-5 px-4 sm:px-6" aria-label={t("settings.tabsLabel")}>
             {tabs.map((tab) => {
               const Icon = tab.icon;
               const isActive = activeTab === tab.id;
               return (
                 <button
                   key={tab.id}
+                  type="button"
+                  aria-current={isActive ? "page" : undefined}
                   onClick={() => setActiveTab(tab.id)}
-                  className={`py-4 px-1 border-b-2 font-medium text-sm flex items-center transition-colors ${
+                  className={`-mb-px whitespace-nowrap border-b-2 px-1 py-3.5 text-sm font-medium flex items-center transition-colors ${
                     isActive
                       ? "border-primary-600 text-primary-text"
                       : "border-transparent text-muted hover:text-ink hover:border-line-strong"

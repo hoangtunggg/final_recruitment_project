@@ -448,5 +448,10 @@
     "inactive": "Không hoạt động",
     "blocked": "Bị khóa",
     "pending": "Chờ kích hoạt"
+  },
+  "auditDetails": {
+    "deleted": "Đã xóa tài khoản {{name}} ({{email}}), vai trò {{role}}",
+    "role": "Đổi vai trò thành {{value}}",
+    "status": "Đổi trạng thái thành {{value}}"
   }
 }

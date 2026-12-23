@@ -120,11 +120,20 @@
     "delete": "Xóa thông báo: {{title}}",
     "empty": "Chưa có thông báo nào",
     "new": "Mới",
-    "viewAll": "Xem tất cả thông báo",
     "justNow": "Vừa xong",
     "minutesAgo": "{{n}} phút trước",
     "hoursAgo": "{{n}} giờ trước",
-    "yesterday": "Hôm qua"
+    "yesterday": "Hôm qua",
+    "texts": {
+      "statusUpdated": {
+        "title": "Hồ sơ có cập nhật mới",
+        "message": "Trạng thái hồ sơ ứng tuyển của bạn: {{status}}."
+      },
+      "submitted": {
+        "title": "Đã nộp hồ sơ",
+        "message": "Hồ sơ ứng tuyển của bạn đã được gửi thành công."
+      }
+    }
   },
   "validation": {
     "required": "Trường này là bắt buộc",

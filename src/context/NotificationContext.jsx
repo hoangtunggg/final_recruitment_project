@@ -119,6 +119,9 @@ export const NotificationProvider = ({ children }) => {
     } catch (err) {
       console.warn("Server deleteNotification failed, updating locally:", err);
     }
+    if (notifications.some((notif) => notif.id === notificationId && !notif.read)) {
+      setUnreadCount((c) => Math.max(0, c - 1));
+    }
     setNotifications((prev) =>
       prev.filter((notif) => notif.id !== notificationId)
     );
