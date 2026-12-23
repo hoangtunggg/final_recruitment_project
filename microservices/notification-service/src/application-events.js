@@ -32,7 +32,7 @@ const applicationEventHandlers = {
       userId: employerId,
       title: "New application received",
       message: `${applicantName} applied for ${jobTitle}.`,
-      type: "new_application",
+      type: "info", // the table only accepts the types listed in migrations/001_notifications.sql
       link: `/employer/jobs/${payload.jobId}/applicants`,
       metadata: { applicationId: payload.applicationId, jobId: payload.jobId, applicantName, jobTitle },
     });
