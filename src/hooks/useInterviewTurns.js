@@ -44,7 +44,7 @@ export default function useInterviewTurns({
   /** Locks the inputs while the first question is prepared. */
   const beginPreparing = useCallback(() => {
     setBusy(true);
-    setChatStatus({ key: "chat.preparing" });
+    setChatStatus(null);
     resetProgress();
     setShowRetry(false);
   }, [resetProgress]);

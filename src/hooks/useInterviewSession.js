@@ -1,4 +1,4 @@
-// Orchestrates one interview visit: setup -> permission -> question (chat) -> result.
+// Orchestrates one interview visit: setup -> permission -> preparing -> question (chat) -> result.
 // The page's old global state `S` is `sRef` here; the device layer, turn loop, spoken answers and report each
 // live in their own hook (useInterviewVoice / Turns / VoiceAnswer / Result) and are composed below.
 import { useCallback, useRef, useState } from "react";
@@ -11,6 +11,7 @@ import useInterviewAutoTurn from "./useInterviewAutoTurn";
 import useInterviewChat from "./useInterviewChat";
 import useInterviewClock from "./useInterviewClock";
 import useInterviewConfirm from "./useInterviewConfirm";
+import useInterviewCountdown from "./useInterviewCountdown";
 import useInterviewResult from "./useInterviewResult";
 import useInterviewTurns from "./useInterviewTurns";
 import useInterviewVoice from "./useInterviewVoice";
@@ -20,7 +21,7 @@ const scrollToTop = () => window.scrollTo(0, 0);
 
 export default function useInterviewSession({ onUnauthorized }) {
   const sRef = useRef(null); // the current session's data (plan, state, turns, pending turn ...)
-  const [screen, setScreen] = useState("setup"); // setup | permission | question | result
+  const [screen, setScreen] = useState("setup"); // setup | permission | preparing | question | result
   const [startError, setStartError] = useState(null);
   const [permissionStatus, setPermissionStatus] = useState(null);
   const [recStatus, setRecStatus] = useState(null);
@@ -32,6 +33,7 @@ export default function useInterviewSession({ onUnauthorized }) {
   const chat = useInterviewChat();
   const voice = useInterviewVoice();
   const confirm = useInterviewConfirm();
+  const { run: startCountdown, secondsLeft, skip } = useInterviewCountdown();
   const { result, run: runResult, retry: retryResult } = useInterviewResult();
 
   /** End of the session (by the candidate, or the plan is complete): free the devices, then build the report. */
@@ -115,33 +117,32 @@ export default function useInterviewSession({ onUnauthorized }) {
     }
   }, [voice]);
 
-  /** Permission screen -> first question. Voice only: the screen enables Start once mic and voice-service are ready. */
+  /** Permission screen -> first question prepared off screen -> countdown -> interview; the clock starts only then. */
   const startInterview = useCallback(async () => {
     const S = sRef.current;
-    setScreen("question");
+    setScreen("preparing");
     scrollToTop();
     chat.clear();
     turns.beginPreparing();
-    S.startedAt = Date.now();
-    setStartedAt(S.startedAt);
     try {
       const body = buildStartBody(S);
       const done = await turns.streamQuestion("start", body, startRequestOptions(body, handoffNotice.set));
       S.plan = done.plan;
       S.state = done.state;
+      if (!(await startCountdown())) return; // the page was left
+      S.startedAt = Date.now();
+      setStartedAt(S.startedAt);
+      setScreen("question");
+      scrollToTop();
       turns.showQuestion(done);
     } catch (error) {
       if (S.ended) return;
-      if (isUnauthorized(error)) {
-        onUnauthorized();
-        return;
-      }
-      setStartedAt(null);
+      if (isUnauthorized(error)) return void onUnauthorized();
       setScreen("setup");
       scrollToTop();
       setStartError(withHandoff(describeInterviewError(error, "setup.startFailed"), error)); // incl. 429 quota and 502/504
     }
-  }, [chat, turns, onUnauthorized, handoffNotice]);
+  }, [chat, turns, startCountdown, onUnauthorized, handoffNotice]);
 
   /** "End and see results" button, with a confirmation. */
   const endByButton = useCallback(async () => {
@@ -177,6 +178,7 @@ export default function useInterviewSession({ onUnauthorized }) {
     permissionStatus,
     enableMic,
     startInterview,
+    getReady: { secondsLeft, skip },
     endByButton,
     toggleRecording,
     remainingSeconds,

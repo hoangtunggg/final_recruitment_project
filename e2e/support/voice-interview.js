@@ -24,13 +24,14 @@ export const fakeMicLaunch = (wav) => ({
   permissions: ["microphone"],
 });
 
-/** Setup (already filled) -> device check -> first question streamed and the mic usable. */
+/** Setup (already filled) -> device check -> question prepared, countdown skipped -> first question shown, mic usable. */
 export async function startVoiceInterview(page) {
   await page.getByTestId("interview-setup-next").click();
   await expect(page.getByTestId("interview-permission")).toBeVisible({ timeout: LLM_TIMEOUT });
   await page.getByTestId("interview-mic-enable").click();
   await expect(page.getByTestId("interview-perm-start")).toBeEnabled({ timeout: 30_000 });
   await page.getByTestId("interview-perm-start").click();
+  await page.getByTestId("interview-countdown-skip").click({ timeout: LLM_TIMEOUT }); // question ready: skip the 15 s
   await expect(page.getByTestId("interview-msg-ai").first()).toBeVisible({ timeout: LLM_TIMEOUT });
   await expect(page.getByTestId("interview-chat")).toHaveAttribute("aria-busy", "false", { timeout: LLM_TIMEOUT });
   await expect(page.getByTestId("interview-mic-button")).toBeEnabled({ timeout: LLM_TIMEOUT });

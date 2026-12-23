@@ -1,5 +1,5 @@
 // /interview: AI mock interview, ported from the AI repo's dev interview page (look and behaviour).
-// Steps: setup -> permission (device check) -> question (voice only) -> result (report). The site Navbar stays on top
+// Steps: setup -> permission (device check) -> preparing (wait + countdown) -> question (voice only) -> result (report). The site Navbar stays on top
 // like on every other page; while the interview runs, leaving through a link asks first (useInterviewLeaveGuard).
 import { useCallback, useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
@@ -8,6 +8,7 @@ import { useFeatureFlags } from "../../components/cv-studio/cv-studio-flag";
 import InterviewConfirmDialog from "../../components/interview/InterviewConfirmDialog";
 import InterviewHandoffStartLine from "../../components/interview/InterviewHandoffStartLine";
 import InterviewPermissionScreen from "../../components/interview/InterviewPermissionScreen";
+import InterviewPreparingScreen from "../../components/interview/InterviewPreparingScreen";
 import InterviewQuestionScreen from "../../components/interview/InterviewQuestionScreen";
 import InterviewResultScreen from "../../components/interview/InterviewResultScreen";
 import InterviewRoleGate from "../../components/interview/InterviewRoleGate";
@@ -51,7 +52,8 @@ const InterviewRun = ({ onRestart }) => {
   });
 
   const { screen } = session;
-  useInterviewLeaveGuard(screen === "question", session.confirm.ask);
+  const leaveText = screen === "preparing" ? "leave.textPreparing" : "leave.text";
+  useInterviewLeaveGuard(screen === "preparing" || screen === "question", session.confirm.ask, leaveText);
   return (
     <div className="flex-1 bg-canvas" data-testid="interview-page" data-screen={screen}>
       <div className="relative mx-auto max-w-[900px] px-5 pb-24 pt-8 sm:pt-12">
@@ -64,6 +66,9 @@ const InterviewRun = ({ onRestart }) => {
             onBack={session.backToSetup}
             onStart={session.startInterview}
           />
+        )}
+        {screen === "preparing" && (
+          <InterviewPreparingScreen secondsLeft={session.getReady.secondsLeft} onStartNow={session.getReady.skip} />
         )}
         {screen === "question" && (
           <>
