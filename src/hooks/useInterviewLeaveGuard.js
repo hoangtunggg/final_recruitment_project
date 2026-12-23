@@ -8,10 +8,11 @@ const isPlainLeftClick = (event) =>
   event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey && !event.defaultPrevented;
 
 /**
- * @param {boolean} active  true while the live interview screen is shown
+ * @param {boolean} active  true while the interview is being prepared or running
  * @param {(options) => Promise<boolean>} ask  useInterviewConfirm().ask
+ * @param {string} textKey  what leaving means at this moment
  */
-export default function useInterviewLeaveGuard(active, ask) {
+export default function useInterviewLeaveGuard(active, ask, textKey = "leave.text") {
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -26,7 +27,7 @@ export default function useInterviewLeaveGuard(active, ask) {
       event.stopPropagation();
       const leave = await ask({
         titleKey: "leave.title",
-        textKey: "leave.text",
+        textKey,
         okKey: "leave.ok",
         cancelKey: "leave.cancel",
       });
@@ -44,5 +45,5 @@ export default function useInterviewLeaveGuard(active, ask) {
       document.removeEventListener("click", onClick, true);
       window.removeEventListener("beforeunload", onBeforeUnload);
     };
-  }, [active, ask, navigate]);
+  }, [active, ask, navigate, textKey]);
 }

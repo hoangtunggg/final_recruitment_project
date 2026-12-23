@@ -140,7 +140,8 @@ test.describe("handoff", () => {
       const body = (await started).postDataJSON();
       expect(body.handoff_review_id).toBe(reviewId);
       expect(Object.keys(body).filter((k) => /handoff|skills/.test(k))).toEqual(["handoff_review_id"]);
-      await expect(page.getByTestId("interview-msg-ai").first()).toBeVisible({ timeout: 90_000 });
+      await page.getByTestId("interview-countdown-skip").click({ timeout: 90_000 }); // question ready: skip the countdown
+      await expect(page.getByTestId("interview-msg-ai").first()).toBeVisible();
       await expect(page.getByTestId("interview-handoff-unavailable")).toHaveCount(0);
 
       const revoked = await request.delete(`${API_URL}/api/resumes/studio/consents/interview_handoff`, { headers: { Authorization: `Bearer ${fresh.seeker.token}` } });

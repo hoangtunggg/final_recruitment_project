@@ -115,10 +115,20 @@
     "earlier_one": "Xem lại {{count}} câu trước",
     "earlier_other": "Xem lại {{count}} câu trước"
   },
+  "preparing": {
+    "title": "Đang chuẩn bị buổi phỏng vấn",
+    "lead": "Câu hỏi đầu tiên đang được chuẩn bị riêng cho bạn, thường mất dưới nửa phút.",
+    "readyTitle": "Buổi phỏng vấn đã sẵn sàng",
+    "readyLead": "Câu hỏi đầu tiên sẽ hiện ra và được đọc to khi đếm về 0.",
+    "startNow": "Bắt đầu ngay",
+    "tipsTitle": "Khi bắt đầu",
+    "tips": {
+      "clock": "Thời gian chỉ tính từ khi câu hỏi đầu tiên hiện ra."
+    }
+  },
   "chat": {
     "aiTag": "Người phỏng vấn",
     "transcribing": "Đang chuyển giọng nói thành chữ…",
-    "preparing": "AI đang chuẩn bị buổi phỏng vấn cho bạn…",
     "listening": "AI đang xem câu trả lời của bạn…",
     "notCounted": "Câu này chưa được ghi nhận, bạn trả lời lại nhé.",
     "notSent": "Câu này chưa gửi được.",
@@ -398,6 +408,7 @@
   "leave": {
     "title": "Rời khỏi buổi phỏng vấn?",
     "text": "Buổi phỏng vấn đang diễn ra sẽ dừng lại và không được chấm. Muốn xem đánh giá, bạn bấm Kết thúc & xem đánh giá.",
+    "textPreparing": "Buổi phỏng vấn sắp bắt đầu sẽ bị hủy và không được chấm.",
     "ok": "Rời đi",
     "cancel": "Ở lại phỏng vấn"
   },

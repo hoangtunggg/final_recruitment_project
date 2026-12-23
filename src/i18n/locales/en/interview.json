@@ -115,10 +115,20 @@
     "earlier_one": "Review {{count}} earlier question",
     "earlier_other": "Review {{count}} earlier questions"
   },
+  "preparing": {
+    "title": "Preparing your interview",
+    "lead": "Your first question is being prepared for you. This usually takes less than half a minute.",
+    "readyTitle": "Your interview is ready",
+    "readyLead": "The first question appears and is read aloud when the countdown ends.",
+    "startNow": "Start now",
+    "tipsTitle": "When it starts",
+    "tips": {
+      "clock": "The clock only starts when the first question appears."
+    }
+  },
   "chat": {
     "aiTag": "Interviewer",
     "transcribing": "Turning your speech into text…",
-    "preparing": "The AI is preparing your interview…",
     "listening": "The AI is reviewing your answer…",
     "notCounted": "This answer was not recorded, please answer again.",
     "notSent": "This answer could not be sent.",
@@ -398,6 +408,7 @@
   "leave": {
     "title": "Leave the interview?",
     "text": "The running interview will stop and will not be scored. To see feedback, press End & see feedback instead.",
+    "textPreparing": "The interview that is about to start will be cancelled and not scored.",
     "ok": "Leave",
     "cancel": "Stay in the interview"
   },
