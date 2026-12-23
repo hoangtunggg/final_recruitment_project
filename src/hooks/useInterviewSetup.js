@@ -5,6 +5,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { DEFAULT_DURATION, DEFAULT_LEVEL } from "../components/interview/interview-constants";
+import { cvFileOf } from "../components/interview/interview-cv-source";
 import { describeInterviewError, isUnauthorized } from "../services/interviewErrors";
 import {
   fetchJob,
@@ -13,6 +14,7 @@ import {
   parseCv,
   parseJd,
 } from "../services/interviewService";
+import { resumeService } from "../services/resumeService";
 import { handoffJobFailed } from "../utils/interview-handoff/handoff-wiring";
 import useInterviewTrackDetection from "./useInterviewTrackDetection";
 
@@ -33,7 +35,7 @@ export default function useInterviewSetup({ jobId, active, onReady, onUnauthoriz
   const [track, setTrack] = useState("");
   const [level, setLevel] = useState(DEFAULT_LEVEL);
   const [duration, setDuration] = useState(DEFAULT_DURATION);
-  const [cvFile, setCvFile] = useState(null);
+  const [cvSource, setCvSource] = useState(null); // saved CV or uploaded file, see interview-cv-source.js
   const [jdText, setJdText] = useState("");
   const [job, setJob] = useState(null);
   const [jobState, setJobState] = useState(() => {
@@ -103,8 +105,9 @@ export default function useInterviewSetup({ jobId, active, onReady, onUnauthoriz
       let cv = null;
       let jd = null;
       let finalTrack = track; // setTrack() does not change this closure's `track`, so the choice is kept here
-      if (cvFile) {
+      if (cvSource) {
         setStatus({ key: "setup.parsingCv" });
+        const cvFile = await cvFileOf(cvSource, resumeService.fetchResumeFile);
         cv = await parseCv(cvFile, finalTrack);
         if (cv.track_relevance === "low") {
           // The CV hardly fits this track: one detection call + a popup before anything else is spent on the track.
@@ -147,7 +150,7 @@ export default function useInterviewSetup({ jobId, active, onReady, onUnauthoriz
   }, [
     track,
     quotaExhausted,
-    cvFile,
+    cvSource,
     jdText,
     level,
     duration,
@@ -169,8 +172,8 @@ export default function useInterviewSetup({ jobId, active, onReady, onUnauthoriz
     setLevel,
     duration,
     setDuration,
-    cvFile,
-    setCvFile,
+    cv: cvSource,
+    setCv: setCvSource,
     jdText,
     setJdText,
     job,
