@@ -1,5 +1,5 @@
 import { useId, useState } from "react";
-import { FiChevronDown, FiDownload, FiEdit3, FiEye } from "react-icons/fi";
+import { FiChevronDown, FiEdit3, FiEye, FiFileText } from "react-icons/fi";
 import { useTranslation } from "react-i18next";
 import { Badge, Button, StatusBadge } from "../../ui";
 import { useLocale } from "../../../i18n/helpers";
@@ -9,7 +9,7 @@ import RankedApplicantDetail from "./RankedApplicantDetail";
 const SHOWN_SKILLS = 3;
 
 /** One ranked applicant: who, pipeline status, skills seen in the CV, score; expands to the evidence and the actions. */
-const RankedApplicantRow = ({ row, downloading, onReview, onChangeStatus, onDownloadResume }) => {
+const RankedApplicantRow = ({ row, onReview, onChangeStatus, onPreviewResume }) => {
   const { t } = useTranslation("employer");
   const locale = useLocale();
   const detailId = useId();
@@ -82,15 +82,13 @@ const RankedApplicantRow = ({ row, downloading, onReview, onChangeStatus, onDown
           {result && <RankedApplicantDetail result={result} skills={skills} declaredExperience={applicant?.experience} />}
           {applicant && (
             <div className="flex flex-wrap gap-2">
-              <Button size="sm" leftIcon={<FiEye />} onClick={() => onReview(applicant)}>{t("applicants.review")}</Button>
+              {applicant.resumePath && (
+                <Button size="sm" leftIcon={<FiFileText />} onClick={() => onPreviewResume(applicant)}>{t("applicants.viewResume")}</Button>
+              )}
+              <Button size="sm" variant="outline" leftIcon={<FiEye />} onClick={() => onReview(applicant)}>{t("applicants.review")}</Button>
               <Button size="sm" variant="outline" leftIcon={<FiEdit3 />} onClick={() => onChangeStatus(applicant)}>
                 {t("applicants.detail.updateStatus")}
               </Button>
-              {applicant.resumePath && (
-                <Button size="sm" variant="outline" leftIcon={<FiDownload />} loading={downloading} onClick={() => onDownloadResume(applicant)}>
-                  {t("applicants.detail.downloadResume")}
-                </Button>
-              )}
             </div>
           )}
         </div>

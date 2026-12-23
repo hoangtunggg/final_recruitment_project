@@ -9,6 +9,7 @@ import { useEnumLabel } from "../../i18n/helpers";
 import ApplicantTable from "./applicant-tracker/ApplicantTable";
 import ApplicantRanking from "./ApplicantRanking";
 import ApplicantDetailModal from "./applicant-tracker/ApplicantDetailModal";
+import ApplicantResumeModal from "./applicant-tracker/ApplicantResumeModal";
 import ApplicantStatusModal from "./applicant-tracker/ApplicantStatusModal";
 import { APPLICATION_STATUSES } from "./applicant-tracker/applicant-tracker-helpers";
 import { extractApplications, serverErrorText } from "../../pages/employer/employer-api-helpers";
@@ -41,6 +42,7 @@ const ApplicantTracker = ({ jobId = null }) => {
 
   // Candidate detail modal & actions
   const [activeApplicant, setActiveApplicant] = useState(null);
+  const [previewApplicant, setPreviewApplicant] = useState(null);
   const [downloadingResumeId, setDownloadingResumeId] = useState(null);
   const [statusChangeTarget, setStatusChangeTarget] = useState(null);
   const [statusNotes, setStatusNotes] = useState("");
@@ -95,15 +97,16 @@ const ApplicantTracker = ({ jobId = null }) => {
 
   // ESC key dismisses the topmost open modal
   useEffect(() => {
-    if (!activeApplicant && !statusChangeTarget) return undefined;
+    if (!activeApplicant && !statusChangeTarget && !previewApplicant) return undefined;
     const handleKeyDown = (e) => {
       if (e.key !== "Escape") return;
-      if (statusChangeTarget) setStatusChangeTarget(null);
+      if (previewApplicant) setPreviewApplicant(null);
+      else if (statusChangeTarget) setStatusChangeTarget(null);
       else setActiveApplicant(null);
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [activeApplicant, statusChangeTarget]);
+  }, [activeApplicant, statusChangeTarget, previewApplicant]);
 
   const pipelineMetrics = useMemo(() => {
     const count = (...statuses) => applicants.filter((a) => statuses.includes(a.status)).length;
@@ -302,10 +305,9 @@ const ApplicantTracker = ({ jobId = null }) => {
           <ApplicantRanking
             jobId={jobId}
             applicants={applicants}
-            downloadingResumeId={downloadingResumeId}
             onReview={setActiveApplicant}
             onChangeStatus={openStatusModal}
-            onDownloadResume={handleDownloadResume}
+            onPreviewResume={setPreviewApplicant}
           />
         </div>
       )}
@@ -391,10 +393,9 @@ const ApplicantTracker = ({ jobId = null }) => {
           ) : (
             <ApplicantTable
               applicants={filteredApplicants}
-              downloadingResumeId={downloadingResumeId}
               onReview={setActiveApplicant}
               onChangeStatus={openStatusModal}
-              onDownloadResume={handleDownloadResume}
+              onPreviewResume={setPreviewApplicant}
             />
           )}
         </Card>
@@ -405,8 +406,18 @@ const ApplicantTracker = ({ jobId = null }) => {
           applicant={activeApplicant}
           downloading={downloadingResumeId === activeApplicant.id}
           onClose={() => setActiveApplicant(null)}
+          onPreviewResume={setPreviewApplicant}
           onDownloadResume={handleDownloadResume}
           onChangeStatus={openStatusModal}
+        />
+      )}
+
+      {previewApplicant && (
+        <ApplicantResumeModal
+          applicant={previewApplicant}
+          downloading={downloadingResumeId === previewApplicant.id}
+          onDownloadResume={handleDownloadResume}
+          onClose={() => setPreviewApplicant(null)}
         />
       )}
 

@@ -1,5 +1,5 @@
 import React from "react";
-import { FiEye, FiDownload, FiMail, FiPhone, FiCalendar, FiEdit3 } from "react-icons/fi";
+import { FiEye, FiFileText, FiMail, FiPhone, FiCalendar, FiEdit3 } from "react-icons/fi";
 import { useTranslation } from "react-i18next";
 import { Button, StatusBadge } from "../../ui";
 import { useLocale } from "../../../i18n/helpers";
@@ -11,7 +11,7 @@ import { getInitials } from "./applicant-tracker-helpers";
  * "Xem hồ sơ" / "Trạng thái" / emails over two lines; the wrapper scrolls sideways on narrow screens. Below 2xl the two row actions are icon buttons (label in
  * aria-label / tooltip) so the actions column stays on screen at 1440px.
  */
-const ApplicantTable = ({ applicants, downloadingResumeId, onReview, onChangeStatus, onDownloadResume }) => {
+const ApplicantTable = ({ applicants, onReview, onChangeStatus, onPreviewResume }) => {
   const { t } = useTranslation("employer");
   const locale = useLocale();
 
@@ -30,7 +30,6 @@ const ApplicantTable = ({ applicants, downloadingResumeId, onReview, onChangeSta
         </thead>
         <tbody className="divide-y divide-line text-sm">
           {applicants.map((applicant) => {
-            const isDownloading = downloadingResumeId === applicant.id;
             return (
               <tr key={applicant.id} data-testid="applicant-row" className="transition-colors hover:bg-tint">
                 <td className="px-4 py-4">
@@ -91,12 +90,11 @@ const ApplicantTable = ({ applicants, downloadingResumeId, onReview, onChangeSta
                   {applicant.resumePath ? (
                     <button
                       type="button"
-                      onClick={() => onDownloadResume(applicant)}
-                      disabled={isDownloading}
-                      className="inline-flex items-center space-x-1 rounded-pill border border-tint-line px-3 py-1 text-xs font-medium text-primary-text transition-colors hover:bg-tint disabled:opacity-50"
+                      onClick={() => onPreviewResume(applicant)}
+                      className="inline-flex items-center space-x-1 whitespace-nowrap rounded-pill border border-tint-line px-3 py-1 text-xs font-medium text-primary-text transition-colors hover:bg-tint"
                     >
-                      <FiDownload className={`h-3 w-3 ${isDownloading ? "animate-bounce" : ""}`} aria-hidden="true" />
-                      <span>{isDownloading ? t("applicants.downloading") : t("applicants.resume")}</span>
+                      <FiFileText className="h-3 w-3" aria-hidden="true" />
+                      <span>{t("applicants.viewResume")}</span>
                     </button>
                   ) : (
                     <span className="whitespace-nowrap text-xs text-muted">{t("applicants.noResumeShort")}</span>

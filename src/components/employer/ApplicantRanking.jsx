@@ -28,7 +28,7 @@ const RankingSkeleton = ({ label }) => (
 );
 
 /** Applicants of one job ordered by how well their CV matches it. Decision support only: it never changes a status by itself. */
-export default function ApplicantRanking({ jobId, applicants, downloadingResumeId, onReview, onChangeStatus, onDownloadResume }) {
+export default function ApplicantRanking({ jobId, applicants, onReview, onChangeStatus, onPreviewResume }) {
   const { t } = useTranslation("employer");
   const [response, setResponse] = useState(null);
   const [errorKey, setErrorKey] = useState(null);
@@ -111,10 +111,9 @@ export default function ApplicantRanking({ jobId, applicants, downloadingResumeI
             <RankedApplicantRow
               key={row.id}
               row={row}
-              downloading={downloadingResumeId === row.id}
               onReview={onReview}
               onChangeStatus={onChangeStatus}
-              onDownloadResume={onDownloadResume}
+              onPreviewResume={onPreviewResume}
             />
           ))}
         </ol>

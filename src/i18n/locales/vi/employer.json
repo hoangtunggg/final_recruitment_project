@@ -140,6 +140,18 @@
       "notesPlaceholder": "Nhận xét về ứng viên, ấn tượng khi sàng lọc, mức lương mong muốn, điểm nổi bật khi phỏng vấn...",
       "savingNotes": "Đang lưu ghi chú...",
       "saveNotes": "Chỉ lưu ghi chú"
+    },
+    "viewResume": "Xem CV",
+    "resumePreview": {
+      "title": "CV của {{name}}",
+      "close": "Đóng CV",
+      "openTab": "Mở tab mới",
+      "download": "Tải về",
+      "loading": "Đang mở CV…",
+      "unsupportedTitle": "Không xem trực tiếp được tệp này",
+      "unsupportedText": "CV này là tệp Word. Hãy tải về để mở.",
+      "errorTitle": "Không mở được CV",
+      "errorText": "Tệp có thể không còn trên hệ thống. Hãy đóng cửa sổ và thử lại."
     }
   },
   "company": {
