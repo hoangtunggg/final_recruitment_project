@@ -8,7 +8,7 @@ import { useTranslation } from "react-i18next";
 import InterviewHistoryLayout from "../../components/interview/history/InterviewHistoryLayout";
 import InterviewHistoryStatus from "../../components/interview/history/InterviewHistoryStatus";
 import InterviewRoleGate from "../../components/interview/InterviewRoleGate";
-import { fetchLearningRoadmap } from "../../components/interview/roadmap/learning-roadmap-data";
+import { buildRoadmapView, fetchLearningRoadmap } from "../../components/interview/roadmap/learning-roadmap-data";
 import RoadmapAchievements from "../../components/interview/roadmap/RoadmapAchievements";
 import RoadmapCheckpointDetail from "../../components/interview/roadmap/RoadmapCheckpointDetail";
 import RoadmapPresentationItems from "../../components/interview/roadmap/RoadmapPresentationItems";
@@ -18,6 +18,7 @@ import RoadmapCheckpointPath from "../../components/interview/roadmap/RoadmapChe
 import { buildCheckpoints } from "../../components/interview/roadmap/roadmap-checkpoints";
 import { Button, EmptyState, PageHeader } from "../../components/ui";
 import useInterviewHistoryLoader from "../../hooks/useInterviewHistoryLoader";
+import useInterviewLabel from "../../hooks/useInterviewLabel";
 import useInterviewNumber from "../../hooks/useInterviewNumber";
 import useInterviewUnauthorizedRedirect from "../../hooks/useInterviewUnauthorizedRedirect";
 
@@ -119,11 +120,47 @@ const RoadmapView = ({ view }) => {
   );
 };
 
+/** One tab per track (position practised) that has a roadmap; hidden when there is only one. */
+const RoadmapTrackTabs = ({ tracks, track, onChange }) => {
+  const { t } = useTranslation("interview");
+  const label = useInterviewLabel();
+  if (tracks.length < 2) return null;
+  return (
+    <div className="mb-6 flex flex-col items-center gap-2" data-testid="interview-roadmap-tracks">
+      <p className="text-sm text-muted">{t("roadmap.tracks.hint")}</p>
+      <div role="tablist" aria-label={t("roadmap.tracks.label")} className="flex flex-wrap justify-center gap-2">
+        {tracks.map((id) => {
+          const active = id === track;
+          return (
+            <button
+              key={id}
+              type="button"
+              role="tab"
+              aria-selected={active}
+              onClick={() => onChange(id)}
+              className={
+                "rounded-full border px-4 py-2 text-sm font-bold transition-colors focus:outline-none focus-visible:ring-4 focus-visible:ring-primary/40 " +
+                (active ? "border-primary bg-primary text-white" : "border-tint-line bg-surface text-ink hover:border-primary")
+              }
+              data-testid="interview-roadmap-track-tab"
+            >
+              {label("tracks", id) || t("history.unknownTrack")}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+};
+
 const Roadmap = () => {
   const { t } = useTranslation("interview");
   const handleUnauthorized = useInterviewUnauthorizedRedirect();
   const { state, reload } = useInterviewHistoryLoader(fetchLearningRoadmap, handleUnauthorized);
-  const view = state.phase === "ready" ? state.data : null;
+  const [track, setTrack] = useState(null);
+  const data = state.phase === "ready" ? state.data : null;
+  // Built per selected track from the same loaded sessions: switching tracks sends no request
+  const view = useMemo(() => (data ? buildRoadmapView(data.list, data.details, track) : null), [data, track]);
 
   return (
     <InterviewHistoryLayout testId="interview-roadmap" wide>
@@ -147,9 +184,11 @@ const Roadmap = () => {
         className="mb-8 sm:mb-10"
       />
       <InterviewHistoryStatus state={state} onRetry={reload} />
+      {view && <RoadmapTrackTabs tracks={view.tracks} track={view.track} onChange={setTrack} />}
       {view &&
         (view.source ? (
-          <RoadmapView view={view} />
+          // key: a new track starts at its own current checkpoint (RoadmapView keeps the selection in state)
+          <RoadmapView key={view.track} view={view} />
         ) : (
           <EmptyState
             icon={<FiMap />}
