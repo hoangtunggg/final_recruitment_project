@@ -195,7 +195,7 @@ const EmployerNotifications = () => {
                   >
                     <div className="flex items-start space-x-3">
                       <div className="mt-0.5 shrink-0 rounded-control bg-tint p-1.5">
-                        {NOTIFICATION_ICONS[notification.type] || <FiBell className="h-4 w-4 text-muted" />}
+                        {NOTIFICATION_ICONS[notification.metadata?.applicantName ? "new_application" : notification.type] || <FiBell className="h-4 w-4 text-muted" />}
                       </div>
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center justify-between">
