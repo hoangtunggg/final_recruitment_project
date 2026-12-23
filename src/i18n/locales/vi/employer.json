@@ -151,7 +151,9 @@
       "unsupportedTitle": "Không xem trực tiếp được tệp này",
       "unsupportedText": "CV này là tệp Word. Hãy tải về để mở.",
       "errorTitle": "Không mở được CV",
-      "errorText": "Tệp có thể không còn trên hệ thống. Hãy đóng cửa sổ và thử lại."
+      "errorText": "Tệp có thể không còn trên hệ thống. Hãy đóng cửa sổ và thử lại.",
+      "noViewerTitle": "Trình duyệt này không hiển thị được PDF",
+      "noViewerText": "Hãy mở CV ở tab mới hoặc tải về để xem."
     }
   },
   "company": {

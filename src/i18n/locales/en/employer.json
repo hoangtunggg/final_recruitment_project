@@ -151,7 +151,9 @@
       "unsupportedTitle": "This file cannot be shown here",
       "unsupportedText": "This CV is a Word file. Download it to open it.",
       "errorTitle": "The CV could not be opened",
-      "errorText": "The file may no longer be available. Close this window and try again."
+      "errorText": "The file may no longer be available. Close this window and try again.",
+      "noViewerTitle": "This browser cannot show PDF files",
+      "noViewerText": "Open the CV in a new tab or download it to read it."
     }
   },
   "company": {

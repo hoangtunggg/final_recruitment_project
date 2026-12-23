@@ -22,7 +22,8 @@ const ApplicantResumeModal = ({ applicant, downloading, onDownloadResume, onClos
         if (!isPreviewable(contentType)) return setState({ status: "unsupported", url: null });
         // Type set here, not taken from the file: applicant content can never run as a web page on this origin
         url = URL.createObjectURL(new Blob([data], { type: "application/pdf" }));
-        setState({ status: "ready", url });
+        // Some browsers (Chrome on Android) have no PDF viewer and would show an empty frame
+        setState({ status: navigator.pdfViewerEnabled === false ? "noViewer" : "ready", url });
       })
       .catch(() => {
         if (!controller.signal.aborted) setState({ status: "error", url: null });
@@ -71,8 +72,8 @@ const ApplicantResumeModal = ({ applicant, downloading, onDownloadResume, onClos
           {state.status === "loading" && (
             <p role="status" className="flex items-center gap-3 text-sm text-muted"><Spinner size="sm" />{t("applicants.resumePreview.loading")}</p>
           )}
-          {state.status === "ready" && <iframe src={state.url} title={title} className="h-full w-full bg-white" data-testid="resume-preview-pdf" />}
-          {(state.status === "unsupported" || state.status === "error") && (
+          {state.status === "ready" && <iframe src={`${state.url}#navpanes=0&view=FitH`} title={title} className="h-full w-full bg-white" data-testid="resume-preview-pdf" />}
+          {["unsupported", "noViewer", "error"].includes(state.status) && (
             <EmptyState
               className="m-4"
               icon={<FiFileText />}
