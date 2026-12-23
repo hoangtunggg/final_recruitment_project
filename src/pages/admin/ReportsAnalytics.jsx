@@ -179,23 +179,8 @@ const ReportsAnalytics = () => {
     URL.revokeObjectURL(url);
   };
 
-  // JSON Helper for In-Browser Exports
-  const downloadJson = (filename, data) => {
-    const blob = new Blob([JSON.stringify(data, null, 2)], {
-      type: "application/json",
-    });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.setAttribute("download", filename);
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(url);
-  };
-
   // Export Dispatcher
-  const handleExport = async (format = "csv") => {
+  const handleExport = async () => {
     setExporting(true);
     const today = new Date().toISOString().split("T")[0];
 
@@ -209,19 +194,6 @@ const ReportsAnalytics = () => {
           format: "csv",
         });
         showFeedback("success", t("reports.feedback.auditExported"));
-        setExporting(false);
-        return;
-      }
-
-      if (format === "json") {
-        const payload = {
-          reportType,
-          dateRange,
-          exportedAt: new Date().toISOString(),
-          stats,
-        };
-        downloadJson(`admin-report-${reportType}-${today}.json`, payload);
-        showFeedback("success", t("reports.feedback.jsonExported"));
         setExporting(false);
         return;
       }
@@ -464,7 +436,7 @@ const ReportsAnalytics = () => {
                 const pct = Math.min(100, Math.round((point.count / max) * 100));
                 return (
                   <div key={idx} className="flex items-center justify-between text-sm">
-                    <span className="w-24 text-xs font-mono text-muted">{point.date}</span>
+                    <span className="w-24 text-xs tabular-nums text-muted">{point.date}</span>
                     <div className="flex-1 mx-3 bg-tint rounded-full h-2 overflow-hidden">
                       <div className="bg-primary-600 h-2 rounded-full" style={{ width: `${pct}%` }} />
                     </div>
@@ -501,7 +473,7 @@ const ReportsAnalytics = () => {
                 const pct = Math.min(100, Math.round((point.count / max) * 100));
                 return (
                   <div key={idx} className="flex items-center justify-between text-sm">
-                    <span className="w-24 text-xs font-mono text-muted">{point.date}</span>
+                    <span className="w-24 text-xs tabular-nums text-muted">{point.date}</span>
                     <div className="flex-1 mx-3 bg-tint rounded-full h-2 overflow-hidden">
                       <div className="bg-brand-orange h-2 rounded-full" style={{ width: `${pct}%` }} />
                     </div>
@@ -820,28 +792,28 @@ const ReportsAnalytics = () => {
               <tbody className="bg-surface divide-y divide-line">
                 {auditLogs.map((log) => (
                   <tr key={log.id} className="hover:bg-tint text-xs">
-                    <td className="px-5 py-3.5 whitespace-nowrap text-muted font-mono">
+                    <td className="px-5 py-3.5 whitespace-nowrap text-muted tabular-nums">
                       {log.createdAt ? new Date(log.createdAt).toLocaleString(locale) : t("reports.audit.unknown")}
                     </td>
                     <td className="px-5 py-3.5 whitespace-nowrap">
                       <AuditActionBadge action={log.action} />
                     </td>
-                    <td className="px-5 py-3.5 whitespace-nowrap text-ink font-medium" title={log.performedBy || undefined}>
+                    <td className="px-5 py-3.5 whitespace-nowrap text-ink font-medium">
                       {log.performedByUser?.name ||
                         (log.performedBy
                           ? t("reports.audit.userId", { id: shortId(log.performedBy) })
                           : t("reports.audit.system"))}
                     </td>
-                    <td className="px-5 py-3.5 whitespace-nowrap text-muted" title={log.targetUserId || undefined}>
+                    <td className="px-5 py-3.5 whitespace-nowrap text-muted">
                       {log.targetUser?.name ||
                         (log.targetUserId
                           ? t("reports.audit.userId", { id: shortId(log.targetUserId) })
                           : t("reports.audit.notAvailable"))}
                     </td>
-                    <td className="px-5 py-3.5 text-ink max-w-xs truncate" title={log.details}>
+                    <td className="px-5 py-3.5 text-ink max-w-xs truncate" title={auditText(log) || undefined}>
                       {auditText(log) || "—"}
                     </td>
-                    <td className="px-5 py-3.5 whitespace-nowrap text-muted font-mono">
+                    <td className="px-5 py-3.5 whitespace-nowrap text-muted tabular-nums">
                       {log.ipAddress || "—"}
                     </td>
                   </tr>
@@ -903,17 +875,12 @@ const ReportsAnalytics = () => {
             </Button>
             <Button
               size="sm"
-              onClick={() => handleExport("csv")}
+              onClick={handleExport}
               loading={exporting}
               leftIcon={<FiDownload className="w-4 h-4" />}
             >
               {exporting ? t("reports.exporting") : t("reports.exportCsv")}
             </Button>
-            {reportType !== "audit" && (
-              <Button variant="outline" size="sm" onClick={() => handleExport("json")} disabled={exporting}>
-                {t("reports.exportJson")}
-              </Button>
-            )}
           </>
         }
       />

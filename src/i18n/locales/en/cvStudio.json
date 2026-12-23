@@ -201,8 +201,8 @@
   },
   "conflict": {
     "title": "This CV was changed elsewhere",
-    "withRevision": "The latest version on the server is version {{revision}}.",
-    "withoutRevision": "The server has a newer version than the one you are editing.",
+    "withRevision": "The latest saved version is version {{revision}}.",
+    "withoutRevision": "A newer version than the one you are editing has been saved.",
     "loadLatest": "Load latest version",
     "loadLatestWarn": "Your unsaved changes will be lost. Copy them first if you need them.",
     "copyLocal": "Copy my content",

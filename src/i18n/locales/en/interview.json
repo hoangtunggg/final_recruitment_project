@@ -262,7 +262,7 @@
     "quotaExceeded": "You have used all your practice interviews for today. Come back tomorrow.",
     "voiceDown": "The voice connection was lost. Check your network and try again.",
     "codes": {
-      "session_not_found": "The interview has expired on the server. Please start a new one.",
+      "session_not_found": "The interview has expired. Please start a new one.",
       "audio_too_long": "That answer was too long. Please keep it shorter (under 3 minutes).",
       "invalid_audio": "The recording could not be read. Please record again.",
       "unauthorized": "Your session has expired. Reload the page and sign in again.",

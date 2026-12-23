@@ -105,7 +105,7 @@ const AdminDashboard = () => {
     fetchDashboardData();
   }, [fetchDashboardData]);
 
-  // The log holds account ids only: name the signed-in admin, shorten the others (full id in the tooltip)
+  // The log holds account ids only: name the signed-in admin, shorten the others
   const userLabel = (id) => (id === user?.id && user?.name) || t("dashboard.audit.userId", { id: shortId(id) });
 
   return (
@@ -181,21 +181,16 @@ const AdminDashboard = () => {
                     <div className="flex min-w-0 items-start space-x-3">
                       <AuditActionBadge action={log.action} className="shrink-0 whitespace-nowrap" />
                       <div className="min-w-0">
-                        <p className="break-words text-sm font-medium text-ink" title={log.details || undefined}>
+                        <p className="break-words text-sm font-medium text-ink">
                           {auditText(log) || log.action?.replace(/_/g, " ")}
                         </p>
                         <div className="mt-0.5 flex flex-wrap items-center gap-x-2 text-xs text-muted">
-                          <span title={log.performedBy || undefined}>
+                          <span>
                             {t("dashboard.audit.by")}: <strong className="font-medium text-ink">{performedBy}</strong>
                           </span>
                           {targetUser && (
-                            <span title={log.targetUserId || undefined}>
+                            <span>
                               • {t("dashboard.audit.target")}: <strong className="font-medium text-ink">{targetUser}</strong>
-                            </span>
-                          )}
-                          {log.ipAddress && (
-                            <span className="hidden md:inline">
-                              • {t("dashboard.audit.ip")}: {log.ipAddress}
                             </span>
                           )}
                         </div>

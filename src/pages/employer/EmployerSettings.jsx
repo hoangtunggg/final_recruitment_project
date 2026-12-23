@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
-import { FiCheckCircle, FiInfo, FiArrowRight, FiCopy, FiCheck } from "react-icons/fi";
+import { FiCheckCircle, FiInfo, FiArrowRight } from "react-icons/fi";
 import {
   BuildingIcon,
   JobsIcon,
@@ -59,15 +59,6 @@ const EmployerSettings = () => {
   const label = useEnumLabel();
   const { user } = useAuth();
   const [activeTab, setActiveTab] = useState("profile");
-  const [copiedId, setCopiedId] = useState(false);
-
-  const handleCopyId = () => {
-    if (user?.id) {
-      navigator.clipboard.writeText(String(user.id));
-      setCopiedId(true);
-      setTimeout(() => setCopiedId(false), 2000);
-    }
-  };
 
   const displayName =
     user?.name ||
@@ -131,24 +122,6 @@ const EmployerSettings = () => {
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <Input label={t("employer:settings.profile.name")} value={displayName} readOnly />
                 <Input label={t("employer:settings.profile.email")} type="email" value={displayEmail} readOnly />
-                <div className="flex items-end space-x-2">
-                  <Input
-                    className="flex-1"
-                    label={t("employer:settings.profile.userId")}
-                    value={user?.id || "N/A"}
-                    readOnly
-                    inputClassName="font-mono"
-                  />
-                  <button
-                    type="button"
-                    onClick={handleCopyId}
-                    className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-control border border-line text-muted transition-colors hover:bg-tint hover:text-ink"
-                    title={t("employer:settings.profile.copyId")}
-                    aria-label={t("employer:settings.profile.copyId")}
-                  >
-                    {copiedId ? <FiCheck className="h-4 w-4 text-success" /> : <FiCopy className="h-4 w-4" />}
-                  </button>
-                </div>
                 <div>
                   <p className="mb-1 text-sm font-medium text-ink">{t("employer:settings.profile.status")}</p>
                   <div className="flex min-h-11 items-center space-x-2 rounded-control border border-success/30 bg-success/10 px-3.5 text-sm font-semibold text-success">
@@ -198,8 +171,8 @@ const EmployerSettings = () => {
               <div className="space-y-3">
                 <InfoRow
                   icon={KeyIcon}
-                  title={t("employer:settings.security.jwtTitle")}
-                  description={t("employer:settings.security.jwtText")}
+                  title={t("employer:settings.security.sessionTitle")}
+                  description={t("employer:settings.security.sessionText")}
                   chip={t("employer:settings.security.active")}
                 />
                 <InfoRow

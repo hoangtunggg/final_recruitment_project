@@ -4,8 +4,8 @@
     "subtitle": "Số liệu thực tế được tính trực tiếp từ các tin đã đăng và hồ sơ ứng viên",
     "refresh": "Làm mới số liệu",
     "refreshing": "Đang làm mới...",
-    "honestTitle": "Cam kết số liệu trung thực:",
-    "honestText": "Mọi con số bên dưới được tổng hợp theo thời gian thực từ cơ sở dữ liệu. Lượt xem trang và cookie không bị giả lập để tránh làm sai lệch nhận định tuyển dụng.",
+    "honestTitle": "Về số liệu:",
+    "honestText": "Tính trên các tin và hồ sơ ứng tuyển thật của bạn, cập nhật mỗi khi mở trang.",
     "loadFailed": "Không thể tải dữ liệu phân tích. Vui lòng kiểm tra kết nối mạng.",
     "loadingStats": "Đang tải số liệu",
     "kpi": {
@@ -34,7 +34,7 @@
     "funnel": {
       "title": "Phễu xử lý đơn ứng tuyển",
       "subtitle": "Phân bố trạng thái theo thời gian thực của tất cả hồ sơ ứng viên",
-      "subtitleTruncated": "Phân bố trạng thái trên {{loaded}} hồ sơ mới nhất (tổng {{total}} hồ sơ trong cơ sở dữ liệu)",
+      "subtitleTruncated": "Phân bố trạng thái trên {{loaded}} hồ sơ mới nhất (tổng {{total}} hồ sơ)",
       "track": "Theo dõi ứng viên",
       "empty": "Chưa ghi nhận hồ sơ ứng viên nào. Hãy đăng tin đang tuyển để bắt đầu xây dựng nguồn ứng viên."
     },
@@ -65,7 +65,7 @@
     "refreshing": "Đang cập nhật...",
     "loadFailed": "Không thể tải danh sách ứng tuyển. Vui lòng kiểm tra kết nối mạng.",
     "retryLoading": "Tải lại",
-    "roleFallback": "Vị trí #{{id}}",
+    "roleFallback": "Vị trí chưa có tên",
     "yourCompany": "Công ty của bạn",
     "noResumeShort": "Không có",
     "review": "Xem hồ sơ",
@@ -219,7 +219,7 @@
       "createFirstJob": "Tạo tin đầu tiên",
       "recently": "Gần đây",
       "anonymous": "Ứng viên ẩn danh",
-      "roleFallback": "Vị trí #{{id}}",
+      "roleFallback": "Vị trí chưa có tên",
       "applied": "Ứng tuyển {{date}}",
       "review": "Xem xét"
     },
@@ -528,7 +528,7 @@
   },
   "settings": {
     "title": "Cài đặt nhà tuyển dụng",
-    "subtitle": "Xem thông tin xác thực và quyền hạn của tổ chức",
+    "subtitle": "Thông tin tài khoản, công ty và bảo mật",
     "organizationFallback": "Tổ chức tuyển dụng",
     "mediaTitle": "Hiện diện công khai của công ty:",
     "mediaText": "Thêm logo và ảnh bìa trong mục Không gian & vai trò. Hình ảnh sẽ được dùng thống nhất trên thẻ công ty và thẻ việc làm.",
@@ -539,18 +539,16 @@
     },
     "profile": {
       "title": "Thông tin hồ sơ",
-      "subtitle": "Các thông tin đã xác minh gắn với phiên đăng nhập của bạn",
+      "subtitle": "Thông tin tài khoản đang đăng nhập",
       "name": "Họ tên / Người liên hệ",
       "email": "Địa chỉ email",
-      "userId": "Mã người dùng (ID)",
-      "copyId": "Sao chép mã người dùng",
       "status": "Trạng thái tài khoản",
       "statusValue": "Đang hoạt động & đã xác minh"
     },
     "org": {
       "title": "Quyền truy cập tổ chức & không gian làm việc",
       "subtitle": "Vai trò và quyền hạn được gán cho tài khoản nhà tuyển dụng của bạn",
-      "roleTitle": "Vai trò hệ thống: {{role}}",
+      "roleTitle": "Vai trò: {{role}}",
       "roleText": "Toàn quyền đăng, chỉnh sửa, đóng tin và xem xét ứng viên",
       "granted": "Đã cấp",
       "orgTitle": "Tổ chức tuyển dụng",
@@ -560,14 +558,14 @@
       "enforced": "Đang áp dụng"
     },
     "security": {
-      "title": "Bảo mật & xác thực",
-      "subtitle": "Thông tin về phiên đăng nhập và mã xác thực hiện tại",
-      "jwtTitle": "Xác thực bằng JWT",
-      "jwtText": "Được bảo vệ bằng chữ ký mật mã và xác thực Bearer",
+      "title": "Bảo mật tài khoản",
+      "subtitle": "Cách HireReady bảo vệ tài khoản của bạn",
       "active": "Đang bật",
-      "passwordTitle": "Lưu trữ mật khẩu",
-      "passwordText": "Được băm an toàn bằng bcrypt trên máy chủ",
-      "secured": "An toàn"
+      "passwordTitle": "Mật khẩu được bảo mật",
+      "passwordText": "Mật khẩu được mã hóa một chiều, không ai xem lại được",
+      "secured": "An toàn",
+      "sessionTitle": "Phiên đăng nhập được bảo vệ",
+      "sessionText": "Chỉ người đăng nhập bằng tài khoản này mới xem được dữ liệu của bạn"
     },
     "shortcuts": {
       "title": "Lối tắt trong cổng nhà tuyển dụng",
@@ -605,7 +603,7 @@
       },
       "underReview": {
         "title": "Chuyển sang đang xem xét",
-        "desc": "Cập nhật trạng thái đơn ứng tuyển qua API.",
+        "desc": "Cập nhật trạng thái đơn ứng tuyển để ứng viên theo dõi.",
         "line1": "",
         "line2": ""
       },
@@ -625,7 +623,7 @@
         "title": "Quyết định tuyển dụng",
         "desc": "Gửi đề nghị cho ứng viên hoặc khép lại đơn ứng tuyển một cách lịch sự.",
         "line1": "Trạng thái cuối hợp lệ: đã chấp nhận, bị từ chối, đã rút đơn",
-        "line2": "Mọi thay đổi đều được ghi lại trong cơ sở dữ liệu"
+        "line2": "Mọi thay đổi đều được lưu lại"
       }
     }
   },
