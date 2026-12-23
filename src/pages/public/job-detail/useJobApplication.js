@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { cvFileOf, isReadableCv } from "../../../components/interview/interview-cv-source";
+import useStudioLibrary from "../../../hooks/useStudioLibrary";
 import { applicationService } from "../../../services/applicationService";
+import { resumeService } from "../../../services/resumeService";
 
 const MAX_RESUME_BYTES = 5 * 1024 * 1024;
 const EMPTY_FORM = {
@@ -17,15 +20,20 @@ const REQUIRED_FIELDS = ["phone"];
 
 /**
  * State + validation + submit for the "apply" modal. The payload sent to the API is unchanged;
- * only messages are translated (`public:apply.errors.*`).
+ * only messages are translated (`public:apply.errors.*`). The CV is a saved one or a new file (interview-cv-source.js);
+ * it starts on `preferredResumeId` (just made in CV Studio), else on the default CV.
  */
-const useJobApplication = (jobId, applicantName) => {
+const useJobApplication = (jobId, applicantName, preferredResumeId = null) => {
   const { t } = useTranslation("public");
   const [open, setOpen] = useState(false);
   const [data, setData] = useState(EMPTY_FORM);
   const [errors, setErrors] = useState({});
   const [submitting, setSubmitting] = useState(false);
   const [success, setSuccess] = useState(false);
+
+  const { resumes } = useStudioLibrary(open);
+  const suggested = resumes.find((r) => r.id === preferredResumeId) ?? resumes.find((r) => r.isDefault);
+  const cv = data.resume ?? (isReadableCv(suggested) ? { kind: "saved", resume: suggested } : null);
 
   const openModal = useCallback(() => {
     setSuccess(false);
@@ -49,22 +57,21 @@ const useJobApplication = (jobId, applicantName) => {
     if (errors[name]) setErrors((prev) => ({ ...prev, [name]: "" }));
   };
 
-  const handleFile = (event) => {
-    const file = event.target.files?.[0];
-    if (!file) return;
-    if (/\.doc$/i.test(file.name)) {
+  /** Returns false when a new file is refused. */
+  const handleCv = (next) => {
+    const file = next?.kind === "file" ? next.file : null;
+    if (file && /\.doc$/i.test(file.name)) {
       // Legacy .doc is not accepted by the resume service: explain how to convert instead of failing on submit.
       setErrors((prev) => ({ ...prev, resume: t("apply.errors.docNotSupported") }));
-      event.target.value = "";
-      return;
+      return false;
     }
-    if (file.size > MAX_RESUME_BYTES) {
+    if (file && file.size > MAX_RESUME_BYTES) {
       setErrors((prev) => ({ ...prev, resume: t("apply.errors.fileTooLarge") }));
-      event.target.value = "";
-      return;
+      return false;
     }
     setErrors((prev) => ({ ...prev, resume: "" }));
-    setData((prev) => ({ ...prev, resume: file }));
+    setData((prev) => ({ ...prev, resume: next }));
+    return true;
   };
 
   const validate = () => {
@@ -72,17 +79,24 @@ const useJobApplication = (jobId, applicantName) => {
     REQUIRED_FIELDS.forEach((field) => {
       if (!data[field].trim()) next[field] = t(`apply.errors.${field}`);
     });
-    if (!data.resume) next.resume = t("apply.errors.resumeRequired");
+    if (!cv) next.resume = t("apply.errors.resumeRequired");
     setErrors(next);
     return Object.keys(next).length === 0;
   };
 
   const submit = async (event) => {
     event.preventDefault();
-    if (!validate()) return;
+    const form = event.currentTarget;
+    if (!validate()) {
+      // The missing field may be scrolled out of sight: go to it once the errors are on screen.
+      requestAnimationFrame(() => form.querySelector('[aria-invalid="true"]')?.focus());
+      return;
+    }
+    setErrors((prev) => ({ ...prev, form: "" }));
 
     setSubmitting(true);
     try {
+      const resume = await cvFileOf(cv, resumeService.fetchResumeFile);
       const response = await applicationService.submitApplication({
         jobId,
         applicantName: applicantName || undefined,
@@ -92,7 +106,7 @@ const useJobApplication = (jobId, applicantName) => {
         skills: data.skills,
         coverLetter: data.coverLetter,
         availability: "Immediate",
-        resume: data.resume,
+        resume,
       });
 
       if (!(response.success || response.id || response.data)) {
@@ -116,14 +130,14 @@ const useJobApplication = (jobId, applicantName) => {
       console.error("Error submitting application:", err);
       setErrors((prev) => ({
         ...prev,
-        form: err.response?.data?.error || t("apply.errors.submitFailed"),
+        form: err.code === "saved_cv_unavailable" ? t("apply.errors.savedCvFailed") : err.response?.data?.error || t("apply.errors.submitFailed"),
       }));
     } finally {
       setSubmitting(false);
     }
   };
 
-  return { open, openModal, closeModal, data, errors, submitting, success, handleChange, handleFile, submit };
+  return { open, openModal, closeModal, data, errors, submitting, success, cv, handleChange, handleCv, submit };
 };
 
 export default useJobApplication;

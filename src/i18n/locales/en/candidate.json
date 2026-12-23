@@ -67,18 +67,11 @@
     "recently": "recently",
     "applied": "Applied {{date}}",
     "viewJob": "View job",
-    "skillMatch": "{{n}} skill match",
     "recentTitle": "Recent applications",
     "recentSubtitle": "Your latest submissions and active progress",
     "viewAll": "View all ({{n}})",
-    "viewAllPlain": "View all",
     "noApplications": "No applications submitted yet",
-    "noApplicationsHint": "Explore open positions and apply directly.",
-    "recommendedTitle": "Recommended for you",
-    "recommendedBySkills": "Ranked according to your profile skills",
-    "recommendedLatest": "Fresh active positions on the platform",
-    "noJobs": "No open positions right now",
-    "noJobsHint": "Check back when employers publish new roles. In the meantime, you can practise an interview with AI."
+    "noApplicationsHint": "Explore open positions and apply directly."
   },
   "applications": {
     "progress": "Application progress",
@@ -200,7 +193,7 @@
       "title": "CVs written in CV Studio",
       "subtitle": "Read an uploaded CV, check it against a job, edit each section or start a new CV",
       "open": "Open CV Studio",
-      "draftNote": "These are drafts only you can see; employers never receive them. To apply with one, print/save it as PDF in CV Studio and upload it above.",
+      "draftNote": "These are drafts only you can see; employers never receive them. To apply with one, open it and press \"Use this CV to apply\".",
       "empty": "You have no CV Studio documents yet.",
       "error": "Could not load your CV Studio documents.",
       "updated": "Updated {{date}}",

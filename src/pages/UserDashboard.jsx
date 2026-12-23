@@ -157,11 +157,6 @@ const UserDashboard = () => {
               <DashboardOverview
                 applications={applications.applications}
                 applicationsLoading={applications.loading}
-                jobsLoading={jobsLoading || profileSkills.loading}
-                recommendedJobs={recommendedJobs}
-                hasSkills={candidateSkills.length > 0}
-                isJobSaved={isJobSaved}
-                onSaveJob={handleSaveJob}
                 onTabChange={handleTabChange}
               />
             )}
@@ -210,7 +205,7 @@ const UserDashboard = () => {
                   onDelete={resumeState.requestDelete}
                   onRetry={resumeState.refetch}
                 />
-                {/* The plain-text CV editor (saves a new DOCX) shows only while CV Studio is off; with it on: edit there, save the PDF, upload it. */}
+                {/* The plain-text CV editor (saves a new DOCX) shows only while CV Studio is off; with it on, the studio itself adds the PDF to this list. */}
                 {!CV_STUDIO_ENABLED && import.meta.env.VITE_CVJD_MATCHING_ENABLED === "true" && <ResumeTextEditor resumes={resumeState.resumes} onSaved={resumeState.refetch} />}
                 {/* CV Studio lives under "CV của tôi": its documents and the way into the studio. */}
                 {CV_STUDIO_ENABLED && <ResumeStudioDocumentsCard />}

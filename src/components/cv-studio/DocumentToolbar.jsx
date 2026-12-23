@@ -3,8 +3,8 @@ import { FiPrinter, FiSave } from "react-icons/fi";
 import { Button, Card, Input } from "../ui";
 import { invalidFieldText } from "./invalid-field-text";
 
-/** Title, Save (with the revision it will be written on top of), save state and the way into the print view. */
-const DocumentToolbar = ({ title, onTitle, revision, dirty, saving, invalid, invalidRef, titleMissing, onSave, onPrint }) => {
+/** Title, Save (with the revision it will be written on top of), save state and the way into the print view; `children` = a last full-width row. */
+const DocumentToolbar = ({ title, onTitle, revision, dirty, saving, invalid, invalidRef, titleMissing, onSave, onPrint, children }) => {
   const { t } = useTranslation("cvStudio");
   return (
     <Card padding="sm" className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end" data-testid="document-toolbar">
@@ -20,6 +20,7 @@ const DocumentToolbar = ({ title, onTitle, revision, dirty, saving, invalid, inv
       <p className="text-sm text-muted sm:basis-full" role="status" data-testid="save-state">
         {invalid ? (titleMissing ? t("errors.titleRequired") : invalidFieldText(t, invalidRef)) : dirty ? t("editor.unsaved") : t("editor.saved", { revision })}
       </p>
+      {children}
     </Card>
   );
 };

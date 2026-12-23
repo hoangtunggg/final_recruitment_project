@@ -1,8 +1,8 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { FiHeart, FiBriefcase, FiChevronRight } from "react-icons/fi";
-import { Badge, Button, StatusBadge, cx } from "../ui";
+import { FiBriefcase, FiChevronRight } from "react-icons/fi";
+import { Button, StatusBadge, cx } from "../ui";
 import CompactEmptyState from "../common/CompactEmptyState";
 import { useLocale } from "../../i18n/helpers";
 import DashboardPanel, { PanelSkeleton } from "./DashboardPanel";
@@ -45,40 +45,13 @@ const ApplicationRow = ({ application, locale }) => {
   );
 };
 
-const RecommendedRow = ({ job, saved, onSave }) => {
-  const { t } = useTranslation("candidate");
-  return (
-    <li className={rowClass}>
-      <RowText title={job.title}>
-        <span className="truncate">{[job.company, job.location].filter(Boolean).join(" · ")}</span>
-        {job.salary && <span className="shrink-0 font-semibold text-success">{job.salary}</span>}
-      </RowText>
-      {job.matchedSkills?.length > 0 && (
-        <Badge tone="success" size="sm" className="hidden shrink-0 sm:inline-flex">
-          {t("overview.skillMatch", { n: job.matchedSkills.length })}
-        </Badge>
-      )}
-      <button
-        type="button"
-        onClick={() => onSave(job)}
-        aria-pressed={saved}
-        aria-label={saved ? t("recommended.unsaveAria", { title: job.title }) : t("recommended.saveAria", { title: job.title })}
-        className={cx(iconButton, saved ? "border-primary-500 bg-tint text-primary-text" : "border-line text-muted hover:border-primary-500 hover:text-primary-text")}
-      >
-        <FiHeart className={saved ? "fill-current" : ""} aria-hidden="true" />
-      </button>
-      <ViewJobLink jobId={job.id} label={t("overview.viewJob")} />
-    </li>
-  );
-};
-
-/** Overview tab: latest applications + top recommended jobs side by side on wide screens, each with loading / empty states. */
-const DashboardOverview = ({ applications, applicationsLoading, jobsLoading, recommendedJobs, hasSkills, isJobSaved, onSaveJob, onTabChange }) => {
+/** Overview tab: the latest applications, with loading / empty states. Suggested jobs have their own tab. */
+const DashboardOverview = ({ applications, applicationsLoading, onTabChange }) => {
   const { t } = useTranslation("candidate");
   const locale = useLocale();
 
   return (
-    <div id="dashboard-panel-overview" role="tabpanel" aria-label={t("tabs.overview")} className="grid items-start gap-4 xl:grid-cols-2">
+    <div id="dashboard-panel-overview" role="tabpanel" aria-label={t("tabs.overview")}>
       <DashboardPanel
         title={t("overview.recentTitle")}
         subtitle={t("overview.recentSubtitle")}
@@ -101,25 +74,6 @@ const DashboardOverview = ({ applications, applicationsLoading, jobsLoading, rec
             action={<Button size="sm" onClick={() => onTabChange("recommended")}>{t("common.exploreRecommended")}</Button>}
             className="!py-4"
           />
-        )}
-      </DashboardPanel>
-
-      <DashboardPanel
-        title={hasSkills ? t("overview.recommendedTitle") : t("recommended.latestTitle")}
-        subtitle={hasSkills ? t("overview.recommendedBySkills") : t("overview.recommendedLatest")}
-        actionLabel={t("overview.viewAllPlain")}
-        onAction={() => onTabChange("recommended")}
-      >
-        {jobsLoading ? (
-          <PanelSkeleton />
-        ) : recommendedJobs.length > 0 ? (
-          <ul className="divide-y divide-line">
-            {recommendedJobs.slice(0, 4).map((job) => (
-              <RecommendedRow key={job.id} job={job} saved={isJobSaved(job.id)} onSave={onSaveJob} />
-            ))}
-          </ul>
-        ) : (
-          <CompactEmptyState icon={<FiBriefcase />} title={t(hasSkills ? "recommended.noMatchTitle" : "overview.noJobs")} description={t(hasSkills ? "recommended.noMatchDescription" : "overview.noJobsHint")} className="!py-4" />
         )}
       </DashboardPanel>
     </div>
