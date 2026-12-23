@@ -1,61 +1,69 @@
-import { useId } from "react";
-import { FiFileText, FiX } from "react-icons/fi";
+import { useId, useState } from "react";
+import { FiUpload } from "react-icons/fi";
 import { useTranslation } from "react-i18next";
-import { cx } from "../ui";
+import useStudioLibrary from "../../hooks/useStudioLibrary";
+import { Select } from "../ui";
+import { NO_CV, UPLOADED, cvFromValue, isReadableCv, orderedCvs, selectValueOf } from "./interview-cv-source";
 
 /**
- * CV file chooser (PDF / DOCX). The native input is visually hidden but stays focusable and keyboard-operable;
- * the box around it shows the focus ring. The file is parsed by ai-service when the form is submitted.
+ * CV of the interview: one of the user's saved CVs, or a new PDF / DOCX. `value` = see interview-cv-source.js.
+ * Nothing is preselected: the CV is optional and is read only when the form is submitted. The native file input is
+ * visually hidden but stays focusable. If the saved CVs cannot be loaded, uploading still works.
  */
-const InterviewCvPicker = ({ file, onChange }) => {
+const InterviewCvPicker = ({ value, onChange }) => {
   const { t } = useTranslation("interview");
   const inputId = useId();
-  const hintId = `${inputId}-hint`;
+  const library = useStudioLibrary();
+  const [uploaded, setUploaded] = useState(value?.kind === "file" ? value.file : null);
+  const resumes = orderedCvs(library.resumes);
+
+  const onFile = (event) => {
+    const file = event.target.files?.[0] ?? null;
+    event.target.value = ""; // choosing the same file again must fire a change
+    if (!file) return;
+    setUploaded(file);
+    onChange({ kind: "file", file });
+  };
+  const optionText = (resume) =>
+    !isReadableCv(resume) ? t("setup.cvUnsupported", { name: resume.name }) : resume.isDefault ? t("setup.cvDefault", { name: resume.name }) : resume.name;
 
   return (
     <div className="flex flex-col gap-1">
-      <label htmlFor={inputId} className="text-sm font-medium text-ink">
-        {t("setup.cv")}
-      </label>
-      <div
-        className={cx(
-          "flex min-h-11 items-center gap-3 rounded-control border border-line bg-surface px-3 py-1.5",
-          "focus-within:border-primary-500 focus-within:shadow-focus"
-        )}
-      >
-        <input
-          id={inputId}
-          data-testid="interview-cv-input"
-          type="file"
-          accept=".pdf,.docx"
-          aria-describedby={hintId}
-          className="peer sr-only"
-          onChange={(event) => onChange(event.target.files?.[0] ?? null)}
-        />
-        <label
-          htmlFor={inputId}
-          className="inline-flex min-h-9 cursor-pointer items-center gap-2 rounded-pill border border-primary-600 px-4 text-sm font-semibold text-primary-text hover:bg-tint peer-focus-visible:bg-tint"
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
+        <Select
+          label={t("setup.cv")}
+          className="min-w-0 flex-1"
+          inputClassName="truncate"
+          data-testid="interview-cv-select"
+          aria-describedby={`${inputId}-hint`}
+          value={selectValueOf(value)}
+          onChange={(event) => onChange(cvFromValue(event.target.value, resumes, uploaded))}
         >
-          <FiFileText aria-hidden="true" />
-          {t("setup.cvChoose")}
-        </label>
-        <span className={cx("min-w-0 flex-1 truncate text-sm", file ? "text-ink" : "text-muted")}>
-          {file ? file.name : t("setup.cvNone")}
-        </span>
-        {file && (
-          <button
-            type="button"
-            aria-label={t("setup.cvRemove")}
-            title={t("setup.cvRemove")}
-            onClick={() => onChange(null)}
-            className="grid h-8 w-8 shrink-0 cursor-pointer place-items-center rounded-full text-muted hover:bg-tint hover:text-ink"
+          <option value={NO_CV}>{t(library.isLoading ? "setup.cvLoading" : "setup.cvNone")}</option>
+          {uploaded && <option value={UPLOADED}>{t("setup.cvUploaded", { name: uploaded.name })}</option>}
+          {resumes.length > 0 && (
+            <optgroup label={t("setup.cvSaved")}>
+              {resumes.map((resume) => (
+                <option key={resume.id} value={String(resume.id)} disabled={!isReadableCv(resume)}>
+                  {optionText(resume)}
+                </option>
+              ))}
+            </optgroup>
+          )}
+        </Select>
+        <div className="shrink-0">
+          <input id={inputId} data-testid="interview-cv-input" type="file" accept=".pdf,.docx" aria-describedby={`${inputId}-hint`} className="peer sr-only" onChange={onFile} />
+          <label
+            htmlFor={inputId}
+            className="inline-flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-pill border border-primary-600 bg-surface px-4 text-sm font-semibold text-primary-text hover:bg-tint peer-focus-visible:shadow-focus"
           >
-            <FiX aria-hidden="true" />
-          </button>
-        )}
+            <FiUpload aria-hidden="true" />
+            {t("setup.cvUpload")}
+          </label>
+        </div>
       </div>
-      <p id={hintId} className="text-sm text-muted">
-        {t("setup.cvHint")}
+      <p id={`${inputId}-hint`} className="text-sm text-muted">
+        {t(library.error ? "setup.cvListFailed" : "setup.cvHint")}
       </p>
     </div>
   );

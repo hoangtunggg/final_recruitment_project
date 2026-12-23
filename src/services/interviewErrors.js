@@ -24,6 +24,7 @@ const TRANSLATED_CODES = new Set([
   "cv_invalid_format",
   "cv_too_large",
   "cv_unreadable",
+  "saved_cv_unavailable", // the chosen CV of the library could not be downloaded
   "session_id_reused", // interview-service: the same session id was started again after the retry window
   "interview_helper_quota_exceeded", // interview-service: daily budget of paid helper calls (TTS / STT / parsing)
   "upstream_misconfigured", // interview-service: an AI service rejected the gateway credentials

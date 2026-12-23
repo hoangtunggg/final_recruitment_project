@@ -114,7 +114,7 @@ const InterviewSetupScreen = ({ setup, startError, handoff = null }) => {
               </option>
             ))}
           </Select>
-          <InterviewCvPicker file={setup.cvFile} onChange={setup.setCvFile} />
+          <InterviewCvPicker value={setup.cv} onChange={setup.setCv} />
           <Textarea
             label={t("setup.jd")}
             hint={t("setup.jdHint")}
