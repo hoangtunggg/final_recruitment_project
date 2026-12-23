@@ -14,6 +14,7 @@ import {
   FiDollarSign,
 } from "react-icons/fi";
 import { useTranslation } from "react-i18next";
+import { jobDisplayStatus } from "../../../utils/job-visibility";
 import { StatusBadge } from "../../../components/ui";
 import { useEnumLabel, useLocale } from "../../../i18n/helpers";
 
@@ -168,7 +169,7 @@ const ManageJobsTable = ({
 
                 <td className="px-6 py-4">
                   <div className="inline-flex items-center space-x-2">
-                    <StatusBadge group="jobStatus" value={job.status || "active"} />
+                    <StatusBadge {...jobDisplayStatus(job)} />
                     {statusUpdatingId === job.id && (
                       <FiRefreshCw className="h-3.5 w-3.5 animate-spin text-primary-text" aria-hidden="true" />
                     )}

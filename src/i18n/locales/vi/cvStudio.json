@@ -54,7 +54,15 @@
     "cancel": "Hủy",
     "imageNote": "Ảnh không bao giờ rời máy chủ của chúng tôi và không gửi cho AI; chỉ phần chữ đọc được từ ảnh, đã ẩn thông tin cá nhân, được dùng để điền biểu mẫu. Bạn sẽ kiểm tra từng dòng.",
     "waitingOcr": "Đang đọc chữ trong ảnh. Việc này có thể mất tới khoảng 1 phút, đừng đóng tab.",
-    "waitedSeconds": "Đã chờ {{seconds}} giây"
+    "waitedSeconds": "Đã chờ {{seconds}} giây",
+    "whyParse": "CV Studio cần tách CV thành từng mục để bạn chỉnh sửa. Sau khi bạn lưu, lần sau có thể mở lại ngay mà không cần đọc lại.",
+    "savedCopy": {
+      "title": "Bạn đã có bản chỉnh sửa của CV này",
+      "more": "Còn {{total}} bản khác trong danh sách tài liệu bên dưới.",
+      "open": "Mở bản đã lưu",
+      "openForJob": "Mở để tối ưu",
+      "parseAgain": "Đọc lại từ file gốc"
+    }
   },
   "confirm": {
     "original": {

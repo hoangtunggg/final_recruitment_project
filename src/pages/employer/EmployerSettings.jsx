@@ -1,16 +1,15 @@
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
+import { FiCheckCircle, FiInfo, FiArrowRight } from "react-icons/fi";
 import {
-  FiUser,
-  FiBriefcase,
-  FiShield,
-  FiKey,
-  FiCheckCircle,
-  FiInfo,
-  FiArrowRight,
-  FiCopy,
-  FiCheck,
-} from "react-icons/fi";
+  BuildingIcon,
+  JobsIcon,
+  KeyIcon,
+  PeopleIcon,
+  PersonIcon,
+  PostJobIcon,
+  ShieldIcon,
+} from "../../components/ui/workspace-icons";
 import { useTranslation } from "react-i18next";
 import useAuth from "../../hooks/useAuth";
 import CompanyProfileEditor from "../../components/employer/CompanyProfileEditor";
@@ -18,9 +17,9 @@ import { Card, Input, PageHeader } from "../../components/ui";
 import { useEnumLabel } from "../../i18n/helpers";
 
 const TABS = [
-  { id: "profile", icon: FiUser },
-  { id: "organization", icon: FiBriefcase },
-  { id: "security", icon: FiShield },
+  { id: "profile", icon: PersonIcon },
+  { id: "organization", icon: BuildingIcon },
+  { id: "security", icon: ShieldIcon },
 ];
 
 const CHIP_TONES = {
@@ -33,8 +32,8 @@ const InfoRow = ({ icon: Icon, title, description, chip, tone = "success" }) => 
   <div className="flex items-center justify-between rounded-card border border-line bg-tint/50 p-4">
     <div className="flex items-center space-x-3">
       {Icon && (
-        <div className="flex h-10 w-10 items-center justify-center rounded-card bg-tint text-primary-text">
-          <Icon className="h-5 w-5" aria-hidden="true" />
+        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-card border border-tint-line bg-surface text-primary-text">
+          <Icon className="h-6 w-6" aria-hidden="true" />
         </div>
       )}
       <div>
@@ -60,15 +59,6 @@ const EmployerSettings = () => {
   const label = useEnumLabel();
   const { user } = useAuth();
   const [activeTab, setActiveTab] = useState("profile");
-  const [copiedId, setCopiedId] = useState(false);
-
-  const handleCopyId = () => {
-    if (user?.id) {
-      navigator.clipboard.writeText(String(user.id));
-      setCopiedId(true);
-      setTimeout(() => setCopiedId(false), 2000);
-    }
-  };
 
   const displayName =
     user?.name ||
@@ -79,9 +69,9 @@ const EmployerSettings = () => {
   const displayCompany = user?.company || t("employer:settings.organizationFallback");
 
   const shortcuts = [
-    { to: "/employer/post-job", key: "postJob" },
-    { to: "/employer/jobs", key: "manageJobs" },
-    { to: "/employer/applicants", key: "trackApplicants" },
+    { to: "/employer/post-job", key: "postJob", icon: <PostJobIcon /> },
+    { to: "/employer/jobs", key: "manageJobs", icon: <JobsIcon /> },
+    { to: "/employer/applicants", key: "trackApplicants", icon: <PeopleIcon /> },
   ];
 
   return (
@@ -98,7 +88,7 @@ const EmployerSettings = () => {
 
       <Card padding="none" className="overflow-hidden">
         <div className="border-b border-line px-4 sm:px-6">
-          <nav className="flex space-x-4 overflow-x-auto sm:space-x-8" aria-label={t("employer:settings.title")}>
+          <nav className="flex flex-wrap gap-x-5" aria-label={t("employer:settings.title")}>
             {TABS.map((tab) => {
               const Icon = tab.icon;
               const selected = activeTab === tab.id;
@@ -108,13 +98,13 @@ const EmployerSettings = () => {
                   type="button"
                   onClick={() => setActiveTab(tab.id)}
                   aria-current={selected ? "page" : undefined}
-                  className={`flex shrink-0 items-center space-x-2 border-b-2 px-1 py-4 text-sm font-semibold transition-colors ${
+                  className={`flex shrink-0 items-center space-x-2 border-b-2 px-1 py-3.5 text-sm font-medium transition-colors ${
                     selected
-                      ? "border-primary-500 text-primary-text"
+                      ? "border-primary-600 text-primary-text"
                       : "border-transparent text-muted hover:border-line-strong hover:text-ink"
                   }`}
                 >
-                  <Icon className="h-4 w-4" aria-hidden="true" />
+                  <Icon className="h-5 w-5" aria-hidden="true" />
                   <span>{t(`employer:settings.tabs.${tab.id}`)}</span>
                 </button>
               );
@@ -132,24 +122,6 @@ const EmployerSettings = () => {
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <Input label={t("employer:settings.profile.name")} value={displayName} readOnly />
                 <Input label={t("employer:settings.profile.email")} type="email" value={displayEmail} readOnly />
-                <div className="flex items-end space-x-2">
-                  <Input
-                    className="flex-1"
-                    label={t("employer:settings.profile.userId")}
-                    value={user?.id || "N/A"}
-                    readOnly
-                    inputClassName="font-mono"
-                  />
-                  <button
-                    type="button"
-                    onClick={handleCopyId}
-                    className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-control border border-line text-muted transition-colors hover:bg-tint hover:text-ink"
-                    title={t("employer:settings.profile.copyId")}
-                    aria-label={t("employer:settings.profile.copyId")}
-                  >
-                    {copiedId ? <FiCheck className="h-4 w-4 text-success" /> : <FiCopy className="h-4 w-4" />}
-                  </button>
-                </div>
                 <div>
                   <p className="mb-1 text-sm font-medium text-ink">{t("employer:settings.profile.status")}</p>
                   <div className="flex min-h-11 items-center space-x-2 rounded-control border border-success/30 bg-success/10 px-3.5 text-sm font-semibold text-success">
@@ -198,13 +170,13 @@ const EmployerSettings = () => {
               />
               <div className="space-y-3">
                 <InfoRow
-                  icon={FiKey}
-                  title={t("employer:settings.security.jwtTitle")}
-                  description={t("employer:settings.security.jwtText")}
+                  icon={KeyIcon}
+                  title={t("employer:settings.security.sessionTitle")}
+                  description={t("employer:settings.security.sessionText")}
                   chip={t("employer:settings.security.active")}
                 />
                 <InfoRow
-                  icon={FiShield}
+                  icon={ShieldIcon}
                   title={t("employer:settings.security.passwordTitle")}
                   description={t("employer:settings.security.passwordText")}
                   chip={t("employer:settings.security.secured")}
@@ -218,13 +190,16 @@ const EmployerSettings = () => {
       <Card>
         <h3 className="mb-3 text-sm font-extrabold text-ink">{t("employer:settings.shortcuts.title")}</h3>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-          {shortcuts.map(({ to, key }) => (
+          {shortcuts.map(({ to, key, icon }) => (
             <Link
               key={key}
               to={to}
-              className="group flex items-center justify-between rounded-card border border-line p-3 transition-colors hover:bg-tint"
+              className="group flex items-center gap-3 rounded-card border border-line p-3 transition-colors hover:bg-tint"
             >
-              <span className="text-xs font-semibold text-ink group-hover:text-primary-text">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-control bg-tint text-primary-text">
+                {icon}
+              </span>
+              <span className="min-w-0 flex-1 text-sm font-semibold text-ink group-hover:text-primary-text">
                 {t(`employer:settings.shortcuts.${key}`)}
               </span>
               <FiArrowRight className="h-3.5 w-3.5 text-muted group-hover:text-primary-text" aria-hidden="true" />

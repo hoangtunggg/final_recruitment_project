@@ -1,14 +1,31 @@
 /**
- * Helpers to create / remove a job through the real employer API (no mocks).
+ * Helpers to create / remove a job through the real employer API (no mocks). A job posted by an employer waits for an
+ * admin's approval and is hidden until then, so createJob approves it: set E2E_ADMIN_EMAIL and E2E_ADMIN_PASSWORD.
  *
  *   const employer = await registerUser(request, { role: "employer" });
- *   const job = await createJob(request, employer);       // visible publicly (status "active")
+ *   const job = await createJob(request, employer);       // approved, so visible publicly
  *   ...
  *   await deleteJob(request, employer, job.id);           // clean up the shared staging DB
  */
 import { API_URL } from "./test-users.js";
 
 const authHeaders = ({ token }) => ({ Authorization: `Bearer ${token}` });
+
+let adminLogin; // one login per worker
+
+/** Approves a posted job as the staging test admin. */
+async function approveJob(request, id) {
+  const { E2E_ADMIN_EMAIL: email, E2E_ADMIN_PASSWORD: password } = process.env;
+  if (!email || !password) throw new Error("set E2E_ADMIN_EMAIL and E2E_ADMIN_PASSWORD: a new job needs an admin's approval");
+  adminLogin ??= request.post(`${API_URL}/api/auth/login`, { data: { email, password } }).then((r) => r.json());
+  const { token } = (await adminLogin).data;
+  const response = await request.patch(`${API_URL}/api/jobs/${id}/status`, {
+    headers: authHeaders({ token }),
+    data: { approvalStatus: "approved" },
+  });
+  if (!response.ok()) throw new Error(`approveJob failed ${response.status()}: ${await response.text()}`);
+  return (await response.json()).data;
+}
 
 /** POST /api/jobs as an employer. Returns the created job (with its id). */
 export async function createJob(request, employer, overrides = {}) {
@@ -33,7 +50,7 @@ export async function createJob(request, employer, overrides = {}) {
   if (!response.ok()) {
     throw new Error(`createJob failed ${response.status()}: ${await response.text()}`);
   }
-  return (await response.json()).data;
+  return approveJob(request, (await response.json()).data.id);
 }
 
 /** DELETE /api/jobs/:id as the owning employer (best effort, never throws). */

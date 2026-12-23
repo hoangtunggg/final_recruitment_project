@@ -20,12 +20,15 @@ import { useTranslation } from "react-i18next";
 import notificationService from "../../services/notificationService";
 import { Badge, Button, PageHeader } from "../../components/ui";
 import { useLocale } from "../../i18n/helpers";
+import { formatDateTime } from "../../utils/format-date-time";
+import useNotificationText from "../../hooks/useNotificationText";
 
 const PRIORITY_TONES = { high: "danger", low: "success" };
 
 const Notifications = () => {
   const { t } = useTranslation("adminOps");
   const locale = useLocale();
+  const textOf = useNotificationText();
   const [notifications, setNotifications] = useState([]);
   const [loading, setLoading] = useState(true);
   const [actionLoading, setActionLoading] = useState(false);
@@ -197,9 +200,7 @@ const Notifications = () => {
     if (diffInMinutes < 60) return t("common:notifications.minutesAgo", { n: diffInMinutes });
     const diffInHours = Math.floor(diffInMinutes / 60);
     if (diffInHours < 24) return t("common:notifications.hoursAgo", { n: diffInHours });
-    const diffInDays = Math.floor(diffInHours / 24);
-    if (diffInDays < 7) return t("notifications.daysAgo", { n: diffInDays });
-    return date.toLocaleDateString(locale);
+    return formatDateTime(date, locale);
   };
 
   return (
@@ -328,6 +329,7 @@ const Notifications = () => {
           <div className="divide-y divide-line">
             {notifications.map((notif) => {
               const isUnread = !notif.isRead;
+              const { title, message } = textOf(notif);
               return (
                 <div
                   key={notif.id}
@@ -358,7 +360,7 @@ const Notifications = () => {
                                 : "text-ink"
                             }`}
                           >
-                            {notif.title}
+                            {title}
                           </p>
                           {isUnread && (
                             <span className="inline-block w-2 h-2 rounded-full bg-primary-600"></span>
@@ -366,7 +368,7 @@ const Notifications = () => {
                         </div>
 
                         <p className="text-xs text-muted mt-1 line-clamp-2">
-                          {notif.message}
+                          {message}
                         </p>
 
                         <div className="flex items-center gap-3 mt-2 text-[11px] text-muted">

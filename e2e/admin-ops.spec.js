@@ -38,6 +38,9 @@ const collectProblems = (page) => {
   return problems;
 };
 
+/** Lets the page load its data. Capped: the saved-items sync can keep a request open, so "networkidle" may never come. */
+const settle = (page) => page.waitForLoadState("networkidle", { timeout: 4_000 }).catch(() => {});
+
 const loginAsAdmin = async (page) => {
   await page.goto("/login");
   await page.locator("input[type=email]").fill(ADMIN.email);
@@ -47,6 +50,7 @@ const loginAsAdmin = async (page) => {
 };
 
 for (const lang of ["vi", "en"]) {
+  test.setTimeout(150_000);
   test(`admin ops pages render translated headings without console errors (${lang})`, async ({
     page,
   }) => {
@@ -66,14 +70,14 @@ for (const lang of ["vi", "en"]) {
         page.getByRole("heading", { level: 1, name: title }).first(),
         `${path} heading (${lang})`
       ).toBeVisible({ timeout: 20_000 });
-      await page.waitForLoadState("networkidle");
+      await settle(page);
     }
 
     // Tabs and dialogs that the default view of each page does not render.
     await page.goto("/admin/reports");
     for (const label of Object.values(dict.reports.tabs)) {
       await page.getByTestId("reports-tabs").getByRole("button", { name: label }).click();
-      await page.waitForLoadState("networkidle");
+      await settle(page);
     }
 
     await page.goto("/admin/settings");

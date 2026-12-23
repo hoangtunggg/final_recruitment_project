@@ -262,7 +262,7 @@
     "quotaExceeded": "Bạn đã dùng hết lượt luyện phỏng vấn hôm nay. Mai bạn quay lại nhé.",
     "voiceDown": "Mất kết nối giọng nói. Kiểm tra mạng rồi thử lại.",
     "codes": {
-      "session_not_found": "Buổi phỏng vấn đã hết hạn trên máy chủ. Bạn bắt đầu buổi mới nhé.",
+      "session_not_found": "Buổi phỏng vấn đã hết hạn. Bạn bắt đầu buổi mới nhé.",
       "audio_too_long": "Câu trả lời quá dài. Hãy trả lời gọn hơn (dưới 3 phút).",
       "invalid_audio": "Không đọc được bản ghi âm. Bạn thử ghi lại nhé.",
       "unauthorized": "Phiên làm việc đã hết hạn. Bạn tải lại trang rồi đăng nhập lại nhé.",
@@ -371,8 +371,12 @@
       "empty": "Các kỹ năng hay được tuyển dụng yêu cầu đều đã được hỏi."
     },
     "practiceNew": "Luyện buổi mới",
+    "tracks": {
+      "label": "Chọn vị trí đã luyện",
+      "hint": "Bạn đã luyện nhiều vị trí, mỗi vị trí có lộ trình riêng:"
+    },
     "planTitle": "Kế hoạch cải thiện",
-    "planHint": "Rút ra từ buổi phỏng vấn gần nhất: chỉ gồm những việc nên làm tiếp, không phải toàn bộ track. Xem toàn cảnh track ở trên.",
+    "planHint": "Rút ra từ buổi phỏng vấn gần nhất của vị trí này: chỉ gồm những việc nên làm tiếp, không phải toàn bộ track. Xem toàn cảnh track ở trên.",
     "presentation": {
       "title": "Kỹ năng trình bày",
       "hint": "Không thuộc topic kỹ thuật nào: chuẩn bị theo checklist rồi luyện lại phần giới thiệu dự án."

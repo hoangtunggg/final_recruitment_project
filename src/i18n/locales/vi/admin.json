@@ -62,7 +62,7 @@
     "emptyNone": "Hiện chưa có việc làm nào trong hệ thống.",
     "noun": "việc làm",
     "errors": {
-      "loadDb": "Không thể tải việc làm từ cơ sở dữ liệu",
+      "loadDb": "Chưa tải được danh sách việc làm. Vui lòng thử lại.",
       "update": "Không thể cập nhật việc làm",
       "create": "Không thể tạo việc làm",
       "approve": "Không thể duyệt việc làm",
@@ -98,7 +98,7 @@
     },
     "details": {
       "aria": "Chi tiết việc làm",
-      "subtitle": "{{company}} • Mã việc làm #{{id}}",
+      "subtitle": "{{company}}",
       "location": "Địa điểm",
       "jobType": "Hình thức làm việc",
       "experience": "Kinh nghiệm",
@@ -143,7 +143,7 @@
   },
   "users": {
     "title": "Quản lý người dùng",
-    "subtitle": "Quản lý tài khoản, vai trò và quyền hạn trên nền tảng, có phân trang trực tiếp từ cơ sở dữ liệu.",
+    "subtitle": "Quản lý tài khoản, vai trò và quyền hạn trên nền tảng.",
     "searchPlaceholder": "Tìm theo tên, email hoặc địa điểm...",
     "filterRoleAria": "Lọc người dùng theo vai trò",
     "filterStatusAria": "Lọc người dùng theo trạng thái",
@@ -181,14 +181,14 @@
       "deleted": "Đã xóa tài khoản {{name}} ({{email}})"
     },
     "errors": {
-      "loadDb": "Không thể tải người dùng từ cơ sở dữ liệu",
+      "loadDb": "Chưa tải được danh sách người dùng. Vui lòng thử lại.",
       "role": "Không thể cập nhật vai trò người dùng",
       "status": "Không thể cập nhật trạng thái người dùng",
       "delete": "Không thể xóa tài khoản người dùng"
     },
     "details": {
       "aria": "Chi tiết người dùng",
-      "subtitle": "Mã người dùng #{{id}}",
+      "subtitle": "Thông tin tài khoản",
       "loading": "Đang tải hồ sơ và hoạt động...",
       "email": "Địa chỉ email",
       "phone": "Số điện thoại",
@@ -206,7 +206,7 @@
       "noSkills": "Hồ sơ này chưa liệt kê kỹ năng nào.",
       "applicationHistory": "Lịch sử ứng tuyển",
       "noApplications": "Người dùng này chưa có đơn ứng tuyển nào.",
-      "jobFallback": "Việc làm #{{id}}"
+      "jobFallback": "Việc làm chưa có tên"
     },
     "roleModal": {
       "aria": "Cập nhật vai trò người dùng",
@@ -250,7 +250,7 @@
     "emptyFiltered": "Không có đơn ứng tuyển nào khớp với bộ lọc của bạn.",
     "emptyNone": "Chưa có đơn ứng tuyển nào được nộp.",
     "noun": "đơn ứng tuyển",
-    "jobFallback": "Việc làm #{{id}}",
+    "jobFallback": "Việc làm chưa có tên",
     "unknownCompany": "Công ty không rõ",
     "download": "Tải xuống",
     "noResume": "Không có CV",
@@ -281,7 +281,7 @@
     },
     "details": {
       "aria": "Chi tiết đơn ứng tuyển",
-      "subtitle": "Đơn #{{id}} • Nộp ngày {{date}}",
+      "subtitle": "Nộp ngày {{date}}",
       "applicantInfo": "Thông tin ứng viên",
       "fullName": "Họ và tên",
       "email": "Địa chỉ email",
@@ -291,7 +291,7 @@
       "immediate": "Ngay lập tức",
       "targetJob": "Việc làm ứng tuyển",
       "jobTitle": "Chức danh",
-      "jobIdFallback": "Mã việc làm #{{id}}",
+      "jobIdFallback": "Việc làm chưa có tên",
       "company": "Công ty",
       "location": "Địa điểm",
       "currentStatus": "Trạng thái hiện tại",

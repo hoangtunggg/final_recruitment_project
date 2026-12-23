@@ -1,5 +1,5 @@
 import React from "react";
-import { FiBriefcase, FiUsers, FiTrendingUp, FiLayers } from "react-icons/fi";
+import { ChartIcon, JobsIcon, LayersIcon, PeopleIcon } from "../../../components/ui/workspace-icons";
 import { useTranslation } from "react-i18next";
 import { Card } from "../../../components/ui";
 import StatCard from "../../../components/employer/EmployerStatCard";
@@ -29,7 +29,7 @@ const AnalyticsKpiCards = ({ stats, loading }) => {
   return (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
       <StatCard
-        icon={FiBriefcase}
+        icon={JobsIcon}
         tone="primary"
         chip={{ text: t("analytics.kpi.activeChip", { n: stats.activeJobs }) }}
         label={t("analytics.kpi.totalJobs")}
@@ -37,7 +37,7 @@ const AnalyticsKpiCards = ({ stats, loading }) => {
         footnote={t("analytics.kpi.jobsFootnote", { draft: stats.draftJobs, closed: stats.closedJobs })}
       />
       <StatCard
-        icon={FiUsers}
+        icon={PeopleIcon}
         tone="success"
         chip={{ text: t("analytics.kpi.applicationsChip") }}
         label={t("analytics.kpi.totalSubmissions")}
@@ -49,7 +49,7 @@ const AnalyticsKpiCards = ({ stats, loading }) => {
         }
       />
       <StatCard
-        icon={FiTrendingUp}
+        icon={ChartIcon}
         tone="warning"
         chip={{ text: t("analytics.kpi.ratioChip") }}
         label={t("analytics.kpi.avgPerJob")}
@@ -57,7 +57,7 @@ const AnalyticsKpiCards = ({ stats, loading }) => {
         footnote={t("analytics.kpi.avgFootnote")}
       />
       <StatCard
-        icon={FiLayers}
+        icon={LayersIcon}
         tone="primary"
         chip={{ text: t("analytics.kpi.stagesChip") }}
         label={t("analytics.kpi.funnelStages")}

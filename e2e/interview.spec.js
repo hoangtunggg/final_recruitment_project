@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { API_URL, registerUser, signInWithToken } from "./support/test-users.js";
-import { deleteJob } from "./support/test-jobs.js";
+import { createJob, deleteJob } from "./support/test-jobs.js";
 import { settleTrackDetection } from "./support/track-detection.js";
 import { fakeMicLaunch, recordAnswer, startVoiceInterview } from "./support/voice-interview.js";
 
@@ -34,12 +34,7 @@ let employer;
 
 test.beforeAll(async ({ request }) => {
   employer = await registerUser(request, { role: "employer", name: "E2E Employer" });
-  const response = await request.post(`${API_URL}/api/jobs`, {
-    headers: { Authorization: `Bearer ${employer.token}` },
-    data: JOB,
-  });
-  expect(response.ok(), `create job failed: ${response.status()} ${await response.text()}`).toBe(true);
-  jobId = (await response.json()).data.id;
+  jobId = (await createJob(request, employer, JOB)).id;
   expect(jobId).toBeTruthy();
 });
 

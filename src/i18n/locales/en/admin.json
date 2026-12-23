@@ -62,7 +62,7 @@
     "emptyNone": "There are no jobs in the system yet.",
     "noun": "jobs",
     "errors": {
-      "loadDb": "Failed to load jobs from the database",
+      "loadDb": "The jobs could not be loaded. Please try again.",
       "update": "Failed to update job",
       "create": "Failed to create job",
       "approve": "Failed to approve job",
@@ -98,7 +98,7 @@
     },
     "details": {
       "aria": "Job details",
-      "subtitle": "{{company}} • Job ID #{{id}}",
+      "subtitle": "{{company}}",
       "location": "Location",
       "jobType": "Job type",
       "experience": "Experience",
@@ -143,7 +143,7 @@
   },
   "users": {
     "title": "User management",
-    "subtitle": "Manage user accounts, roles and platform permissions with database-backed pagination.",
+    "subtitle": "Manage accounts, roles and permissions on the platform.",
     "searchPlaceholder": "Search by name, email or location...",
     "filterRoleAria": "Filter users by role",
     "filterStatusAria": "Filter users by status",
@@ -181,14 +181,14 @@
       "deleted": "User account {{name}} ({{email}}) was deleted"
     },
     "errors": {
-      "loadDb": "Failed to load users from the database",
+      "loadDb": "The users could not be loaded. Please try again.",
       "role": "Failed to update user role",
       "status": "Failed to update user status",
       "delete": "Failed to delete user account"
     },
     "details": {
       "aria": "User details",
-      "subtitle": "User ID #{{id}}",
+      "subtitle": "Account details",
       "loading": "Loading profile & activity...",
       "email": "Email address",
       "phone": "Phone number",
@@ -206,7 +206,7 @@
       "noSkills": "No skills listed on this profile.",
       "applicationHistory": "Application history",
       "noApplications": "No applications recorded for this user.",
-      "jobFallback": "Job #{{id}}"
+      "jobFallback": "Untitled job"
     },
     "roleModal": {
       "aria": "Update user role",
@@ -250,7 +250,7 @@
     "emptyFiltered": "No applications match your filter criteria.",
     "emptyNone": "No applications have been submitted yet.",
     "noun": "applications",
-    "jobFallback": "Job #{{id}}",
+    "jobFallback": "Untitled job",
     "unknownCompany": "Unknown company",
     "download": "Download",
     "noResume": "No resume",
@@ -281,7 +281,7 @@
     },
     "details": {
       "aria": "Application details",
-      "subtitle": "Application #{{id}} • Applied on {{date}}",
+      "subtitle": "Applied on {{date}}",
       "applicantInfo": "Applicant information",
       "fullName": "Full name",
       "email": "Email address",
@@ -291,7 +291,7 @@
       "immediate": "Immediate",
       "targetJob": "Target job listing",
       "jobTitle": "Job title",
-      "jobIdFallback": "Job ID #{{id}}",
+      "jobIdFallback": "Untitled job",
       "company": "Company",
       "location": "Location",
       "currentStatus": "Current status",

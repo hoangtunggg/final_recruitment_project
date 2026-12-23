@@ -1,28 +1,28 @@
 import React from "react";
 import { Link, useLocation } from "react-router-dom";
+import { FiX, FiLogOut } from "react-icons/fi";
 import {
-  FiBriefcase,
-  FiUsers,
-  FiBarChart2,
-  FiSettings,
-  FiX,
-  FiHome,
-  FiPlus,
-  FiCalendar,
-  FiLogOut,
-} from "react-icons/fi";
+  CalendarIcon,
+  ChartIcon,
+  HomeIcon,
+  JobsIcon,
+  PeopleIcon,
+  PostJobIcon,
+  SettingsIcon,
+} from "../ui/workspace-icons";
 import { useTranslation } from "react-i18next";
 import SidebarCollapseButton from "../common/SidebarCollapseButton";
+import { Brand } from "../ui";
 
 // `key` maps to employer:layout.nav.<key>; hrefs stay unchanged.
 const NAVIGATION = [
-  { key: "overview", href: "/employer", icon: FiHome, exact: true },
-  { key: "postJob", href: "/employer/post-job", icon: FiPlus, exact: true },
-  { key: "myJobs", href: "/employer/jobs", icon: FiBriefcase, exact: false },
-  { key: "applicants", href: "/employer/applicants", icon: FiUsers, exact: false },
-  { key: "interviews", href: "/employer/interviews", icon: FiCalendar, exact: false },
-  { key: "analytics", href: "/employer/analytics", icon: FiBarChart2, exact: false },
-  { key: "settings", href: "/employer/settings", icon: FiSettings, exact: false },
+  { key: "overview", href: "/employer", icon: HomeIcon, exact: true },
+  { key: "postJob", href: "/employer/post-job", icon: PostJobIcon, exact: true },
+  { key: "myJobs", href: "/employer/jobs", icon: JobsIcon, exact: false },
+  { key: "applicants", href: "/employer/applicants", icon: PeopleIcon, exact: false },
+  { key: "interviews", href: "/employer/interviews", icon: CalendarIcon, exact: false },
+  { key: "analytics", href: "/employer/analytics", icon: ChartIcon, exact: false },
+  { key: "settings", href: "/employer/settings", icon: SettingsIcon, exact: false },
 ];
 
 const focusRing =
@@ -68,30 +68,17 @@ const EmployerSidebar = ({
       <div>
         <div
           className={`flex h-16 shrink-0 items-center border-b border-line ${
-            collapsed ? "justify-center px-0" : "justify-between px-6"
+            collapsed ? "justify-center px-0" : "justify-between px-4"
           }`}
         >
           <Link
             to="/employer"
             onClick={onClose}
-            className={`group flex items-center rounded-control ${
-              collapsed ? "" : "space-x-3"
-            } ${focusRing}`}
+            className={`flex items-center rounded-control ${focusRing}`}
             {...railLabelProps(t("employer:layout.brand"))}
           >
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-control bg-primary-600 text-white">
-              <FiBriefcase className="h-5 w-5" />
-            </div>
-            {!collapsed && (
-              <div className="min-w-0">
-                <span className="block truncate text-base font-extrabold tracking-tight text-ink">
-                  {t("employer:layout.brand")}
-                </span>
-                <span className="block truncate text-[11px] font-semibold text-primary-text">
-                  {t("employer:layout.tagline")}
-                </span>
-              </div>
-            )}
+            {/* The rail keeps only the logo mark: hide Brand's wordmark span */}
+            <Brand className={collapsed ? "[&>span]:hidden" : ""} />
           </Link>
           <button
             type="button"
@@ -103,13 +90,13 @@ const EmployerSidebar = ({
           </button>
         </div>
 
-        <nav className="overflow-y-auto px-3 py-4" aria-label={t("employer:layout.sidebarLabel")}>
+        <nav className="overflow-y-auto px-4 py-6" aria-label={t("employer:layout.sidebarLabel")}>
           {!collapsed && (
-            <p className="mb-2 truncate px-3 text-xs font-bold uppercase tracking-wider text-muted">
-              {t("employer:layout.workspace")}
+            <p className="mb-3 truncate px-4 text-xs font-semibold uppercase tracking-wider text-muted">
+              {t("employer:layout.brand")}
             </p>
           )}
-          <ul className="space-y-1">
+          <ul className="space-y-1.5">
             {NAVIGATION.map((item) => {
               const Icon = item.icon;
               const active = isActive(item);
@@ -120,20 +107,16 @@ const EmployerSidebar = ({
                     onClick={onClose}
                     data-testid={`employer-nav-${item.key}`}
                     aria-current={active ? "page" : undefined}
-                    className={`flex min-h-11 w-full items-center rounded-control text-sm font-semibold transition-colors ${
-                      collapsed ? "justify-center px-0" : "px-3.5"
+                    className={`flex min-h-11 w-full items-center rounded-control text-sm transition-colors ${
+                      collapsed ? "justify-center px-0" : "px-4"
                     } ${focusRing} ${
                       active
-                        ? "border-l-4 border-primary-500 bg-tint text-primary-text"
-                        : "text-ink hover:bg-tint"
+                        ? "bg-tint font-semibold text-primary-text"
+                        : "font-medium text-ink hover:bg-tint"
                     }`}
                     {...railLabelProps(t(`employer:layout.nav.${item.key}`))}
                   >
-                    <Icon
-                      className={`h-4 w-4 shrink-0 ${collapsed ? "" : "mr-3"} ${
-                        active ? "text-primary-text" : "text-muted"
-                      }`}
-                    />
+                    <Icon className={`h-5 w-5 shrink-0 ${collapsed ? "" : "mr-3"}`} />
                     {!collapsed && (
                       <span className="truncate">{t(`employer:layout.nav.${item.key}`)}</span>
                     )}

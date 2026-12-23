@@ -1,11 +1,11 @@
 {
   "analytics": {
     "title": "Employer analytics",
-    "subtitle": "Genuine metrics computed directly from your published postings and applicant records",
+    "subtitle": "Figures from your job postings and applications",
     "refresh": "Refresh metrics",
     "refreshing": "Refreshing...",
-    "honestTitle": "Honest metrics guarantee:",
-    "honestText": "All figures shown below are aggregated in real time from database records. Page views and web cookies are not simulated to avoid misleading recruitment insights.",
+    "honestTitle": "About these figures:",
+    "honestText": "Based on your own jobs and applications, updated each time you open this page.",
     "loadFailed": "Failed to load analytics data. Please check your network connection.",
     "loadingStats": "Loading statistics",
     "kpi": {
@@ -34,7 +34,7 @@
     "funnel": {
       "title": "Application pipeline funnel",
       "subtitle": "Live status distribution of all candidate submissions",
-      "subtitleTruncated": "Status distribution across latest {{loaded}} candidate submissions ({{total}} total in database)",
+      "subtitleTruncated": "Status of the latest {{loaded}} applications ({{total}} in total)",
       "track": "Track applicants",
       "empty": "No candidate submissions recorded yet. Post active jobs to start building your talent pipeline."
     },
@@ -65,10 +65,8 @@
     "refreshing": "Updating...",
     "loadFailed": "Failed to load applications. Please check your network connection.",
     "retryLoading": "Retry loading",
-    "roleFallback": "Role #{{id}}",
+    "roleFallback": "Untitled role",
     "yourCompany": "Your company",
-    "downloading": "Downloading...",
-    "resume": "Resume",
     "noResumeShort": "None",
     "review": "Review",
     "statusButton": "Status",
@@ -140,6 +138,20 @@
       "notesPlaceholder": "Candidate feedback, screening impressions, salary requirements, interview highlights...",
       "savingNotes": "Saving notes...",
       "saveNotes": "Save notes only"
+    },
+    "viewResume": "View CV",
+    "resumePreview": {
+      "title": "CV of {{name}}",
+      "close": "Close CV",
+      "openTab": "Open in new tab",
+      "download": "Download",
+      "loading": "Opening CV…",
+      "unsupportedTitle": "This file cannot be shown here",
+      "unsupportedText": "This CV is a Word file. Download it to open it.",
+      "errorTitle": "The CV could not be opened",
+      "errorText": "The file may no longer be available. Close this window and try again.",
+      "noViewerTitle": "This browser cannot show PDF files",
+      "noViewerText": "Open the CV in a new tab or download it to read it."
     }
   },
   "company": {
@@ -207,7 +219,7 @@
       "createFirstJob": "Create first job",
       "recently": "Recently",
       "anonymous": "Anonymous candidate",
-      "roleFallback": "Role #{{id}}",
+      "roleFallback": "Untitled role",
       "applied": "Applied {{date}}",
       "review": "Review"
     },
@@ -216,7 +228,7 @@
       "subtitle": "Real application volume by position",
       "manage": "Manage",
       "emptyTitle": "No job postings yet",
-      "emptyText": "Create a position to start receiving genuine candidate applications.",
+      "emptyText": "Create a position to start receiving candidate applications.",
       "postJob": "Post job",
       "applications": "applications",
       "pending": "{{n}} pending"
@@ -271,8 +283,6 @@
     "jobPosting": "Job posting",
     "applied": "Applied: {{date}}",
     "notesLabel": "Notes / evaluation:",
-    "resume": "Resume",
-    "downloading": "Downloading...",
     "updateStatus": "Update status",
     "searchLabel": "Search interview candidates",
     "searchPlaceholder": "Search name, email, job title",
@@ -328,6 +338,7 @@
   "jobEditor": {
     "banner": {
       "created": "Job posted successfully! Redirecting to Manage Jobs...",
+      "createdPending": "Job sent! Candidates will see it once an admin approves it.",
       "updated": "Job posting updated successfully! Redirecting to Manage Jobs...",
       "fixFields": "Please correct the highlighted fields before submitting.",
       "saveFailed": "An unexpected error occurred while saving the job posting."
@@ -417,12 +428,10 @@
     "skipToMain": "Skip to main content",
     "sidebarLabel": "Employer navigation",
     "brand": "Employer Hub",
-    "tagline": "Talent & Recruitment",
     "closeSidebar": "Close sidebar",
     "openSidebar": "Open sidebar",
     "collapseSidebar": "Collapse sidebar",
     "expandSidebar": "Expand sidebar",
-    "workspace": "Workspace",
     "roleBadge": "Employer",
     "employerFallback": "Employer",
     "portal": "Employer Portal",
@@ -500,16 +509,11 @@
   },
   "notifications": {
     "view": "View notifications",
-    "title": "Live notifications",
+    "title": "Notifications",
     "newCount": "{{n}} new",
     "emptyTitle": "No new alerts",
-    "emptyText": "Real-time application submissions will appear here",
-    "newApplicationTitle": "New application received",
-    "newApplicationMessage": "{{name}} applied for {{job}}",
-    "aCandidate": "A candidate",
-    "yourPosition": "your open position",
+    "emptyText": "New applications will appear here",
     "dismiss": "Dismiss notification",
-    "daysAgo": "{{n}}d ago",
     "openTracking": "Open applicant tracking →"
   },
   "postJob": {
@@ -520,7 +524,7 @@
   },
   "settings": {
     "title": "Employer settings",
-    "subtitle": "Review authenticated credentials and organization permissions",
+    "subtitle": "Account, company and security",
     "organizationFallback": "Employer organization",
     "mediaTitle": "Public company presence:",
     "mediaText": "Add a logo and cover image in Workspace & Role. They will be reused consistently on company and job cards.",
@@ -531,18 +535,16 @@
     },
     "profile": {
       "title": "Profile information",
-      "subtitle": "Verified attributes associated with your user session",
+      "subtitle": "The account you are signed in with",
       "name": "Full name / contact",
       "email": "Email address",
-      "userId": "User identifier (ID)",
-      "copyId": "Copy user ID",
       "status": "Account status",
       "statusValue": "Active & verified"
     },
     "org": {
       "title": "Organization & workspace access",
       "subtitle": "Roles and permissions assigned to your employer portal account",
-      "roleTitle": "System role: {{role}}",
+      "roleTitle": "Role: {{role}}",
       "roleText": "Full authority to post, edit, close, and review jobs and applicants",
       "granted": "Granted",
       "orgTitle": "Employer organization",
@@ -552,14 +554,14 @@
       "enforced": "Enforced"
     },
     "security": {
-      "title": "Security & authentication",
-      "subtitle": "Information regarding current session and authentication tokens",
-      "jwtTitle": "JWT token authentication",
-      "jwtText": "Protected with cryptographic signature & Bearer authentication",
+      "title": "Account security",
+      "subtitle": "How HireReady protects your account",
       "active": "Active",
-      "passwordTitle": "Password storage",
-      "passwordText": "Hashed securely with bcrypt on the server",
-      "secured": "Secured"
+      "passwordTitle": "Protected password",
+      "passwordText": "Stored in a form nobody can read back",
+      "secured": "Secured",
+      "sessionTitle": "Protected sign-in",
+      "sessionText": "Only people signed in with this account can see your data"
     },
     "shortcuts": {
       "title": "Employer Hub shortcuts",
@@ -597,7 +599,7 @@
       },
       "underReview": {
         "title": "Mark under review",
-        "desc": "Application status changes through the API.",
+        "desc": "Update the application status so the candidate can follow it.",
         "line1": "",
         "line2": ""
       },
@@ -617,8 +619,52 @@
         "title": "Hiring decision",
         "desc": "Extend an offer or gracefully close the application.",
         "line1": "Valid final statuses: accepted, rejected, withdrawn",
-        "line2": "All transitions are recorded in the database"
+        "line2": "Every change is recorded"
       }
     }
+  },
+  "ranking": {
+    "title": "Ranking by match",
+    "subtitle": "AI scores each CV against this job, for reference only. Equal scores are ordered by the number of skills found in the CV.",
+    "tabRanking": "Match ranking",
+    "tabList": "All applications",
+    "tabsLabel": "How to view applicants",
+    "limited": "Ranking the {{limit}} most recent of {{total}} applications.",
+    "refresh": "Update ranking",
+    "analyzing": "Analyzing",
+    "analyzingHint": "Reading and scoring CVs. The first run can take about a minute.",
+    "noRequiredSkills": "The requirements of this job do not name specific skills, so scores differ little between applicants. List the skills you need in the requirements for a clearer ranking.",
+    "emptyText": "The ranking appears here once someone applies to this job.",
+    "rankLabel": "Rank",
+    "appliedOn": "Applied {{date}}",
+    "skillCount": "{{found}}/{{total}} skills found in CV",
+    "notScored": "Not scored",
+    "foundTitle": "Skills found in the CV",
+    "foundNone": "The CV mentions none of this job's skills.",
+    "quote": "“{{text}}”",
+    "required": "Required",
+    "skillStatus": {
+      "partial": "Learning",
+      "contradicted": "CV says no"
+    },
+    "missingTitle": "Not seen in the CV",
+    "missingRequired": "{{skill}} (required)",
+    "missingHint": "The applicant may still have these skills without listing them. Worth asking in the interview.",
+    "experienceTitle": "Experience",
+    "experienceRequired": "Job asks for {{years}} years",
+    "experienceUnknown": "The applicant did not declare any experience",
+    "rowError": {
+      "unreadable": "This CV could not be read. It may be a scanned image or a damaged file.",
+      "busy": "The system is busy. Update the ranking to score this CV.",
+      "missing": "The CV file was not found.",
+      "generic": "This CV was not scored. Update the ranking to try again."
+    },
+    "error": {
+      "busy": "The system is busy. Please try again in a few minutes.",
+      "unavailable": "Ranking is temporarily unavailable. Please try again later.",
+      "notFound": "This job was not found.",
+      "generic": "Ranking failed. Please try again."
+    },
+    "experienceDeclared": "Applicant declared: {{text}}"
   }
 }

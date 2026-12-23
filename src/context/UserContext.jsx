@@ -271,15 +271,12 @@ export const UserProvider = ({ children }) => {
         const user = JSON.parse(userStr);
         // Only fetch admin data if user is actually an admin
         if (user.role === "admin") {
-          fetchUsers().catch((err) => {
-            console.log("Failed to fetch users:", err.message);
-          });
-          fetchUserStats().catch((err) => {
-            console.log("Failed to fetch user stats:", err.message);
-          });
+          // The admin screens load and report these themselves; a failed preload stays silent
+          fetchUsers().catch(() => {});
+          fetchUserStats().catch(() => {});
         }
-      } catch (err) {
-        console.log("Failed to parse user data:", err);
+      } catch {
+        // unreadable saved user: nothing to preload
       }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps

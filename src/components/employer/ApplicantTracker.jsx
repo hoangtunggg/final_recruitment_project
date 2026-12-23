@@ -9,6 +9,7 @@ import { useEnumLabel } from "../../i18n/helpers";
 import ApplicantTable from "./applicant-tracker/ApplicantTable";
 import ApplicantRanking from "./ApplicantRanking";
 import ApplicantDetailModal from "./applicant-tracker/ApplicantDetailModal";
+import ApplicantResumeModal from "./applicant-tracker/ApplicantResumeModal";
 import ApplicantStatusModal from "./applicant-tracker/ApplicantStatusModal";
 import { APPLICATION_STATUSES } from "./applicant-tracker/applicant-tracker-helpers";
 import { extractApplications, serverErrorText } from "../../pages/employer/employer-api-helpers";
@@ -41,10 +42,15 @@ const ApplicantTracker = ({ jobId = null }) => {
 
   // Candidate detail modal & actions
   const [activeApplicant, setActiveApplicant] = useState(null);
+  const [previewApplicant, setPreviewApplicant] = useState(null);
   const [downloadingResumeId, setDownloadingResumeId] = useState(null);
   const [statusChangeTarget, setStatusChangeTarget] = useState(null);
   const [statusNotes, setStatusNotes] = useState("");
   const [isUpdatingStatus, setIsUpdatingStatus] = useState(false);
+
+  // Applicants of one job open on the match ranking; the plain list is one tab away
+  const canRank = Boolean(jobId) && import.meta.env.VITE_CVJD_MATCHING_ENABLED === "true";
+  const [view, setView] = useState("ranking");
 
   const showToast = (message, type = "success") => {
     setToast({ ...message, type });
@@ -91,15 +97,16 @@ const ApplicantTracker = ({ jobId = null }) => {
 
   // ESC key dismisses the topmost open modal
   useEffect(() => {
-    if (!activeApplicant && !statusChangeTarget) return undefined;
+    if (!activeApplicant && !statusChangeTarget && !previewApplicant) return undefined;
     const handleKeyDown = (e) => {
       if (e.key !== "Escape") return;
-      if (statusChangeTarget) setStatusChangeTarget(null);
+      if (previewApplicant) setPreviewApplicant(null);
+      else if (statusChangeTarget) setStatusChangeTarget(null);
       else setActiveApplicant(null);
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [activeApplicant, statusChangeTarget]);
+  }, [activeApplicant, statusChangeTarget, previewApplicant]);
 
   const pipelineMetrics = useMemo(() => {
     const count = (...statuses) => applicants.filter((a) => statuses.includes(a.status)).length;
@@ -273,104 +280,144 @@ const ApplicantTracker = ({ jobId = null }) => {
         ))}
       </div>
 
-      {jobId && import.meta.env.VITE_CVJD_MATCHING_ENABLED === "true" && (
-        <ApplicantRanking jobId={jobId} onReview={(id) => setActiveApplicant(applicants.find((app) => app.id === id) || null)} />
-      )}
-      <Card padding="sm">
-        <div className="grid grid-cols-1 items-end gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4">
-          <Input
-            type="search"
-            leftIcon={<FiSearch />}
-            aria-label={t("employer:applicants.searchLabel")}
-            placeholder={t("employer:applicants.searchPlaceholder")}
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-          />
-          <Select
-            value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
-            aria-label={t("employer:applicants.filterStatus")}
-          >
-            <option value="all">{t("employer:applicants.allStatuses")}</option>
-            {APPLICATION_STATUSES.map((value) => (
-              <option key={value} value={value}>
-                {label("applicationStatus", value)}
-              </option>
-            ))}
-          </Select>
-          {!jobId && (
-            <Select
-              value={selectedJobFilter}
-              onChange={(e) => setSelectedJobFilter(e.target.value)}
-              aria-label={t("employer:applicants.filterJob")}
+      {canRank && (
+        <div role="group" aria-label={t("employer:ranking.tabsLabel")} className="flex w-fit max-w-full rounded-pill border border-line-strong bg-surface p-1">
+          {["ranking", "list"].map((value) => (
+            <button
+              key={value}
+              type="button"
+              aria-pressed={view === value}
+              data-testid={`applicants-view-${value}`}
+              onClick={() => setView(value)}
+              className={`min-h-9 rounded-pill px-4 text-sm font-semibold transition-colors ${
+                view === value ? "bg-primary-600 text-white" : "text-muted hover:text-ink"
+              }`}
             >
-              <option value="all">{t("employer:applicants.allJobs")}</option>
-              {employerJobs.map((j) => (
-                <option key={j.id} value={j.id}>
-                  {j.title}
+              {t(value === "ranking" ? "employer:ranking.tabRanking" : "employer:ranking.tabList")}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {canRank && (
+        // Stays mounted while the list is shown, so switching back does not analyse again
+        <div hidden={view !== "ranking"}>
+          <ApplicantRanking
+            jobId={jobId}
+            applicants={applicants}
+            onReview={setActiveApplicant}
+            onChangeStatus={openStatusModal}
+            onPreviewResume={setPreviewApplicant}
+          />
+        </div>
+      )}
+
+      <div hidden={canRank && view === "ranking"} className="space-y-6">
+        <Card padding="sm">
+          <div className="grid grid-cols-1 items-end gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4">
+            <Input
+              type="search"
+              leftIcon={<FiSearch />}
+              aria-label={t("employer:applicants.searchLabel")}
+              placeholder={t("employer:applicants.searchPlaceholder")}
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+            />
+            <Select
+              value={statusFilter}
+              onChange={(e) => setStatusFilter(e.target.value)}
+              aria-label={t("employer:applicants.filterStatus")}
+            >
+              <option value="all">{t("employer:applicants.allStatuses")}</option>
+              {APPLICATION_STATUSES.map((value) => (
+                <option key={value} value={value}>
+                  {label("applicationStatus", value)}
                 </option>
               ))}
             </Select>
-          )}
-          <p className="flex items-center space-x-1.5 px-1 text-xs font-semibold text-muted sm:justify-end">
-            <FiFilter className="h-3.5 w-3.5 text-primary-text" aria-hidden="true" />
-            <span>
-              {t("employer:applicants.showing", { shown: filteredApplicants.length, total: applicants.length })}
-            </span>
-          </p>
-        </div>
-      </Card>
-
-      <Card padding="none" className="overflow-hidden">
-        {loading ? (
-          <div className="space-y-4 p-8" role="status" aria-label={t("common:states.loading")}>
-            {[1, 2, 3, 4].map((i) => (
-              <div
-                key={i}
-                className="flex animate-pulse items-center justify-between rounded-card border border-line p-4"
+            {!jobId && (
+              <Select
+                value={selectedJobFilter}
+                onChange={(e) => setSelectedJobFilter(e.target.value)}
+                aria-label={t("employer:applicants.filterJob")}
               >
-                <div className="flex items-center space-x-3">
-                  <div className="h-10 w-10 rounded-full bg-line" />
-                  <div className="space-y-2">
-                    <div className="h-4 w-36 rounded bg-line" />
-                    <div className="h-3 w-28 rounded bg-line" />
-                  </div>
-                </div>
-                <div className="h-8 w-24 rounded-pill bg-line" />
-              </div>
-            ))}
+                <option value="all">{t("employer:applicants.allJobs")}</option>
+                {employerJobs.map((j) => (
+                  <option key={j.id} value={j.id}>
+                    {j.title}
+                  </option>
+                ))}
+              </Select>
+            )}
+            <p className="flex items-center space-x-1.5 px-1 text-xs font-semibold text-muted sm:justify-end">
+              <FiFilter className="h-3.5 w-3.5 text-primary-text" aria-hidden="true" />
+              <span>
+                {t("employer:applicants.showing", { shown: filteredApplicants.length, total: applicants.length })}
+              </span>
+            </p>
           </div>
-        ) : filteredApplicants.length === 0 ? (
-          <EmptyState
-            icon={<FiUsers />}
-            title={applicants.length === 0 ? t("employer:applicants.empty.noneTitle") : t("employer:applicants.empty.noMatchTitle")}
-            description={applicants.length === 0 ? t("employer:applicants.empty.noneText") : t("employer:applicants.empty.noMatchText")}
-            action={
-              hasActiveFilters ? (
-                <Button variant="outline" size="sm" onClick={resetFilters}>
-                  {t("employer:applicants.empty.resetFilters")}
-                </Button>
-              ) : null
-            }
-          />
-        ) : (
-          <ApplicantTable
-            applicants={filteredApplicants}
-            downloadingResumeId={downloadingResumeId}
-            onReview={setActiveApplicant}
-            onChangeStatus={openStatusModal}
-            onDownloadResume={handleDownloadResume}
-          />
-        )}
-      </Card>
+        </Card>
+
+        <Card padding="none" className="overflow-hidden">
+          {loading ? (
+            <div className="space-y-4 p-8" role="status" aria-label={t("common:states.loading")}>
+              {[1, 2, 3, 4].map((i) => (
+                <div
+                  key={i}
+                  className="flex animate-pulse items-center justify-between rounded-card border border-line p-4"
+                >
+                  <div className="flex items-center space-x-3">
+                    <div className="h-10 w-10 rounded-full bg-line" />
+                    <div className="space-y-2">
+                      <div className="h-4 w-36 rounded bg-line" />
+                      <div className="h-3 w-28 rounded bg-line" />
+                    </div>
+                  </div>
+                  <div className="h-8 w-24 rounded-pill bg-line" />
+                </div>
+              ))}
+            </div>
+          ) : filteredApplicants.length === 0 ? (
+            <EmptyState
+              icon={<FiUsers />}
+              title={applicants.length === 0 ? t("employer:applicants.empty.noneTitle") : t("employer:applicants.empty.noMatchTitle")}
+              description={applicants.length === 0 ? t("employer:applicants.empty.noneText") : t("employer:applicants.empty.noMatchText")}
+              action={
+                hasActiveFilters ? (
+                  <Button variant="outline" size="sm" onClick={resetFilters}>
+                    {t("employer:applicants.empty.resetFilters")}
+                  </Button>
+                ) : null
+              }
+            />
+          ) : (
+            <ApplicantTable
+              applicants={filteredApplicants}
+              onReview={setActiveApplicant}
+              onChangeStatus={openStatusModal}
+              onPreviewResume={setPreviewApplicant}
+            />
+          )}
+        </Card>
+      </div>
 
       {activeApplicant && (
         <ApplicantDetailModal
           applicant={activeApplicant}
           downloading={downloadingResumeId === activeApplicant.id}
           onClose={() => setActiveApplicant(null)}
+          onPreviewResume={setPreviewApplicant}
           onDownloadResume={handleDownloadResume}
           onChangeStatus={openStatusModal}
+        />
+      )}
+
+      {previewApplicant && (
+        <ApplicantResumeModal
+          applicant={previewApplicant}
+          downloading={downloadingResumeId === previewApplicant.id}
+          onDownloadResume={handleDownloadResume}
+          onClose={() => setPreviewApplicant(null)}
         />
       )}
 

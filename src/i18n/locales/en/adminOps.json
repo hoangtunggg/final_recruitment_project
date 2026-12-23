@@ -1,20 +1,19 @@
 {
   "dashboard": {
     "title": "Administrator dashboard",
-    "subtitle": "Real-time platform metrics and audit log",
+    "subtitle": "Platform figures and activity log",
     "refresh": "Refresh data",
     "refreshing": "Refreshing...",
     "refreshTitle": "Refresh statistics and audit records",
     "loadError": "Unable to load platform data. Please check your network connection.",
     "audit": {
-      "title": "Audit trail",
+      "title": "Activity log",
       "viewAll": "Full audit trail",
       "emptyTitle": "No audit logs recorded yet",
       "emptyDesc": "Administrative changes and status operations are automatically logged to the audit table and will appear here.",
       "by": "By",
-      "target": "Target",
-      "ip": "IP",
-      "system": "System / Automated",
+      "target": "Account",
+      "system": "System",
       "userId": "User #{{id}}",
       "fallbackAction": "Audit"
     },
@@ -48,7 +47,7 @@
     "clearSearch": "Clear search",
     "statusFilterLabel": "Filter employers by status",
     "allStatuses": "All statuses",
-    "loading": "Loading employers from database...",
+    "loading": "Loading employers...",
     "loadErrorTitle": "Unable to load employers",
     "emptyTitle": "No employers found",
     "emptyFiltered": "No employer accounts match your search or filter.",
@@ -84,7 +83,7 @@
     },
     "details": {
       "ariaLabel": "Employer details",
-      "account": "Employer account #{{id}} • {{email}}",
+      "account": "Employer account • {{email}}",
       "close": "Close dialog",
       "closeButton": "Close",
       "loading": "Loading company profile & jobs...",
@@ -102,7 +101,7 @@
       "noExpiry": "No expiration",
       "bio": "Company bio / description",
       "recentJobs": "Recent job postings ({{n}})",
-      "totalPosted": "Total posted in database: {{n}}",
+      "totalPosted": "Jobs posted: {{n}}",
       "noJobs": "No jobs have been posted by this employer yet."
     },
     "statusModal": {
@@ -127,21 +126,21 @@
       "deleted": "Employer account {{name}} was successfully deleted"
     },
     "errors": {
-      "load": "Failed to load employers from database",
+      "load": "The employers could not be loaded. Please try again.",
       "updateStatus": "Failed to update employer status",
       "delete": "Failed to delete employer account"
     }
   },
   "notifications": {
     "title": "Notifications",
-    "unreadOne": "You have {{n}} unread notification persisted in the database",
-    "unreadOther": "You have {{n}} unread notifications persisted in the database",
+    "unreadOne": "You have {{n}} unread notification",
+    "unreadOther": "You have {{n}} unread notifications",
     "allCaughtUp": "All caught up! No unread notifications.",
     "markAllRead": "Mark all as read",
     "clearAll": "Clear all",
     "refresh": "Refresh notifications",
-    "scopeLabel": "Recipient scoping:",
-    "scopeBody": "Notifications are strictly isolated to your authenticated account. Read status and timestamps persist across sessions in the database.",
+    "scopeLabel": "Only you can see these:",
+    "scopeBody": "these notifications were sent to your account.",
     "searchPlaceholder": "Search notifications by title or message...",
     "filterLabel": "Filter notifications",
     "filter": {
@@ -159,7 +158,6 @@
     "pageInfo": "Showing page {{page}} of {{pages}} ({{total}} total)",
     "previous": "Previous",
     "next": "Next",
-    "daysAgo": "{{n}}d ago",
     "priority": {
       "high": "High",
       "medium": "Medium",
@@ -174,7 +172,7 @@
       "cleared": "All notifications cleared"
     },
     "errors": {
-      "load": "Failed to load notifications from database.",
+      "load": "The notifications could not be loaded. Please try again.",
       "update": "Failed to update notification.",
       "delete": "Failed to delete notification.",
       "markAll": "Failed to mark all as read.",
@@ -183,10 +181,9 @@
   },
   "reports": {
     "title": "Reports & analytics",
-    "subtitle": "Genuine database metrics, historical aggregations, and persistent audit trail.",
+    "subtitle": "Platform activity and the history of admin actions.",
     "refresh": "Refresh data",
     "exportCsv": "Export CSV",
-    "exportJson": "Export JSON",
     "exporting": "Exporting...",
     "loading": "Loading platform reports & analytics...",
     "errorTitle": "Analytics unavailable",
@@ -196,7 +193,7 @@
       "jobs": "Job analytics",
       "users": "User analytics",
       "applications": "Application analytics",
-      "audit": "Audit logs"
+      "audit": "Activity log"
     },
     "rangeLabel": "Date range",
     "range": {
@@ -209,13 +206,12 @@
     "feedback": {
       "refreshed": "Analytics data refreshed",
       "auditExported": "Audit log export downloaded successfully",
-      "jsonExported": "Report exported as JSON",
       "csvExported": "Report exported successfully as CSV",
       "exportFailed": "Failed to generate report export"
     },
     "errors": {
       "stats": "Unable to load platform analytics. Please check your network or try again.",
-      "audit": "Unable to retrieve persistent audit logs."
+      "audit": "The audit log could not be loaded. Please try again."
     },
     "overview": {
       "totalUsers": "Total users",
@@ -227,7 +223,7 @@
       "activity7": "7-day activity",
       "activity7Hint": "Applications in past 7 days",
       "periodTitle": "Activity in selected period ({{range}})",
-      "periodHint": "Database additions recorded within this timeframe",
+      "periodHint": "New items in this period",
       "newUsers": "New users:",
       "newJobs": "New jobs:",
       "newApplications": "New applications:",
@@ -241,13 +237,13 @@
       "appsOne": "{{n}} app",
       "appsOther": "{{n}} apps",
       "disclosureTitle": "Transparent data disclosure",
-      "disclosureBody": "Page view impressions, bounce rates, and average time-to-hire are omitted from this dashboard because visitor tracking is not enabled. All counts and percentages reflect verified records directly in the application database."
+      "disclosureBody": "Page views, bounce rate and average time to hire are not available yet."
     },
     "jobs": {
       "byListing": "Jobs by listing status",
       "byModeration": "Jobs by moderation status",
       "byType": "Jobs by employment type",
-      "topApplied": "Top applied job postings (database totals)",
+      "topApplied": "Jobs with the most applications",
       "noTopApplied": "No applications have been recorded for any active jobs yet.",
       "colTitle": "Job title",
       "colCompany": "Hiring company",
@@ -271,16 +267,15 @@
       "ofTotal": "{{pct}}% of total"
     },
     "audit": {
-      "actionFilter": "Action filter:",
+      "actionFilter": "Filter by action:",
       "allActions": "All actions",
-      "showing": "Showing {{shown}} of {{total}} recorded events",
+      "showing": "Showing {{shown}} of {{total}} activities",
       "empty": "No audit records match the selected filter.",
       "timestamp": "Timestamp",
       "action": "Action",
       "performedBy": "Performed by",
-      "targetUser": "Target user",
+      "targetUser": "Account",
       "details": "Details",
-      "ipAddress": "IP address",
       "unknown": "Unknown",
       "notAvailable": "N/A",
       "system": "System",
@@ -293,13 +288,13 @@
       "title": "HireReady Administrative Report: {{type}}",
       "generated": "Date Generated: {{date}}",
       "range": "Filter Range: {{range}}",
-      "totals": "Total Database Records — Users: {{users}}, Jobs: {{jobs}}, Applications: {{apps}}",
+      "totals": "Totals — Users: {{users}}, Jobs: {{jobs}}, Applications: {{apps}}",
       "within": "Within {{range}}",
       "metric": "Metric",
       "value": "Value",
       "notes": "Notes",
       "totalUsers": "Total Registered Users",
-      "totalUsersNote": "All-time database total",
+      "totalUsersNote": "All-time total",
       "activeUsers": "Active Users",
       "activeUsersNote": "Users in 'active' status",
       "inactiveUsers": "Inactive Users",
@@ -334,11 +329,11 @@
   },
   "settings": {
     "title": "System settings",
-    "subtitle": "Configure system-wide settings, authentication rules, and notification policies.",
+    "subtitle": "General, security and notification settings for the whole platform.",
     "reload": "Reload",
-    "loading": "Loading system settings from database...",
-    "noticeLabel": "Security & audit isolation:",
-    "noticeBody": "Core system secrets (JWT keys, database passwords) are strictly managed via protected environment variables and cannot be exposed or overridden via UI. All settings changes are immutably logged to the administrative audit trail.",
+    "loading": "Loading settings...",
+    "noticeLabel": "Note:",
+    "noticeBody": "Changes here apply to the whole platform and are recorded in the admin log.",
     "errorLabel": "Error:",
     "tabsLabel": "Settings groups",
     "tabs": {
@@ -358,10 +353,10 @@
       "requireEmailVerification": "Require email verification before application"
     },
     "email": {
-      "smtpHost": "SMTP host",
-      "smtpPort": "SMTP port",
-      "smtpUser": "SMTP username",
-      "smtpPassword": "SMTP password",
+      "smtpHost": "Outgoing mail server",
+      "smtpPort": "Connection port",
+      "smtpUser": "Mail user name",
+      "smtpPassword": "Mail password",
       "showPassword": "Show password",
       "hidePassword": "Hide password",
       "passwordHint": "Password is masked for security. Leave as “••••••••••” to retain current credentials.",
@@ -413,16 +408,16 @@
       "reset": "Reset “{{tab}}” to default",
       "resetting": "Resetting...",
       "save": "Save settings",
-      "saving": "Saving to database..."
+      "saving": "Saving..."
     },
     "confirmReset": "Are you sure you want to reset “{{tab}}” settings to system defaults? Any unsaved changes in this category will be overwritten.",
     "feedback": {
-      "saved": "Settings successfully saved to database.",
+      "saved": "Settings saved.",
       "resetDone": "“{{tab}}” settings reset to default."
     },
     "errors": {
-      "load": "Failed to load system settings from server.",
-      "save": "Failed to save settings to server.",
+      "load": "The settings could not be loaded. Please try again.",
+      "save": "The settings could not be saved. Please try again.",
       "reset": "Failed to reset {{tab}} settings."
     }
   },
@@ -448,5 +443,10 @@
     "inactive": "Inactive",
     "blocked": "Blocked",
     "pending": "Pending"
+  },
+  "auditDetails": {
+    "deleted": "Deleted the account {{name}} ({{email}}), role: {{role}}",
+    "role": "Role changed to {{value}}",
+    "status": "Status changed to {{value}}"
   }
 }
