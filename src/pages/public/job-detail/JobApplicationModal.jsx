@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
-import { FaCheckCircle, FaFileUpload, FaTimes } from "react-icons/fa";
+import { FaCheckCircle, FaTimes } from "react-icons/fa";
+import InterviewCvPicker from "../../../components/interview/InterviewCvPicker";
 import { Button, Card, Input, Textarea } from "../../../components/ui";
 
 /**
@@ -8,7 +9,7 @@ import { Button, Card, Input, Textarea } from "../../../components/ui";
  */
 const JobApplicationModal = ({ job, user, app }) => {
   const { t } = useTranslation("public");
-  const { data, errors, submitting, success, handleChange, handleFile, submit, closeModal } = app;
+  const { data, errors, submitting, success, cv, handleChange, handleCv, submit, closeModal } = app;
 
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-0 sm:items-center sm:p-4">
@@ -52,12 +53,6 @@ const JobApplicationModal = ({ job, user, app }) => {
             </div>
           ) : (
             <form onSubmit={submit} className="space-y-5" noValidate>
-              {errors.form && (
-                <p role="alert" className="rounded-control border border-danger/30 bg-danger/10 p-3 text-sm font-medium text-danger">
-                  {errors.form}
-                </p>
-              )}
-
               <Card tone="tint" shadow={false} padding="sm">
                 <p className="text-xs font-semibold uppercase tracking-wide text-primary-text">{t("apply.applicant")}</p>
                 <dl className="mt-2 grid gap-3 text-sm sm:grid-cols-2">
@@ -82,21 +77,22 @@ const JobApplicationModal = ({ job, user, app }) => {
               </div>
               <Textarea label={t("apply.coverLetter")} name="coverLetter" rows={4} value={data.coverLetter} onChange={handleChange} error={errors.coverLetter} placeholder={t("apply.coverLetterPlaceholder")} />
 
-              <div>
-                <span className="mb-1 block text-sm font-medium text-ink">
-                  {t("apply.resume")}
-                  <span className="ml-0.5 text-danger" aria-hidden="true">*</span>
-                </span>
-                <label className="flex cursor-pointer flex-col items-center justify-center gap-1 rounded-card border-2 border-dashed border-tint-line bg-tint px-4 py-5 text-center transition-colors hover:border-primary-500 focus-within:border-primary-500">
-                  <FaFileUpload className="text-2xl text-primary-text" aria-hidden="true" />
-                  <span className="break-all text-sm font-semibold text-ink">
-                    {data.resume ? data.resume.name : t("apply.resumeDrop")}
-                  </span>
-                  <span className="text-xs text-muted">{t("apply.resumeHint")}</span>
-                  <input type="file" accept=".pdf,.docx" required onChange={handleFile} className="sr-only" aria-label={t("apply.resume")} aria-invalid={Boolean(errors.resume)} />
-                </label>
-                {errors.resume && <p role="alert" className="mt-1 text-sm font-medium text-danger">{errors.resume}</p>}
-              </div>
+              <InterviewCvPicker
+                testId="apply-cv"
+                value={cv}
+                onChange={handleCv}
+                label={t("apply.resume")}
+                hint={t("apply.resumeHint")}
+                noneText={t("apply.resumeChoose")}
+                error={errors.resume}
+                required
+              />
+
+              {errors.form && (
+                <p role="alert" className="rounded-control border border-danger/30 bg-danger/10 p-3 text-sm font-medium text-danger">
+                  {errors.form}
+                </p>
+              )}
 
               <div className="flex flex-col-reverse gap-3 border-t border-line pt-4 sm:flex-row sm:justify-end">
                 <Button variant="ghost" onClick={closeModal} disabled={submitting}>

@@ -20,7 +20,9 @@ import RewriteDialog from "../../components/cv-studio/RewriteDialog";
 import StudioError from "../../components/cv-studio/StudioError";
 import StudioHeader from "../../components/cv-studio/StudioHeader";
 import SuggestionDialog from "../../components/cv-studio/SuggestionDialog";
+import UseForApplying from "../../components/cv-studio/UseForApplying";
 import { Spinner } from "../../components/ui";
+import useCvForApplying from "../../hooks/useCvForApplying";
 import useLeaveGuard from "../../hooks/useLeaveGuard";
 import useStudioDocument from "../../hooks/useStudioDocument";
 import { useStudioCapabilities, useStudioConsent } from "../../hooks/useStudioQueries";
@@ -48,6 +50,7 @@ const StudioDocumentPage = ({ documentId }) => {
   const relogin = useInterviewUnauthorizedRedirect();
   const { CV_STUDIO_HINTS_ENABLED, CV_STUDIO_JD_ENABLED, INTERVIEW_HANDOFF_ENABLED } = useFeatureFlags();
   const doc = useStudioDocument(documentId);
+  const applying = useCvForApplying({ doc });
   const capabilities = useStudioCapabilities().data;
   const consent = useStudioConsent().consent;
   const uiLanguage = i18n.resolvedLanguage?.startsWith("en") ? "en" : "vi";
@@ -131,7 +134,9 @@ const StudioDocumentPage = ({ documentId }) => {
           <DocumentToolbar
             title={doc.draft.title} onTitle={(title) => doc.setDraft((d) => ({ ...d, title }))} revision={doc.revision}
             dirty={doc.dirty} saving={doc.saving} invalid={invalid} invalidRef={invalidRef} titleMissing={!isTitleValid(doc.draft.title)} onSave={doc.save} onPrint={() => setView("print")}
-          />
+          >
+            <UseForApplying flow={applying} disabled={invalid || doc.saving || Boolean(doc.conflict)} jobId={jobId} />
+          </DocumentToolbar>
           <HintsBar entry={hintsBar} running={hints.running} error={hints.error} result={hints.result} onRun={hints.run} onRelogin={relogin} />
           {isManualDocument(doc.document) && <NewResumeGuide content={content} onPreview={() => setView("print")} />}
           {rewriteOn === false && <p className="text-sm text-muted" data-testid="rewrite-feature-off">{t("rewrite.featureOff")}</p>}

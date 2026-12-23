@@ -321,6 +321,14 @@
     "preview": "Preview",
     "previewHint": "The preview updates as you type. Click a part of the CV to jump to its fields."
   },
+  "applyCv": {
+    "button": "Use this CV to apply",
+    "hint": "Saves the CV as a PDF in \"My CVs\", ready to choose when you apply.",
+    "done": "{{name}} was added to \"My CVs\". You can choose it when you apply.",
+    "toJob": "Go to the job to apply",
+    "toLibrary": "Open My CVs",
+    "failed": "The CV file could not be made. Please try again."
+  },
   "print": {
     "button": "Print / Save PDF",
     "title": "Printable CV",

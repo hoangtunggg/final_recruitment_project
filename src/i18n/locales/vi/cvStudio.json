@@ -321,6 +321,14 @@
     "preview": "Xem trước",
     "previewHint": "Bản xem trước cập nhật ngay khi bạn gõ. Bấm vào một phần của CV để tới ô sửa phần đó."
   },
+  "applyCv": {
+    "button": "Dùng CV này để ứng tuyển",
+    "hint": "Lưu CV thành tệp PDF trong \"CV của tôi\" để chọn khi ứng tuyển.",
+    "done": "Đã thêm {{name}} vào \"CV của tôi\". Bạn chọn được CV này khi ứng tuyển.",
+    "toJob": "Đến trang việc làm để ứng tuyển",
+    "toLibrary": "Mở CV của tôi",
+    "failed": "Chưa tạo được tệp CV. Vui lòng thử lại."
+  },
   "print": {
     "button": "In / Lưu PDF",
     "title": "Bản in CV",

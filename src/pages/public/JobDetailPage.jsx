@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { FaArrowLeft } from "react-icons/fa";
 import useAuth from "../../hooks/useAuth";
@@ -29,8 +29,9 @@ const JobDetailPage = () => {
   const { saveJob, unsaveJob, isJobSaved, savedItemsReady } = useSavedJobs();
   const { CV_STUDIO_JD_ENABLED } = useFeatureFlags();
   const navigate = useNavigate();
+  const applyResumeId = useLocation().state?.applyResumeId ?? null; // CV just made in CV Studio for this job
   const { job, loading, failed, companyProfile } = useJobDetail(id);
-  const application = useJobApplication(id, user?.name);
+  const application = useJobApplication(id, user?.name, applyResumeId);
   const [fitJobId, setFitJobId] = useState(null); // the job whose fit panel is open: another job starts closed
   const [copied, setCopied] = useState(false);
   const [coverFailed, setCoverFailed] = useState(false);

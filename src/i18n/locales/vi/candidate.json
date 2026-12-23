@@ -67,18 +67,11 @@
     "recently": "gần đây",
     "applied": "Nộp ngày {{date}}",
     "viewJob": "Xem việc làm",
-    "skillMatch": "{{n}} kỹ năng phù hợp",
     "recentTitle": "Đơn ứng tuyển gần đây",
     "recentSubtitle": "Các hồ sơ bạn vừa nộp và tiến độ xử lý",
     "viewAll": "Xem tất cả ({{n}})",
-    "viewAllPlain": "Xem tất cả",
     "noApplications": "Bạn chưa nộp đơn ứng tuyển nào",
-    "noApplicationsHint": "Khám phá các việc làm đang mở và ứng tuyển trực tiếp.",
-    "recommendedTitle": "Gợi ý dành cho bạn",
-    "recommendedBySkills": "Xếp hạng theo kỹ năng trong hồ sơ của bạn",
-    "recommendedLatest": "Các vị trí mới đăng trên nền tảng",
-    "noJobs": "Hiện chưa có vị trí nào đang mở",
-    "noJobsHint": "Hãy quay lại sau khi nhà tuyển dụng đăng tin mới. Trong lúc chờ, bạn có thể luyện phỏng vấn với AI."
+    "noApplicationsHint": "Khám phá các việc làm đang mở và ứng tuyển trực tiếp."
   },
   "applications": {
     "progress": "Tiến độ ứng tuyển",
@@ -200,7 +193,7 @@
       "title": "Bản CV soạn bằng CV Studio",
       "subtitle": "Đọc CV đã tải lên, so với công việc, sửa từng mục hoặc tạo CV mới từ đầu",
       "open": "Mở CV Studio",
-      "draftNote": "Đây là bản nháp chỉ bạn thấy, nhà tuyển dụng không nhận được. Muốn dùng để ứng tuyển, hãy bấm \"In / Lưu PDF\" trong CV Studio rồi tải lên ở mục trên.",
+      "draftNote": "Đây là bản nháp chỉ bạn thấy, nhà tuyển dụng không nhận được. Muốn dùng để ứng tuyển, hãy mở CV rồi bấm \"Dùng CV này để ứng tuyển\".",
       "empty": "Bạn chưa có bản CV nào trong CV Studio.",
       "error": "Không tải được danh sách bản CV Studio.",
       "updated": "Cập nhật {{date}}",
