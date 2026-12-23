@@ -1,6 +1,6 @@
 // Pure helpers of the "check CV against a job" flow (no React, no browser APIs): selection keys / request bodies,
 // pasted-JD checks, the 409 jd_processing backoff and review freshness notices.
-// Privacy: the only JD data allowed in a URL is the job uuid; pasted text and jd_structured never reach a key or URL.
+// Privacy: the only JD data allowed in a URL is the job uuid (plus the uuid of an uploaded CV); pasted text and jd_structured never reach a key or URL.
 import { isJdDisabled, isJdNotReady, isJdProcessing, retryAfterMsOf } from "../../services/studio-errors.js";
 
 export const MAX_JD_RETRIES = 5;
@@ -11,11 +11,13 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 /** The job uuid (lower-case) from `?jobId=`, or null for anything else. */
 export const parseJobIdParam = (value) => (typeof value === "string" && UUID.test(value) ? value.toLowerCase() : null);
 
-/** `/cv-studio[/<document>][?jobId=<uuid>]`; an invalid job id is dropped. */
-export function studioJobUrl(jobId, documentId) {
+/** `/cv-studio[/<document>][?jobId=<uuid>][&resumeId=<uuid>]`; invalid ids are dropped. `resumeId` preselects an uploaded CV. */
+export function studioJobUrl(jobId, documentId, resumeId) {
   const base = documentId ? `/cv-studio/${encodeURIComponent(documentId)}` : "/cv-studio";
   const job = parseJobIdParam(jobId);
-  return job ? `${base}?jobId=${job}` : base;
+  const resume = parseJobIdParam(resumeId); // same uuid rule
+  const query = [job && `jobId=${job}`, resume && `resumeId=${resume}`].filter(Boolean).join("&");
+  return query ? `${base}?${query}` : base;
 }
 
 /** Selection: {kind:"none"} | {kind:"job", jobId} | {kind:"pasted", jdHash, jdStructured, degraded}. */

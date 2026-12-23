@@ -64,7 +64,8 @@
     },
     "postedAgo": "Đăng {{when}}",
     "checkCv": "Tối ưu CV cho vị trí này",
-    "checkCvHint": "Xem CV còn thiếu gì so với yêu cầu và nhận gợi ý chỉnh sửa."
+    "checkCvHint": "Xem CV còn thiếu gì so với yêu cầu và nhận gợi ý chỉnh sửa.",
+    "createCv": "Tạo CV cho vị trí này"
   },
   "apply": {
     "title": "Ứng tuyển vị trí này",

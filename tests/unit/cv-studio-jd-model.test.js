@@ -19,6 +19,8 @@ test("studioJobUrl carries only the job uuid", () => {
   assert.equal(studioJobUrl(UUID, "doc-1"), `/cv-studio/doc-1?jobId=${UUID}`);
   assert.equal(studioJobUrl(null, "doc-1"), "/cv-studio/doc-1");
   assert.equal(studioJobUrl("junk"), "/cv-studio");
+  assert.equal(studioJobUrl(UUID, undefined, UUID), `/cv-studio?jobId=${UUID}&resumeId=${UUID}`);
+  assert.equal(studioJobUrl(UUID, undefined, ""), `/cv-studio?jobId=${UUID}`);
 });
 
 test("jdSelectionKey / jdRequestBody", () => {

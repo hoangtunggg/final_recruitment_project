@@ -1,17 +1,21 @@
 import { useEffect, useState } from "react";
 import axios from "axios";
+import { Link } from "react-router-dom";
+import { FaFileAlt } from "react-icons/fa";
 import { useTranslation } from "react-i18next";
 import { API_URL } from "../../utils/apiConfig";
 import { resumeService } from "../../services/resumeService";
+import { studioJobUrl } from "../../utils/resume-studio/jd-model";
 import { Button, Card, Select } from "../ui";
 import MatchEvidence from "./MatchEvidence";
 
 /**
  * Experimental CV-vs-job analysis (shown only when VITE_CVJD_MATCHING_ENABLED=true and the user is a candidate).
- * Behaviour and API calls are unchanged; the copy is bilingual (candidate:match.*).
+ * The copy is bilingual (candidate:match.*). With `studioEnabled` the CV Studio button is the next step after a result; it also
+ * shows when there is no CV or the scoring failed, so a scorer problem never closes the way to CV Studio.
  */
-export default function JobMatchAnalysis({ jobId }) {
-  const { t } = useTranslation("candidate");
+export default function JobMatchAnalysis({ jobId, studioEnabled = false }) {
+  const { t } = useTranslation(["candidate", "public"]);
   const [resumes, setResumes] = useState([]);
   const [resumeId, setResumeId] = useState("");
   const [status, setStatus] = useState("loading-resumes");
@@ -57,22 +61,27 @@ export default function JobMatchAnalysis({ jobId }) {
     }
   }
 
+  const noResume = status === "idle" && resumes.length === 0;
+  const showStudio = studioEnabled && (noResume || ["complete", "error", "resume-error"].includes(status));
+
   return (
     <Card as="section" padding="md" className="mb-6" aria-labelledby="cvjd-title">
       <h2 id="cvjd-title" className="text-xl font-bold text-ink">{t("match.title")}</h2>
       <p className="mt-2 text-sm text-muted">{t("match.disclaimer")}</p>
       {status === "loading-resumes" && <p role="status" className="mt-4 text-muted">{t("match.loadingResumes")}</p>}
       {status === "resume-error" && <p role="alert" className="mt-4 font-medium text-danger">{t("match.resumeError")}</p>}
-      {status === "idle" && resumes.length === 0 && <p className="mt-4 text-muted">{t("match.needResume")}</p>}
+      {noResume && <p className="mt-4 text-muted">{t("match.needResume")}</p>}
       {resumes.length > 0 && (
         <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-end">
           <Select
             className="flex-1"
             label={t("match.chooseResume")}
             value={resumeId}
+            disabled={status === "analyzing"}
             onChange={(e) => {
               setResumeId(e.target.value);
               setResult(null);
+              setError("");
               setStatus("idle");
             }}
           >
@@ -89,6 +98,14 @@ export default function JobMatchAnalysis({ jobId }) {
       {result && (
         <div aria-live="polite" className="mt-5 space-y-4 text-ink">
           <MatchEvidence result={result} />
+        </div>
+      )}
+      {showStudio && (
+        <div className="mt-5 flex flex-col gap-3 border-t border-line pt-4 sm:flex-row sm:items-center">
+          <Button as={Link} to={studioJobUrl(jobId, undefined, resumeId)} variant="outline" leftIcon={<FaFileAlt />} data-testid="job-cv-check-cta">
+            {t(noResume ? "public:jobDetail.createCv" : "public:jobDetail.checkCv")}
+          </Button>
+          {!noResume && <p className="text-sm text-muted">{t("public:jobDetail.checkCvHint")}</p>}
         </div>
       )}
     </Card>

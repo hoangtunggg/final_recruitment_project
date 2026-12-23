@@ -33,6 +33,9 @@ test("job page button: only with cvCheckTo, only for signed-in jobseekers behind
   assert.match(page, /CV_STUDIO_JD_ENABLED/);
   assert.match(page, /"jobseeker"/);
   assert.match(page, /studioJobUrl\(/);
+  // The fit panel owns the button; the header shows it only while that panel is off.
+  assert.match(page, /studioEnabled && !showAnalysis \?/);
+  assert.match(src("components/candidate/JobMatchAnalysis.jsx"), /showStudio && [\s\S]*job-cv-check-cta/);
 });
 
 test("CV Studio UI never touches JobMatchAnalysis, storage or console", () => {

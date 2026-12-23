@@ -64,7 +64,8 @@
     },
     "postedAgo": "Posted {{when}}",
     "checkCv": "Optimize my CV for this job",
-    "checkCvHint": "See what your CV is missing for this job and get suggestions to improve it."
+    "checkCvHint": "See what your CV is missing for this job and get suggestions to improve it.",
+    "createCv": "Create a CV for this job"
   },
   "apply": {
     "title": "Apply for this position",
