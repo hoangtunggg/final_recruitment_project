@@ -36,6 +36,7 @@ import { isManualDocument } from "../../utils/resume-studio/create-empty-resume"
 import { staleActionOf } from "../../utils/resume-studio/apply-notice-model";
 import { hintViews, hintsEntry } from "../../utils/resume-studio/hints-model";
 import { isGranted, reviewAgainState } from "../../utils/resume-studio/section-tools-model";
+import { shownBulletSuggestion } from "../../utils/resume-studio/bullet-suggestion";
 import { bulletIdsOf } from "../../utils/resume-studio/editor-model";
 import { invalidFieldRef, isTitleValid } from "../../utils/resume-studio/invalid-field";
 import { handoffEntry } from "../../utils/interview-handoff/handoff-entry";
@@ -64,7 +65,7 @@ const StudioDocumentPage = ({ documentId }) => {
   const flow = useSuggestionFlow({ applyToDraft: doc.applyToDraft, markApplied: rev.markApplied, contractOk: isContractSupported(contractVersion) });
   const [view, setView] = useState("edit");
   const [pane, setPane] = useState("review"); // right column: "review" (AI review) or "preview" (live A4)
-  const [rewriteTarget, setRewriteTarget] = useState(null);
+  const [bullet, setBullet] = useState(null); // {target, known}: the bullet whose suggestion is open
   const [confirm, setConfirm] = useState(null);
   const [message, setMessage] = useState(null);
 
@@ -103,6 +104,8 @@ const StudioDocumentPage = ({ documentId }) => {
   const again = reviewAgainState({
     origin: flow.notice?.origin, dirty: doc.dirty, wholeRunning: rev.running, sectionEntry: tools.reviewEntry, sectionRunning: tools.sectionRunning,
   });
+  const suggestForBullet = (target) =>
+    setBullet({ target, known: shownBulletSuggestion({ review: rev.review, docFresh: rev.docFresh, target, isConflictDisabled: rev.isConflictDisabled }) });
   const undo = useCallback(() => {
     setMessage(null);
     const onUndone = (conflictKey) => rev.unmarkApplied(conflictKey); // the undone suggestion can be applied again
@@ -135,7 +138,7 @@ const StudioDocumentPage = ({ documentId }) => {
           <ResumeEditor
             value={content}
             onChange={(next) => doc.setDraft((d) => ({ ...d, content: next }))}
-            rewrite={isContractSupported(contractVersion) && rewriteOn === true ? { enabled: !doc.dirty, savedIds, onRewrite: setRewriteTarget } : null}
+            rewrite={isContractSupported(contractVersion) && rewriteOn === true ? { enabled: !doc.dirty, savedIds, onRewrite: suggestForBullet } : null}
             tools={{ ...tools.editorTools, hints: hintViews(hints.result, content) }}
           />
         </div>
@@ -162,8 +165,8 @@ const StudioDocumentPage = ({ documentId }) => {
       </div>
       <SuggestionDialog suggestion={flow.pending} onConfirm={flow.confirm} onCancel={flow.cancel} />
       <RewriteDialog
-        withJd={jdOn} target={rewriteTarget} rewrite={rev.rewrite} rewriting={rev.rewriting} rewriteError={rev.rewriteError}
-        contractVersion={contractVersion} onApply={requestApply} onClose={() => setRewriteTarget(null)}
+        withJd={jdOn} target={bullet?.target ?? null} known={bullet?.known} rewrite={rev.rewrite} rewriting={rev.rewriting} rewriteError={rev.rewriteError}
+        contractVersion={contractVersion} onApply={requestApply} onClose={() => setBullet(null)}
       />
       <ConfirmDialog request={confirm} onCancel={() => setConfirm(null)} />
     </div>

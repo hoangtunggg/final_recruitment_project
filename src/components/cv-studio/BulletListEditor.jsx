@@ -7,7 +7,7 @@ import ItemHints from "./ItemHints";
 
 /**
  * Bullets (experience, projects) or text items (custom sections). `rewrite` = {enabled, savedIds, onRewrite(entryId)}:
- * the rewrite button exists only on entries that are in the saved copy, and is disabled while there are unsaved edits.
+ * the "suggest additions" button exists only on entries that are in the saved copy, and is disabled while there are unsaved edits.
  * `hints` = {bullet(entryId) -> view | null, item: view | null} (writing hints, plain text only; see hints-model hintViews).
  */
 const BulletListEditor = ({ entries, section, itemId, itemLabel, confidence, listConfidence, listKey, keyOf, onText, onAdd, onRemove, rewrite, hints }) => {
