@@ -45,7 +45,7 @@ const SectionReview = ({ section, entry, result, error, running, revision, contr
             <ul className="space-y-3">
               {result.issues.map((issue) => (
                 <IssueCard
-                  key={issue.id} issue={issue} resume={resume} idPrefix={`sec-${section}-`} showImpact={false}
+                  key={issue.id} issue={issue} resume={resume} idPrefix={`sec-${section}-`}
                   apply={{ allowed, disabledByConflict: isConflictDisabled(issue.suggestion?.conflict_key), onApply: (s) => onApply(s, { kind: "section", section }) }}
                 />
               ))}

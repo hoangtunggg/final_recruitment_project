@@ -101,8 +101,8 @@ test("2. review, apply with input, undo, apply again, save, re-check badge", asy
   await consent(page);
   await createDocument(page, "cv-vi.pdf");
   await page.getByTestId("review-run").click();
-  await expect(page.getByTestId("fit-score")).toBeVisible({ timeout: PARSE_TIMEOUT });
-  await expect(page.getByTestId("review-panel")).toContainText(/\/100/);
+  await expect(page.getByTestId("review-status")).toBeVisible({ timeout: PARSE_TIMEOUT });
+  await expect(page.getByTestId("review-panel")).not.toContainText(/\/100/); // suggestions only, no score
   const dialog = page.getByTestId("suggestion-dialog");
   await page.getByTestId("apply-button").first().click();
   await expect(dialog).toBeVisible(); // the suggestion has a placeholder: the dialog is required
@@ -133,7 +133,7 @@ test("3. DOCX flow, rewrite one bullet, stale suggestion changes nothing", async
   await expect(page.getByTestId("rewrite-dialog").getByTestId("before-after")).toBeVisible({ timeout: PARSE_TIMEOUT });
   await page.getByRole("button", { name: /Hủy|Cancel/ }).click();
   await page.getByTestId("review-run").click();
-  await expect(page.getByTestId("fit-score")).toBeVisible({ timeout: PARSE_TIMEOUT });
+  await expect(page.getByTestId("review-status")).toBeVisible({ timeout: PARSE_TIMEOUT });
   // Edit the bullets WITHOUT saving: the review still belongs to the saved revision, so Apply stays available,
   // but the suggestion was made for the old text.
   const rows = page.getByTestId("bullet-row");
@@ -202,7 +202,7 @@ test("5. English, keyboard dialog, print media hides controls", async ({ page, r
   await consent(page);
   await createDocument(page, "cv-vi.pdf");
   await page.getByTestId("review-run").click();
-  await expect(page.getByTestId("fit-score")).toBeVisible({ timeout: PARSE_TIMEOUT });
+  await expect(page.getByTestId("review-status")).toBeVisible({ timeout: PARSE_TIMEOUT });
   const apply = page.getByTestId("apply-button").first();
   await apply.focus();
   await page.keyboard.press("Enter");

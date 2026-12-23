@@ -222,36 +222,26 @@
     "copyFailed": "Could not copy. Select and copy it by hand."
   },
   "review": {
-    "title": "Fit level",
-    "run": "Review CV",
-    "running": "Reviewing…",
-    "rerun": "Review again",
-    "onlySaved": "Only the saved version can be reviewed. Save your changes first.",
-    "noJd": "Not compared with a specific job yet.",
+    "title": "CV suggestions",
+    "run": "See suggestions",
+    "running": "Looking for improvements…",
+    "rerun": "Refresh suggestions",
+    "onlySaved": "Suggestions are based on the saved version only. Save your changes first.",
     "needsRecheck": "Needs re-check",
-    "needsRecheckHint": "You applied a suggestion or edited the CV after this review. Save, then review again.",
-    "stale": "This result was computed for an older version of the CV.",
+    "needsRecheckHint": "You applied a suggestion or edited the CV. Save, then refresh the suggestions.",
+    "stale": "These suggestions are for an older version of the CV.",
     "degraded": "This result used a fallback mode, so it is indicative only and not comparable with other results.",
     "basisWithoutJd": "No job posting",
     "basisWithJd": "Compared with a job posting",
-    "score": "{{score}}/100",
-    "groups": "Criteria groups",
-    "issues": "Issues to look at",
-    "noIssues": "No notable issues.",
+    "issues": "What to improve",
+    "noIssues": "Nothing notable to improve.",
     "evidence": "Quote from your CV",
-    "impact": "Up to {{points}} points to regain",
     "suggestionUnavailable": "No automatic suggestion for this item yet.",
     "location": "Where: {{place}}",
     "goTo": "Edit here",
     "fixYourself": "No automatic suggestion yet. Press \"Edit here\" to fix this line yourself, following the note above.",
     "versionUnsupported": "Suggestion version {{version}} is not supported on this screen, so it cannot be applied.",
     "degradedBadge": "Fallback mode",
-    "group": {
-      "jd_match": "Job match",
-      "content": "Content",
-      "format": "Format",
-      "standards": "CV standards"
-    },
     "severity": {
       "critical": "Critical",
       "high": "High",
@@ -261,8 +251,9 @@
       "minor": "Minor",
       "info": "Tip"
     },
-    "featureOff": "CV scoring is not available yet.",
-    "sectionNote": "Section checks do not change the fit level shown here."
+    "featureOff": "CV suggestions are not available yet.",
+    "sectionNote": "You can also check one section at a time in the editor.",
+    "quotaNote": "Uses one daily check if this saved version has no suggestions yet."
   },
   "apply": {
     "button": "Apply",
@@ -275,8 +266,8 @@
     "cancel": "Cancel",
     "appliedHint": "Applied to the version being edited. Press Save to keep it.",
     "disabledApplied": "Another suggestion already changed this spot.",
-    "stale": "The content changed since the review, so this suggestion no longer fits. Your CV was not changed. Review again.",
-    "reviewAgain": "Review again",
+    "stale": "The content changed since the suggestions were made, so this one no longer fits. Your CV was not changed. Refresh the suggestions.",
+    "reviewAgain": "Refresh suggestions",
     "invalidInput": "Do not use [ ] in the text.",
     "failed": "This suggestion could not be applied. Your CV is unchanged."
   },
@@ -326,7 +317,7 @@
   },
   "pane": {
     "aria": "Choose what the right column shows",
-    "review": "Review & suggestions",
+    "review": "Suggestions",
     "preview": "Preview",
     "previewHint": "The preview updates as you type. Click a part of the CV to jump to its fields."
   },
@@ -384,7 +375,7 @@
     "notAResume": "This file does not look like a CV. Choose another file.",
     "invalidRequest": "Invalid request. Reload the page and try again.",
     "invalidDocument": "The CV content is not valid yet. Check the fields and save again.",
-    "reviewMissing": "There is no review for this version yet. Review again.",
+    "reviewMissing": "There are no suggestions for this version yet. Refresh the suggestions.",
     "quotaExceeded": "You used all of today's runs. Come back tomorrow.",
     "consentUnavailable": "Your consent status could not be checked. Try again in a few minutes.",
     "versionMismatch": "The system is updating. Try again in a few minutes.",
@@ -433,7 +424,7 @@
       "detected": "Skills detected in the JD (please check them):",
       "noneDetected": "No skills detected.",
       "degraded": "This JD could not be analyzed. Try again or paste another one.",
-      "off": "Checking a CV against a job is not available yet, so the CV is reviewed without a JD.",
+      "off": "Comparing a CV with a job is not available right now, so the suggestions are not tied to a specific job.",
       "tooShort": "The JD is too short (at least 50 characters).",
       "tooLong": "The JD is too long (at most 20,000 characters).",
       "invalidChars": "The JD has invalid characters.",
@@ -444,14 +435,12 @@
     "context": "Checking your CV against: {{title}} — {{company}}",
     "contextNoTitle": "Checking your CV against a job",
     "waiting": "The job's JD is being analyzed, retrying in {{seconds}} s (attempt {{attempt}}/{{max}})",
-    "runWithJob": "Check against job",
     "table": {
       "title": "Skills from the JD",
-      "caption": "How well each skill in the JD is backed by your CV",
+      "caption": "Each skill the job needs and where your CV shows it",
       "skill": "Skill",
       "importance": "Level",
       "status": "Status",
-      "score": "Score",
       "evidence": "Evidence",
       "required": "Required",
       "nice": "Nice to have",
@@ -464,14 +453,14 @@
       "confirm": "I have used this skill…",
       "seeIssue": "See suggestion",
       "missingNote": "Not found in your CV. Only add it if you really have this skill.",
-      "noSkills": "The JD lists no recognizable skills; the score is not based on the JD.",
+      "noSkills": "No skills could be recognised in this job, so the suggestions do not follow its skills.",
       "degraded": "Evidence could not be confirmed; skills with a hint are shown as \"Only mentioned\"."
     },
     "notice": {
-      "documentStale": "This result was scored on an older version of your CV.",
-      "jdStale": "The job changed since this check. Check again.",
-      "jdUnknown": "Could not verify this job's JD — the JD-based score may be out of date.",
-      "reviewAgain": "Check again"
+      "documentStale": "These suggestions are for an older version of the CV.",
+      "jdStale": "The job changed since these suggestions were made. Refresh them.",
+      "jdUnknown": "This job cannot be checked right now, so the suggestions may be out of date.",
+      "reviewAgain": "Refresh suggestions"
     }
   },
   "handoff": {
@@ -563,5 +552,12 @@
     "revisionChanged": "The CV changed while waiting, so the hints were dropped. Click again.",
     "countOne": "1 hint for the saved version. See it under the bullet, entry or summary.",
     "countMany": "{{count}} hints for the saved version. See them under each bullet, entry and the summary."
+  },
+  "originalFit": {
+    "title": "Your original CV and this job",
+    "note": "Based on the CV file you uploaded, not on the edits you make here.",
+    "missing": "Not found in your CV",
+    "partial": "Your CV says beginner or no experience",
+    "found": "Already in your CV"
   }
 }

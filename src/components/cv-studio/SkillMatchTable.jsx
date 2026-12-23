@@ -4,7 +4,6 @@ import { Badge } from "../ui";
 
 const TONE = { strong: "success", weak: "warning", missing: "neutral" };
 const STATUS_KEY = { strong: "jd.table.strong", weak: "jd.table.weak", missing: "jd.table.missing" };
-const round = (n) => Math.round(n * 10) / 10;
 
 function goToBullet(id) {
   const box = document.querySelector(`[data-bullet-id="${CSS.escape(id)}"] textarea`);
@@ -71,7 +70,7 @@ const SkillMatchTable = ({ result, resume, applyAllowed, isConflictDisabled, onA
           <caption className="sr-only">{t("jd.table.caption")}</caption>
           <thead>
             <tr className="border-b border-line text-xs uppercase text-muted">
-              {["skill", "importance", "status", "score", "evidence"].map((c) => <th key={c} scope="col" className="py-1.5 pr-2 font-bold">{t(`jd.table.${c}`)}</th>)}
+              {["skill", "importance", "status", "evidence"].map((c) => <th key={c} scope="col" className="py-1.5 pr-2 font-bold">{t(`jd.table.${c}`)}</th>)}
             </tr>
           </thead>
           <tbody className="divide-y divide-line">
@@ -80,7 +79,6 @@ const SkillMatchTable = ({ result, resume, applyAllowed, isConflictDisabled, onA
                 <th scope="row" className="py-2 pr-2 font-semibold text-ink">{row.name}</th>
                 <td className="py-2 pr-2 text-ink">{t(row.importance === "required" ? "jd.table.required" : "jd.table.nice")}</td>
                 <td className="py-2 pr-2"><Badge size="sm" tone={TONE[row.status] ?? "neutral"}>{t(STATUS_KEY[row.status] ?? "jd.table.weak")}</Badge></td>
-                <td className="py-2 pr-2 text-ink">{round(row.score)}/{round(row.max)}</td>
                 <td className="py-2">{cell(row)}</td>
               </tr>
             ))}

@@ -1,9 +1,8 @@
 import { useEffect, useState } from "react";
-import axios from "axios";
 import { Link } from "react-router-dom";
 import { FaFileAlt } from "react-icons/fa";
 import { useTranslation } from "react-i18next";
-import { API_URL } from "../../utils/apiConfig";
+import { matchService } from "../../services/matchService";
 import { resumeService } from "../../services/resumeService";
 import { studioJobUrl } from "../../utils/resume-studio/jd-model";
 import { Button, Card, Select } from "../ui";
@@ -47,13 +46,7 @@ export default function JobMatchAnalysis({ jobId, studioEnabled = false }) {
     setError("");
     setResult(null);
     try {
-      const token = localStorage.getItem("token");
-      const response = await axios.post(
-        `${API_URL}/matches/jobs/${jobId}/resumes/${resumeId}`,
-        {},
-        { headers: { Authorization: `Bearer ${token}` }, timeout: 60000 }
-      );
-      setResult(response.data.data);
+      setResult(await matchService.scoreResume(jobId, resumeId));
       setStatus("complete");
     } catch (err) {
       setError(err.response?.status === 422 ? t("match.unreadable") : err.response?.status === 503 ? t("match.unavailable") : t("match.failed"));
