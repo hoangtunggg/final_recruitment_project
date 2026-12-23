@@ -9,6 +9,7 @@ import {
   FiEye,
   FiAlertCircle,
 } from "react-icons/fi";
+import { BellIcon } from "../ui/workspace-icons";
 import { useTranslation } from "react-i18next";
 import { useLocale } from "../../i18n/helpers";
 
@@ -129,7 +130,7 @@ const EmployerNotifications = () => {
         aria-expanded={showDropdown}
         className="relative inline-flex h-11 w-11 items-center justify-center rounded-pill border border-line bg-surface text-muted transition-colors hover:bg-tint hover:text-ink"
       >
-        <FiBell className="h-5 w-5" />
+        <BellIcon className="h-[22px] w-[22px]" />
         {unreadCount > 0 && (
           <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-brand-red px-1 text-[10px] font-bold text-white">
             {unreadCount > 99 ? "99+" : unreadCount}
@@ -173,7 +174,7 @@ const EmployerNotifications = () => {
             {notifications.length === 0 ? (
               <div className="px-4 py-8 text-center">
                 <div className="mx-auto mb-2 flex h-10 w-10 items-center justify-center rounded-full bg-tint text-muted">
-                  <FiBell className="h-5 w-5" />
+                  <BellIcon className="h-[22px] w-[22px]" />
                 </div>
                 <p className="text-sm font-medium text-ink">{t("employer:notifications.emptyTitle")}</p>
                 <p className="mt-0.5 text-xs text-muted">{t("employer:notifications.emptyText")}</p>

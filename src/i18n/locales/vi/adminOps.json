@@ -1,16 +1,16 @@
 {
   "dashboard": {
     "title": "Bảng điều khiển quản trị",
-    "subtitle": "Số liệu nền tảng và nhật ký kiểm toán theo thời gian thực",
+    "subtitle": "Số liệu nền tảng và nhật ký hoạt động theo thời gian thực",
     "refresh": "Làm mới dữ liệu",
     "refreshing": "Đang làm mới...",
-    "refreshTitle": "Làm mới số liệu thống kê và nhật ký kiểm toán",
+    "refreshTitle": "Làm mới số liệu thống kê và nhật ký hoạt động",
     "loadError": "Không thể tải dữ liệu nền tảng. Vui lòng kiểm tra kết nối mạng.",
     "audit": {
-      "title": "Nhật ký kiểm toán",
+      "title": "Nhật ký hoạt động",
       "viewAll": "Xem toàn bộ nhật ký",
-      "emptyTitle": "Chưa có nhật ký kiểm toán nào",
-      "emptyDesc": "Các thay đổi quản trị và thao tác đổi trạng thái được tự động ghi vào bảng kiểm toán và sẽ hiển thị tại đây.",
+      "emptyTitle": "Chưa có nhật ký hoạt động nào",
+      "emptyDesc": "Các thay đổi quản trị và thao tác đổi trạng thái được tự động ghi lại và hiển thị tại đây.",
       "by": "Thực hiện bởi",
       "target": "Đối tượng",
       "system": "Hệ thống / tự động",
@@ -194,7 +194,7 @@
       "jobs": "Tin tuyển dụng",
       "users": "Người dùng",
       "applications": "Hồ sơ ứng tuyển",
-      "audit": "Nhật ký kiểm toán"
+      "audit": "Nhật ký hoạt động"
     },
     "rangeLabel": "Khoảng thời gian",
     "range": {
@@ -206,13 +206,13 @@
     },
     "feedback": {
       "refreshed": "Đã làm mới dữ liệu phân tích",
-      "auditExported": "Đã tải xuống nhật ký kiểm toán",
+      "auditExported": "Đã tải xuống nhật ký hoạt động",
       "csvExported": "Đã xuất báo cáo dạng CSV",
       "exportFailed": "Không thể tạo tệp báo cáo"
     },
     "errors": {
       "stats": "Không thể tải số liệu phân tích của nền tảng. Vui lòng kiểm tra mạng và thử lại.",
-      "audit": "Không thể tải nhật ký kiểm toán."
+      "audit": "Chưa tải được nhật ký hoạt động. Vui lòng thử lại."
     },
     "overview": {
       "totalUsers": "Tổng người dùng",
@@ -271,13 +271,12 @@
       "actionFilter": "Lọc theo hành động:",
       "allActions": "Tất cả hành động",
       "showing": "Hiển thị {{shown}} trên {{total}} sự kiện đã ghi nhận",
-      "empty": "Không có bản ghi kiểm toán nào khớp với bộ lọc.",
+      "empty": "Không có hoạt động nào khớp với bộ lọc.",
       "timestamp": "Thời gian",
       "action": "Hành động",
       "performedBy": "Người thực hiện",
       "targetUser": "Người bị tác động",
       "details": "Chi tiết",
-      "ipAddress": "Địa chỉ IP",
       "unknown": "Không rõ",
       "notAvailable": "Không có",
       "system": "Hệ thống",

@@ -11,15 +11,8 @@ import { useEnumLabel, useLocale } from "../../i18n/helpers";
 import useAuth from "../../hooks/useAuth";
 import useAuditText from "../../hooks/useAuditText";
 import { shortId } from "../../utils/audit-log-text";
-import {
-  FiRefreshCw,
-  FiActivity,
-  FiUser,
-  FiAlertCircle,
-  FiCheckCircle,
-  FiArrowRight,
-  FiClock,
-} from "react-icons/fi";
+import { FiRefreshCw, FiAlertCircle, FiCheckCircle, FiArrowRight, FiClock } from "react-icons/fi";
+import { ActivityIcon, PersonIcon } from "../../components/ui/workspace-icons";
 
 const ROLE_TONES = { admin: "primary", employer: "warning", jobseeker: "info" };
 
@@ -29,7 +22,7 @@ const PanelHeader = ({ icon, title, to, linkLabel }) => {
   return (
     <div className="flex items-center justify-between gap-3 border-b border-line px-5 py-3">
       <div className="flex min-w-0 items-center space-x-2">
-        <Icon className="h-4 w-4 shrink-0 text-primary-text" aria-hidden="true" />
+        <Icon className="h-5 w-5 shrink-0 text-primary-text" aria-hidden="true" />
         <h2 className="truncate text-base font-extrabold text-ink">{title}</h2>
       </div>
       <Link
@@ -149,7 +142,7 @@ const AdminDashboard = () => {
         {/* Audit trail (2 cols) */}
         <Card padding="none" className="lg:col-span-2 overflow-hidden flex flex-col">
           <PanelHeader
-            icon={FiActivity}
+            icon={ActivityIcon}
             title={t("dashboard.audit.title")}
             to="/admin/reports"
             linkLabel={t("dashboard.audit.viewAll")}
@@ -222,7 +215,7 @@ const AdminDashboard = () => {
         {/* Recent registrations (1 col) */}
         <Card padding="none" className="overflow-hidden flex flex-col">
           <PanelHeader
-            icon={FiUser}
+            icon={PersonIcon}
             title={t("dashboard.recent.title")}
             to="/admin/users"
             linkLabel={t("dashboard.recent.all")}
@@ -280,7 +273,7 @@ const AdminDashboard = () => {
               })}
             </ul>
           ) : (
-            <CompactEmptyState icon={<FiUser />} title={t("dashboard.recent.empty")} />
+            <CompactEmptyState icon={<PersonIcon />} title={t("dashboard.recent.empty")} />
           )}
         </Card>
       </div>

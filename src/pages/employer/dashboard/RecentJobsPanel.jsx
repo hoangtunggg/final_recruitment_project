@@ -1,6 +1,7 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { FiBriefcase, FiUsers, FiPlus, FiArrowRight } from "react-icons/fi";
+import { FiPlus, FiArrowRight } from "react-icons/fi";
+import { JobsIcon, PeopleIcon } from "../../../components/ui/workspace-icons";
 import { useTranslation } from "react-i18next";
 import { Button, Card, StatusBadge } from "../../../components/ui";
 import CompactEmptyState from "../../../components/common/CompactEmptyState";
@@ -33,7 +34,7 @@ const RecentJobsPanel = ({ jobs, loading }) => {
         </div>
       ) : jobs.length === 0 ? (
         <CompactEmptyState
-          icon={<FiBriefcase />}
+          icon={<JobsIcon />}
           title={t("dashboard.postings.emptyTitle")}
           description={t("dashboard.postings.emptyText")}
           action={
@@ -58,7 +59,7 @@ const RecentJobsPanel = ({ jobs, loading }) => {
               </div>
               <div className="mt-0.5 flex items-center justify-between text-xs text-muted">
                 <span className="flex items-center space-x-1">
-                  <FiUsers className="h-3.5 w-3.5 text-primary-text" aria-hidden="true" />
+                  <PeopleIcon className="h-3.5 w-3.5 text-primary-text" aria-hidden="true" />
                   <span className="font-semibold text-ink">{job.applicationsCount}</span>
                   <span>{t("dashboard.postings.applications")}</span>
                 </span>

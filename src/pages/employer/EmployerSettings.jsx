@@ -69,9 +69,9 @@ const EmployerSettings = () => {
   const displayCompany = user?.company || t("employer:settings.organizationFallback");
 
   const shortcuts = [
-    { to: "/employer/post-job", key: "postJob", Icon: PostJobIcon },
-    { to: "/employer/jobs", key: "manageJobs", Icon: JobsIcon },
-    { to: "/employer/applicants", key: "trackApplicants", Icon: PeopleIcon },
+    { to: "/employer/post-job", key: "postJob", icon: <PostJobIcon /> },
+    { to: "/employer/jobs", key: "manageJobs", icon: <JobsIcon /> },
+    { to: "/employer/applicants", key: "trackApplicants", icon: <PeopleIcon /> },
   ];
 
   return (
@@ -190,14 +190,14 @@ const EmployerSettings = () => {
       <Card>
         <h3 className="mb-3 text-sm font-extrabold text-ink">{t("employer:settings.shortcuts.title")}</h3>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-          {shortcuts.map(({ to, key, Icon }) => (
+          {shortcuts.map(({ to, key, icon }) => (
             <Link
               key={key}
               to={to}
               className="group flex items-center gap-3 rounded-card border border-line p-3 transition-colors hover:bg-tint"
             >
               <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-control bg-tint text-primary-text">
-                <Icon />
+                {icon}
               </span>
               <span className="min-w-0 flex-1 text-sm font-semibold text-ink group-hover:text-primary-text">
                 {t(`employer:settings.shortcuts.${key}`)}

@@ -1,14 +1,7 @@
 import React, { useState, useEffect, useCallback, useMemo } from "react";
 import { Link } from "react-router-dom";
-import {
-  FiBriefcase,
-  FiFilter,
-  FiSearch,
-  FiPlus,
-  FiRefreshCw,
-  FiAlertCircle,
-  FiCheckCircle,
-} from "react-icons/fi";
+import { FiFilter, FiSearch, FiPlus, FiRefreshCw, FiAlertCircle, FiCheckCircle } from "react-icons/fi";
+import { JobsIcon } from "../../components/ui/workspace-icons";
 import { useTranslation } from "react-i18next";
 import { jobService } from "../../services/jobService";
 import { applicationService } from "../../services/applicationService";
@@ -291,7 +284,7 @@ const ManageJobs = () => {
           </div>
         ) : filteredJobs.length === 0 ? (
           <EmptyState
-            icon={<FiBriefcase />}
+            icon={<JobsIcon />}
             title={jobs.length === 0 ? t("employer:manageJobs.empty.noneTitle") : t("employer:manageJobs.empty.noMatchTitle")}
             description={jobs.length === 0 ? t("employer:manageJobs.empty.noneText") : t("employer:manageJobs.empty.noMatchText")}
             action={

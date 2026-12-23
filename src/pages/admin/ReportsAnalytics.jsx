@@ -1,6 +1,5 @@
 import React, { useState, useEffect, useCallback } from "react";
 import {
-  FiBarChart2,
   FiTrendingUp,
   FiUsers,
   FiBriefcase,
@@ -8,7 +7,6 @@ import {
   FiDownload,
   FiCalendar,
   FiFilter,
-  FiChevronDown,
   FiActivity,
   FiPieChart,
   FiClock,
@@ -20,12 +18,14 @@ import {
   FiChevronRight,
   FiInfo,
 } from "react-icons/fi";
+import { ActivityIcon, DocumentIcon, JobsIcon, PeopleIcon, ShieldIcon } from "../../components/ui/workspace-icons";
 import userApi from "../../services/userApi";
 import auditService from "../../services/auditService";
 import { useTranslation } from "react-i18next";
 import AuditActionBadge from "../../components/admin/AuditActionBadge";
 import { Button, PageHeader } from "../../components/ui";
 import { useEnumLabel, useLocale } from "../../i18n/helpers";
+import useAuth from "../../hooks/useAuth";
 import useAuditText from "../../hooks/useAuditText";
 import { shortId } from "../../utils/audit-log-text";
 
@@ -33,6 +33,7 @@ const ReportsAnalytics = () => {
   const { t } = useTranslation("adminOps");
   const enumLabel = useEnumLabel();
   const auditText = useAuditText();
+  const { user } = useAuth();
   const locale = useLocale();
   const [dateRange, setDateRange] = useState("30days");
   const [reportType, setReportType] = useState("overview");
@@ -784,9 +785,6 @@ const ReportsAnalytics = () => {
                   <th className="px-5 py-3 text-left text-xs font-semibold text-muted uppercase tracking-wider">
                     {t("reports.audit.details")}
                   </th>
-                  <th className="px-5 py-3 text-left text-xs font-semibold text-muted uppercase tracking-wider">
-                    {t("reports.audit.ipAddress")}
-                  </th>
                 </tr>
               </thead>
               <tbody className="bg-surface divide-y divide-line">
@@ -800,6 +798,7 @@ const ReportsAnalytics = () => {
                     </td>
                     <td className="px-5 py-3.5 whitespace-nowrap text-ink font-medium">
                       {log.performedByUser?.name ||
+                        (log.performedBy === user?.id && user?.name) ||
                         (log.performedBy
                           ? t("reports.audit.userId", { id: shortId(log.performedBy) })
                           : t("reports.audit.system"))}
@@ -810,11 +809,8 @@ const ReportsAnalytics = () => {
                           ? t("reports.audit.userId", { id: shortId(log.targetUserId) })
                           : t("reports.audit.notAvailable"))}
                     </td>
-                    <td className="px-5 py-3.5 text-ink max-w-xs truncate" title={auditText(log) || undefined}>
+                    <td className="px-5 py-3.5 text-ink max-w-md truncate" title={auditText(log) || undefined}>
                       {auditText(log) || "—"}
-                    </td>
-                    <td className="px-5 py-3.5 whitespace-nowrap text-muted tabular-nums">
-                      {log.ipAddress || "—"}
                     </td>
                   </tr>
                 ))}
@@ -910,11 +906,11 @@ const ReportsAnalytics = () => {
         {/* Tabs */}
         <div className="flex flex-wrap items-center gap-1" data-testid="reports-tabs">
           {[
-            { id: "overview", icon: FiActivity },
-            { id: "jobs", icon: FiBriefcase },
-            { id: "users", icon: FiUsers },
-            { id: "applications", icon: FiFileText },
-            { id: "audit", icon: FiShield },
+            { id: "overview", icon: ActivityIcon },
+            { id: "jobs", icon: JobsIcon },
+            { id: "users", icon: PeopleIcon },
+            { id: "applications", icon: DocumentIcon },
+            { id: "audit", icon: ShieldIcon },
           ].map((tab) => {
             const Icon = tab.icon;
             const active = reportType === tab.id;
@@ -928,7 +924,7 @@ const ReportsAnalytics = () => {
                     : "text-muted hover:text-ink hover:bg-tint"
                 }`}
               >
-                <Icon className="w-4 h-4" />
+                <Icon className="h-5 w-5" />
                 <span>{t(`reports.tabs.${tab.id}`)}</span>
               </button>
             );
