@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useNotifications } from "../../context/NotificationContext";
 import { useLocale } from "../../i18n/helpers";
+import { formatDateTime, formatTimeOfDay, isYesterday } from "../../utils/format-date-time";
 import useNotificationText from "../../hooks/useNotificationText";
 import { notificationPath } from "../../utils/notification-text";
 import {
@@ -56,8 +57,8 @@ const NotificationDropdown = () => {
     if (diffInMinutes < 60) return t("notifications.minutesAgo", { n: diffInMinutes });
     if (diffInMinutes < 1440)
       return t("notifications.hoursAgo", { n: Math.floor(diffInMinutes / 60) });
-    if (diffInMinutes < 2880) return t("notifications.yesterday");
-    return date.toLocaleDateString(locale);
+    if (isYesterday(date, now)) return `${t("notifications.yesterday")} ${formatTimeOfDay(date, locale)}`;
+    return formatDateTime(date, locale);
   };
 
   const handleNotificationClick = (notification) => {

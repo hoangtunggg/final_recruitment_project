@@ -12,6 +12,7 @@ import {
 import { BellIcon } from "../ui/workspace-icons";
 import { useTranslation } from "react-i18next";
 import { useLocale } from "../../i18n/helpers";
+import { formatDateTime } from "../../utils/format-date-time";
 
 const NOTIFICATION_ICONS = {
   new_application: <FiUser className="h-4 w-4 text-primary-text" />,
@@ -112,13 +113,11 @@ const EmployerNotifications = () => {
     const diff = new Date() - new Date(timestamp);
     const minutes = Math.floor(diff / 60000);
     const hours = Math.floor(diff / 3600000);
-    const days = Math.floor(diff / 86400000);
 
     if (minutes < 1) return t("common:notifications.justNow");
     if (minutes < 60) return t("common:notifications.minutesAgo", { n: minutes });
     if (hours < 24) return t("common:notifications.hoursAgo", { n: hours });
-    if (days < 7) return t("employer:notifications.daysAgo", { n: days });
-    return new Date(timestamp).toLocaleDateString(locale);
+    return formatDateTime(timestamp, locale);
   };
 
   return (

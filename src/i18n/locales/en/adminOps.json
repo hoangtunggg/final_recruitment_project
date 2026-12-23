@@ -158,7 +158,6 @@
     "pageInfo": "Showing page {{page}} of {{pages}} ({{total}} total)",
     "previous": "Previous",
     "next": "Next",
-    "daysAgo": "{{n}}d ago",
     "priority": {
       "high": "High",
       "medium": "Medium",

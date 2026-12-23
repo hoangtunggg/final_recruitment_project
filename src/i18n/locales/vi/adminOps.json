@@ -158,7 +158,6 @@
     "pageInfo": "Trang {{page}} / {{pages}} (tổng {{total}})",
     "previous": "Trước",
     "next": "Sau",
-    "daysAgo": "{{n}} ngày trước",
     "priority": {
       "high": "Cao",
       "medium": "Trung bình",

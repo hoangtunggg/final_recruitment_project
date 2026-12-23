@@ -5,6 +5,7 @@ import { FiBell, FiCheck, FiX } from "react-icons/fi";
 import { BellIcon } from "../ui/workspace-icons";
 import notificationService from "../../services/notificationService";
 import { useLocale } from "../../i18n/helpers";
+import { formatDateTime } from "../../utils/format-date-time";
 import useNotificationText from "../../hooks/useNotificationText";
 
 /** Bell button + dropdown with the 5 latest notifications of the signed-in admin (top bar, right side). */
@@ -168,7 +169,7 @@ const AdminNotificationsMenu = () => {
                           {message}
                         </p>
                         <p className="text-[10px] text-muted mt-1">
-                          {new Date(notification.createdAt).toLocaleDateString(locale)}
+                          {formatDateTime(notification.createdAt, locale)}
                         </p>
                       </div>
                     </div>

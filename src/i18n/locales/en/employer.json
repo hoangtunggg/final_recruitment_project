@@ -517,7 +517,6 @@
     "aCandidate": "A candidate",
     "yourPosition": "your open position",
     "dismiss": "Dismiss notification",
-    "daysAgo": "{{n}}d ago",
     "openTracking": "Open applicant tracking →"
   },
   "postJob": {
