@@ -26,7 +26,7 @@ test("jobDetail.checkCv keys exist in vi and en public.json, parity kept", () =>
     assert.equal(typeof jd.checkCv, "string");
     assert.equal(typeof jd.checkCvHint, "string");
   }
-  assert.equal(locale("vi", "public").jobDetail.checkCv, "Kiểm tra CV với job này");
+  assert.equal(locale("vi", "public").jobDetail.checkCv, "Tối ưu CV cho vị trí này");
   assert.deepEqual(flat(locale("vi", "public").jobDetail).sort(), flat(locale("en", "public").jobDetail).sort());
 });
 

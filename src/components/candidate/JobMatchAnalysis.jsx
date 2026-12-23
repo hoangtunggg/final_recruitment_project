@@ -52,7 +52,7 @@ export default function JobMatchAnalysis({ jobId }) {
       setResult(response.data.data);
       setStatus("complete");
     } catch (err) {
-      setError(err.response?.status === 422 ? err.response.data.detail : err.response?.status === 503 ? t("match.unavailable") : t("match.failed"));
+      setError(err.response?.status === 422 ? t("match.unreadable") : err.response?.status === 503 ? t("match.unavailable") : t("match.failed"));
       setStatus("error");
     }
   }

@@ -151,5 +151,5 @@ export const latestRoute = (jd) => (jd?.latest ? "jd" : "plain");
 /** A cancelled wait is not an error to show. */
 export const visibleError = (error) => (error?.name === "AbortError" ? null : (error ?? null));
 
-/** "Check my CV against this job" button: signed-in jobseeker, JD flag on. */
+/** "Optimize my CV for this job" button: signed-in jobseeker, JD flag on. */
 export const canShowJobCta = ({ flag, isAuthenticated, role }) => Boolean(flag) && Boolean(isAuthenticated) && role === "jobseeker";
