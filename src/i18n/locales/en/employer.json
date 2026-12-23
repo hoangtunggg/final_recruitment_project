@@ -24,7 +24,7 @@
       "stagesFootnote": "Populated workflow stages"
     },
     "pipeline": {
-      "pending": "Pending review",
+      "pending": "Pending",
       "underReview": "Under review",
       "shortlisted": "Shortlisted",
       "interview": "Interview stage",
@@ -200,7 +200,7 @@
       "allTime": "All-time",
       "applicantsFootnote": "{{shortlisted}} shortlisted / {{hired}} hired",
       "applicantsTruncated": "{{shortlisted}} shortlisted / {{hired}} hired (from latest {{loaded}})",
-      "pendingReviews": "Pending reviews",
+      "pendingReviews": "Pending applications",
       "actionNeeded": "Action needed",
       "caughtUp": "Caught up",
       "pendingFootnote": "Awaiting initial candidate screening",
@@ -483,7 +483,7 @@
       "timeline": "Timeline",
       "actions": "Actions",
       "total": "total",
-      "awaitingReview": "{{n}} awaiting review",
+      "awaitingReview": "{{n}} pending",
       "noPending": "0 pending",
       "posted": "Posted {{date}}",
       "deadline": "Deadline: {{date}}",

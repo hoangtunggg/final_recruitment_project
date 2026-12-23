@@ -1,16 +1,15 @@
 import React from "react";
 import { Link, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { FiBookmark, FiBriefcase, FiClock, FiFileText, FiGrid, FiLogOut, FiMap, FiMic, FiSearch, FiStar, FiX } from "react-icons/fi";
+import { FiHeart, FiBriefcase, FiClock, FiFileText, FiGrid, FiLogOut, FiMap, FiMic, FiSearch, FiStar, FiX } from "react-icons/fi";
 import { Brand, cx } from "../ui";
 
 const TABS = [
   { id: "overview", icon: FiGrid },
-  { id: "applications", icon: FiBriefcase, countKey: "applications" },
-  { id: "saved", icon: FiBookmark, countKey: "saved" },
-  // no count: without profile skills "recommended" only shows the newest jobs, which are not picks
+  { id: "applications", icon: FiBriefcase },
+  { id: "saved", icon: FiHeart },
   { id: "recommended", icon: FiStar },
-  { id: "resumes", icon: FiFileText, countKey: "resumes" },
+  { id: "resumes", icon: FiFileText },
 ];
 
 // Candidate tools under the dashboard tabs; `isActive` marks the page the candidate is on. CV Studio has no entry of
@@ -26,7 +25,8 @@ const focusRing = "focus-visible:outline focus-visible:outline-2 focus-visible:o
 
 const itemClass = (active) =>
   cx(
-    "flex min-h-11 w-full items-center rounded-control px-3.5 text-sm font-semibold transition-colors",
+    // "!": .workspace-ui gives every button a 36px minimum, which made the dashboard's tabs closer together than the links
+    "flex !min-h-11 w-full items-center rounded-control px-3.5 text-sm font-semibold transition-colors",
     focusRing,
     "border-l-4",
     active ? "border-primary-500 bg-tint text-primary-text" : "border-transparent text-ink hover:bg-tint"
@@ -40,18 +40,15 @@ const initialsOf = (user) => {
   return user?.email ? user.email.slice(0, 2).toUpperCase() : "JS";
 };
 
-/** Icon + label (+ count pill) of one dashboard entry. */
-const TabLabel = ({ tab, active, count }) => {
+/** Icon + label of one dashboard entry. No counts: they are on the overview cards, and only /dashboard has loaded them. */
+const TabLabel = ({ tab, active }) => {
   const { t } = useTranslation("candidate");
   const Icon = tab.icon;
   return (
-    <>
-      <span className="flex min-w-0 items-center gap-3">
-        <Icon className={cx("h-4 w-4 shrink-0", active ? "text-primary-text" : "text-muted")} aria-hidden="true" />
-        <span className="truncate">{t(`sidebar.${tab.id}`)}</span>
-      </span>
-      {typeof count === "number" && count > 0 && <span className="rounded-full bg-tint px-2 text-xs font-bold text-primary-text">{count}</span>}
-    </>
+    <span className="flex min-w-0 items-center gap-3">
+      <Icon className={cx("h-4 w-4 shrink-0", active ? "text-primary-text" : "text-muted")} aria-hidden="true" />
+      <span className="truncate">{t(`sidebar.${tab.id}`)}</span>
+    </span>
   );
 };
 
@@ -61,7 +58,7 @@ const TabLabel = ({ tab, active, count }) => {
  * links to the AI interview tools and the public job list, then the account card and sign-out. Shared by every page in
  * CandidateWorkspaceShell: on /dashboard the tabs switch panels (onTabChange); elsewhere they link to /dashboard#<tab>.
  */
-const JobSeekerSidebar = ({ open = false, onClose, activeTab = null, onTabChange, counts = {}, user, onLogout }) => {
+const JobSeekerSidebar = ({ open = false, onClose, activeTab = null, onTabChange, user, onLogout }) => {
   const { t } = useTranslation("candidate");
   const { pathname } = useLocation();
 
@@ -75,7 +72,7 @@ const JobSeekerSidebar = ({ open = false, onClose, activeTab = null, onTabChange
       id="candidate-navigation"
       aria-label={t("sidebar.aria")}
       className={cx(
-        "fixed bottom-0 left-0 top-2.5 z-50 flex w-64 flex-col justify-between overflow-x-hidden border-r border-line bg-surface",
+        "fixed bottom-0 left-0 top-2.5 z-50 flex print:hidden w-64 flex-col justify-between overflow-x-hidden border-r border-line bg-surface",
         "transition-transform duration-300 ease-in-out motion-reduce:transition-none lg:translate-x-0",
         open ? "translate-x-0" : "-translate-x-full"
       )}
@@ -112,7 +109,7 @@ const JobSeekerSidebar = ({ open = false, onClose, activeTab = null, onTabChange
                     onClick={() => select(tab.id)}
                     className={cx(itemClass(active), "cursor-pointer justify-between")}
                   >
-                    <TabLabel tab={tab} active={active} count={tab.countKey ? counts[tab.countKey] : undefined} />
+                    <TabLabel tab={tab} active={active} />
                   </button>
                 );
               })}

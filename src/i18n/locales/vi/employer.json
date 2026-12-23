@@ -24,7 +24,7 @@
       "stagesFootnote": "Số giai đoạn quy trình có hồ sơ"
     },
     "pipeline": {
-      "pending": "Chờ xem xét",
+      "pending": "Chờ xử lý",
       "underReview": "Đang xem xét",
       "shortlisted": "Vào danh sách rút gọn",
       "interview": "Giai đoạn phỏng vấn",
@@ -200,7 +200,7 @@
       "allTime": "Từ trước đến nay",
       "applicantsFootnote": "{{shortlisted}} vào danh sách rút gọn / {{hired}} được tuyển",
       "applicantsTruncated": "{{shortlisted}} vào danh sách rút gọn / {{hired}} được tuyển (từ {{loaded}} đơn mới nhất)",
-      "pendingReviews": "Đơn chờ xem xét",
+      "pendingReviews": "Đơn chờ xử lý",
       "actionNeeded": "Cần xử lý",
       "caughtUp": "Đã xử lý hết",
       "pendingFootnote": "Đang chờ sàng lọc ban đầu",
@@ -483,7 +483,7 @@
       "timeline": "Thời gian",
       "actions": "Thao tác",
       "total": "tổng",
-      "awaitingReview": "{{n}} đơn chờ xem xét",
+      "awaitingReview": "{{n}} đơn chờ xử lý",
       "noPending": "0 đơn chờ xử lý",
       "posted": "Đăng {{date}}",
       "deadline": "Hạn nộp: {{date}}",

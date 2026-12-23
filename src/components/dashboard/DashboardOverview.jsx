@@ -1,7 +1,7 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { FiBookmark, FiBriefcase, FiChevronRight } from "react-icons/fi";
+import { FiHeart, FiBriefcase, FiChevronRight } from "react-icons/fi";
 import { Badge, Button, StatusBadge, cx } from "../ui";
 import CompactEmptyState from "../common/CompactEmptyState";
 import { useLocale } from "../../i18n/helpers";
@@ -65,7 +65,7 @@ const RecommendedRow = ({ job, saved, onSave }) => {
         aria-label={saved ? t("recommended.unsaveAria", { title: job.title }) : t("recommended.saveAria", { title: job.title })}
         className={cx(iconButton, saved ? "border-primary-500 bg-tint text-primary-text" : "border-line text-muted hover:border-primary-500 hover:text-primary-text")}
       >
-        <FiBookmark className={saved ? "fill-current" : ""} aria-hidden="true" />
+        <FiHeart className={saved ? "fill-current" : ""} aria-hidden="true" />
       </button>
       <ViewJobLink jobId={job.id} label={t("overview.viewJob")} />
     </li>
@@ -105,7 +105,7 @@ const DashboardOverview = ({ applications, applicationsLoading, jobsLoading, rec
       </DashboardPanel>
 
       <DashboardPanel
-        title={t("overview.recommendedTitle")}
+        title={hasSkills ? t("overview.recommendedTitle") : t("recommended.latestTitle")}
         subtitle={hasSkills ? t("overview.recommendedBySkills") : t("overview.recommendedLatest")}
         actionLabel={t("overview.viewAllPlain")}
         onAction={() => onTabChange("recommended")}

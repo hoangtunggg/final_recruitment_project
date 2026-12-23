@@ -34,7 +34,7 @@
     "applications": { "label": "Đơn ứng tuyển", "hint": "Xem tất cả đơn đã gửi" },
     "interviews": { "label": "Phỏng vấn", "hint": "Đang ở vòng phỏng vấn" },
     "offers": { "label": "Đề nghị nhận việc", "hint": "Đề nghị đã nhận" },
-    "saved": { "label": "Việc đã lưu", "hint": "Việc làm đã đánh dấu" }
+    "saved": { "label": "Việc đã lưu", "hint": "Để xem lại hoặc ứng tuyển sau" }
   },
   "feedback": {
     "dismiss": "Đóng thông báo",
@@ -138,7 +138,7 @@
   },
   "saved": {
     "title": "Việc làm đã lưu ({{n}})",
-    "subtitle": "Các tin đã đánh dấu để xem lại hoặc ứng tuyển sau",
+    "subtitle": "Các tin bạn đã lưu để xem lại hoặc ứng tuyển sau",
     "saved": "Đã lưu",
     "savedOn": "Lưu ngày {{date}}",
     "remove": "Bỏ khỏi việc đã lưu",
@@ -149,6 +149,11 @@
   "skillsEditor": {
     "label": "Kỹ năng của bạn",
     "placeholder": "Ví dụ: Java, React, SQL",
+    "fromCv": "Lấy kỹ năng từ CV",
+    "fromCvHint": "Từ \"{{title}}\" trong CV Studio",
+    "fromCvAdded": "Đã thêm {{n}} kỹ năng. Bạn có thể xóa kỹ năng không muốn dùng.",
+    "fromCvNone": "CV này không có kỹ năng mới để thêm.",
+    "fromCvError": "Chưa đọc được CV. Vui lòng thử lại.",
     "add": "Thêm",
     "remove": "Xóa kỹ năng {{skill}}",
     "full": "Tối đa {{max}} kỹ năng",
@@ -193,7 +198,7 @@
     "uploading": "Đang tải lên...",
     "studio": {
       "title": "Bản CV soạn bằng CV Studio",
-      "subtitle": "Đọc CV đã tải lên, chấm theo JD, sửa từng mục hoặc tạo CV mới từ đầu",
+      "subtitle": "Đọc CV đã tải lên, so với công việc, sửa từng mục hoặc tạo CV mới từ đầu",
       "open": "Mở CV Studio",
       "draftNote": "Đây là bản nháp chỉ bạn thấy, nhà tuyển dụng không nhận được. Muốn dùng để ứng tuyển, hãy bấm \"In / Lưu PDF\" trong CV Studio rồi tải lên ở mục trên.",
       "empty": "Bạn chưa có bản CV nào trong CV Studio.",

@@ -101,7 +101,7 @@ const SourcePicker = ({ capabilities, quota, parsing, error, onParse, onCancel, 
               <FiUpload aria-hidden="true" />
               {file ? file.name : t("source.upload")}
             </label>
-            <p className="text-sm text-muted">{t("source.uploadHint", { formats, size })}</p>
+            {formats && size && <p className="text-sm text-muted">{t("source.uploadHint", { formats, size })}</p>}
             {ocrOffered(capabilities) && <OcrGuidance capabilities={capabilities} isImage={isImageFile(chosen, capabilities)} />}
           </div>
         ) : (

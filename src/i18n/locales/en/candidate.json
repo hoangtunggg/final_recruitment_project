@@ -34,13 +34,13 @@
     "applications": { "label": "Applications", "hint": "View all submitted" },
     "interviews": { "label": "Interviews", "hint": "Active interview stage" },
     "offers": { "label": "Job offers", "hint": "Received offers" },
-    "saved": { "label": "Saved jobs", "hint": "Bookmarked listings" }
+    "saved": { "label": "Saved jobs", "hint": "To review or apply to later" }
   },
   "feedback": {
     "dismiss": "Dismiss notification",
     "applicationUpdate": "Application update: {{message}}",
     "removedSaved": "Removed from saved jobs.",
-    "saved": "\"{{title}}\" saved to your bookmarks.",
+    "saved": "\"{{title}}\" added to your saved jobs.",
     "withdrawn": "Application successfully withdrawn.",
     "withdrawFailed": "Could not withdraw the application right now. Please try again."
   },
@@ -138,16 +138,21 @@
   },
   "saved": {
     "title": "Saved positions ({{n}})",
-    "subtitle": "Bookmarked listings saved for application and follow-up",
+    "subtitle": "Jobs you saved to review or apply to later",
     "saved": "Saved",
     "savedOn": "Saved {{date}}",
     "remove": "Remove from saved jobs",
     "removeAria": "Remove saved job {{title}}",
     "emptyTitle": "No saved jobs yet",
-    "emptyDescription": "Bookmark interesting job postings while exploring to review or apply to them later."
+    "emptyDescription": "Tap the heart on a job to save it, then review or apply to them later."
   },
   "skillsEditor": {
     "label": "Your skills",
+    "fromCv": "Take skills from my CV",
+    "fromCvHint": "From \"{{title}}\" in CV Studio",
+    "fromCvAdded": "{{n}} skills added. Remove any you do not want to use.",
+    "fromCvNone": "This CV has no new skills to add.",
+    "fromCvError": "The CV could not be read. Please try again.",
     "placeholder": "For example: Java, React, SQL",
     "add": "Add",
     "remove": "Remove skill {{skill}}",

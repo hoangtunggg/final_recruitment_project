@@ -86,6 +86,9 @@
   },
   "states": {
     "loading": "Loading...",
+    "pageErrorTitle": "This page could not be opened",
+    "pageErrorText": "The site may have just been updated. Reload the page to get the latest version.",
+    "reloadPage": "Reload page",
     "loadingPage": "Loading page content",
     "saving": "Saving...",
     "saved": "Saved",

@@ -174,10 +174,13 @@ const InterviewManagement = () => {
   };
 
   const message = (m) => m.raw || t(`employer:${m.key}`, m.params);
+  // Nothing loaded yet (first load, or it failed): show "–", never a zero that looks like a real number.
+  const unknown = interviewCandidates.length === 0 && (loading || Boolean(error));
+  const shown = (n) => (unknown ? "–" : n);
   const stageTabs = [
-    { value: "all", text: t("employer:interviews.tabs.all", { n: interviewCandidates.length }) },
-    { value: "interview_scheduled", text: t("employer:interviews.tabs.scheduled", { n: scheduledCount }) },
-    { value: "interviewed", text: t("employer:interviews.tabs.completed", { n: completedCount }) },
+    { value: "all", text: t("employer:interviews.tabs.all", { n: shown(interviewCandidates.length) }) },
+    { value: "interview_scheduled", text: t("employer:interviews.tabs.scheduled", { n: shown(scheduledCount) }) },
+    { value: "interviewed", text: t("employer:interviews.tabs.completed", { n: shown(completedCount) }) },
   ];
 
   return (
@@ -224,7 +227,7 @@ const InterviewManagement = () => {
           tone="primary"
           chip={{ text: t("employer:interviews.stats.pipelineChip") }}
           label={t("employer:interviews.stats.total")}
-          value={interviewCandidates.length}
+          value={shown(interviewCandidates.length)}
           footnote={t("employer:interviews.stats.totalFootnote")}
         />
         <StatCard
@@ -232,7 +235,7 @@ const InterviewManagement = () => {
           tone="warning"
           chip={{ text: t("employer:interviews.stats.upcomingChip") }}
           label={t("employer:interviews.stats.scheduled")}
-          value={scheduledCount}
+          value={shown(scheduledCount)}
           footnote={t("employer:interviews.stats.scheduledFootnote")}
         />
         <StatCard
@@ -240,7 +243,7 @@ const InterviewManagement = () => {
           tone="success"
           chip={{ text: t("employer:interviews.stats.doneChip") }}
           label={t("employer:interviews.stats.completed")}
-          value={completedCount}
+          value={shown(completedCount)}
           footnote={t("employer:interviews.stats.completedFootnote")}
         />
       </div>
@@ -304,7 +307,7 @@ const InterviewManagement = () => {
             </Card>
           ))}
         </div>
-      ) : filteredCandidates.length === 0 ? (
+      ) : unknown ? null : filteredCandidates.length === 0 ? (
         <EmptyState
           icon={<FiCalendar />}
           title={

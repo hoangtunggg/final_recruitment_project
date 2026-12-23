@@ -47,7 +47,6 @@ const InterviewSetupScreen = ({ setup, startError, handoff = null }) => {
   return (
     <section aria-labelledby="interview-setup-title" data-testid="interview-setup">
       <PageHeader
-        align="center"
         title={t("page.title")}
         subtitle={t("page.lead")}
         actions={

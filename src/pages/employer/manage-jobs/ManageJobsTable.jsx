@@ -97,6 +97,14 @@ const JobActionMenu = ({ job, onStatusChange, onDelete }) => {
   );
 };
 
+/**
+ * Below md each row is a card (title, then type | status, then applications | dates; the menu in the corner), so nothing needs
+ * sideways scrolling. Same cells, restyled only; the roles keep them a table for screen readers. "!" beats workspace-ui.css.
+ */
+const TABLE = "w-full border-collapse text-left max-md:block max-md:!min-w-0";
+const ROW = "transition-colors hover:bg-tint max-md:relative max-md:grid max-md:grid-cols-2 max-md:gap-x-4 max-md:gap-y-3 max-md:p-4";
+const CELL = "px-6 py-4 max-md:min-w-0 max-md:!border-0 max-md:!p-0";
+
 /** Jobs table: position, type & level, status, application volume, timeline and actions. */
 const ManageJobsTable = ({
   jobs,
@@ -117,9 +125,9 @@ const ManageJobsTable = ({
     });
 
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full border-collapse text-left">
-        <thead>
+    <div className="md:overflow-x-auto">
+      <table role="table" className={TABLE}>
+        <thead className="max-md:hidden">
           <tr className="border-b border-line-strong text-[11px] font-bold uppercase tracking-wider text-muted">
             <th className="px-6 py-3.5">{t("manageJobs.table.position")}</th>
             <th className="px-6 py-3.5">{t("manageJobs.table.typeLevel")}</th>
@@ -129,12 +137,12 @@ const ManageJobsTable = ({
             <th className="px-6 py-3.5 text-right">{t("manageJobs.table.actions")}</th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-line text-sm">
+        <tbody role="rowgroup" className="divide-y divide-line text-sm max-md:block">
           {jobs.map((job) => {
             const isMenuOpen = actionMenuJobId === job.id;
             return (
-              <tr key={job.id} data-testid="employer-job-row" className="transition-colors hover:bg-tint">
-                <td className="px-6 py-4">
+              <tr key={job.id} role="row" data-testid="employer-job-row" className={ROW}>
+                <td role="cell" className={`${CELL} max-md:col-span-2 max-md:!pr-10`}>
                   <div className="space-y-1">
                     <Link
                       to={`/employer/jobs/${job.id}/applicants`}
@@ -162,12 +170,12 @@ const ManageJobsTable = ({
                   </div>
                 </td>
 
-                <td className="px-6 py-4">
+                <td role="cell" className={CELL}>
                   <p className="font-semibold text-ink">{label("jobType", job.type)}</p>
                   <p className="mt-0.5 text-xs text-muted">{label("experienceLevel", job.experience)}</p>
                 </td>
 
-                <td className="px-6 py-4">
+                <td role="cell" className={CELL}>
                   <div className="inline-flex items-center space-x-2">
                     <StatusBadge {...jobDisplayStatus(job)} />
                     {statusUpdatingId === job.id && (
@@ -176,7 +184,7 @@ const ManageJobsTable = ({
                   </div>
                 </td>
 
-                <td className="px-6 py-4">
+                <td role="cell" className={CELL}>
                   <div className="space-y-1">
                     <Link
                       to={`/employer/jobs/${job.id}/applicants`}
@@ -196,7 +204,7 @@ const ManageJobsTable = ({
                   </div>
                 </td>
 
-                <td className="px-6 py-4">
+                <td role="cell" className={CELL}>
                   <div className="space-y-1 text-xs text-muted">
                     <div className="flex items-center space-x-1">
                       <FiCalendar className="h-3.5 w-3.5" aria-hidden="true" />
@@ -212,7 +220,7 @@ const ManageJobsTable = ({
                   </div>
                 </td>
 
-                <td className="px-6 py-4 text-right">
+                <td role="cell" className={`${CELL} text-right max-md:absolute max-md:right-2 max-md:top-2`}>
                   <div className="action-menu-container relative inline-block text-left">
                     <button
                       type="button"

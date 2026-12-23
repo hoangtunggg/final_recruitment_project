@@ -14,7 +14,7 @@ const InterviewHistoryLayout = ({ testId, children, wide = false }) => {
 
   return (
     <div className="bg-canvas" data-testid={testId}>
-      <div className={`relative mx-auto ${wide ? "max-w-[1480px]" : "max-w-[1036px]"} px-5 pb-24 pt-8 sm:px-8 sm:pt-12`}>
+      <div className={`relative mx-auto ${wide ? "max-w-[1480px]" : "max-w-[1036px]"} px-5 pb-24 pt-6 sm:px-8 sm:pt-8`}>
         {children}
       </div>
     </div>

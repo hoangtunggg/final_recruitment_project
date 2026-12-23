@@ -1,6 +1,6 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
-import { FiBookmark, FiCheck } from "react-icons/fi";
+import { FiHeart, FiCheck } from "react-icons/fi";
 import { Badge, cx } from "../ui";
 import { splitSkills } from "../jobs/job-format-helpers";
 import JobSummaryCard from "./JobSummaryCard";
@@ -29,7 +29,7 @@ const RecommendedJobCard = ({ job, isSaved = false, onToggleSave, matchedSkills 
             isSaved ? "border-primary-500 bg-tint text-primary-text" : "border-line text-muted hover:border-primary-500 hover:text-primary-text"
           )}
         >
-          <FiBookmark className={isSaved ? "fill-current" : ""} aria-hidden="true" />
+          <FiHeart className={isSaved ? "fill-current" : ""} aria-hidden="true" />
         </button>
       }
       highlight={

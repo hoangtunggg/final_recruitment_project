@@ -1,12 +1,13 @@
 // /interview/history/:sessionId: one past interview, with the same report as the result screen and the
 // candidate's own answers (saved when the interview was finished).
 import { useCallback } from "react";
-import { FiArrowLeft } from "react-icons/fi";
+import { FiArrowLeft, FiPlay } from "react-icons/fi";
 import { Link, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import InterviewHistoryLayout from "../../components/interview/history/InterviewHistoryLayout";
 import InterviewHistoryStatus from "../../components/interview/history/InterviewHistoryStatus";
 import { durationMinutes, formatDateTime } from "../../components/interview/interview-format";
+import { practiceAgainLink } from "../../components/interview/interview-start-preset";
 import InterviewReport from "../../components/interview/report/InterviewReport";
 import InterviewRoleGate from "../../components/interview/InterviewRoleGate";
 import { Button, EmptyState, PageHeader } from "../../components/ui";
@@ -29,6 +30,15 @@ const BackToHistory = () => {
   return (
     <Button as={Link} to="/interview/history" variant="outline" size="sm" leftIcon={<FiArrowLeft aria-hidden="true" />}>
       {t("history.back")}
+    </Button>
+  );
+};
+
+const PracticeAgain = ({ item }) => {
+  const { t } = useTranslation("interview");
+  return (
+    <Button as={Link} {...practiceAgainLink(item)} size="sm" leftIcon={<FiPlay aria-hidden="true" />} data-testid="interview-practice-again">
+      {t("history.practiceAgain")}
     </Button>
   );
 };
@@ -57,10 +67,14 @@ const HistoryDetail = () => {
   return (
     <InterviewHistoryLayout testId="interview-history-detail">
       <PageHeader
-        align="center"
         title={t("history.detailTitle")}
         subtitle={meta.length ? meta.join(" · ") : undefined}
-        actions={<BackToHistory />}
+        actions={
+          <>
+            <BackToHistory />
+            {item && <PracticeAgain item={item} />}
+          </>
+        }
         className="mb-6 sm:mb-8"
       />
       <InterviewHistoryStatus state={state} onRetry={reload} backAction={<BackToHistory />} />

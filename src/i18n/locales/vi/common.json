@@ -87,6 +87,9 @@
   "states": {
     "loading": "Đang tải...",
     "loadingPage": "Đang tải nội dung trang",
+    "pageErrorTitle": "Trang này chưa mở được",
+    "pageErrorText": "Có thể trang web vừa được cập nhật. Hãy tải lại trang để dùng bản mới nhất.",
+    "reloadPage": "Tải lại trang",
     "saving": "Đang lưu...",
     "saved": "Đã lưu",
     "error": "Đã xảy ra lỗi",

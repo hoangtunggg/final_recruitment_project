@@ -98,12 +98,6 @@ const UserDashboard = () => {
     }
   };
 
-  const counts = {
-    applications: applications.applications.length,
-    saved: getSavedJobsCount(),
-    resumes: resumeState.resumes.length,
-    recommended: recommendedJobs.length,
-  };
   const sectionTitle = t(`sections.${activeTab}`);
   const fullName = user?.name || t("header.fallbackName");
   const greetingName = fullName.length > GREETING_NAME_MAX ? `${fullName.slice(0, GREETING_NAME_MAX - 1)}…` : fullName;
@@ -114,7 +108,7 @@ const UserDashboard = () => {
       <CandidateWorkspaceShell
         testId="candidate-dashboard"
         slotRef={setHeaderSlot}
-        sidebar={{ activeTab, onTabChange: handleTabChange, counts }}
+        sidebar={{ activeTab, onTabChange: handleTabChange }}
         actions={
           <Button
             as={Link}
@@ -216,7 +210,8 @@ const UserDashboard = () => {
                   onDelete={resumeState.requestDelete}
                   onRetry={resumeState.refetch}
                 />
-                {import.meta.env.VITE_CVJD_MATCHING_ENABLED === "true" && <ResumeTextEditor resumes={resumeState.resumes} onSaved={resumeState.refetch} />}
+                {/* The plain-text CV editor (saves a new DOCX) shows only while CV Studio is off; with it on: edit there, save the PDF, upload it. */}
+                {!CV_STUDIO_ENABLED && import.meta.env.VITE_CVJD_MATCHING_ENABLED === "true" && <ResumeTextEditor resumes={resumeState.resumes} onSaved={resumeState.refetch} />}
                 {/* CV Studio lives under "CV của tôi": its documents and the way into the studio. */}
                 {CV_STUDIO_ENABLED && <ResumeStudioDocumentsCard />}
                 <ProfileIntegrityCard user={{ ...user, skills: candidateSkills, resumePath: defaultResume?.filePath || defaultResume?.fileName || user?.resumePath }} />

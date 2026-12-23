@@ -105,9 +105,9 @@ const JobEditorCoreSection = ({ formData, errors, onChange, onBlur, onStatusChan
           <legend className="mb-1.5 text-sm font-medium text-ink">
             {t("jobEditor.fields.status")} <span className="text-danger">*</span>
           </legend>
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-4">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             {STATUS_OPTIONS.map((value) => {
-              const selected = formData.status === value;
+              const selected = formData.status === value || (value === "active" && formData.status === "Published");
               return (
                 <button
                   key={value}

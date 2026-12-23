@@ -2,10 +2,11 @@
 // the optional FSD job (?jobId=...) that prefills the JD and gets its track detected (useInterviewTrackDetection).
 // submit() parses the CV / JD with ai-service (warning when the CV does not fit the track), loads the STT phrases
 // and hands the finished configuration to onReady().
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { DEFAULT_DURATION, DEFAULT_LEVEL } from "../components/interview/interview-constants";
 import { cvFileOf } from "../components/interview/interview-cv-source";
+import { levelForJob } from "../components/interview/interview-start-preset";
 import { describeInterviewError, isUnauthorized } from "../services/interviewErrors";
 import {
   fetchJob,
@@ -27,13 +28,15 @@ const composeJobDescription = (job, requirementsHeading) =>
     .join("\n\n");
 
 /**
- * @param {{jobId: string|null, active: boolean, onReady: Function, onUnauthorized: Function, handoff?: object|null}} options
+ * @param {{jobId: string|null, active: boolean, onReady: Function, onUnauthorized: Function, handoff?: object|null,
+ *   preset?: {track: string, level: string|null}|null}} options
  *   active = the setup screen is showing (quota is re-read every time the user comes back to it)
  */
-export default function useInterviewSetup({ jobId, active, onReady, onUnauthorized, handoff = null }) {
+export default function useInterviewSetup({ jobId, active, onReady, onUnauthorized, handoff = null, preset = null }) {
   const { t } = useTranslation("interview");
-  const [track, setTrack] = useState("");
-  const [level, setLevel] = useState(DEFAULT_LEVEL);
+  const [track, setTrack] = useState(preset?.track ?? "");
+  const [level, setLevel] = useState(preset?.level ?? DEFAULT_LEVEL);
+  const levelChosen = useRef(Boolean(preset?.level)); // picked by the user or repeated: the job does not change it
   const [duration, setDuration] = useState(DEFAULT_DURATION);
   const [cvSource, setCvSource] = useState(null); // saved CV or uploaded file, see interview-cv-source.js
   const [jdText, setJdText] = useState("");
@@ -58,8 +61,9 @@ export default function useInterviewSetup({ jobId, active, onReady, onUnauthoriz
         const text = composeJobDescription(data, requirementsHeading);
         setJob(data);
         setJdText(text);
+        if (!levelChosen.current) setLevel(levelForJob(data) ?? DEFAULT_LEVEL);
         setJobState("ready"); // the form is usable at once; the track arrives when detection is done
-        detectForJob(data, text, controller.signal); // never rejects: failures fall back to the keyword guess
+        if (!preset?.track) detectForJob(data, text, controller.signal); // a repeated interview keeps its track; never rejects: failures fall back to the keyword guess
       })
       .catch((error) => {
         if (error.name !== "AbortError") setJobState("failed");
@@ -163,13 +167,18 @@ export default function useInterviewSetup({ jobId, active, onReady, onUnauthoriz
     jobId,
   ]);
 
+  const pickLevel = useCallback((next) => {
+    levelChosen.current = true;
+    setLevel(next);
+  }, []);
+
   return {
     track,
     setTrack: detection.pickTrack, // the select's handler: a manual pick beats a late detection result
     trackDetection: { detecting: detection.detecting, locked: detection.locked, unlock: detection.unlock },
     trackDialog: detection.dialog, // {request, settle} for <InterviewTrackDialog />
     level,
-    setLevel,
+    setLevel: pickLevel,
     duration,
     setDuration,
     cv: cvSource,

@@ -1,13 +1,13 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
-import { FiBookmark, FiBriefcase, FiCalendar, FiCheckCircle } from "react-icons/fi";
+import { FiHeart, FiBriefcase, FiCalendar, FiCheckCircle } from "react-icons/fi";
 import { Card } from "../ui";
 
 const KPIS = [
   { id: "applications", stat: "applied", icon: FiBriefcase, tone: "primary", tab: "applications", filter: "all" },
   { id: "interviews", stat: "interviews", icon: FiCalendar, tone: "warning", tab: "applications", filter: "interview" },
   { id: "offers", stat: "offers", icon: FiCheckCircle, tone: "success", tab: "applications", filter: "offered" },
-  { id: "saved", stat: "saved", icon: FiBookmark, tone: "primary", tab: "saved" },
+  { id: "saved", stat: "saved", icon: FiHeart, tone: "primary", tab: "saved" },
 ];
 
 const ICON_TONES = {

@@ -165,7 +165,6 @@ const Roadmap = () => {
   return (
     <InterviewHistoryLayout testId="interview-roadmap" wide>
       <PageHeader
-        align="center"
         title={t("roadmap.title")}
         subtitle={t("roadmap.lead")}
         actions={

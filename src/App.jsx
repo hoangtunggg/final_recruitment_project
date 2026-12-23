@@ -15,6 +15,7 @@ import AdminRoute from "./components/auth/AdminRoute";
 import EmployerRoute from "./components/auth/EmployerRoute";
 import Navbar from "./components/layout/Navbar";
 import Footer from "./components/layout/Footer";
+import PageErrorBoundary from "./components/common/PageErrorBoundary";
 import { Spinner } from "./components/ui";
 import { useTranslation } from "react-i18next";
 
@@ -126,6 +127,7 @@ function App() {
                         {import.meta.env.VITE_PRODUCT_DEMO === "true" && <div className="border-b border-tint-line bg-tint px-4 py-2 text-center text-sm text-ink" role="note">Demo local · Dữ liệu hư cấu · Điểm CV–JD chỉ hỗ trợ con người, không tự động loại ứng viên · Không dùng cho tuyển dụng thực tế</div>}
                         <Navbar />
                         <main className="flex-1">
+                          <PageErrorBoundary fallback={<PageLoadingFallback />}>
                           <Suspense fallback={<PageLoadingFallback />}>
                             <Routes>
                               <Route path="/" element={<AuthenticatedHomeRedirect />} />
@@ -232,6 +234,7 @@ function App() {
                               <Route path="*" element={<NotFoundPage />} />
                             </Routes>
                           </Suspense>
+                          </PageErrorBoundary>
                         </main>
                         <Footer />
                       </div>
