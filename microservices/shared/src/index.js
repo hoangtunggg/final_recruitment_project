@@ -8,6 +8,9 @@ const pinoHttp = require("pino-http");
 const { Pool } = require("pg");
 const { createClient } = require("redis");
 const { Registry, Counter, Histogram, collectDefaultMetrics } = require("prom-client");
+const { SETTINGS_REGISTRY, getDefinition, defaultOf } = require("./settings-registry");
+const { validateSettings } = require("./settings-validate");
+const { createRuntimeSettings, runtimeSettings, envValue } = require("./runtime-settings");
 
 const redact = ["req.headers.authorization", "req.headers.cookie", 'req.headers["x-internal-service-token"]', "password", "passwordHash", "fileData"];
 
@@ -231,4 +234,10 @@ function createEventConsumer({ service, pool, logger, handlers }) {
   return { start, stop };
 }
 
-module.exports = { createService, createPool, createLogger, createEventPublisher, createEventConsumer, auth, roles, internalAuth, asyncHandler, withTransaction, addOutbox, isUuid, pageParams };
+module.exports = {
+  createService, createPool, createLogger, createEventPublisher, createEventConsumer, auth, roles, internalAuth, asyncHandler, withTransaction, addOutbox, isUuid, pageParams,
+  // runtime settings (spec 021): registry, value check, and the reader every service calls as runtimeSettings.get(key)
+  SETTINGS_REGISTRY, getDefinition, validateSettings, createRuntimeSettings, runtimeSettings,
+  // what user-service shows next to the stored value: the env reading of a key and its default (a copy)
+  envValue, defaultOf,
+};

@@ -82,7 +82,7 @@ test("stale guard drops an answer for another JD selection", () => {
   assert.equal(g.sameDocument(t), true);
 });
 
-test("source assertions: service, hooks, flag", () => {
+test("source assertions: service, hooks, flag", async () => {
   const service = src("services/studioService.js");
   assert.match(service, /cvStudioUrl\("jd"\)/);
   assert.match(service, /latestJdQuery\(/);
@@ -94,7 +94,8 @@ test("source assertions: service, hooks, flag", () => {
   assert.match(review, /getLatestJdReview/);
   assert.match(review, /staleTime: 0/);
   assert.doesNotMatch(review, /localStorage|sessionStorage|console\./);
-  assert.match(src("components/cv-studio/cv-studio-flag.js"), /VITE_CV_STUDIO_JD_ENABLED/);
+  const { buildFlagsFrom } = await import("../../src/components/cv-studio/cv-studio-flag.js");
+  assert.equal(buildFlagsFrom({ VITE_CV_STUDIO_JD_ENABLED: "true" }).CV_STUDIO_JD_ENABLED, true, "the build still reads VITE_CV_STUDIO_JD_ENABLED");
   for (const f of ["utils/resume-studio/jd-model.js", "utils/resume-studio/skill-match-model.js", "hooks/useStudioJob.js"])
     assert.ok(src(f).split("\n").length < 200, f);
 });

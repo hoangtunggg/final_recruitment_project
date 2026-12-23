@@ -153,8 +153,11 @@ test("studioService posts only {revision} to documents/:id/hints", () => {
   assert.match(svc, /hints:/);
 });
 
-test("flag: VITE_CV_STUDIO_HINTS_ENABLED needs the studio flag and is false in every env file", () => {
-  assert.match(readSrc(`${C}cv-studio-flag.js`), /CV_STUDIO_HINTS_ENABLED = CV_STUDIO_ENABLED && import\.meta\.env\.VITE_CV_STUDIO_HINTS_ENABLED === "true"/);
+test("flag: VITE_CV_STUDIO_HINTS_ENABLED needs the studio flag and is false in every env file", async () => {
+  // spec 021: the build value is only the fallback now; its rules (exact "true", needs CV Studio on) are tested in cv-studio-flag.test.js
+  const { buildFlagsFrom, resolveFlags } = await import("../../src/components/cv-studio/cv-studio-flag.js");
+  assert.equal(buildFlagsFrom({ VITE_CV_STUDIO_HINTS_ENABLED: "true" }).CV_STUDIO_HINTS_ENABLED, true);
+  assert.equal(resolveFlags(buildFlagsFrom({ VITE_CV_STUDIO_HINTS_ENABLED: "true" }), null).CV_STUDIO_HINTS_ENABLED, false, "needs the studio flag");
   const root = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), "utf8");
   assert.match(root(".env.example"), /^VITE_CV_STUDIO_HINTS_ENABLED=false$/m);
   assert.match(root("Dockerfile.production"), /ARG VITE_CV_STUDIO_HINTS_ENABLED=false\nENV VITE_CV_STUDIO_HINTS_ENABLED=\$\{VITE_CV_STUDIO_HINTS_ENABLED\}/);

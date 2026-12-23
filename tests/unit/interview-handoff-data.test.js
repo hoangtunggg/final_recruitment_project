@@ -136,8 +136,11 @@ test("studioService handoff consent calls", () => {
   assert.match(hook, /studioKeys\.handoffConsent\(\)/);
 });
 
-test("flag, hooks and new files", () => {
-  assert.match(src("components/cv-studio/cv-studio-flag.js"), /INTERVIEW_HANDOFF_ENABLED = CV_STUDIO_ENABLED && import\.meta\.env\.VITE_INTERVIEW_HANDOFF_ENABLED === "true"/);
+test("flag, hooks and new files", async () => {
+  const { buildFlagsFrom, resolveFlags } = await import("../../src/components/cv-studio/cv-studio-flag.js");
+  const build = buildFlagsFrom({ VITE_CV_STUDIO_ENABLED: "true", VITE_INTERVIEW_HANDOFF_ENABLED: "true" });
+  assert.equal(resolveFlags(build, null).INTERVIEW_HANDOFF_ENABLED, true);
+  assert.equal(resolveFlags({ ...build, CV_STUDIO_ENABLED: false }, null).INTERVIEW_HANDOFF_ENABLED, false, "needs the studio flag");
   const files = [
     "utils/interview-handoff/handoff-entry.js",
     "utils/interview-handoff/handoff-setup.js",

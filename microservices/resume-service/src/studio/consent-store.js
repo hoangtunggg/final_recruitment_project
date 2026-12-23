@@ -1,15 +1,20 @@
 // Per-purpose consent. Every write path locks the active consent row FOR SHARE; revoking UPDATEs that same row,
 // so a revoke waits for in-flight writers and writers that start later find no active row.
-const { withTransaction, addOutbox } = require("@jobportal/service-kit");
+const { withTransaction, addOutbox, runtimeSettings } = require("@jobportal/service-kit");
 const { fail } = require("./api-error");
 
 const PURPOSES = ["cv_studio", "interview_handoff"];
-const studioEnabled = () => process.env.CV_STUDIO_ENABLED === "true";
+// Read on every call: admin screen value -> CV_STUDIO_ENABLED -> off.
+const studioEnabled = () => runtimeSettings.get("cv_studio.enabled");
 
-// Current notice version of a purpose ("" = purpose unavailable).
+// Registry key of each purpose's notice version (spec 021 US5).
+const NOTICE_KEYS = { cv_studio: "consent.cv_studio.notice_version", interview_handoff: "consent.interview_handoff.notice_version" };
+
+// Current notice version of a purpose ("" = purpose unavailable). Read on every call: admin screen value -> the service's env
+// (CV_STUDIO_NOTICE_VERSION / INTERVIEW_HANDOFF_NOTICE_VERSION) -> registry default. A new version makes every older grant stop
+// counting at the next read (consent_required), and a client that still sends the old one gets 409 notice_version_outdated.
 function noticeVersion(purpose) {
-  const value = purpose === "cv_studio" ? process.env.CV_STUDIO_NOTICE_VERSION : process.env.INTERVIEW_HANDOFF_NOTICE_VERSION;
-  return (value || "").trim();
+  return String(runtimeSettings.get(purpose === "cv_studio" ? NOTICE_KEYS.cv_studio : NOTICE_KEYS.interview_handoff) ?? "").trim();
 }
 
 async function lockActiveConsent(client, userId, purpose, version) {

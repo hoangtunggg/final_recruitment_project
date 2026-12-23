@@ -1,16 +1,16 @@
 // Glue of the document page for "Kiểm tra mục này". Builds the props the editor needs. Nothing here calls the AI by itself:
 // every request starts from a click. Which tool shows and when it is enabled is decided by toolEntries (pure, unit tested).
-import { CV_STUDIO_SECTION_REVIEW_ENABLED } from "../components/cv-studio/cv-studio-flag";
+import { useFeatureFlags } from "../components/cv-studio/cv-studio-flag";
 import { toolEntries } from "../utils/resume-studio/section-tools-model";
 import useSectionReview from "./useSectionReview";
-
-const FLAGS = Object.freeze({ sectionReview: CV_STUDIO_SECTION_REVIEW_ENABLED });
 
 /**
  * @param {{documentId, revision, uiLanguage, dirty, capabilities, consentGranted, contractOk, isConflictDisabled, onApply}} options
  * @returns {{editorTools, sectionReviewOn, reviewEntry, sectionRunning, rerunSection}}
  */
 export default function useSectionTools({ documentId, revision, uiLanguage, dirty, capabilities, consentGranted, contractOk, isConflictDisabled, onApply }) {
+  const { CV_STUDIO_SECTION_REVIEW_ENABLED } = useFeatureFlags();
+  const FLAGS = { sectionReview: CV_STUDIO_SECTION_REVIEW_ENABLED };
   const sections = useSectionReview({ documentId, revision, uiLanguage, enabled: FLAGS.sectionReview });
   const entries = toolEntries({
     flags: FLAGS, capabilities, consentGranted, contractOk, dirty,

@@ -4,12 +4,10 @@ import { useTranslation } from "react-i18next";
 import { Button, Card, Select, Textarea } from "../../../components/ui";
 import { candidateNameOf } from "./interview-helpers";
 
-// Values sent to the API; labels are employer:interviews.modal.options.<value>
-const NEXT_STATUS_OPTIONS = ["interview_scheduled", "interviewed", "offered", "accepted", "rejected"];
-
-/** Dialog to move a candidate to the next pipeline stage with interviewer notes. */
+/** Dialog to move a candidate to the next pipeline stage with interviewer notes. nextStatuses: the stage codes on offer (the page drops hidden ones). */
 const InterviewStatusModal = ({
   target,
+  nextStatuses,
   newStatus,
   notes,
   submitting,
@@ -50,7 +48,7 @@ const InterviewStatusModal = ({
             value={newStatus}
             onChange={(e) => onStatusChange(e.target.value)}
           >
-            {NEXT_STATUS_OPTIONS.map((value) => (
+            {nextStatuses.map((value) => (
               <option key={value} value={value}>
                 {t(`employer:interviews.modal.options.${value}`)}
               </option>
@@ -67,7 +65,7 @@ const InterviewStatusModal = ({
             <Button variant="outline" size="sm" onClick={onClose} disabled={submitting}>
               {t("common:actions.cancel")}
             </Button>
-            <Button type="submit" size="sm" loading={submitting}>
+            <Button type="submit" size="sm" loading={submitting} disabled={nextStatuses.length === 0}>
               {submitting ? t("employer:interviews.modal.updating") : t("employer:interviews.modal.save")}
             </Button>
           </div>

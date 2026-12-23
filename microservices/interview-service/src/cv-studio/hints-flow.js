@@ -1,5 +1,6 @@
 // POST /documents/:id/hints (phase 13 writing hints). Order: flag -> {revision} -> document + consent + revision -> AI -> shape ->
 // consent again -> answer. No quota, nothing stored, nothing but counts logged; AI error text is never relayed.
+const { runtimeSettings } = require("@jobportal/service-kit");
 const { callAi, isResumeBusy } = require("./ai-json-client");
 const { loadDocument } = require("./resume-client");
 const { failure, success } = require("./failure");
@@ -30,7 +31,7 @@ const validBody = (body) => body !== null && typeof body === "object" && !Array.
 
 /** Resolves { status, body }, or null when the browser left during the AI call. */
 async function writingHints({ userId, documentId, body, signal, ctx, consentFailure }) {
-  if (process.env.CV_STUDIO_HINTS_ENABLED !== "true") return disabled();
+  if (!runtimeSettings.get("cv_studio.hints.enabled")) return disabled();
   if (!documentId) return failure(404, "document_not_found", "Document not found");
   if (!validBody(body)) return failure(400, "invalid_request", "body must be exactly { revision }");
   const loaded = await loadDocument(userId, documentId, body.revision, ctx);

@@ -42,9 +42,12 @@ test("studioService posts the section review body built by the pure models", () 
   assert.doesNotMatch(svc, /generate/i);
 });
 
-test("the section review flag is read from the VITE name the backend defines and needs the studio flag", () => {
+test("the section review flag is read from the VITE name the backend defines and needs the studio flag", async () => {
   const flag = src("components/cv-studio/cv-studio-flag.js");
-  assert.match(flag, /CV_STUDIO_SECTION_REVIEW_ENABLED = CV_STUDIO_ENABLED && import\.meta\.env\.VITE_CV_STUDIO_SECTION_REVIEW_ENABLED === "true"/);
+  const { buildFlagsFrom, resolveFlags } = await import("../../src/components/cv-studio/cv-studio-flag.js");
+  const build = buildFlagsFrom({ VITE_CV_STUDIO_ENABLED: "true", VITE_CV_STUDIO_SECTION_REVIEW_ENABLED: "true" });
+  assert.equal(resolveFlags(build, null).CV_STUDIO_SECTION_REVIEW_ENABLED, true);
+  assert.equal(resolveFlags({ ...build, CV_STUDIO_ENABLED: false }, null).CV_STUDIO_SECTION_REVIEW_ENABLED, false, "needs the studio flag");
   assert.doesNotMatch(flag, /GENERATE/);
   assert.doesNotMatch(flag, /SCRATCH/);
 });

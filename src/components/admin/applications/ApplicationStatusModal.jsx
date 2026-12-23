@@ -1,10 +1,11 @@
 import { useTranslation } from "react-i18next";
 import { Button, Select, Textarea } from "../../ui";
-import { useEnumLabel } from "../../../i18n/helpers";
 import AdminModal, { AdminModalActions } from "../shared/AdminModal";
-import { APPLICATION_STATUSES } from "./application-status-options";
 
-/** Update-status dialog. Props: application, status, setStatus, notes, setNotes, loading, onCancel, onConfirm. */
+/**
+ * Update-status dialog. Props: application, status, setStatus, notes, setNotes, loading, onCancel, onConfirm,
+ * statusChoices ([{ code, label }] from useApplicationStatusOptions().choicesFor(application.status): hidden statuses are already left out).
+ */
 const ApplicationStatusModal = ({
   application,
   status,
@@ -14,9 +15,9 @@ const ApplicationStatusModal = ({
   loading,
   onCancel,
   onConfirm,
+  statusChoices,
 }) => {
   const { t } = useTranslation("admin");
-  const label = useEnumLabel();
   return (
     <AdminModal label={t("applications.statusModal.aria")} size="sm">
       <h3 className="text-lg font-bold text-ink mb-2">{t("applications.statusModal.title")}</h3>
@@ -30,9 +31,9 @@ const ApplicationStatusModal = ({
           value={status}
           onChange={(e) => setStatus(e.target.value)}
         >
-          {APPLICATION_STATUSES.map((value) => (
-            <option key={value} value={value}>
-              {label("applicationStatus", value)}
+          {statusChoices.map(({ code, label }) => (
+            <option key={code} value={code}>
+              {label}
             </option>
           ))}
         </Select>

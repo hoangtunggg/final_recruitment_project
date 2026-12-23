@@ -15,7 +15,7 @@ import { RecommendedJobsTab, SavedJobsTab } from "../components/dashboard/Dashbo
 import ApplicationList from "../components/dashboard/ApplicationList";
 import ResumeManager from "../components/dashboard/ResumeManager";
 import ResumeStudioDocumentsCard from "../components/dashboard/ResumeStudioDocumentsCard";
-import { CV_STUDIO_ENABLED } from "../components/cv-studio/cv-studio-flag";
+import { useFeatureFlags } from "../components/cv-studio/cv-studio-flag";
 import ResumeTextEditor from "../components/dashboard/ResumeTextEditor";
 import ProfileIntegrityCard from "../components/dashboard/ProfileIntegrityCard";
 import FeedbackBanner from "../components/dashboard/FeedbackBanner";
@@ -42,6 +42,7 @@ const GREETING_NAME_MAX = 24;
 const UserDashboard = () => {
   const { t } = useTranslation("candidate");
   const { user } = useAuth();
+  const { CV_STUDIO_ENABLED } = useFeatureFlags();
   const location = useLocation();
   const { getPublishedJobs, loading: jobsLoading } = useJobs();
   const { savedJobs, saveJob, unsaveJob, isJobSaved, getSavedJobsCount } = useSavedJobs();

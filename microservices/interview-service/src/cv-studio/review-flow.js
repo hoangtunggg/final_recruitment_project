@@ -3,6 +3,7 @@
 // Order: document + consent -> revision -> JD (the job is fetched every time) -> saved review (free) -> quota -> AI -> version
 // check -> save -> answer. The review is returned only after resume-service saved
 // it (which re-checks consent and revision under a lock), or after a re-check when saving failed for another reason.
+const { runtimeSettings } = require("@jobportal/service-kit");
 const { callAi, aiFailure, refundIfBusy, getReviewVersion, resetCapabilitiesCache } = require("./ai-json-client");
 const { loadDocument, findReview, saveReview, ResumeUnavailable } = require("./resume-client");
 const { failure, success, consentUnavailable } = require("./failure");
@@ -44,7 +45,7 @@ function relaySaveError(saved) {
 async function reviewDocument({ usage, pool, store, jobs, userId, documentId, body, signal, log, requestId }) {
   const ctx = { requestId, log };
   // Flag first: with it off a scope (valid or not) is a 404 and only the whole-CV request is served.
-  if (body?.scope !== undefined && body.scope !== "resume" && process.env.CV_STUDIO_SECTION_REVIEW_ENABLED !== "true") {
+  if (body?.scope !== undefined && body.scope !== "resume" && !runtimeSettings.get("cv_studio.section_review.enabled")) {
     return failure(404, "cv_studio_section_review_disabled", "Section review is not available");
   }
   const parsedScope = parseScope(body?.scope);

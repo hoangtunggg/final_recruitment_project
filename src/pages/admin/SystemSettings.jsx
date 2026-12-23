@@ -9,10 +9,25 @@ import {
   FiCheckCircle,
   FiShield,
 } from "react-icons/fi";
-import { BellIcon, LockIcon, MailIcon, PlanIcon, SettingsIcon, StarIcon } from "../../components/ui/workspace-icons";
+import {
+  BellIcon,
+  ClockIcon,
+  ConsentIcon,
+  LockIcon,
+  MailIcon,
+  PlanIcon,
+  SettingsIcon,
+  SlidersIcon,
+  StarIcon,
+  StepsIcon,
+} from "../../components/ui/workspace-icons";
 import { useTranslation } from "react-i18next";
 import settingService from "../../services/settingService";
 import { Button, PageHeader } from "../../components/ui";
+import RuntimeLimitsTab from "../../components/admin/settings/RuntimeLimitsTab";
+import ConsentTab from "../../components/admin/settings/ConsentTab";
+import StatusOptionsTab from "../../components/admin/settings/StatusOptionsTab";
+import SettingsHistoryTab from "../../components/admin/settings/SettingsHistoryTab";
 
 const DEFAULT_SETTINGS = {
   general: {
@@ -199,7 +214,13 @@ const SystemSettings = () => {
     { id: "subscriptions", icon: PlanIcon },
     { id: "notifications", icon: BellIcon },
     { id: "featured", icon: StarIcon },
+    // Runtime settings (spec 021): own load / save / reset, own footer; they do not touch the settings state above.
+    { id: "runtimeLimits", icon: SlidersIcon },
+    { id: "consent", icon: ConsentIcon },
+    { id: "statusOptions", icon: StepsIcon },
+    { id: "history", icon: ClockIcon },
   ];
+  const isRuntimeTab = ["runtimeLimits", "consent", "statusOptions", "history"].includes(activeTab);
 
   // Plan values come from the API as free text; translate the known ones.
   const planValue = (v) => (v === "Unlimited" ? t("settings.subscriptions.unlimited") : v);
@@ -841,31 +862,39 @@ const SystemSettings = () => {
               </div>
             </div>
           )}
+
+          {/* Runtime settings tabs (spec 021) */}
+          {activeTab === "runtimeLimits" && <RuntimeLimitsTab />}
+          {activeTab === "consent" && <ConsentTab />}
+          {activeTab === "statusOptions" && <StatusOptionsTab />}
+          {activeTab === "history" && <SettingsHistoryTab />}
         </div>
 
-        {/* Action Footer */}
-        <div className="px-6 py-4 bg-tint border-t border-line flex flex-col sm:flex-row items-center justify-between gap-3">
-          <Button
-            variant="outline"
-            disabled={saving || resetting}
-            onClick={() => handleResetSettings(activeTab)}
-            className="w-full sm:w-auto"
-          >
-            {resetting
-              ? t("settings.actions.resetting")
-              : t("settings.actions.reset", { tab: t(`settings.tabs.${activeTab}`) })}
-          </Button>
+        {/* Action Footer (legacy tabs; the runtime tabs bring their own) */}
+        {!isRuntimeTab && (
+          <div className="px-6 py-4 bg-tint border-t border-line flex flex-col sm:flex-row items-center justify-between gap-3">
+            <Button
+              variant="outline"
+              disabled={saving || resetting}
+              onClick={() => handleResetSettings(activeTab)}
+              className="w-full sm:w-auto"
+            >
+              {resetting
+                ? t("settings.actions.resetting")
+                : t("settings.actions.reset", { tab: t(`settings.tabs.${activeTab}`) })}
+            </Button>
 
-          <Button
-            disabled={saving || resetting}
-            loading={saving}
-            onClick={handleSaveSettings}
-            leftIcon={<FiSave className="w-4 h-4" />}
-            className="w-full sm:w-auto"
-          >
-            {saving ? t("settings.actions.saving") : t("settings.actions.save")}
-          </Button>
-        </div>
+            <Button
+              disabled={saving || resetting}
+              loading={saving}
+              onClick={handleSaveSettings}
+              leftIcon={<FiSave className="w-4 h-4" />}
+              className="w-full sm:w-auto"
+            >
+              {saving ? t("settings.actions.saving") : t("settings.actions.save")}
+            </Button>
+          </div>
+        )}
       </div>
     </div>
   );

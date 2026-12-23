@@ -4,6 +4,9 @@
     "lead": "Read your CV, get grounded edit suggestions and export a clean printout.",
     "documentTitle": "CV Studio | HireReady",
     "disabled": "CV Studio is not available yet. Your CV library and applications work as usual.",
+    "loading": "Loading CV Studio...",
+    "offTitle": "CV Studio is temporarily off",
+    "offText": "This feature is switched off for now. Your CV library and your applications work as usual; please come back later.",
     "forbiddenTitle": "CV Studio is for job seekers",
     "forbiddenText": "Your account cannot use CV Studio. Sign in with a job seeker account.",
     "home": "Back to home"

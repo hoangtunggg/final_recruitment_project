@@ -5,7 +5,7 @@ import { FiAlertCircle, FiCheck, FiClock, FiDownload, FiEdit3, FiFileText, FiInf
 import { Badge, Button, Card, Spinner, cx } from "../ui";
 import CompactEmptyState from "../common/CompactEmptyState";
 import { useLocale } from "../../i18n/helpers";
-import { CV_STUDIO_ENABLED } from "../cv-studio/cv-studio-flag";
+import { useFeatureFlags } from "../cv-studio/cv-studio-flag";
 
 const ACCEPT = ".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document";
 
@@ -25,6 +25,7 @@ const UploadButton = ({ inputId, uploading, label, busyLabel }) => (
 
 const ResumeRow = ({ resume, locale, busy, uploading, onSetDefault, onDownload, onDelete }) => {
   const { t } = useTranslation("candidate");
+  const { CV_STUDIO_ENABLED } = useFeatureFlags();
   const isDefault = Boolean(resume.isDefault);
   const uploaded = resume.uploadedDate
     ? new Date(resume.uploadedDate).toLocaleDateString(locale, { month: "short", day: "numeric", year: "numeric" })

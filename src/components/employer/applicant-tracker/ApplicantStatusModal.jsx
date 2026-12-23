@@ -2,13 +2,13 @@ import React from "react";
 import { FiXCircle } from "react-icons/fi";
 import { useTranslation } from "react-i18next";
 import { Button, Card, Textarea } from "../../ui";
-import { useEnumLabel } from "../../../i18n/helpers";
-import { APPLICATION_STATUSES } from "./applicant-tracker-helpers";
 
-/** Pick a pipeline stage (applies immediately with the notes) or save the notes without changing the stage. */
-const ApplicantStatusModal = ({ target, notes, updating, onNotesChange, onSelectStatus, onSaveNotes, onClose }) => {
+/**
+ * Pick a pipeline stage (applies immediately with the notes) or save the notes without changing the stage.
+ * statusChoices: [{ code, label }] from useApplicationStatusOptions().choicesFor(target.status): the admin's labels and order, hidden stages left out.
+ */
+const ApplicantStatusModal = ({ target, statusChoices, notes, updating, onNotesChange, onSelectStatus, onSaveNotes, onClose }) => {
   const { t } = useTranslation(["employer", "common"]);
-  const label = useEnumLabel();
 
   return (
     <div
@@ -41,15 +41,15 @@ const ApplicantStatusModal = ({ target, notes, updating, onNotesChange, onSelect
             {t("employer:applicants.statusModal.selectStage")}
           </legend>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-            {APPLICATION_STATUSES.map((value) => {
-              const isCurrent = target.status === value;
+            {statusChoices.map(({ code, label }) => {
+              const isCurrent = target.status === code;
               return (
                 <button
-                  key={value}
+                  key={code}
                   type="button"
                   aria-pressed={isCurrent}
-                  data-testid={`status-option-${value}`}
-                  onClick={() => onSelectStatus(target, value, notes)}
+                  data-testid={`status-option-${code}`}
+                  onClick={() => onSelectStatus(target, code, notes)}
                   disabled={updating}
                   className={`rounded-card border p-2.5 text-left text-xs font-semibold transition-colors disabled:opacity-50 ${
                     isCurrent
@@ -57,7 +57,7 @@ const ApplicantStatusModal = ({ target, notes, updating, onNotesChange, onSelect
                       : "border-line bg-surface text-ink hover:bg-tint"
                   }`}
                 >
-                  <span className="block truncate">{label("applicationStatus", value)}</span>
+                  <span className="block truncate">{label}</span>
                 </button>
               );
             })}

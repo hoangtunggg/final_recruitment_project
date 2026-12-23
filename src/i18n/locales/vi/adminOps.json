@@ -342,7 +342,11 @@
       "security": "Bảo mật",
       "subscriptions": "Gói dịch vụ",
       "notifications": "Thông báo",
-      "featured": "Tin nổi bật"
+      "featured": "Tin nổi bật",
+      "runtimeLimits": "AI & hạn mức",
+      "consent": "Đồng ý dữ liệu",
+      "statusOptions": "Trạng thái hồ sơ",
+      "history": "Lịch sử thay đổi"
     },
     "general": {
       "siteName": "Tên trang web",
@@ -419,6 +423,114 @@
       "load": "Chưa tải được cài đặt. Vui lòng thử lại.",
       "save": "Chưa lưu được cài đặt. Vui lòng thử lại.",
       "reset": "Không thể đặt lại cài đặt nhóm “{{tab}}”."
+    },
+    "runtime": {
+      "loading": "Đang tải cấu hình hệ thống...",
+      "on": "Bật",
+      "off": "Tắt",
+      "defaultValue": "Mặc định: {{value}}",
+      "range": "Từ {{min}} đến {{max}}",
+      "changed": "Đã chỉnh",
+      "needsParent": "cần bật “{{parent}}”",
+      "confirmReset": "Đặt lại mục “{{tab}}” về mặc định? Các giá trị bạn đã chỉnh sẽ bị xóa (có ghi vào lịch sử).",
+      "sections": {
+        "flags": "Công tắc tính năng",
+        "flagsHint": "Có tác dụng trong khoảng 1 phút. Tắt mục chính thì các mục con cũng tắt.",
+        "limits": "Hạn mức mỗi ngày",
+        "limitsHint": "Nhập 0 để tạm ngừng nhận lượt mới.",
+        "readonly": "Tính năng AI khác (chỉ xem)",
+        "readonlyHint": "Liên hệ đội kỹ thuật nếu cần bật hoặc tắt."
+      },
+      "labels": {
+        "cv_studio_enabled": "CV Studio",
+        "cv_studio_section_review_enabled": "Đánh giá từng mục của CV",
+        "cv_studio_hints_enabled": "Gợi ý chỉnh sửa CV",
+        "interview_handoff_enabled": "Chuyển từ CV Studio sang phỏng vấn thử",
+        "screening_enabled": "Chấm ứng viên cho nhà tuyển dụng",
+        "cv_studio_daily_limit": "CV Studio: lượt mỗi người dùng mỗi ngày",
+        "interview_daily_limit": "Phỏng vấn thử: số phiên mỗi người dùng mỗi ngày",
+        "interview_helper_daily_limit": "Phỏng vấn thử (trợ giúp): lượt mỗi ngày",
+        "screening_company_daily_limit": "Chấm ứng viên: lượt mỗi công ty mỗi ngày",
+        "ai_roadmap_agent_enabled": "Lộ trình ôn tập tự động",
+        "ai_rag_textbook_enabled": "Tra cứu giáo trình",
+        "consent_cv_studio_notice_version": "Thông báo xin đồng ý khi dùng CV Studio",
+        "consent_interview_handoff_notice_version": "Thông báo xin đồng ý khi chuyển CV sang phỏng vấn thử",
+        "consent_screening_notice_version": "Thông báo xin đồng ý khi chấm ứng viên",
+        "applications_status_options": "Danh sách trạng thái hồ sơ"
+      },
+      "reasons": {
+        "type": "Nhập một số hợp lệ",
+        "below_min": "Giá trị tối thiểu là {{min}}",
+        "above_max": "Giá trị tối đa là {{max}}",
+        "order": "Thứ tự các giá trị không hợp lệ",
+        "not_allowed": "Giá trị không được chấp nhận",
+        "unknown_key": "Cài đặt này không còn tồn tại",
+        "label_required": "Nhập tên hiển thị",
+        "label_too_long": "Tối đa {{max}} ký tự",
+        "invalid": "Giá trị không hợp lệ"
+      },
+      "errors": {
+        "load": "Không tải được cấu hình hệ thống.",
+        "save": "Không lưu được cấu hình.",
+        "reset": "Không đặt lại được cấu hình.",
+        "invalid": "Có giá trị không hợp lệ. Sửa các ô được đánh dấu rồi lưu lại.",
+        "conflict": "Cấu hình đã bị thay đổi bởi người khác. Đã tải lại giá trị mới nhất, hãy kiểm tra rồi lưu lại."
+      },
+      "feedback": {
+        "saved": "Đã lưu. Có tác dụng trong khoảng 1 phút.",
+        "resetDone": "Đã đặt lại mục “{{tab}}” về mặc định."
+      },
+      "actions": {
+        "save": "Lưu cấu hình",
+        "saving": "Đang lưu...",
+        "reset": "Đặt lại tab “{{tab}}” về mặc định",
+        "resetting": "Đang đặt lại..."
+      },
+      "consent": {
+        "resetNote": "Lưu ý: nếu phiên bản mặc định khác phiên bản đang dùng, người dùng đã đồng ý sẽ phải đồng ý lại; mục chuyển CV sang phỏng vấn có thể tạm không dùng được cho tới khi chọn lại phiên bản.",
+        "intro": "Chọn phiên bản thông báo xin đồng ý đang áp dụng cho từng mục đích. Nội dung thông báo là văn bản pháp lý nên không sửa được ở đây.",
+        "choose": "Phiên bản thông báo",
+        "unset": "— chưa đặt —",
+        "unsetNote": "Chưa có phiên bản: mục đích này chưa dùng được cho tới khi có phiên bản.",
+        "effect": {
+          "reconsent": "Đổi phiên bản: người dùng đã đồng ý bản cũ phải đồng ý lại trước khi dùng tiếp (CV Studio và chuyển sang phỏng vấn thử bị chặn cho tới khi họ đồng ý).",
+          "nextApplications": "Đổi phiên bản: chỉ áp dụng cho đơn nộp sau đó và cho lần đồng ý muộn; sự đồng ý của các đơn đã nộp vẫn giữ hiệu lực."
+        },
+        "pending": "Sẽ có hiệu lực sau khi lưu"
+      },
+      "statusOptions": {
+        "intro": "Đổi tên hiển thị (tiếng Việt và tiếng Anh), thứ tự và ẩn / hiện các trạng thái hồ sơ ứng tuyển. Trạng thái bị ẩn không còn trong danh sách chọn khi đổi trạng thái hồ sơ, nhưng hồ sơ đang ở trạng thái đó vẫn hiển thị bình thường. Không thêm được trạng thái mới ở đây.",
+        "label_vi": "Tên tiếng Việt",
+        "label_en": "Tên tiếng Anh",
+        "visible": "Cho phép chọn",
+        "alwaysVisible": "Luôn hiển thị",
+        "move": {
+          "up": "Chuyển “{{code}}” lên",
+          "down": "Chuyển “{{code}}” xuống"
+        }
+      },
+      "history": {
+        "filter": "Lọc theo cài đặt",
+        "allKeys": "Tất cả cài đặt",
+        "loading": "Đang tải lịch sử thay đổi...",
+        "loadFailed": "Không tải được lịch sử thay đổi.",
+        "emptyTitle": "Chưa có thay đổi nào",
+        "emptyBody": "Mỗi lần lưu hoặc đặt lại cấu hình sẽ được ghi ở đây.",
+        "noun": "thay đổi",
+        "columns": {
+          "when": "Thời điểm",
+          "who": "Người đổi",
+          "setting": "Cài đặt",
+          "action": "Thao tác",
+          "change": "Giá trị cũ → mới"
+        },
+        "actions": {
+          "set": "Lưu",
+          "reset": "Đặt lại"
+        },
+        "fallback": "mặc định",
+        "to": "thành"
+      }
     }
   },
   "auditActions": {

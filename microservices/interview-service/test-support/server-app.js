@@ -3,6 +3,7 @@
 const crypto = require("node:crypto");
 const http = require("node:http");
 const express = require("express");
+const { registerIdentity, openIdentityFixture, closeIdentityFixture } = require("../../shared/test-support/identity-fixture");
 
 process.env.JWT_SECRET = "y".repeat(40);
 process.env.INTERNAL_SERVICE_TOKEN = "svc-token";
@@ -11,6 +12,7 @@ process.env.UPSTREAM_TIMEOUT_MS = "400";
 
 const b64 = (value) => Buffer.from(JSON.stringify(value)).toString("base64url");
 function token(user = { id: "11111111-1111-4111-8111-111111111111", role: "jobseeker" }) {
+  registerIdentity(user); // auth() checks the account with identity-service on every request
   const body = `${b64({ alg: "HS256", typ: "JWT" })}.${b64({ ...user, exp: Math.floor(Date.now() / 1000) + 600 })}`;
   return `${body}.${crypto.createHmac("sha256", process.env.JWT_SECRET).update(body).digest("base64url")}`;
 }
@@ -19,6 +21,7 @@ const listen = (server) => new Promise((resolve) => server.listen(0, "127.0.0.1"
 const close = (server) => new Promise((resolve) => { server.closeAllConnections?.(); server.close(resolve); });
 
 async function startServerApp({ pool = {}, flag = "false", deps } = {}) {
+  await openIdentityFixture();
   const seen = [];
   const ai = http.createServer((req, res) => {
     const chunks = [];
@@ -42,7 +45,7 @@ async function startServerApp({ pool = {}, flag = "false", deps } = {}) {
   const call = (method, path, body) => fetch(base + "/api/interviews" + path, {
     method, headers: { Authorization: `Bearer ${token()}`, "Content-Type": "application/json" }, body: body ? JSON.stringify(body) : undefined,
   });
-  return { call, seen, stop: async () => { await close(server); await close(ai); } };
+  return { call, seen, stop: async () => { await close(server); await close(ai); await closeIdentityFixture(); } };
 }
 
-module.exports = { startServerApp, token };
+module.exports = { startServerApp, token, openIdentityFixture, closeIdentityFixture };

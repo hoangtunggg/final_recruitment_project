@@ -342,7 +342,11 @@
       "security": "Security",
       "subscriptions": "Subscriptions",
       "notifications": "Notifications",
-      "featured": "Featured jobs"
+      "featured": "Featured jobs",
+      "runtimeLimits": "AI & limits",
+      "consent": "Consent",
+      "statusOptions": "Application statuses",
+      "history": "Change history"
     },
     "general": {
       "siteName": "Site name",
@@ -419,6 +423,114 @@
       "load": "The settings could not be loaded. Please try again.",
       "save": "The settings could not be saved. Please try again.",
       "reset": "Failed to reset {{tab}} settings."
+    },
+    "runtime": {
+      "loading": "Loading system configuration...",
+      "on": "On",
+      "off": "Off",
+      "defaultValue": "Default: {{value}}",
+      "range": "From {{min}} to {{max}}",
+      "changed": "Changed",
+      "needsParent": "turn on “{{parent}}” first",
+      "confirmReset": "Reset “{{tab}}” to the defaults? Your changes will be removed (recorded in the history).",
+      "sections": {
+        "flags": "Feature switches",
+        "flagsHint": "Takes effect within about a minute. Turning a main switch off also turns off the ones under it.",
+        "limits": "Daily limits",
+        "limitsHint": "Enter 0 to stop new uses.",
+        "readonly": "Other AI features (view only)",
+        "readonlyHint": "Contact the technical team to turn these on or off."
+      },
+      "labels": {
+        "cv_studio_enabled": "CV Studio",
+        "cv_studio_section_review_enabled": "Review each CV section",
+        "cv_studio_hints_enabled": "CV editing hints",
+        "interview_handoff_enabled": "Hand over from CV Studio to a practice interview",
+        "screening_enabled": "Candidate screening for employers",
+        "cv_studio_daily_limit": "CV Studio: calls per user per day",
+        "interview_daily_limit": "Practice interview: sessions per user per day",
+        "interview_helper_daily_limit": "Practice interview (helper): calls per day",
+        "screening_company_daily_limit": "Candidate screening: calls per company per day",
+        "ai_roadmap_agent_enabled": "Automatic study roadmap",
+        "ai_rag_textbook_enabled": "Textbook lookup",
+        "consent_cv_studio_notice_version": "CV Studio consent notice",
+        "consent_interview_handoff_notice_version": "Consent notice for using a CV in a practice interview",
+        "consent_screening_notice_version": "Candidate screening consent notice",
+        "applications_status_options": "Application status list"
+      },
+      "reasons": {
+        "type": "Enter a valid number",
+        "below_min": "The minimum is {{min}}",
+        "above_max": "The maximum is {{max}}",
+        "order": "The values are in the wrong order",
+        "not_allowed": "This value is not accepted",
+        "unknown_key": "This setting no longer exists",
+        "label_required": "Enter a label",
+        "label_too_long": "At most {{max}} characters",
+        "invalid": "Invalid value"
+      },
+      "errors": {
+        "load": "Could not load the system configuration.",
+        "save": "Could not save the configuration.",
+        "reset": "Could not reset the configuration.",
+        "invalid": "Some values are invalid. Fix the marked fields and save again.",
+        "conflict": "The configuration was changed by someone else. The latest values have been loaded; check them and save again."
+      },
+      "feedback": {
+        "saved": "Saved. It takes effect within about a minute.",
+        "resetDone": "“{{tab}}” was reset to the defaults."
+      },
+      "actions": {
+        "save": "Save configuration",
+        "saving": "Saving...",
+        "reset": "Reset “{{tab}}” to default",
+        "resetting": "Resetting..."
+      },
+      "consent": {
+        "resetNote": "Note: if the default version differs from the one in force, users who already agreed must agree again; handing the CV to the interview may be unavailable until a version is chosen again.",
+        "intro": "Choose the consent notice version in force for each purpose. The notice is legal wording, so it cannot be edited here.",
+        "choose": "Notice version",
+        "unset": "— not set —",
+        "unsetNote": "No version yet: this purpose cannot be used until a version is set.",
+        "effect": {
+          "reconsent": "Changing the version: users who agreed to the old text must agree again before they can continue (CV Studio and the hand-over to a practice interview are blocked until they do).",
+          "nextApplications": "Changing the version: applies only to applications submitted afterwards and to late agreements; consent given on applications already submitted stays valid."
+        },
+        "pending": "Takes effect after you save"
+      },
+      "statusOptions": {
+        "intro": "Rename (Vietnamese and English), reorder and show or hide the application statuses. A hidden status is no longer offered when changing an application's status, but applications already in it keep showing it as usual. New status codes cannot be added here.",
+        "label_vi": "Vietnamese label",
+        "label_en": "English label",
+        "visible": "Available to pick",
+        "alwaysVisible": "Always shown",
+        "move": {
+          "up": "Move “{{code}}” up",
+          "down": "Move “{{code}}” down"
+        }
+      },
+      "history": {
+        "filter": "Filter by setting",
+        "allKeys": "All settings",
+        "loading": "Loading the change history...",
+        "loadFailed": "Could not load the change history.",
+        "emptyTitle": "No changes yet",
+        "emptyBody": "Every save or reset of the configuration is recorded here.",
+        "noun": "changes",
+        "columns": {
+          "when": "When",
+          "who": "Changed by",
+          "setting": "Setting",
+          "action": "Action",
+          "change": "Old → new value"
+        },
+        "actions": {
+          "set": "Saved",
+          "reset": "Reset"
+        },
+        "fallback": "default",
+        "to": "to"
+      }
     }
   },
   "auditActions": {

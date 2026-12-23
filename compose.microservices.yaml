@@ -100,6 +100,24 @@ services:
       <<: *service-env
       DATABASE_URL: postgresql://user_service:${USER_DB_PASSWORD}@postgres:5432/user_db
       IDENTITY_SERVICE_URL: http://identity-service:3000
+      # Runtime settings (spec 021): the env names of the registry (shared/src/settings-registry.js), the same values the services below
+      # get, so the admin screen can show "env" as the source of a value. Keep this list and the defaults in step with the registry.
+      CV_STUDIO_ENABLED: ${CV_STUDIO_ENABLED:-false}
+      CV_STUDIO_JD_ENABLED: ${CV_STUDIO_JD_ENABLED:-false}
+      CV_STUDIO_JD_WORKER_ENABLED: ${CV_STUDIO_JD_WORKER_ENABLED:-false}
+      CV_STUDIO_SECTION_REVIEW_ENABLED: ${CV_STUDIO_SECTION_REVIEW_ENABLED:-false}
+      CV_STUDIO_HINTS_ENABLED: ${CV_STUDIO_HINTS_ENABLED:-false}
+      INTERVIEW_HANDOFF_ENABLED: ${INTERVIEW_HANDOFF_ENABLED:-false}
+      SCREENING_ENABLED: ${SCREENING_ENABLED:-false}
+      CV_STUDIO_DAILY_LIMIT: ${CV_STUDIO_DAILY_LIMIT:-30}
+      CV_STUDIO_JD_WORKER_DAILY_LIMIT: ${CV_STUDIO_JD_WORKER_DAILY_LIMIT:-250}
+      INTERVIEW_DAILY_LIMIT: ${INTERVIEW_DAILY_LIMIT:-3}
+      INTERVIEW_HELPER_DAILY_LIMIT: ${INTERVIEW_HELPER_DAILY_LIMIT:-300}
+      SCREENING_COMPANY_DAILY_LIMIT: ${SCREENING_COMPANY_DAILY_LIMIT:-200}
+      CV_STUDIO_NOTICE_VERSION: ${CV_STUDIO_NOTICE_VERSION:-v1}
+      INTERVIEW_HANDOFF_NOTICE_VERSION: ${INTERVIEW_HANDOFF_NOTICE_VERSION:-}
+      ROADMAP_AGENT_ENABLED: ${ROADMAP_AGENT_ENABLED:-false}
+      RAG_TEXTBOOK_ENABLED: ${RAG_TEXTBOOK_ENABLED:-false}
     depends_on: { user-migrate: { condition: service_completed_successfully }, identity-service: { condition: service_healthy } }
 
   company-migrate:
@@ -163,6 +181,10 @@ services:
       CV_STUDIO_ENABLED: ${CV_STUDIO_ENABLED:-false}
       CV_STUDIO_NOTICE_VERSION: ${CV_STUDIO_NOTICE_VERSION:-v1}
       INTERVIEW_HANDOFF_NOTICE_VERSION: ${INTERVIEW_HANDOFF_NOTICE_VERSION:-} # empty = consent purpose hidden; set (handoff-v1) only with the feature
+      # Runtime settings (spec 021): values saved on the admin screen come from user-service (host only; no depends_on: the env above is the fallback).
+      USER_SERVICE_URL: ${USER_SERVICE_URL:-http://user-service:3000}
+      SCREENING_ENABLED: ${SCREENING_ENABLED:-false}
+      SCREENING_COMPANY_DAILY_LIMIT: ${SCREENING_COMPANY_DAILY_LIMIT:-200}
       JSON_LIMIT: 6mb
     depends_on: { resume-migrate: { condition: service_completed_successfully }, minio: { condition: service_healthy }, redis: { condition: service_healthy } }
 
@@ -244,6 +266,11 @@ services:
       INTERVIEW_HANDOFF_ENABLED: ${INTERVIEW_HANDOFF_ENABLED:-false}
       INTERVIEW_HANDOFF_RECONCILE_MS: ${INTERVIEW_HANDOFF_RECONCILE_MS:-600000}
       INTERVIEW_HANDOFF_RECONCILE_BATCH: ${INTERVIEW_HANDOFF_RECONCILE_BATCH:-50}
+      # Runtime settings (spec 021): values saved on the admin screen come from user-service (host only; no depends_on: the env above is the fallback).
+      USER_SERVICE_URL: ${USER_SERVICE_URL:-http://user-service:3000}
+      INTERVIEW_HELPER_DAILY_LIMIT: ${INTERVIEW_HELPER_DAILY_LIMIT:-300}
+      SCREENING_ENABLED: ${SCREENING_ENABLED:-false}
+      SCREENING_COMPANY_DAILY_LIMIT: ${SCREENING_COMPANY_DAILY_LIMIT:-200}
       JSON_LIMIT: 1mb
     depends_on: { interview-migrate: { condition: service_completed_successfully } }
 

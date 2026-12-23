@@ -1,16 +1,3 @@
-// Pipeline stages in display order (values are the API enum; labels come from common:enums.applicationStatus).
-export const APPLICATION_STATUSES = [
-  "pending",
-  "under_review",
-  "shortlisted",
-  "interview_scheduled",
-  "interviewed",
-  "offered",
-  "accepted",
-  "rejected",
-  "withdrawn",
-];
-
 /** Two-letter avatar initials from an applicant name ("AP" when unknown). */
 export const getInitials = (name) => {
   if (!name || typeof name !== "string") return "AP";

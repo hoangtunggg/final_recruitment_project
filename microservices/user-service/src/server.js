@@ -1,5 +1,6 @@
 const express = require("express");
 const { createService, auth, roles, asyncHandler, pageParams } = require("@jobportal/service-kit");
+const { settingsRouter } = require("./settings-routes");
 
 const identityUrl = () => process.env.IDENTITY_SERVICE_URL || "http://identity-service:3000";
 async function identity(path, options = {}) {
@@ -13,6 +14,11 @@ async function allIdentityUsers() {
   const pages = first.data.pagination.totalPages;
   const rest = await Promise.all(Array.from({ length: Math.max(0, pages - 1) }, (_, index) => identity(`/users?limit=100&page=${index + 2}`)));
   return [first, ...rest].flatMap((result) => result.data.users);
+}
+// Names of the admins in the settings history. identity-service owns the users; a lookup that fails is left out (the screen shows the id).
+async function userNames(ids) {
+  const found = await Promise.allSettled(ids.map(async (id) => [id, (await identity(`/users/${id}`)).data.name]));
+  return new Map(found.filter((result) => result.status === "fulfilled" && result.value[1]).map((result) => result.value));
 }
 async function domainStats(baseUrl) {
   const response = await fetch(`${baseUrl}/internal/stats`, { headers: { "x-internal-service-token": process.env.INTERNAL_SERVICE_TOKEN } });
@@ -40,11 +46,7 @@ function router(pool) {
     await pool.query('INSERT INTO saved_items(user_id,jobs,companies) VALUES($1,$2::jsonb,$3::jsonb) ON CONFLICT(user_id) DO UPDATE SET jobs=excluded.jobs,companies=excluded.companies,updated_at=now()', [req.user.id, JSON.stringify(jobs), JSON.stringify(companies)]);
     res.set('Cache-Control', 'private, no-store').json({ success: true, data: { jobs, companies } });
   }));
-  r.get("/settings", ...roles("admin"), asyncHandler(async (_req, res) => { const rows=(await pool.query("SELECT category,value FROM system_settings ORDER BY category")).rows; res.json({success:true,data:Object.fromEntries(rows.map(x=>[x.category,x.value]))}); }));
-  r.put("/settings", ...roles("admin"), asyncHandler(async (req,res)=>{for(const[category,value]of Object.entries(req.body||{}))await pool.query("INSERT INTO system_settings(category,value,updated_by) VALUES($1,$2::jsonb,$3) ON CONFLICT(category) DO UPDATE SET value=excluded.value,updated_by=excluded.updated_by,updated_at=now()",[category,JSON.stringify(value),req.user.id]);res.json({success:true,message:"Settings updated successfully",data:req.body});}));
-  const resetSettings=asyncHandler(async(req,res)=>{if(req.params.category)await pool.query("DELETE FROM system_settings WHERE category=$1",[req.params.category]);else await pool.query("DELETE FROM system_settings");res.json({success:true,message:"Settings reset successfully",data:{}});});
-  r.post("/settings/reset", ...roles("admin"), resetSettings);
-  r.post("/settings/reset/:category", ...roles("admin"), resetSettings);
+  r.use(settingsRouter(pool, { userNames })); // /settings, /settings/reset[/:category], /settings/runtime[/...] and /internal/settings/runtime; ahead of the /:id routes
   r.post("/audit/log", ...roles("admin"), asyncHandler(async(req,res)=>{const row=(await pool.query("INSERT INTO audit_logs(action,target_user_id,performed_by,details,ip_address,user_agent) VALUES($1,$2,$3,$4::jsonb,$5,$6) RETURNING *",[req.body.action,req.body.targetUserId||null,req.user.id,JSON.stringify(req.body.details||{}),req.ip,req.get("user-agent")])).rows[0];res.status(201).json({success:true,data:auditLog(row)});}));
   r.get("/audit/export", ...roles("admin"), asyncHandler(async(req,res)=>{const values=[];const where=[];if(req.query.action&&req.query.action!=="all"){values.push(req.query.action);where.push(`action=$${values.length}`);}if(req.query.userId&&req.query.userId!=="all"){values.push(req.query.userId);where.push(`(performed_by=$${values.length} OR target_user_id=$${values.length})`);}if(req.query.startDate){values.push(req.query.startDate);where.push(`created_at >= $${values.length}::timestamptz`);}if(req.query.endDate){values.push(req.query.endDate);where.push(`created_at <= $${values.length}::timestamptz`);}const rows=(await pool.query(`SELECT * FROM audit_logs ${where.length?`WHERE ${where.join(" AND ")}`:""} ORDER BY created_at DESC LIMIT 10000`,values)).rows.map(auditLog);const header=["id","createdAt","action","performedBy","targetUserId","details","ipAddress"];const csv=[header.join(","),...rows.map(row=>header.map(key=>csvCell(row[key])).join(","))].join("\n");res.set({"content-type":"text/csv; charset=utf-8","content-disposition":`attachment; filename="audit-logs-${new Date().toISOString().slice(0,10)}.csv"`}).send(`\uFEFF${csv}`);}));
   r.get("/audit/logs", ...roles("admin"), asyncHandler(async(req,res)=>{const{page,limit,offset}=pageParams(req.query);const rows=(await pool.query("SELECT * FROM audit_logs ORDER BY created_at DESC LIMIT $1 OFFSET $2",[limit,offset])).rows;const count=Number((await pool.query("SELECT count(*) FROM audit_logs")).rows[0].count);res.json({success:true,data:{logs:rows.map(auditLog),pagination:{currentPage:page,totalPages:Math.ceil(count/limit)||1,totalLogs:count,hasNext:page*limit<count,hasPrev:page>1}}});}));
