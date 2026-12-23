@@ -13,7 +13,11 @@ export default function useNotificationText() {
       if (!known) return { title: notification.title, message: notification.message };
       return {
         title: t(`notifications.texts.${known.kind}.title`),
-        message: t(`notifications.texts.${known.kind}.message`, { status: enumLabel("applicationStatus", known.status) }),
+        message: t(`notifications.texts.${known.kind}.message`, {
+          name: known.name,
+          job: known.job,
+          status: known.status && enumLabel("applicationStatus", known.status),
+        }),
       };
     },
     [t, enumLabel]

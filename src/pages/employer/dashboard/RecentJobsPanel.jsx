@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { FiPlus, FiArrowRight } from "react-icons/fi";
 import { JobsIcon, PeopleIcon } from "../../../components/ui/workspace-icons";
 import { useTranslation } from "react-i18next";
+import { jobDisplayStatus } from "../../../utils/job-visibility";
 import { Button, Card, StatusBadge } from "../../../components/ui";
 import CompactEmptyState from "../../../components/common/CompactEmptyState";
 
@@ -55,7 +56,7 @@ const RecentJobsPanel = ({ jobs, loading }) => {
                 >
                   {job.title}
                 </Link>
-                <StatusBadge group="jobStatus" value={job.status || "active"} className="shrink-0" />
+                <StatusBadge {...jobDisplayStatus(job)} className="shrink-0" />
               </div>
               <div className="mt-0.5 flex items-center justify-between text-xs text-muted">
                 <span className="flex items-center space-x-1">

@@ -13,6 +13,9 @@ import { BellIcon } from "../ui/workspace-icons";
 import { useTranslation } from "react-i18next";
 import { useLocale } from "../../i18n/helpers";
 import { formatDateTime } from "../../utils/format-date-time";
+import { notificationPath } from "../../utils/notification-text";
+import useNotificationText from "../../hooks/useNotificationText";
+import notificationService from "../../services/notificationService";
 
 const NOTIFICATION_ICONS = {
   new_application: <FiUser className="h-4 w-4 text-primary-text" />,
@@ -22,10 +25,13 @@ const NOTIFICATION_ICONS = {
   deadline_reminder: <FiEye className="h-4 w-4 text-warning" />,
 };
 
-/** Bell dropdown listing live "application submitted" events received while the dashboard is open. */
+const REFRESH_MS = 60_000;
+
+/** Bell dropdown with the latest saved notifications (new applications); checked again every minute while the page is open. */
 const EmployerNotifications = () => {
   const { t } = useTranslation(["employer", "common"]);
   const locale = useLocale();
+  const textOf = useNotificationText();
   const [notifications, setNotifications] = useState([]);
   const [showDropdown, setShowDropdown] = useState(false);
   const [unreadCount, setUnreadCount] = useState(0);
@@ -53,60 +59,58 @@ const EmployerNotifications = () => {
   }, [showDropdown]);
 
   useEffect(() => {
-    // Listen for new applications. Text is built at render time so it follows the active language.
-    const handleApplicationSubmitted = (event) => {
-      const applicantName = event?.detail?.applicantName || null;
-      const jobTitle = event?.detail?.jobTitle || null;
-
-      setNotifications((prev) => [
-        {
-          id: Date.now(),
-          type: "new_application",
-          applicantName,
-          jobTitle,
-          timestamp: new Date(),
-          read: false,
-        },
-        ...prev,
-      ]);
-      setUnreadCount((prev) => prev + 1);
-
-      // Show browser notification if permitted
-      if ("Notification" in window && Notification.permission === "granted") {
-        new Notification(t("employer:notifications.newApplicationTitle"), {
-          body: t("employer:notifications.newApplicationMessage", {
-            name: applicantName || t("employer:notifications.aCandidate"),
-            job: jobTitle || t("employer:notifications.yourPosition"),
-          }),
-          icon: "/favicon.ico",
-        });
+    let active = true;
+    const load = async () => {
+      try {
+        const [list, unread] = await Promise.all([
+          notificationService.getNotifications({ limit: 20 }),
+          notificationService.getUnreadCount(),
+        ]);
+        if (!active) return;
+        setNotifications(list.data?.notifications || []);
+        setUnreadCount(unread.data?.count || 0);
+      } catch {
+        // Already logged by the service; keep what is on screen and try again at the next refresh.
       }
     };
+    load();
+    const timer = setInterval(load, REFRESH_MS);
+    return () => {
+      active = false;
+      clearInterval(timer);
+    };
+  }, []);
 
-    if ("Notification" in window && Notification.permission === "default") {
-      Notification.requestPermission();
+  // The screen changes only after the server has saved the change; a failure is logged by the service.
+  const markAsRead = async ({ id, isRead }) => {
+    if (isRead) return;
+    try {
+      await notificationService.markAsRead(id);
+      setNotifications((prev) => prev.map((n) => (n.id === id ? { ...n, isRead: true } : n)));
+      setUnreadCount((prev) => Math.max(0, prev - 1));
+    } catch {
+      // stays unread
     }
-
-    window.addEventListener("applicationSubmitted", handleApplicationSubmitted);
-    return () => window.removeEventListener("applicationSubmitted", handleApplicationSubmitted);
-  }, [t]);
-
-  const markAsRead = (notificationId) => {
-    setNotifications((prev) =>
-      prev.map((notif) => (notif.id === notificationId ? { ...notif, read: true } : notif))
-    );
-    setUnreadCount((prev) => Math.max(0, prev - 1));
   };
 
-  const markAllAsRead = () => {
-    setNotifications((prev) => prev.map((notif) => ({ ...notif, read: true })));
-    setUnreadCount(0);
+  const markAllAsRead = async () => {
+    try {
+      await notificationService.markAllAsRead();
+      setNotifications((prev) => prev.map((n) => ({ ...n, isRead: true })));
+      setUnreadCount(0);
+    } catch {
+      // stays unread
+    }
   };
 
-  const deleteNotification = (notificationId) => {
-    const target = notifications.find((n) => n.id === notificationId);
-    setNotifications((prev) => prev.filter((notif) => notif.id !== notificationId));
-    if (target && !target.read) setUnreadCount((prev) => Math.max(0, prev - 1));
+  const deleteNotification = async ({ id, isRead }) => {
+    try {
+      await notificationService.deleteNotification(id);
+      setNotifications((prev) => prev.filter((n) => n.id !== id));
+      if (!isRead) setUnreadCount((prev) => Math.max(0, prev - 1));
+    } catch {
+      // stays in the list
+    }
   };
 
   const formatTimestamp = (timestamp) => {
@@ -179,53 +183,65 @@ const EmployerNotifications = () => {
                 <p className="mt-0.5 text-xs text-muted">{t("employer:notifications.emptyText")}</p>
               </div>
             ) : (
-              notifications.map((notification) => (
-                <div
-                  key={notification.id}
-                  className={`px-4 py-3 transition-colors ${
-                    !notification.read ? "bg-tint/60" : "hover:bg-tint"
-                  }`}
-                >
-                  <div className="flex items-start space-x-3">
-                    <div className="mt-0.5 shrink-0 rounded-control bg-tint p-1.5">
-                      {NOTIFICATION_ICONS[notification.type] || <FiBell className="h-4 w-4 text-muted" />}
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center justify-between">
-                        <p className="truncate text-xs font-semibold text-ink">
-                          {t("employer:notifications.newApplicationTitle")}
-                        </p>
-                        <button
-                          type="button"
-                          onClick={() => deleteNotification(notification.id)}
-                          className="ml-2 text-muted hover:text-ink"
-                          aria-label={t("employer:notifications.dismiss")}
-                        >
-                          <FiX className="h-3.5 w-3.5" />
-                        </button>
+              notifications.map((notification) => {
+                const { title, message } = textOf(notification);
+                const link = notificationPath(notification.link);
+                return (
+                  <div
+                    key={notification.id}
+                    className={`px-4 py-3 transition-colors ${
+                      !notification.isRead ? "bg-tint/60" : "hover:bg-tint"
+                    }`}
+                  >
+                    <div className="flex items-start space-x-3">
+                      <div className="mt-0.5 shrink-0 rounded-control bg-tint p-1.5">
+                        {NOTIFICATION_ICONS[notification.type] || <FiBell className="h-4 w-4 text-muted" />}
                       </div>
-                      <p className="mt-0.5 line-clamp-2 text-xs text-muted">
-                        {t("employer:notifications.newApplicationMessage", {
-                          name: notification.applicantName || t("employer:notifications.aCandidate"),
-                          job: notification.jobTitle || t("employer:notifications.yourPosition"),
-                        })}
-                      </p>
-                      <div className="mt-1.5 flex items-center justify-between">
-                        <span className="text-[11px] text-muted">{formatTimestamp(notification.timestamp)}</span>
-                        {!notification.read && (
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center justify-between">
+                          <p className="truncate text-xs font-semibold text-ink">
+                            {title}
+                          </p>
                           <button
                             type="button"
-                            onClick={() => markAsRead(notification.id)}
-                            className="text-[11px] font-medium text-primary-text hover:underline"
+                            onClick={() => deleteNotification(notification)}
+                            className="ml-2 text-muted hover:text-ink"
+                            aria-label={t("employer:notifications.dismiss")}
                           >
-                            {t("common:notifications.markRead")}
+                            <FiX className="h-3.5 w-3.5" />
                           </button>
+                        </div>
+                        {link ? (
+                          <Link
+                            to={link}
+                            onClick={() => {
+                              markAsRead(notification);
+                              setShowDropdown(false);
+                            }}
+                            className="mt-0.5 line-clamp-2 text-xs text-muted hover:text-primary-text hover:underline"
+                          >
+                            {message}
+                          </Link>
+                        ) : (
+                          <p className="mt-0.5 line-clamp-2 text-xs text-muted">{message}</p>
                         )}
+                        <div className="mt-1.5 flex items-center justify-between">
+                          <span className="text-[11px] text-muted">{formatTimestamp(notification.createdAt)}</span>
+                          {!notification.isRead && (
+                            <button
+                              type="button"
+                              onClick={() => markAsRead(notification)}
+                              className="text-[11px] font-medium text-primary-text hover:underline"
+                            >
+                              {t("common:notifications.markRead")}
+                            </button>
+                          )}
+                        </div>
                       </div>
                     </div>
                   </div>
-                </div>
-              ))
+                );
+              })
             )}
           </div>
 

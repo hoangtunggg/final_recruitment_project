@@ -338,6 +338,7 @@
   "jobEditor": {
     "banner": {
       "created": "Đăng tin thành công! Đang chuyển đến trang quản lý tin...",
+      "createdPending": "Đã gửi tin! Tin sẽ hiển thị với ứng viên sau khi được quản trị viên duyệt.",
       "updated": "Cập nhật tin thành công! Đang chuyển đến trang quản lý tin...",
       "fixFields": "Vui lòng sửa các trường được đánh dấu trước khi gửi.",
       "saveFailed": "Không thể lưu tin tuyển dụng. Vui lòng thử lại."
@@ -508,14 +509,10 @@
   },
   "notifications": {
     "view": "Xem thông báo",
-    "title": "Thông báo trực tiếp",
+    "title": "Thông báo",
     "newCount": "{{n}} mới",
     "emptyTitle": "Chưa có thông báo mới",
-    "emptyText": "Hồ sơ ứng tuyển mới sẽ xuất hiện tại đây theo thời gian thực",
-    "newApplicationTitle": "Có đơn ứng tuyển mới",
-    "newApplicationMessage": "{{name}} đã ứng tuyển vào {{job}}",
-    "aCandidate": "Một ứng viên",
-    "yourPosition": "vị trí đang tuyển của bạn",
+    "emptyText": "Khi có ứng viên nộp hồ sơ, bạn sẽ thấy ở đây",
     "dismiss": "Bỏ qua thông báo",
     "openTracking": "Mở trang theo dõi ứng viên →"
   },

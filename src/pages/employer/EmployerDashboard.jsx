@@ -12,6 +12,7 @@ import DashboardStatCards from "./dashboard/DashboardStatCards";
 import RecentApplicantsPanel from "./dashboard/RecentApplicantsPanel";
 import RecentJobsPanel from "./dashboard/RecentJobsPanel";
 import QuickActionsPanel from "./dashboard/QuickActionsPanel";
+import { isJobLive } from "../../utils/job-visibility";
 
 const isPending = (app) => app.status === "pending" || app.status === "under_review";
 
@@ -104,7 +105,7 @@ const EmployerDashboard = () => {
     const count = (predicate) => applications.filter(predicate).length;
     return {
       totalJobs: typeof serverTotalJobs === "number" ? serverTotalJobs : jobs.length,
-      activeJobs: jobs.filter((j) => j.status === "active" || j.status === "Published").length,
+      activeJobs: jobs.filter(isJobLive).length,
       draftJobs: jobs.filter((j) => j.status === "Draft" || j.status === "inactive").length,
       closedJobs: jobs.filter((j) => j.status === "Closed" || j.status === "filled").length,
       totalApplications,

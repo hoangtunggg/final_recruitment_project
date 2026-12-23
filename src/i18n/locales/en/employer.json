@@ -338,6 +338,7 @@
   "jobEditor": {
     "banner": {
       "created": "Job posted successfully! Redirecting to Manage Jobs...",
+      "createdPending": "Job sent! Candidates will see it once an admin approves it.",
       "updated": "Job posting updated successfully! Redirecting to Manage Jobs...",
       "fixFields": "Please correct the highlighted fields before submitting.",
       "saveFailed": "An unexpected error occurred while saving the job posting."
@@ -508,14 +509,10 @@
   },
   "notifications": {
     "view": "View notifications",
-    "title": "Live notifications",
+    "title": "Notifications",
     "newCount": "{{n}} new",
     "emptyTitle": "No new alerts",
-    "emptyText": "Real-time application submissions will appear here",
-    "newApplicationTitle": "New application received",
-    "newApplicationMessage": "{{name}} applied for {{job}}",
-    "aCandidate": "A candidate",
-    "yourPosition": "your open position",
+    "emptyText": "New applications will appear here",
     "dismiss": "Dismiss notification",
     "openTracking": "Open applicant tracking →"
   },
