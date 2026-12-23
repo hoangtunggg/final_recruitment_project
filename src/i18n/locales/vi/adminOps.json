@@ -15,7 +15,7 @@
       "target": "Đối tượng",
       "system": "Hệ thống / tự động",
       "userId": "Người dùng #{{id}}",
-      "fallbackAction": "Kiểm toán"
+      "fallbackAction": "Hoạt động"
     },
     "recent": {
       "title": "Đăng ký gần đây",
