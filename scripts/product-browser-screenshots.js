@@ -18,9 +18,8 @@ async (page) => {
         await page.getByRole('button',{name:'Phân tích CV',exact:true}).click();
         await page.getByTestId('match-evidence').waitFor({timeout:60000});
       } else if (role==='employer' && name==='desktop') {
-        await page.getByRole('button',{name:'Phân tích và xếp hạng',exact:true}).click();
         await page.getByTestId('ranked-applicant').first().waitFor({timeout:180000});
-        await page.getByTestId('ranked-applicant').first().locator('summary').click();
+        await page.getByTestId('ranked-applicant').first().getByRole('button').first().click();
       } else if(role==='admin') {
         await page.getByRole('heading',{name:'Fictional Demo Labs',exact:true}).waitFor();
       }

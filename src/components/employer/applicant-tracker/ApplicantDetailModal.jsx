@@ -73,7 +73,8 @@ const ApplicantDetailModal = ({ applicant, downloading, onClose, onDownloadResum
             })}
           </Field>
           <Field label={t("applicants.detail.availability")}>
-            {applicant.availability || t("applicants.detail.immediate")}
+            {/* "Immediate" is the API default, not text the applicant wrote */}
+            {!applicant.availability || applicant.availability === "Immediate" ? t("applicants.detail.immediate") : applicant.availability}
           </Field>
           <Field label={t("applicants.detail.expectedSalary")}>
             {applicant.expectedSalary || t("applicants.detail.notSpecified")}

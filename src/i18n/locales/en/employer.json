@@ -620,5 +620,49 @@
         "line2": "All transitions are recorded in the database"
       }
     }
+  },
+  "ranking": {
+    "title": "Ranking by match",
+    "subtitle": "AI scores each CV against this job, for reference only. Equal scores are ordered by the number of skills found in the CV.",
+    "tabRanking": "Match ranking",
+    "tabList": "All applications",
+    "tabsLabel": "How to view applicants",
+    "limited": "Ranking the {{limit}} most recent of {{total}} applications.",
+    "refresh": "Update ranking",
+    "analyzing": "Analyzing",
+    "analyzingHint": "Reading and scoring CVs. The first run can take about a minute.",
+    "noRequiredSkills": "The requirements of this job do not name specific skills, so scores differ little between applicants. List the skills you need in the requirements for a clearer ranking.",
+    "emptyText": "The ranking appears here once someone applies to this job.",
+    "rankLabel": "Rank",
+    "appliedOn": "Applied {{date}}",
+    "skillCount": "{{found}}/{{total}} skills found in CV",
+    "notScored": "Not scored",
+    "foundTitle": "Skills found in the CV",
+    "foundNone": "The CV mentions none of this job's skills.",
+    "quote": "“{{text}}”",
+    "required": "Required",
+    "skillStatus": {
+      "partial": "Learning",
+      "contradicted": "CV says no"
+    },
+    "missingTitle": "Not seen in the CV",
+    "missingRequired": "{{skill}} (required)",
+    "missingHint": "The applicant may still have these skills without listing them. Worth asking in the interview.",
+    "experienceTitle": "Experience",
+    "experienceRequired": "Job asks for {{years}} years",
+    "experienceUnknown": "The applicant did not declare any experience",
+    "rowError": {
+      "unreadable": "This CV could not be read. It may be a scanned image or a damaged file.",
+      "busy": "The system is busy. Update the ranking to score this CV.",
+      "missing": "The CV file was not found.",
+      "generic": "This CV was not scored. Update the ranking to try again."
+    },
+    "error": {
+      "busy": "The system is busy. Please try again in a few minutes.",
+      "unavailable": "Ranking is temporarily unavailable. Please try again later.",
+      "notFound": "This job was not found.",
+      "generic": "Ranking failed. Please try again."
+    },
+    "experienceDeclared": "Applicant declared: {{text}}"
   }
 }
