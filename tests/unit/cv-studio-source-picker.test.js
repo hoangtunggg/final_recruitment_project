@@ -2,7 +2,7 @@
 import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 import test from "node:test";
-import { sourceState } from "../../src/utils/resume-studio/source-model.js";
+import { savedCopiesOf, sourceState } from "../../src/utils/resume-studio/source-model.js";
 
 const pdf = { name: "cv.pdf", size: 1000 };
 const loaded = { formats: [{ extensions: [".pdf", ".docx"] }], max_file_bytes: 5 * 1024 * 1024, features: { parse: true } };
@@ -57,4 +57,11 @@ test("SourcePicker takes ready and the problem from sourceState only", () => {
   assert.match(source, /sourceState\(/);
   assert.doesNotMatch(source, /Boolean\(/);
   assert.doesNotMatch(source, /checkFile\(next/);
+});
+
+test("savedCopiesOf: only documents made from the chosen library CV, list order kept", () => {
+  const docs = [{ id: "b", source_resume_id: "r1" }, { id: "x", source_resume_id: "r2" }, { id: "m", source_resume_id: null }, { id: "a", source_resume_id: "r1" }];
+  assert.deepEqual(savedCopiesOf(docs, "r1").map((d) => d.id), ["b", "a"]);
+  assert.deepEqual(savedCopiesOf(docs, undefined), []);
+  assert.deepEqual(savedCopiesOf(undefined, "r1"), []);
 });
