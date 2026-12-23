@@ -1,21 +1,22 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button, Spinner } from "../ui";
-import { isContractSupported } from "../../utils/resume-studio/apply-flow";
+import { isContractSupported, needsDialog } from "../../utils/resume-studio/apply-flow";
 import StudioDialog from "./StudioDialog";
 import StudioError from "./StudioError";
 
 /**
- * Rewrite of one SAVED bullet: ask the server, show before/after; "apply" hands the variant to the shared apply flow,
- * which opens the same SuggestionDialog when inputs or confirmations are needed. `target` = null closes it.
+ * Suggestion for one SAVED bullet. `known` = the one the suggestions column already shows: no request is sent for it.
+ * Otherwise the server is asked. A suggestion with blanks or confirmations goes straight to the shared SuggestionDialog;
+ * only one that needs neither is previewed here, so nothing is applied unseen. `target` = null closes it.
  */
-const RewriteDialog = ({ withJd, target, rewrite, rewriting, rewriteError, contractVersion, onApply, onClose }) => {
+const RewriteDialog = ({ withJd, target, known = null, rewrite, rewriting, rewriteError, contractVersion, onApply, onClose }) => {
   const { t } = useTranslation("cvStudio");
   const [answer, setAnswer] = useState(null); // {target, result}: an answer counts only for the target it was asked for
   const asked = useRef(null);
 
   useEffect(() => {
-    if (!target) {
+    if (!target || known) {
       asked.current = null;
       return;
     }
@@ -24,11 +25,20 @@ const RewriteDialog = ({ withJd, target, rewrite, rewriting, rewriteError, contr
     rewrite(target).then((res) => {
       if (asked.current === target) setAnswer({ target, result: res ?? { suggestion_status: "failed" } });
     });
-  }, [target, rewrite]);
+  }, [target, known, rewrite]);
 
-  const result = answer?.target === target ? answer.result : null;
-  const variant = result?.suggestion_status === "ready" ? result.variant : null;
+  const asking = !known && rewriting;
+  const error = known ? null : rewriteError;
+  const result = answer && answer.target === target ? answer.result : null;
+  const variant = known ?? (result?.suggestion_status === "ready" ? result.variant : null);
   const supported = isContractSupported(contractVersion);
+  const handOver = Boolean(target && variant && supported && needsDialog(variant));
+  useEffect(() => {
+    if (!handOver) return;
+    onApply(variant);
+    onClose();
+  }, [handOver, variant, onApply, onClose]);
+
   const close = () => onClose();
   const apply = (suggestion) => {
     onApply(suggestion);
@@ -37,7 +47,7 @@ const RewriteDialog = ({ withJd, target, rewrite, rewriting, rewriteError, contr
 
   return (
     <StudioDialog
-      open={Boolean(target)}
+      open={Boolean(target) && !handOver}
       title={t("rewrite.title")}
       onClose={close}
       testId="rewrite-dialog"
@@ -55,12 +65,12 @@ const RewriteDialog = ({ withJd, target, rewrite, rewriting, rewriteError, contr
         </>
       }
     >
-      {rewriting || (!result && !rewriteError) ? (
+      {asking || (!variant && !result && !error) ? (
         <p className="flex items-center gap-2 text-muted" role="status">
           <Spinner size="sm" /> {t("rewrite.running")}
         </p>
-      ) : rewriteError ? (
-        <StudioError error={rewriteError} />
+      ) : error ? (
+        <StudioError error={error} />
       ) : variant ? (
         <>
           <dl className="grid gap-3 sm:grid-cols-2" data-testid="before-after">

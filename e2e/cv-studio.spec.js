@@ -124,13 +124,14 @@ test("2. review, apply with input, undo, apply again, save, re-check badge", asy
   await expect(page.getByTestId("needs-recheck")).toHaveCount(0);
 });
 
-test("3. DOCX flow, rewrite one bullet, stale suggestion changes nothing", async ({ page, request }) => {
+test("3. DOCX flow, suggestion for one bullet, stale suggestion changes nothing", async ({ page, request }) => {
   const user = await registerUser(request);
   await signInWithToken(page, user, "/cv-studio");
   await consent(page);
   await createDocument(page, "cv-vi.docx");
   await page.getByTestId("rewrite-button").first().click();
-  await expect(page.getByTestId("rewrite-dialog").getByTestId("before-after")).toBeVisible({ timeout: PARSE_TIMEOUT });
+  // With blanks to fill the shared dialog opens directly; without any, the preview does.
+  await expect(page.getByTestId("before-after")).toBeVisible({ timeout: PARSE_TIMEOUT });
   await page.getByRole("button", { name: /Hủy|Cancel/ }).click();
   await page.getByTestId("review-run").click();
   await expect(page.getByTestId("review-status")).toBeVisible({ timeout: PARSE_TIMEOUT });

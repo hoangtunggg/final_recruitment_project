@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button, Input } from "../ui";
 import { previewAfter } from "../../utils/resume-studio/apply-flow";
+import { isBulletFill } from "../../utils/resume-studio/bullet-suggestion";
 import { isValidInputText } from "../../utils/resume-studio/text-rules";
 import StudioDialog from "./StudioDialog";
 
@@ -98,11 +99,11 @@ const Body = ({ suggestion, onConfirm, onCancel }) => {
   );
 };
 
-/** The one dialog for applying a suggestion (review issue or rewritten bullet), with a before/after preview. */
+/** The one dialog for applying a suggestion (from the suggestions column or the button next to a bullet), with a before/after preview. */
 const SuggestionDialog = ({ suggestion, onConfirm, onCancel }) => {
   const { t } = useTranslation("cvStudio");
   return (
-    <StudioDialog open={Boolean(suggestion)} title={t("apply.title")} onClose={onCancel} testId="suggestion-dialog" wide>
+    <StudioDialog open={Boolean(suggestion)} title={t(isBulletFill(suggestion) ? "rewrite.title" : "apply.title")} onClose={onCancel} testId="suggestion-dialog" wide>
       {suggestion && <Body suggestion={suggestion} onConfirm={onConfirm} onCancel={onCancel} />}
     </StudioDialog>
   );
