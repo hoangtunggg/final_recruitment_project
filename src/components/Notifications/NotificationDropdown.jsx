@@ -96,7 +96,7 @@ const NotificationDropdown = () => {
           />
 
           {/* Dropdown Content */}
-          <div className="absolute right-0 z-20 mt-2 w-96 max-w-[calc(100vw-2rem)] overflow-hidden rounded-card border border-tint-line bg-surface shadow-card">
+          <div className="fixed inset-x-4 top-20 z-20 overflow-hidden sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2 sm:w-96 rounded-card border border-tint-line bg-surface shadow-card">
             {/* Header */}
             <div className="flex items-center justify-between gap-3 border-b border-line py-2 pl-4 pr-2">
               <h3 className="whitespace-nowrap font-semibold text-ink">{t("notifications.title")}</h3>
@@ -120,7 +120,7 @@ const NotificationDropdown = () => {
             </div>
 
             {/* Notifications List */}
-            <div className="max-h-96 divide-y divide-line overflow-y-auto">
+            <div className="max-h-96 overflow-y-auto">
               {notifications.length === 0 ? (
                 <div className="p-8 text-center text-muted">
                   <FiBell className="mx-auto mb-2 h-8 w-8 text-line-strong" aria-hidden="true" />
@@ -143,7 +143,7 @@ const NotificationDropdown = () => {
                       role="button"
                       tabIndex={0}
                       aria-label={t("notifications.open", { title })}
-                      className={`border-l-4 ${barColor(notification)} ${
+                      className={`border-l-4 border-t border-t-line first:border-t-0 ${barColor(notification)} ${
                         !notification.read ? "bg-primary-50 dark:bg-primary-900/30" : "bg-surface"
                       } cursor-pointer transition-colors hover:bg-tint`}
                     >
