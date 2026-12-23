@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next";
+import LinkedText from "../../components/common/LinkedText";
 import { Card } from "../../components/ui";
 
 /**
@@ -21,7 +22,9 @@ const PrivacyPolicyPage = () => {
               <h2 className="text-lg font-bold text-ink">{section.heading}</h2>
               <ul className="mt-2 list-disc space-y-1 pl-5 leading-relaxed text-muted">
                 {section.items.map((item) => (
-                  <li key={item}>{item}</li>
+                  <li key={item}>
+                    <LinkedText text={item} />
+                  </li>
                 ))}
               </ul>
             </section>

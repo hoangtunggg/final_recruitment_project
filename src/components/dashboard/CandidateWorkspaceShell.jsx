@@ -15,9 +15,9 @@ import "../../styles/workspace-ui.css";
  * strip, the left sidebar (off-canvas drawer below lg) and one header bar with the menu button, language, theme and
  * any page controls (`actions`). Before this, the dashboard had a sidebar and the interview pages had the public
  * Navbar, so moving between them changed the whole frame.
- *  - sidebar   props for JobSeekerSidebar on /dashboard (activeTab, onTabChange, counts); other pages pass nothing and
+ *  - sidebar   props for JobSeekerSidebar on /dashboard (activeTab, onTabChange); other pages pass nothing and
  *              the dashboard tabs become links to /dashboard#<tab>
- *  - slotRef   optional callback ref for the header title slot (the dashboard portals its PageHeader there)
+ *  - slotRef   optional callback ref for the header title slot (each page portals its PageHeader there)
  */
 const CandidateWorkspaceShell = ({ children, sidebar = {}, slotRef, actions = null, testId }) => {
   const { t } = useTranslation("candidate");
@@ -48,7 +48,7 @@ const CandidateWorkspaceShell = ({ children, sidebar = {}, slotRef, actions = nu
       >
         {t("shell.skip")}
       </a>
-      <div className="fixed inset-x-0 top-0 z-[60]">
+      <div className="fixed inset-x-0 top-0 z-[60] print:hidden">
         <TopBar />
       </div>
 
@@ -56,10 +56,10 @@ const CandidateWorkspaceShell = ({ children, sidebar = {}, slotRef, actions = nu
 
       <JobSeekerSidebar open={open} onClose={() => setOpen(false)} user={user} onLogout={handleLogout} {...sidebar} />
 
-      <div className="flex min-h-screen flex-col pt-2.5 lg:pl-64">
+      <div className="flex min-h-screen flex-col pt-2.5 lg:pl-64 print:p-0">
         <main id="candidate-main-content" tabIndex="-1" className="flex min-w-0 flex-1 flex-col bg-canvas">
           {/* The wrapper carries the test id and the stickiness; the bar inside is the single header layer. */}
-          <div data-testid="dashboard-header" className="sticky top-2.5 z-30">
+          <div data-testid="dashboard-header" className="sticky top-2.5 z-30 print:hidden">
             <WorkspaceTopBar
               slotRef={slotRef}
               stickyTop="top-2.5"

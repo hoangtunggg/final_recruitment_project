@@ -109,6 +109,9 @@ const ApplicantTracker = ({ jobId = null }) => {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [activeApplicant, statusChangeTarget, previewApplicant]);
 
+  // Nothing loaded yet (first load, or it failed): show "–", never a zero that looks like a real number.
+  const unknown = applicants.length === 0 && (loading || Boolean(error));
+
   const pipelineMetrics = useMemo(() => {
     const count = (...statuses) => applicants.filter((a) => statuses.includes(a.status)).length;
     return {
@@ -276,7 +279,7 @@ const ApplicantTracker = ({ jobId = null }) => {
             <span className={`text-[11px] font-bold uppercase tracking-wider ${tone}`}>
               {t(`employer:applicants.kpi.${key}`)}
             </span>
-            <p className="mt-1 text-2xl font-extrabold text-ink">{pipelineMetrics[key]}</p>
+            <p className="mt-1 text-2xl font-extrabold text-ink">{unknown ? "–" : pipelineMetrics[key]}</p>
           </Card>
         ))}
       </div>
@@ -350,16 +353,18 @@ const ApplicantTracker = ({ jobId = null }) => {
                 ))}
               </Select>
             )}
-            <p className="flex items-center space-x-1.5 px-1 text-xs font-semibold text-muted sm:justify-end">
-              <FiFilter className="h-3.5 w-3.5 text-primary-text" aria-hidden="true" />
-              <span>
-                {t("employer:applicants.showing", { shown: filteredApplicants.length, total: applicants.length })}
-              </span>
-            </p>
+            {!unknown && (
+              <p className="flex items-center space-x-1.5 px-1 text-xs font-semibold text-muted sm:justify-end">
+                <FiFilter className="h-3.5 w-3.5 text-primary-text" aria-hidden="true" />
+                <span>
+                  {t("employer:applicants.showing", { shown: filteredApplicants.length, total: applicants.length })}
+                </span>
+              </p>
+            )}
           </div>
         </Card>
 
-        <Card padding="none" className="overflow-hidden">
+        <Card padding="none" className="overflow-hidden" hidden={unknown && !loading}>
           {loading ? (
             <div className="space-y-4 p-8" role="status" aria-label={t("common:states.loading")}>
               {[1, 2, 3, 4].map((i) => (

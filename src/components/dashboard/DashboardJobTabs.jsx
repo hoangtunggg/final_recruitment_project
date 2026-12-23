@@ -1,6 +1,6 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
-import { FiBookmark, FiStar } from "react-icons/fi";
+import { FiHeart, FiStar } from "react-icons/fi";
 import { Button, Card } from "../ui";
 import CompactEmptyState from "../common/CompactEmptyState";
 import SavedJobCard from "./SavedJobCard";
@@ -9,7 +9,7 @@ import CandidateSkillsEditor from "./CandidateSkillsEditor";
 
 const GRID = "grid grid-cols-1 gap-3 md:grid-cols-2 2xl:grid-cols-3";
 
-/** Saved jobs tab: bookmarked listings (some may be closed) or an empty state. */
+/** Saved jobs tab: saved listings (some may be closed) or an empty state. */
 export const SavedJobsTab = ({ jobs, onRemove, onExplore }) => {
   const { t } = useTranslation("candidate");
   return (
@@ -35,7 +35,7 @@ export const SavedJobsTab = ({ jobs, onRemove, onExplore }) => {
       ) : (
         <Card padding="none">
           <CompactEmptyState
-            icon={<FiBookmark />}
+            icon={<FiHeart />}
             title={t("saved.emptyTitle")}
             description={t("saved.emptyDescription")}
             action={<Button size="sm" onClick={onExplore}>{t("common.exploreRecommended")}</Button>}

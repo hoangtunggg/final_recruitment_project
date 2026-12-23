@@ -28,7 +28,7 @@
     "cvListFailed": "Your saved CVs could not be loaded. You can still upload a PDF or DOCX file.",
     "cvHint": "Optional. Choose a saved CV or upload a PDF or DOCX file. Questions will follow your experience.",
     "jd": "Job description",
-    "jdHint": "Optional: paste the job description (JD) of the role you are applying for.",
+    "jdHint": "Optional: paste the job description of the role you are applying for.",
     "jdPlaceholder": "Paste the job description here",
     "continue": "Continue",
     "pickTrack": "Please choose the role you want to practise for first.",
@@ -317,6 +317,7 @@
     "newInterview": "New interview",
     "detailTitle": "Interview details",
     "back": "Back to history",
+    "practiceAgain": "Practise again",
     "loading": "Loading your interview history…",
     "loadFailed": "The interview history could not be loaded. Please try again.",
     "notFound": "This interview could not be found.",
@@ -337,7 +338,7 @@
     "link": "Learning roadmap",
     "title": "Your learning roadmap",
     "lead": "Your roadmap from practice interviews in one place: what to study next and where you have improved.",
-    "practice": "Practice again",
+    "practice": "Start practising",
     "empty": {
       "title": "You have no learning roadmap yet",
       "text": "Finish an interview past the technical questions and the AI will suggest a learning roadmap."

@@ -15,6 +15,16 @@ export const profilePayloadWithSkills = (profile, skills) => ({
   skills,
 });
 
+/** Skill names of a CV Studio document (`content.skills` = groups with `items`), as text for addSkills. */
+export const skillsTextOfCv = (content) =>
+  (Array.isArray(content?.skills) ? content.skills : []).flatMap((group) => (Array.isArray(group?.items) ? group.items : [])).join(",");
+
+/** The document edited last (the list may come in any order). */
+export const latestDocument = (documents) => {
+  const time = (d) => Date.parse(d.updated_at ?? d.updatedAt ?? "") || 0;
+  return documents.reduce((best, d) => (!best || time(d) > time(best) ? d : best), null);
+};
+
 /** Adds "a, b" typed at once; skips blanks and duplicates (case / accent insensitive); stops at the limit. */
 export const addSkills = (skills, input) => {
   const next = [...skills];

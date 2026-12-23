@@ -13,7 +13,7 @@ import DeleteJobDialog from "./manage-jobs/DeleteJobDialog";
 import { isJobLive, jobDisplayStatus } from "../../utils/job-visibility";
 
 // Filter option values (sent nowhere; labels come from common:enums)
-const STATUS_FILTERS = ["active", "Published", "Draft", "Closed"];
+const STATUS_FILTERS = ["active", "Draft", "Closed"]; // "active" also finds the older "Published" (isJobLive)
 const TYPE_FILTERS = ["Full-time", "Part-time", "Contract", "Internship", "Temporary"];
 
 const ManageJobs = () => {
@@ -92,9 +92,7 @@ const ManageJobs = () => {
     () =>
       jobs.map((job) => {
         const jobApps = applications.filter((app) => app.jobId === job.id);
-        const pendingCount = jobApps.filter(
-          (app) => app.status === "pending" || app.status === "under_review"
-        ).length;
+        const pendingCount = jobApps.filter((app) => app.status === "pending").length;
         return { ...job, applicationsCount: jobApps.length, pendingCount };
       }),
     [jobs, applications]
@@ -261,16 +259,18 @@ const ManageJobs = () => {
               </option>
             ))}
           </Select>
-          <p className="flex items-center space-x-1.5 px-1 text-xs font-semibold text-muted sm:justify-end">
-            <FiFilter className="h-3.5 w-3.5 text-primary-text" aria-hidden="true" />
-            <span>
-              {t("employer:manageJobs.showing", { shown: filteredJobs.length, total: jobs.length })}
-            </span>
-          </p>
+          {!loading && (
+            <p className="flex items-center space-x-1.5 px-1 text-xs font-semibold text-muted sm:justify-end">
+              <FiFilter className="h-3.5 w-3.5 text-primary-text" aria-hidden="true" />
+              <span>
+                {t("employer:manageJobs.showing", { shown: filteredJobs.length, total: jobs.length })}
+              </span>
+            </p>
+          )}
         </div>
       </Card>
 
-      <Card padding="none" className="overflow-hidden">
+      <Card padding="none" className="md:overflow-hidden">
         {loading ? (
           <div className="space-y-4 p-8" role="status" aria-label={t("common:states.loading")}>
             {[1, 2, 3, 4].map((i) => (

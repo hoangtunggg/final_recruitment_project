@@ -2,7 +2,7 @@
 // Steps: setup -> permission (device check) -> preparing (wait + countdown) -> question (voice only) -> result (report). The site Navbar stays on top
 // like on every other page; while the interview runs, leaving through a link asks first (useInterviewLeaveGuard).
 import { useCallback, useEffect, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useLocation, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useFeatureFlags } from "../../components/cv-studio/cv-studio-flag";
 import InterviewConfirmDialog from "../../components/interview/InterviewConfirmDialog";
@@ -13,6 +13,7 @@ import InterviewQuestionScreen from "../../components/interview/InterviewQuestio
 import InterviewResultScreen from "../../components/interview/InterviewResultScreen";
 import InterviewRoleGate from "../../components/interview/InterviewRoleGate";
 import InterviewSetupScreen from "../../components/interview/InterviewSetupScreen";
+import { readPreset } from "../../components/interview/interview-start-preset";
 import useInterviewHandoff from "../../hooks/useInterviewHandoff";
 import useInterviewLeaveGuard from "../../hooks/useInterviewLeaveGuard";
 import useInterviewSession from "../../hooks/useInterviewSession";
@@ -25,6 +26,7 @@ import { handoffReviewIdFor } from "../../utils/interview-handoff/handoff-wiring
 const InterviewRun = ({ onRestart }) => {
   const { t } = useTranslation("interview");
   const [searchParams, setSearchParams] = useSearchParams();
+  const { state: linkState } = useLocation();
   const { INTERVIEW_HANDOFF_ENABLED } = useFeatureFlags();
   const handleUnauthorized = useInterviewUnauthorizedRedirect(); // expired / revoked login: log in again, come back
 
@@ -49,6 +51,7 @@ const InterviewRun = ({ onRestart }) => {
     active: session.screen === "setup",
     onReady: session.begin,
     onUnauthorized: handleUnauthorized,
+    preset: readPreset(linkState), // "practise again" of a past interview
   });
 
   const { screen } = session;

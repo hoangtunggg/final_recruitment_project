@@ -14,7 +14,8 @@ import RecentJobsPanel from "./dashboard/RecentJobsPanel";
 import QuickActionsPanel from "./dashboard/QuickActionsPanel";
 import { isJobLive } from "../../utils/job-visibility";
 
-const isPending = (app) => app.status === "pending" || app.status === "under_review";
+// Same meaning as "Chờ xử lý" on the Applicants and Analytics pages: "under_review" has its own number there.
+const isPending = (app) => app.status === "pending";
 
 // Greeting line: the company name can be very long ("NGAN HANG TMCP ..."), keep it to ~24 characters.
 const shortenName = (name, max = 24) => (name.length > max ? `${name.slice(0, max - 1).trimEnd()}…` : name);

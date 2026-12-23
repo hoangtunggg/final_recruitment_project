@@ -21,7 +21,6 @@ const HistoryList = () => {
   return (
     <InterviewHistoryLayout testId="interview-history">
       <PageHeader
-        align="center"
         title={t("history.title")}
         subtitle={t("history.lead")}
         actions={

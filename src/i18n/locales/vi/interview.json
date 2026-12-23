@@ -28,7 +28,7 @@
     "cvListFailed": "Không tải được danh sách CV đã lưu. Bạn vẫn có thể tải lên tệp PDF hoặc DOCX.",
     "cvHint": "Không bắt buộc. Chọn CV đã lưu hoặc tải lên tệp PDF, DOCX. Câu hỏi sẽ bám theo kinh nghiệm của bạn.",
     "jd": "Mô tả công việc",
-    "jdHint": "Không bắt buộc: dán mô tả công việc (JD) của vị trí bạn ứng tuyển.",
+    "jdHint": "Không bắt buộc: dán mô tả công việc của vị trí bạn ứng tuyển.",
     "jdPlaceholder": "Dán mô tả công việc vào đây",
     "continue": "Tiếp tục",
     "pickTrack": "Bạn chọn vị trí muốn luyện phỏng vấn trước nhé.",
@@ -289,13 +289,13 @@
       "session_id_reused": "Buổi phỏng vấn này đã kết thúc. Bạn bắt đầu buổi mới nhé.",
       "interview_helper_quota_exceeded": "Bạn đã dùng hết lượt xử lý giọng nói hôm nay. Bạn có thể kết thúc buổi để xem đánh giá các câu đã trả lời.",
       "upstream_misconfigured": "Hệ thống đang bảo trì. Bạn thử lại sau ít phút nhé.",
-      "handoff_review_not_found": "Không tìm thấy bản review (có thể đã bị xóa). Hãy bỏ kết quả review hoặc review lại trong CV Studio.",
-      "handoff_consent_required": "Bạn chưa đồng ý (hoặc đã rút đồng ý) dùng kết quả review cho phỏng vấn. Hãy đồng ý bên dưới hoặc bỏ kết quả review.",
-      "review_stale": "Kết quả review đã cũ, hãy review lại trong CV Studio hoặc bỏ kết quả review.",
-      "handoff_job_mismatch": "Bản review này thuộc một job khác. Hãy bỏ kết quả review hoặc mở lại từ CV Studio.",
-      "handoff_retry_mismatch": "Chưa dùng được kết quả review cho lần bắt đầu này. Bạn thử lại hoặc bỏ kết quả review.",
-      "handoff_check_unavailable": "Chưa kiểm tra được kết quả review lúc này. Bạn thử lại sau ít phút.",
-      "invalid_handoff": "Kết quả review không dùng được cho buổi này. Hãy bỏ kết quả review hoặc review lại."
+      "handoff_review_not_found": "Không tìm thấy kết quả phân tích CV (có thể đã bị xóa). Hãy bỏ kết quả phân tích CV hoặc xem lại gợi ý trong CV Studio.",
+      "handoff_consent_required": "Bạn chưa đồng ý (hoặc đã rút đồng ý) dùng kết quả phân tích CV cho phỏng vấn. Hãy đồng ý bên dưới hoặc bỏ kết quả phân tích CV.",
+      "review_stale": "Kết quả phân tích CV đã cũ, hãy xem lại gợi ý trong CV Studio hoặc bỏ kết quả phân tích CV.",
+      "handoff_job_mismatch": "Kết quả này thuộc một việc làm khác. Hãy bỏ kết quả phân tích CV hoặc mở lại từ CV Studio.",
+      "handoff_retry_mismatch": "Chưa dùng được kết quả phân tích CV cho lần bắt đầu này. Bạn thử lại hoặc bỏ kết quả phân tích CV.",
+      "handoff_check_unavailable": "Chưa kiểm tra được kết quả phân tích CV lúc này. Bạn thử lại sau ít phút.",
+      "invalid_handoff": "Kết quả phân tích CV không dùng được cho buổi này. Hãy bỏ kết quả phân tích CV hoặc xem lại gợi ý."
     },
     "network": "Mất kết nối. Kiểm tra mạng rồi thử lại.",
     "streamCut": "AI chưa phản hồi xong. Bạn thử lại nhé.",
@@ -317,6 +317,7 @@
     "newInterview": "Buổi phỏng vấn mới",
     "detailTitle": "Chi tiết buổi phỏng vấn",
     "back": "Về lịch sử",
+    "practiceAgain": "Luyện lại",
     "loading": "Đang tải lịch sử phỏng vấn…",
     "loadFailed": "Chưa tải được lịch sử phỏng vấn. Bạn thử lại nhé.",
     "notFound": "Không tìm thấy buổi phỏng vấn này.",
@@ -337,7 +338,7 @@
     "link": "Lộ trình học",
     "title": "Lộ trình học của bạn",
     "lead": "Gom lộ trình từ các buổi luyện phỏng vấn: học gì tiếp theo, đã tiến bộ ở đâu.",
-    "practice": "Luyện lại",
+    "practice": "Luyện phỏng vấn ngay",
     "empty": {
       "title": "Bạn chưa có lộ trình học",
       "text": "Hoàn thành một buổi phỏng vấn qua phần câu hỏi kỹ thuật để AI gợi ý lộ trình học cho bạn."
@@ -419,27 +420,27 @@
     "cancel": "Ở lại phỏng vấn"
   },
   "handoff": {
-    "title": "Luyện phỏng vấn từ kết quả review CV",
-    "summary": "Buổi phỏng vấn sẽ ưu tiên tối đa 5 chủ đề từ các kỹ năng còn yếu hoặc còn thiếu trong bản review CV bạn vừa chọn. Không dùng nội dung CV. Kỹ năng không thuộc track bạn chọn sẽ bị bỏ qua.",
-    "loading": "Đang kiểm tra kết quả review...",
-    "remove": "Không dùng kết quả review",
+    "title": "Luyện phỏng vấn từ kết quả phân tích CV",
+    "summary": "Buổi phỏng vấn sẽ ưu tiên tối đa 5 chủ đề từ các kỹ năng còn yếu hoặc còn thiếu trong kết quả phân tích CV bạn vừa chọn. Không dùng nội dung CV. Kỹ năng không thuộc track bạn chọn sẽ bị bỏ qua.",
+    "loading": "Đang kiểm tra kết quả phân tích CV...",
+    "remove": "Không dùng kết quả phân tích CV",
     "revoke": "Rút đồng ý",
-    "revokeConfirm": "Rút đồng ý dùng kết quả review cho phỏng vấn? Bạn có thể đồng ý lại sau.",
+    "revokeConfirm": "Rút đồng ý dùng kết quả phân tích CV cho phỏng vấn? Bạn có thể đồng ý lại sau.",
     "revokeFailed": "Không rút được đồng ý lúc này. Hãy thử lại.",
     "keep": "Giữ nguyên",
     "retry": "Thử lại",
-    "unavailable": "Hiện chưa dùng được kết quả review cho phỏng vấn; buổi phỏng vấn sẽ diễn ra bình thường.",
-    "needsStudioConsent": "Bạn cần đồng ý dùng CV Studio trước khi dùng kết quả review cho phỏng vấn.",
+    "unavailable": "Hiện chưa dùng được kết quả phân tích CV cho phỏng vấn; buổi phỏng vấn sẽ diễn ra bình thường.",
+    "needsStudioConsent": "Bạn cần đồng ý dùng CV Studio trước khi dùng kết quả phân tích CV cho phỏng vấn.",
     "openStudio": "Mở CV Studio",
-    "decide": "Hãy đồng ý dùng kết quả review, hoặc chọn \"Không dùng kết quả review\" để phỏng vấn bình thường.",
-    "jobFailed": "Không tải được job của bản review này. Hãy thử lại sau, hoặc chọn \"Không dùng kết quả review\" để phỏng vấn bình thường.",
-    "startedWithout": "Không kiểm tra được kết quả review lúc này nên buổi phỏng vấn bắt đầu bình thường, không dùng kết quả review.",
+    "decide": "Hãy đồng ý dùng kết quả phân tích CV, hoặc chọn \"Không dùng kết quả phân tích CV\" để phỏng vấn bình thường.",
+    "jobFailed": "Không tải được việc làm của kết quả này. Hãy thử lại sau, hoặc chọn \"Không dùng kết quả phân tích CV\" để phỏng vấn bình thường.",
+    "startedWithout": "Không kiểm tra được kết quả phân tích CV lúc này nên buổi phỏng vấn bắt đầu bình thường, không dùng kết quả phân tích CV.",
     "dismiss": "Đóng",
     "reason": {
-      "document_changed": "CV đã đổi sau lần review.",
-      "review_version": "Bản review này có từ phiên bản cũ của tính năng.",
-      "no_handoff": "Bản review chưa có dữ liệu để luyện phỏng vấn.",
-      "jd_changed": "Mô tả job đã đổi sau lần review."
+      "document_changed": "CV đã đổi từ lúc có kết quả.",
+      "review_version": "Kết quả phân tích CV này có từ phiên bản cũ của tính năng.",
+      "no_handoff": "Kết quả phân tích CV chưa có dữ liệu để luyện phỏng vấn.",
+      "jd_changed": "Mô tả công việc đã đổi từ lúc có kết quả."
     }
   }
 }

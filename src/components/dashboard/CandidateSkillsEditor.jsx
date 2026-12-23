@@ -2,12 +2,15 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { FiX } from "react-icons/fi";
 import { Button, Card, Input } from "../ui";
+import { useFeatureFlags } from "../cv-studio/cv-studio-flag";
+import SkillsFromCvButton from "./SkillsFromCvButton";
 import { addSkills, MAX_CANDIDATE_SKILLS, MAX_SKILL_LENGTH } from "./candidate-skills-model";
 
 /** Skills the recommendations are based on: add (Enter, comma or button) and remove; each change is saved at once. */
 const CandidateSkillsEditor = ({ profileSkills }) => {
   const { t } = useTranslation("candidate");
   const { skills, loading, loadFailed, reload, saving, saveFailed, saveSkills } = profileSkills;
+  const { CV_STUDIO_ENABLED } = useFeatureFlags();
   const [draft, setDraft] = useState("");
   const full = skills.length >= MAX_CANDIDATE_SKILLS;
 
@@ -54,6 +57,7 @@ const CandidateSkillsEditor = ({ profileSkills }) => {
           {t("skillsEditor.add")}
         </Button>
       </div>
+      {CV_STUDIO_ENABLED && !full && <SkillsFromCvButton skills={skills} saveSkills={saveSkills} disabled={saving} />}
       {skills.length > 0 && (
         <ul className="mt-3 flex flex-wrap gap-2">
           {skills.map((skill) => (
