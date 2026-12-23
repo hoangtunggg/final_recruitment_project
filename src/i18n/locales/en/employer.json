@@ -1,11 +1,11 @@
 {
   "analytics": {
     "title": "Employer analytics",
-    "subtitle": "Genuine metrics computed directly from your published postings and applicant records",
+    "subtitle": "Figures from your job postings and applications",
     "refresh": "Refresh metrics",
     "refreshing": "Refreshing...",
-    "honestTitle": "Honest metrics guarantee:",
-    "honestText": "All figures shown below are aggregated in real time from database records. Page views and web cookies are not simulated to avoid misleading recruitment insights.",
+    "honestTitle": "About these figures:",
+    "honestText": "Based on your own jobs and applications, updated each time you open this page.",
     "loadFailed": "Failed to load analytics data. Please check your network connection.",
     "loadingStats": "Loading statistics",
     "kpi": {
@@ -34,7 +34,7 @@
     "funnel": {
       "title": "Application pipeline funnel",
       "subtitle": "Live status distribution of all candidate submissions",
-      "subtitleTruncated": "Status distribution across latest {{loaded}} candidate submissions ({{total}} total in database)",
+      "subtitleTruncated": "Status of the latest {{loaded}} applications ({{total}} in total)",
       "track": "Track applicants",
       "empty": "No candidate submissions recorded yet. Post active jobs to start building your talent pipeline."
     },
@@ -65,7 +65,7 @@
     "refreshing": "Updating...",
     "loadFailed": "Failed to load applications. Please check your network connection.",
     "retryLoading": "Retry loading",
-    "roleFallback": "Role #{{id}}",
+    "roleFallback": "Untitled role",
     "yourCompany": "Your company",
     "noResumeShort": "None",
     "review": "Review",
@@ -219,7 +219,7 @@
       "createFirstJob": "Create first job",
       "recently": "Recently",
       "anonymous": "Anonymous candidate",
-      "roleFallback": "Role #{{id}}",
+      "roleFallback": "Untitled role",
       "applied": "Applied {{date}}",
       "review": "Review"
     },
@@ -228,7 +228,7 @@
       "subtitle": "Real application volume by position",
       "manage": "Manage",
       "emptyTitle": "No job postings yet",
-      "emptyText": "Create a position to start receiving genuine candidate applications.",
+      "emptyText": "Create a position to start receiving candidate applications.",
       "postJob": "Post job",
       "applications": "applications",
       "pending": "{{n}} pending"
@@ -427,12 +427,10 @@
     "skipToMain": "Skip to main content",
     "sidebarLabel": "Employer navigation",
     "brand": "Employer Hub",
-    "tagline": "Talent & Recruitment",
     "closeSidebar": "Close sidebar",
     "openSidebar": "Open sidebar",
     "collapseSidebar": "Collapse sidebar",
     "expandSidebar": "Expand sidebar",
-    "workspace": "Workspace",
     "roleBadge": "Employer",
     "employerFallback": "Employer",
     "portal": "Employer Portal",
@@ -530,7 +528,7 @@
   },
   "settings": {
     "title": "Employer settings",
-    "subtitle": "Review authenticated credentials and organization permissions",
+    "subtitle": "Account, company and security",
     "organizationFallback": "Employer organization",
     "mediaTitle": "Public company presence:",
     "mediaText": "Add a logo and cover image in Workspace & Role. They will be reused consistently on company and job cards.",
@@ -541,18 +539,16 @@
     },
     "profile": {
       "title": "Profile information",
-      "subtitle": "Verified attributes associated with your user session",
+      "subtitle": "The account you are signed in with",
       "name": "Full name / contact",
       "email": "Email address",
-      "userId": "User identifier (ID)",
-      "copyId": "Copy user ID",
       "status": "Account status",
       "statusValue": "Active & verified"
     },
     "org": {
       "title": "Organization & workspace access",
       "subtitle": "Roles and permissions assigned to your employer portal account",
-      "roleTitle": "System role: {{role}}",
+      "roleTitle": "Role: {{role}}",
       "roleText": "Full authority to post, edit, close, and review jobs and applicants",
       "granted": "Granted",
       "orgTitle": "Employer organization",
@@ -562,14 +558,14 @@
       "enforced": "Enforced"
     },
     "security": {
-      "title": "Security & authentication",
-      "subtitle": "Information regarding current session and authentication tokens",
-      "jwtTitle": "JWT token authentication",
-      "jwtText": "Protected with cryptographic signature & Bearer authentication",
+      "title": "Account security",
+      "subtitle": "How HireReady protects your account",
       "active": "Active",
-      "passwordTitle": "Password storage",
-      "passwordText": "Hashed securely with bcrypt on the server",
-      "secured": "Secured"
+      "passwordTitle": "Protected password",
+      "passwordText": "Stored in a form nobody can read back",
+      "secured": "Secured",
+      "sessionTitle": "Protected sign-in",
+      "sessionText": "Only people signed in with this account can see your data"
     },
     "shortcuts": {
       "title": "Employer Hub shortcuts",
@@ -607,7 +603,7 @@
       },
       "underReview": {
         "title": "Mark under review",
-        "desc": "Application status changes through the API.",
+        "desc": "Update the application status so the candidate can follow it.",
         "line1": "",
         "line2": ""
       },
@@ -627,7 +623,7 @@
         "title": "Hiring decision",
         "desc": "Extend an offer or gracefully close the application.",
         "line1": "Valid final statuses: accepted, rejected, withdrawn",
-        "line2": "All transitions are recorded in the database"
+        "line2": "Every change is recorded"
       }
     }
   },

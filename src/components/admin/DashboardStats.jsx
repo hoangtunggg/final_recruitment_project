@@ -1,6 +1,13 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
-import { FiBriefcase, FiUsers, FiFileText, FiActivity, FiUserCheck, FiShield } from "react-icons/fi";
+import {
+  ActivityIcon,
+  DocumentIcon,
+  JobsIcon,
+  PeopleIcon,
+  PersonCheckIcon,
+  ShieldIcon,
+} from "../ui/workspace-icons";
 import { Card } from "../ui";
 import StatCard from "../employer/EmployerStatCard";
 import { useLocale } from "../../i18n/helpers";
@@ -24,7 +31,7 @@ const BreakdownGroup = ({ icon, iconClass, title, children }) => {
   return (
     <div className="min-w-0">
       <h3 className="mb-2 flex items-center text-[13px] font-medium text-muted">
-        <Icon className={`mr-1.5 h-4 w-4 ${iconClass}`} aria-hidden="true" />
+        <Icon className={`mr-1.5 h-[18px] w-[18px] ${iconClass}`} aria-hidden="true" />
         {title}
       </h3>
       <div className="grid grid-cols-3 gap-2">{children}</div>
@@ -63,26 +70,26 @@ const DashboardStats = ({ stats, loading = false }) => {
     <div className="space-y-4">
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         <StatCard
-          icon={FiBriefcase}
+          icon={JobsIcon}
           label={t("dashboard.stats.totalJobs")}
           value={fmt(stats?.totalJobs)}
           footnote={t("dashboard.stats.jobsDesc")}
         />
         <StatCard
-          icon={FiUsers}
+          icon={PeopleIcon}
           tone="success"
           label={t("dashboard.stats.totalUsers")}
           value={fmt(stats?.totalUsers)}
           footnote={t("dashboard.stats.activeBadge", { n: fmt(stats?.activeUsers) })}
         />
         <StatCard
-          icon={FiFileText}
+          icon={DocumentIcon}
           label={t("dashboard.stats.totalApplications")}
           value={fmt(stats?.totalApplications)}
           footnote={t("dashboard.stats.appsDesc")}
         />
         <StatCard
-          icon={FiActivity}
+          icon={ActivityIcon}
           tone="warning"
           label={t("dashboard.stats.recentTitle")}
           value={fmt(stats?.recentActivity)}
@@ -92,14 +99,14 @@ const DashboardStats = ({ stats, loading = false }) => {
 
       <Card padding="sm" className="grid gap-4 md:grid-cols-2 md:gap-0 md:divide-x md:divide-line">
         <div className="md:pr-5">
-          <BreakdownGroup icon={FiShield} iconClass="text-primary-text" title={t("dashboard.stats.roleTitle")}>
+          <BreakdownGroup icon={ShieldIcon} iconClass="text-primary-text" title={t("dashboard.stats.roleTitle")}>
             <MiniStat label={t("dashboard.stats.seekers")} value={fmt(roleCount("jobseeker"))} tone={TONE_BRAND} />
             <MiniStat label={t("dashboard.stats.employers")} value={fmt(roleCount("employer"))} tone={TONE_WARM} />
             <MiniStat label={t("dashboard.stats.admins")} value={fmt(roleCount("admin"))} tone={TONE_BRAND} />
           </BreakdownGroup>
         </div>
         <div className="md:pl-5">
-          <BreakdownGroup icon={FiUserCheck} iconClass="text-success" title={t("dashboard.stats.statusTitle")}>
+          <BreakdownGroup icon={PersonCheckIcon} iconClass="text-success [--icon-accent:currentColor]" title={t("dashboard.stats.statusTitle")}>
             <MiniStat label={t("userStatus.active")} value={fmt(stats?.activeUsers)} tone={TONE_OK} />
             <MiniStat label={t("userStatus.inactive")} value={fmt(stats?.inactiveUsers)} tone={TONE_NEUTRAL} />
             <MiniStat label={t("userStatus.blocked")} value={fmt(stats?.blockedUsers)} tone={TONE_BAD} />

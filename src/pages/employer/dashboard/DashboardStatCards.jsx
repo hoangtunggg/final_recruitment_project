@@ -1,5 +1,5 @@
 import React from "react";
-import { FiBriefcase, FiUsers, FiCalendar, FiClock } from "react-icons/fi";
+import { CalendarIcon, ClockIcon, JobsIcon, PeopleIcon } from "../../../components/ui/workspace-icons";
 import { useTranslation } from "react-i18next";
 import { Card } from "../../../components/ui";
 import StatCard from "../../../components/employer/EmployerStatCard";
@@ -49,7 +49,7 @@ const DashboardStatCards = ({ metrics, loading }) => {
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
       <StatCard
         to="/employer/jobs"
-        icon={FiBriefcase}
+        icon={JobsIcon}
         tone="primary"
         label={t("dashboard.stats.activeJobs")}
         value={metrics.activeJobs}
@@ -57,7 +57,7 @@ const DashboardStatCards = ({ metrics, loading }) => {
       />
       <StatCard
         to="/employer/applicants"
-        icon={FiUsers}
+        icon={PeopleIcon}
         tone="success"
         label={t("dashboard.stats.totalApplicants")}
         value={metrics.totalApplications}
@@ -65,7 +65,7 @@ const DashboardStatCards = ({ metrics, loading }) => {
       />
       <StatCard
         to="/employer/applicants"
-        icon={FiClock}
+        icon={ClockIcon}
         tone="warning"
         label={t("dashboard.stats.pendingReviews")}
         value={metrics.pendingReviews}
@@ -73,7 +73,7 @@ const DashboardStatCards = ({ metrics, loading }) => {
       />
       <StatCard
         to="/employer/interviews"
-        icon={FiCalendar}
+        icon={CalendarIcon}
         tone="primary"
         label={t("dashboard.stats.interviewsActive")}
         value={metrics.interviews}

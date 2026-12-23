@@ -1,19 +1,16 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import { FiChevronRight, FiChevronDown, FiX, FiLogOut } from "react-icons/fi";
 import {
-  FiHome,
-  FiBriefcase,
-  FiUsers,
-  FiFileText,
-  FiChevronRight,
-  FiChevronDown,
-  FiBarChart2,
-  FiSettings,
-  FiBell,
-  FiX,
-  FiLogOut,
-} from "react-icons/fi";
+  BellIcon,
+  ChartIcon,
+  DocumentIcon,
+  HomeIcon,
+  JobsIcon,
+  PeopleIcon,
+  SettingsIcon,
+} from "../ui/workspace-icons";
 import useAuth from "../../hooks/useAuth";
 import SidebarCollapseButton from "../common/SidebarCollapseButton";
 import { Brand, Button } from "../ui";
@@ -21,10 +18,10 @@ import { Brand, Button } from "../ui";
 // Sidebar structure. `id` doubles as the section key used by AdminLayout (routes) and the test id.
 // Items with `children` render as a collapsible group; labels live in admin.json under `nav.*`.
 const NAV_ITEMS = [
-  { id: "dashboard", icon: FiHome, labelKey: "nav.dashboard" },
+  { id: "dashboard", icon: HomeIcon, labelKey: "nav.dashboard" },
   {
     group: "jobs",
-    icon: FiBriefcase,
+    icon: JobsIcon,
     labelKey: "nav.jobManagement",
     children: [
       { id: "jobs", labelKey: "nav.allJobs" },
@@ -33,7 +30,7 @@ const NAV_ITEMS = [
   },
   {
     group: "users",
-    icon: FiUsers,
+    icon: PeopleIcon,
     labelKey: "nav.userManagement",
     children: [
       { id: "users", labelKey: "nav.allUsers" },
@@ -41,10 +38,10 @@ const NAV_ITEMS = [
       { id: "companies", labelKey: "nav.companies" },
     ],
   },
-  { id: "applications", icon: FiFileText, labelKey: "nav.applications" },
-  { id: "reports", icon: FiBarChart2, labelKey: "nav.reports" },
-  { id: "notifications", icon: FiBell, labelKey: "nav.notifications" },
-  { id: "settings", icon: FiSettings, labelKey: "nav.settings" },
+  { id: "applications", icon: DocumentIcon, labelKey: "nav.applications" },
+  { id: "reports", icon: ChartIcon, labelKey: "nav.reports" },
+  { id: "notifications", icon: BellIcon, labelKey: "nav.notifications" },
+  { id: "settings", icon: SettingsIcon, labelKey: "nav.settings" },
 ];
 
 const ROW_BASE =

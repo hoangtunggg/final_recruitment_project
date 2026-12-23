@@ -2,7 +2,6 @@ import React, { useState, useEffect, useCallback, useMemo } from "react";
 import { Link } from "react-router-dom";
 import {
   FiCalendar,
-  FiClock,
   FiUser,
   FiCheckCircle,
   FiAlertCircle,
@@ -10,6 +9,7 @@ import {
   FiSearch,
   FiArrowRight,
 } from "react-icons/fi";
+import { CalendarIcon, ClockIcon, DoneIcon } from "../../components/ui/workspace-icons";
 import { useTranslation } from "react-i18next";
 import { applicationService } from "../../services/applicationService";
 import { jobService } from "../../services/jobService";
@@ -215,7 +215,7 @@ const InterviewManagement = () => {
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <StatCard
-          icon={FiCalendar}
+          icon={CalendarIcon}
           tone="primary"
           chip={{ text: t("employer:interviews.stats.pipelineChip") }}
           label={t("employer:interviews.stats.total")}
@@ -223,7 +223,7 @@ const InterviewManagement = () => {
           footnote={t("employer:interviews.stats.totalFootnote")}
         />
         <StatCard
-          icon={FiClock}
+          icon={ClockIcon}
           tone="warning"
           chip={{ text: t("employer:interviews.stats.upcomingChip") }}
           label={t("employer:interviews.stats.scheduled")}
@@ -231,7 +231,7 @@ const InterviewManagement = () => {
           footnote={t("employer:interviews.stats.scheduledFootnote")}
         />
         <StatCard
-          icon={FiCheckCircle}
+          icon={DoneIcon}
           tone="success"
           chip={{ text: t("employer:interviews.stats.doneChip") }}
           label={t("employer:interviews.stats.completed")}

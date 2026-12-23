@@ -1,22 +1,21 @@
 {
   "dashboard": {
     "title": "Bảng điều khiển quản trị",
-    "subtitle": "Số liệu nền tảng và nhật ký kiểm toán theo thời gian thực",
+    "subtitle": "Số liệu nền tảng và nhật ký hoạt động",
     "refresh": "Làm mới dữ liệu",
     "refreshing": "Đang làm mới...",
-    "refreshTitle": "Làm mới số liệu thống kê và nhật ký kiểm toán",
+    "refreshTitle": "Làm mới số liệu thống kê và nhật ký hoạt động",
     "loadError": "Không thể tải dữ liệu nền tảng. Vui lòng kiểm tra kết nối mạng.",
     "audit": {
-      "title": "Nhật ký kiểm toán",
+      "title": "Nhật ký hoạt động",
       "viewAll": "Xem toàn bộ nhật ký",
-      "emptyTitle": "Chưa có nhật ký kiểm toán nào",
-      "emptyDesc": "Các thay đổi quản trị và thao tác đổi trạng thái được tự động ghi vào bảng kiểm toán và sẽ hiển thị tại đây.",
-      "by": "Thực hiện bởi",
-      "target": "Đối tượng",
-      "ip": "IP",
-      "system": "Hệ thống / tự động",
+      "emptyTitle": "Chưa có nhật ký hoạt động nào",
+      "emptyDesc": "Các thay đổi quản trị và thao tác đổi trạng thái được tự động ghi lại và hiển thị tại đây.",
+      "by": "Người thực hiện",
+      "target": "Tài khoản liên quan",
+      "system": "Hệ thống",
       "userId": "Người dùng #{{id}}",
-      "fallbackAction": "Kiểm toán"
+      "fallbackAction": "Hoạt động"
     },
     "recent": {
       "title": "Đăng ký gần đây",
@@ -84,7 +83,7 @@
     },
     "details": {
       "ariaLabel": "Chi tiết nhà tuyển dụng",
-      "account": "Tài khoản nhà tuyển dụng #{{id}} • {{email}}",
+      "account": "Tài khoản nhà tuyển dụng • {{email}}",
       "close": "Đóng hộp thoại",
       "closeButton": "Đóng",
       "loading": "Đang tải hồ sơ công ty và tin tuyển dụng...",
@@ -127,21 +126,21 @@
       "deleted": "Đã xóa tài khoản nhà tuyển dụng {{name}}"
     },
     "errors": {
-      "load": "Không thể tải danh sách nhà tuyển dụng từ cơ sở dữ liệu",
+      "load": "Chưa tải được danh sách nhà tuyển dụng. Vui lòng thử lại.",
       "updateStatus": "Không thể cập nhật trạng thái nhà tuyển dụng",
       "delete": "Không thể xóa tài khoản nhà tuyển dụng"
     }
   },
   "notifications": {
     "title": "Thông báo",
-    "unreadOne": "Bạn có {{n}} thông báo chưa đọc được lưu trong cơ sở dữ liệu",
-    "unreadOther": "Bạn có {{n}} thông báo chưa đọc được lưu trong cơ sở dữ liệu",
+    "unreadOne": "Bạn có {{n}} thông báo chưa đọc",
+    "unreadOther": "Bạn có {{n}} thông báo chưa đọc",
     "allCaughtUp": "Bạn đã xem hết! Không có thông báo chưa đọc.",
     "markAllRead": "Đánh dấu tất cả đã đọc",
     "clearAll": "Xóa tất cả",
     "refresh": "Làm mới thông báo",
-    "scopeLabel": "Phạm vi người nhận:",
-    "scopeBody": "Thông báo chỉ hiển thị cho tài khoản bạn đang đăng nhập. Trạng thái đã đọc và thời gian được lưu trong cơ sở dữ liệu giữa các phiên.",
+    "scopeLabel": "Chỉ mình bạn thấy:",
+    "scopeBody": "Đây là thông báo gửi riêng cho tài khoản của bạn.",
     "searchPlaceholder": "Tìm thông báo theo tiêu đề hoặc nội dung...",
     "filterLabel": "Lọc thông báo",
     "filter": {
@@ -174,7 +173,7 @@
       "cleared": "Đã xóa toàn bộ thông báo"
     },
     "errors": {
-      "load": "Không thể tải thông báo từ cơ sở dữ liệu.",
+      "load": "Chưa tải được thông báo. Vui lòng thử lại.",
       "update": "Không thể cập nhật thông báo.",
       "delete": "Không thể xóa thông báo.",
       "markAll": "Không thể đánh dấu tất cả là đã đọc.",
@@ -183,10 +182,9 @@
   },
   "reports": {
     "title": "Báo cáo & phân tích",
-    "subtitle": "Số liệu thực từ cơ sở dữ liệu, tổng hợp theo thời gian và nhật ký kiểm toán được lưu lâu dài.",
+    "subtitle": "Số liệu hoạt động của nền tảng và lịch sử thao tác quản trị.",
     "refresh": "Làm mới dữ liệu",
     "exportCsv": "Xuất CSV",
-    "exportJson": "Xuất JSON",
     "exporting": "Đang xuất...",
     "loading": "Đang tải báo cáo và số liệu phân tích...",
     "errorTitle": "Không thể hiển thị số liệu phân tích",
@@ -196,7 +194,7 @@
       "jobs": "Tin tuyển dụng",
       "users": "Người dùng",
       "applications": "Hồ sơ ứng tuyển",
-      "audit": "Nhật ký kiểm toán"
+      "audit": "Nhật ký hoạt động"
     },
     "rangeLabel": "Khoảng thời gian",
     "range": {
@@ -208,14 +206,13 @@
     },
     "feedback": {
       "refreshed": "Đã làm mới dữ liệu phân tích",
-      "auditExported": "Đã tải xuống nhật ký kiểm toán",
-      "jsonExported": "Đã xuất báo cáo dạng JSON",
+      "auditExported": "Đã tải xuống nhật ký hoạt động",
       "csvExported": "Đã xuất báo cáo dạng CSV",
       "exportFailed": "Không thể tạo tệp báo cáo"
     },
     "errors": {
       "stats": "Không thể tải số liệu phân tích của nền tảng. Vui lòng kiểm tra mạng và thử lại.",
-      "audit": "Không thể tải nhật ký kiểm toán."
+      "audit": "Chưa tải được nhật ký hoạt động. Vui lòng thử lại."
     },
     "overview": {
       "totalUsers": "Tổng người dùng",
@@ -227,7 +224,7 @@
       "activity7": "Hoạt động 7 ngày",
       "activity7Hint": "Hồ sơ nộp trong 7 ngày qua",
       "periodTitle": "Hoạt động trong kỳ đã chọn ({{range}})",
-      "periodHint": "Dữ liệu mới thêm vào cơ sở dữ liệu trong khoảng thời gian này",
+      "periodHint": "Số lượng phát sinh trong khoảng thời gian này",
       "newUsers": "Người dùng mới:",
       "newJobs": "Tin mới:",
       "newApplications": "Hồ sơ mới:",
@@ -241,13 +238,13 @@
       "appsOne": "{{n}} hồ sơ",
       "appsOther": "{{n}} hồ sơ",
       "disclosureTitle": "Minh bạch về dữ liệu",
-      "disclosureBody": "Lượt xem trang, tỷ lệ thoát và thời gian tuyển dụng trung bình không được hiển thị vì chưa bật theo dõi truy cập. Mọi số lượng và tỷ lệ đều lấy trực tiếp từ bản ghi đã xác thực trong cơ sở dữ liệu ứng dụng."
+      "disclosureBody": "Chưa có số liệu về lượt xem trang, tỷ lệ thoát và thời gian tuyển dụng trung bình."
     },
     "jobs": {
       "byListing": "Tin theo trạng thái hiển thị",
       "byModeration": "Tin theo trạng thái kiểm duyệt",
       "byType": "Tin theo loại hình công việc",
-      "topApplied": "Tin nhiều hồ sơ nhất (tổng trong cơ sở dữ liệu)",
+      "topApplied": "Tin nhiều hồ sơ nhất",
       "noTopApplied": "Chưa có hồ sơ ứng tuyển nào cho các tin đang tuyển.",
       "colTitle": "Vị trí tuyển dụng",
       "colCompany": "Công ty tuyển dụng",
@@ -271,16 +268,15 @@
       "ofTotal": "{{pct}}% tổng số"
     },
     "audit": {
-      "actionFilter": "Lọc theo hành động:",
-      "allActions": "Tất cả hành động",
-      "showing": "Hiển thị {{shown}} trên {{total}} sự kiện đã ghi nhận",
-      "empty": "Không có bản ghi kiểm toán nào khớp với bộ lọc.",
+      "actionFilter": "Lọc theo thao tác:",
+      "allActions": "Tất cả thao tác",
+      "showing": "Hiển thị {{shown}} / {{total}} hoạt động",
+      "empty": "Không có hoạt động nào khớp với bộ lọc.",
       "timestamp": "Thời gian",
-      "action": "Hành động",
+      "action": "Thao tác",
       "performedBy": "Người thực hiện",
-      "targetUser": "Người bị tác động",
+      "targetUser": "Tài khoản liên quan",
       "details": "Chi tiết",
-      "ipAddress": "Địa chỉ IP",
       "unknown": "Không rõ",
       "notAvailable": "Không có",
       "system": "Hệ thống",
@@ -293,13 +289,13 @@
       "title": "Báo cáo quản trị HireReady: {{type}}",
       "generated": "Ngày tạo: {{date}}",
       "range": "Khoảng thời gian lọc: {{range}}",
-      "totals": "Tổng bản ghi trong cơ sở dữ liệu — Người dùng: {{users}}, Tin tuyển dụng: {{jobs}}, Hồ sơ ứng tuyển: {{apps}}",
+      "totals": "Tổng cộng — Người dùng: {{users}}, Tin tuyển dụng: {{jobs}}, Hồ sơ ứng tuyển: {{apps}}",
       "within": "Trong khoảng: {{range}}",
       "metric": "Chỉ số",
       "value": "Giá trị",
       "notes": "Ghi chú",
       "totalUsers": "Tổng người dùng đã đăng ký",
-      "totalUsersNote": "Tổng toàn thời gian trong cơ sở dữ liệu",
+      "totalUsersNote": "Tổng toàn thời gian",
       "activeUsers": "Người dùng hoạt động",
       "activeUsersNote": "Người dùng ở trạng thái hoạt động",
       "inactiveUsers": "Người dùng không hoạt động",
@@ -334,11 +330,11 @@
   },
   "settings": {
     "title": "Cài đặt hệ thống",
-    "subtitle": "Cấu hình thiết lập toàn hệ thống, quy tắc xác thực và chính sách thông báo.",
+    "subtitle": "Thiết lập chung, bảo mật và thông báo của toàn hệ thống.",
     "reload": "Tải lại",
-    "loading": "Đang tải cài đặt hệ thống từ cơ sở dữ liệu...",
-    "noticeLabel": "Bảo mật & cô lập kiểm toán:",
-    "noticeBody": "Các bí mật cốt lõi của hệ thống (khóa JWT, mật khẩu cơ sở dữ liệu) chỉ được quản lý qua biến môi trường được bảo vệ và không thể xem hay ghi đè trên giao diện. Mọi thay đổi cài đặt đều được ghi bất biến vào nhật ký kiểm toán quản trị.",
+    "loading": "Đang tải cài đặt...",
+    "noticeLabel": "Lưu ý:",
+    "noticeBody": "Thay đổi ở đây áp dụng cho toàn hệ thống và được ghi lại trong nhật ký quản trị.",
     "errorLabel": "Lỗi:",
     "tabsLabel": "Nhóm cài đặt",
     "tabs": {
@@ -358,10 +354,10 @@
       "requireEmailVerification": "Yêu cầu xác minh email trước khi ứng tuyển"
     },
     "email": {
-      "smtpHost": "Máy chủ SMTP",
-      "smtpPort": "Cổng SMTP",
-      "smtpUser": "Tên đăng nhập SMTP",
-      "smtpPassword": "Mật khẩu SMTP",
+      "smtpHost": "Máy chủ gửi thư",
+      "smtpPort": "Cổng kết nối",
+      "smtpUser": "Tên đăng nhập gửi thư",
+      "smtpPassword": "Mật khẩu gửi thư",
       "showPassword": "Hiện mật khẩu",
       "hidePassword": "Ẩn mật khẩu",
       "passwordHint": "Mật khẩu được ẩn để bảo mật. Giữ nguyên “••••••••••” để dùng lại thông tin đăng nhập hiện tại.",
@@ -413,16 +409,16 @@
       "reset": "Đặt lại nhóm “{{tab}}” về mặc định",
       "resetting": "Đang đặt lại...",
       "save": "Lưu cài đặt",
-      "saving": "Đang lưu vào cơ sở dữ liệu..."
+      "saving": "Đang lưu..."
     },
     "confirmReset": "Bạn có chắc muốn đặt lại cài đặt nhóm “{{tab}}” về mặc định của hệ thống? Mọi thay đổi chưa lưu trong nhóm này sẽ bị ghi đè.",
     "feedback": {
-      "saved": "Đã lưu cài đặt vào cơ sở dữ liệu.",
+      "saved": "Đã lưu cài đặt.",
       "resetDone": "Đã đặt lại cài đặt nhóm “{{tab}}” về mặc định."
     },
     "errors": {
-      "load": "Không thể tải cài đặt hệ thống từ máy chủ.",
-      "save": "Không thể lưu cài đặt lên máy chủ.",
+      "load": "Chưa tải được cài đặt. Vui lòng thử lại.",
+      "save": "Chưa lưu được cài đặt. Vui lòng thử lại.",
       "reset": "Không thể đặt lại cài đặt nhóm “{{tab}}”."
     }
   },
@@ -450,7 +446,7 @@
     "pending": "Chờ kích hoạt"
   },
   "auditDetails": {
-    "deleted": "Đã xóa tài khoản {{name}} ({{email}}), vai trò {{role}}",
+    "deleted": "Đã xóa tài khoản {{name}} ({{email}}), vai trò: {{role}}",
     "role": "Đổi vai trò thành {{value}}",
     "status": "Đổi trạng thái thành {{value}}"
   }

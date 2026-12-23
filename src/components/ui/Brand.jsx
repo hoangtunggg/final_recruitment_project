@@ -15,7 +15,8 @@ const Brand = ({ showTagline = false, size = "md", className = "" }) => {
         src="/logo.png"
         alt={t("app.logoAlt")}
         className={cx(
-          "shrink-0 object-contain",
+          // The logo is navy: a white tile keeps it visible in dark mode
+          "shrink-0 object-contain dark:rounded-lg dark:bg-white dark:p-1",
           large ? "h-12 w-12" : "h-9 w-9 sm:h-10 sm:w-10"
         )}
       />

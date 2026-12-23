@@ -11,15 +11,8 @@ import { useEnumLabel, useLocale } from "../../i18n/helpers";
 import useAuth from "../../hooks/useAuth";
 import useAuditText from "../../hooks/useAuditText";
 import { shortId } from "../../utils/audit-log-text";
-import {
-  FiRefreshCw,
-  FiActivity,
-  FiUser,
-  FiAlertCircle,
-  FiCheckCircle,
-  FiArrowRight,
-  FiClock,
-} from "react-icons/fi";
+import { FiRefreshCw, FiAlertCircle, FiCheckCircle, FiArrowRight, FiClock } from "react-icons/fi";
+import { ActivityIcon, PersonIcon } from "../../components/ui/workspace-icons";
 
 const ROLE_TONES = { admin: "primary", employer: "warning", jobseeker: "info" };
 
@@ -29,7 +22,7 @@ const PanelHeader = ({ icon, title, to, linkLabel }) => {
   return (
     <div className="flex items-center justify-between gap-3 border-b border-line px-5 py-3">
       <div className="flex min-w-0 items-center space-x-2">
-        <Icon className="h-4 w-4 shrink-0 text-primary-text" aria-hidden="true" />
+        <Icon className="h-5 w-5 shrink-0 text-primary-text" aria-hidden="true" />
         <h2 className="truncate text-base font-extrabold text-ink">{title}</h2>
       </div>
       <Link
@@ -105,7 +98,7 @@ const AdminDashboard = () => {
     fetchDashboardData();
   }, [fetchDashboardData]);
 
-  // The log holds account ids only: name the signed-in admin, shorten the others (full id in the tooltip)
+  // The log holds account ids only: name the signed-in admin, shorten the others
   const userLabel = (id) => (id === user?.id && user?.name) || t("dashboard.audit.userId", { id: shortId(id) });
 
   return (
@@ -149,7 +142,7 @@ const AdminDashboard = () => {
         {/* Audit trail (2 cols) */}
         <Card padding="none" className="lg:col-span-2 overflow-hidden flex flex-col">
           <PanelHeader
-            icon={FiActivity}
+            icon={ActivityIcon}
             title={t("dashboard.audit.title")}
             to="/admin/reports"
             linkLabel={t("dashboard.audit.viewAll")}
@@ -181,21 +174,16 @@ const AdminDashboard = () => {
                     <div className="flex min-w-0 items-start space-x-3">
                       <AuditActionBadge action={log.action} className="shrink-0 whitespace-nowrap" />
                       <div className="min-w-0">
-                        <p className="break-words text-sm font-medium text-ink" title={log.details || undefined}>
+                        <p className="break-words text-sm font-medium text-ink">
                           {auditText(log) || log.action?.replace(/_/g, " ")}
                         </p>
                         <div className="mt-0.5 flex flex-wrap items-center gap-x-2 text-xs text-muted">
-                          <span title={log.performedBy || undefined}>
+                          <span>
                             {t("dashboard.audit.by")}: <strong className="font-medium text-ink">{performedBy}</strong>
                           </span>
                           {targetUser && (
-                            <span title={log.targetUserId || undefined}>
+                            <span>
                               • {t("dashboard.audit.target")}: <strong className="font-medium text-ink">{targetUser}</strong>
-                            </span>
-                          )}
-                          {log.ipAddress && (
-                            <span className="hidden md:inline">
-                              • {t("dashboard.audit.ip")}: {log.ipAddress}
                             </span>
                           )}
                         </div>
@@ -227,7 +215,7 @@ const AdminDashboard = () => {
         {/* Recent registrations (1 col) */}
         <Card padding="none" className="overflow-hidden flex flex-col">
           <PanelHeader
-            icon={FiUser}
+            icon={PersonIcon}
             title={t("dashboard.recent.title")}
             to="/admin/users"
             linkLabel={t("dashboard.recent.all")}
@@ -285,7 +273,7 @@ const AdminDashboard = () => {
               })}
             </ul>
           ) : (
-            <CompactEmptyState icon={<FiUser />} title={t("dashboard.recent.empty")} />
+            <CompactEmptyState icon={<PersonIcon />} title={t("dashboard.recent.empty")} />
           )}
         </Card>
       </div>

@@ -262,7 +262,7 @@
     "quotaExceeded": "Bạn đã dùng hết lượt luyện phỏng vấn hôm nay. Mai bạn quay lại nhé.",
     "voiceDown": "Mất kết nối giọng nói. Kiểm tra mạng rồi thử lại.",
     "codes": {
-      "session_not_found": "Buổi phỏng vấn đã hết hạn trên máy chủ. Bạn bắt đầu buổi mới nhé.",
+      "session_not_found": "Buổi phỏng vấn đã hết hạn. Bạn bắt đầu buổi mới nhé.",
       "audio_too_long": "Câu trả lời quá dài. Hãy trả lời gọn hơn (dưới 3 phút).",
       "invalid_audio": "Không đọc được bản ghi âm. Bạn thử ghi lại nhé.",
       "unauthorized": "Phiên làm việc đã hết hạn. Bạn tải lại trang rồi đăng nhập lại nhé.",
