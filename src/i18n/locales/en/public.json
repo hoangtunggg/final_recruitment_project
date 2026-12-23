@@ -63,8 +63,9 @@
       "cta": "Start a practice interview"
     },
     "postedAgo": "Posted {{when}}",
-    "checkCv": "Check my CV against this job",
-    "checkCvHint": "See whether your CV backs the skills this job asks for."
+    "checkCv": "Optimize my CV for this job",
+    "checkCvHint": "See what your CV is missing for this job and get suggestions to improve it.",
+    "createCv": "Create a CV for this job"
   },
   "apply": {
     "title": "Apply for this position",

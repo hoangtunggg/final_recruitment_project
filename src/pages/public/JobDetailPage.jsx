@@ -33,8 +33,11 @@ const JobDetailPage = () => {
   const [copied, setCopied] = useState(false);
   const [coverFailed, setCoverFailed] = useState(false);
 
-  // "Check my CV against this job": signed-in jobseekers only, behind both CV Studio flags.
-  const cvCheckTo = canShowJobCta({ flag: CV_STUDIO_JD_ENABLED, isAuthenticated, role: user?.role }) ? studioJobUrl(job?.id ?? id) : null;
+  // "Optimize my CV for this job": signed-in jobseekers only, behind both CV Studio flags. It follows the fit result; the header
+  // keeps it only while the fit panel is off.
+  const showAnalysis = import.meta.env.VITE_CVJD_MATCHING_ENABLED === "true" && isAuthenticated && user?.role === "jobseeker";
+  const studioEnabled = canShowJobCta({ flag: CV_STUDIO_JD_ENABLED, isAuthenticated, role: user?.role });
+  const cvCheckTo = studioEnabled && !showAnalysis ? studioJobUrl(job?.id ?? id) : null;
   const goBack = () => navigate(backTarget(user?.role));
   const backLabel = isAuthenticated ? t("jobDetail.backToDashboard") : t("jobDetail.backToJobs");
 
@@ -91,9 +94,7 @@ const JobDetailPage = () => {
           )}
         </div>
 
-        {import.meta.env.VITE_CVJD_MATCHING_ENABLED === "true" &&
-          isAuthenticated &&
-          user?.role === "jobseeker" && <JobMatchAnalysis jobId={id} />}
+        {showAnalysis && <JobMatchAnalysis jobId={id} studioEnabled={studioEnabled} />}
 
         <JobDetailHeader
           job={job}

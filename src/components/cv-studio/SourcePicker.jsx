@@ -6,17 +6,19 @@ import useParseFocus from "../../hooks/useParseFocus";
 import useStudioLibrary from "../../hooks/useStudioLibrary";
 import { resumeService } from "../../services/resumeService";
 import { pixelProblem } from "../../utils/resume-studio/image-pixels";
-import { acceptAttribute, allowedExtensions, checkFile, formatBytes, isImageFile, ocrOffered, problemKey, sourceState } from "../../utils/resume-studio/source-model";
+import { acceptAttribute, allowedExtensions, checkFile, formatBytes, isImageFile, ocrOffered, problemKey, savedCopiesOf, sourceState } from "../../utils/resume-studio/source-model";
 import LibraryPicker from "./LibraryPicker";
 import OcrGuidance from "./OcrGuidance";
 import ParseWaiting from "./ParseWaiting";
+import SavedCopyNotice from "./SavedCopyNotice";
 import StudioError from "./StudioError";
 
 /**
  * Step after consent: a new file or a CV from the library. Formats, `accept` and the size limit come from capabilities.
  * `onParse({file, sourceResumeId})` starts the parse; the library file is read (not changed) and sent as a File.
+ * `documents` = the saved documents (undefined while loading): a library CV that already has one is opened, reading it again is optional.
  */
-const SourcePicker = ({ capabilities, quota, parsing, error, onParse, onCancel, onRetry, preselectResumeId }) => {
+const SourcePicker = ({ capabilities, quota, parsing, error, onParse, onCancel, onRetry, preselectResumeId, documents, jobId }) => {
   const { t } = useTranslation("cvStudio");
   const library = useStudioLibrary();
   const [mode, setMode] = useState(preselectResumeId ? "library" : "upload");
@@ -36,6 +38,8 @@ const SourcePicker = ({ capabilities, quota, parsing, error, onParse, onCancel, 
   const ready = checkedReady && !fileProblem;
   const noQuota = quota && quota.remaining <= 0;
   const chosen = mode === "upload" ? file : null;
+  const savedCopies = mode === "library" ? savedCopiesOf(documents, selected?.id) : [];
+  const hasSavedCopy = savedCopies.length > 0;
 
   const onFile = (event) => {
     const next = event.target.files?.[0] ?? null;
@@ -88,6 +92,7 @@ const SourcePicker = ({ capabilities, quota, parsing, error, onParse, onCancel, 
           {t("source.fromLibrary")}
         </button>
       </div>
+      {hasSavedCopy && !parsing && <SavedCopyNotice copies={savedCopies} jobId={jobId} />}
       <div className="mt-4">
         {mode === "upload" ? (
           <div className="space-y-2">
@@ -113,13 +118,14 @@ const SourcePicker = ({ capabilities, quota, parsing, error, onParse, onCancel, 
           </p>
         )}
       </div>
+      {mode === "library" && documents && selected && !hasSavedCopy && <p className="mt-3 text-sm text-muted">{t("source.whyParse")}</p>}
       <StudioError error={error || fetchError} onRetry={onRetry} className="mt-3" />
       <div className="mt-4 flex flex-wrap items-center gap-3">
         {parsing ? (
           <ParseWaiting isImage={isImageFile(chosen, capabilities)} onCancel={onCancel} />
         ) : (
-          <Button onClick={start} disabled={!ready || noQuota} loading={fetching} data-testid="parse-button">
-            {t("source.parse")}
+          <Button onClick={start} variant={hasSavedCopy ? "outline" : "primary"} disabled={!ready || noQuota} loading={fetching} data-testid="parse-button">
+            {t(hasSavedCopy ? "source.savedCopy.parseAgain" : "source.parse")}
           </Button>
         )}
         {quota && <span className="text-sm text-muted">{t("source.quota", { remaining: quota.remaining, limit: quota.limit })}</span>}

@@ -82,3 +82,7 @@ export function sourceState({ mode, file, resume, capabilities, downloadProblem 
   const problem = libraryExtensions(capabilities).includes(ext) ? downloadProblem : ext === ".doc" ? "legacy_doc" : "unsupported";
   return { problem, ready: !problem, unavailable: false };
 }
+
+/** Saved documents made from this library CV, newest first (the order of the documents list). */
+export const savedCopiesOf = (documents, resumeId) =>
+  resumeId ? (documents ?? []).filter((d) => (d.source_resume_id ?? d.sourceResumeId) === resumeId) : [];
