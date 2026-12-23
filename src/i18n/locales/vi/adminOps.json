@@ -1,7 +1,7 @@
 {
   "dashboard": {
     "title": "Bảng điều khiển quản trị",
-    "subtitle": "Số liệu nền tảng và nhật ký hoạt động theo thời gian thực",
+    "subtitle": "Số liệu nền tảng và nhật ký hoạt động",
     "refresh": "Làm mới dữ liệu",
     "refreshing": "Đang làm mới...",
     "refreshTitle": "Làm mới số liệu thống kê và nhật ký hoạt động",
@@ -11,9 +11,9 @@
       "viewAll": "Xem toàn bộ nhật ký",
       "emptyTitle": "Chưa có nhật ký hoạt động nào",
       "emptyDesc": "Các thay đổi quản trị và thao tác đổi trạng thái được tự động ghi lại và hiển thị tại đây.",
-      "by": "Thực hiện bởi",
-      "target": "Đối tượng",
-      "system": "Hệ thống / tự động",
+      "by": "Người thực hiện",
+      "target": "Tài khoản liên quan",
+      "system": "Hệ thống",
       "userId": "Người dùng #{{id}}",
       "fallbackAction": "Hoạt động"
     },
@@ -268,14 +268,14 @@
       "ofTotal": "{{pct}}% tổng số"
     },
     "audit": {
-      "actionFilter": "Lọc theo hành động:",
-      "allActions": "Tất cả hành động",
-      "showing": "Hiển thị {{shown}} trên {{total}} sự kiện đã ghi nhận",
+      "actionFilter": "Lọc theo thao tác:",
+      "allActions": "Tất cả thao tác",
+      "showing": "Hiển thị {{shown}} / {{total}} hoạt động",
       "empty": "Không có hoạt động nào khớp với bộ lọc.",
       "timestamp": "Thời gian",
-      "action": "Hành động",
+      "action": "Thao tác",
       "performedBy": "Người thực hiện",
-      "targetUser": "Người bị tác động",
+      "targetUser": "Tài khoản liên quan",
       "details": "Chi tiết",
       "unknown": "Không rõ",
       "notAvailable": "Không có",
@@ -446,7 +446,7 @@
     "pending": "Chờ kích hoạt"
   },
   "auditDetails": {
-    "deleted": "Đã xóa tài khoản {{name}} ({{email}}), vai trò {{role}}",
+    "deleted": "Đã xóa tài khoản {{name}} ({{email}}), vai trò: {{role}}",
     "role": "Đổi vai trò thành {{value}}",
     "status": "Đổi trạng thái thành {{value}}"
   }

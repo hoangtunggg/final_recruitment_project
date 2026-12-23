@@ -1,19 +1,19 @@
 {
   "dashboard": {
     "title": "Administrator dashboard",
-    "subtitle": "Real-time platform metrics and audit log",
+    "subtitle": "Platform figures and activity log",
     "refresh": "Refresh data",
     "refreshing": "Refreshing...",
     "refreshTitle": "Refresh statistics and audit records",
     "loadError": "Unable to load platform data. Please check your network connection.",
     "audit": {
-      "title": "Audit trail",
+      "title": "Activity log",
       "viewAll": "Full audit trail",
       "emptyTitle": "No audit logs recorded yet",
       "emptyDesc": "Administrative changes and status operations are automatically logged to the audit table and will appear here.",
       "by": "By",
-      "target": "Target",
-      "system": "System / Automated",
+      "target": "Account",
+      "system": "System",
       "userId": "User #{{id}}",
       "fallbackAction": "Audit"
     },
@@ -194,7 +194,7 @@
       "jobs": "Job analytics",
       "users": "User analytics",
       "applications": "Application analytics",
-      "audit": "Audit logs"
+      "audit": "Activity log"
     },
     "rangeLabel": "Date range",
     "range": {
@@ -268,14 +268,14 @@
       "ofTotal": "{{pct}}% of total"
     },
     "audit": {
-      "actionFilter": "Action filter:",
+      "actionFilter": "Filter by action:",
       "allActions": "All actions",
-      "showing": "Showing {{shown}} of {{total}} recorded events",
+      "showing": "Showing {{shown}} of {{total}} activities",
       "empty": "No audit records match the selected filter.",
       "timestamp": "Timestamp",
       "action": "Action",
       "performedBy": "Performed by",
-      "targetUser": "Target user",
+      "targetUser": "Account",
       "details": "Details",
       "unknown": "Unknown",
       "notAvailable": "N/A",
@@ -446,7 +446,7 @@
     "pending": "Pending"
   },
   "auditDetails": {
-    "deleted": "Deleted the account {{name}} ({{email}}), role {{role}}",
+    "deleted": "Deleted the account {{name}} ({{email}}), role: {{role}}",
     "role": "Role changed to {{value}}",
     "status": "Status changed to {{value}}"
   }

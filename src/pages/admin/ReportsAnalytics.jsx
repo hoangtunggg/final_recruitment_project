@@ -27,7 +27,7 @@ import { Button, PageHeader } from "../../components/ui";
 import { useEnumLabel, useLocale } from "../../i18n/helpers";
 import useAuth from "../../hooks/useAuth";
 import useAuditText from "../../hooks/useAuditText";
-import { shortId } from "../../utils/audit-log-text";
+import { readAuditDetails, shortId } from "../../utils/audit-log-text";
 
 const ReportsAnalytics = () => {
   const { t } = useTranslation("adminOps");
@@ -805,6 +805,7 @@ const ReportsAnalytics = () => {
                     </td>
                     <td className="px-5 py-3.5 whitespace-nowrap text-muted">
                       {log.targetUser?.name ||
+                        readAuditDetails(log.details)?.name ||
                         (log.targetUserId
                           ? t("reports.audit.userId", { id: shortId(log.targetUserId) })
                           : t("reports.audit.notAvailable"))}
