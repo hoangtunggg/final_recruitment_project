@@ -61,8 +61,8 @@ test("ConsentRow: the choice is limited to the allowed versions; a purpose witho
   const set = render(props(consentItem(CV, "v1", { allowed: ["v1", "v2"] }), "v1"));
   assert.match(set, /<select[^>]*data-testid="runtime-field-consent.cv_studio.notice_version"/);
   assert.deepEqual([...set.matchAll(/<option[^>]*value="([^"]*)"/g)].map((match) => match[1]), ["v1", "v2"]);
-  assert.match(set, /data-source="env"/);
-  assert.match(set, /Thông báo consent CV Studio/);
+  assert.doesNotMatch(set, /runtime-changed|<code/);
+  assert.match(set, /Thông báo xin đồng ý khi dùng CV Studio/);
 
   const unset = render(props(consentItem(HANDOFF, "", { source: "default" }), ""));
   assert.match(unset, /<option[^>]*value=""[^>]*disabled[^>]*>— chưa đặt —</);
@@ -103,7 +103,7 @@ test("ConsentRow shows the reason when the server or the screen refuses the vers
 
 test("SystemSettings has the Consent tab: in the tab list, among the runtime tabs (own footer), mounted", () => {
   const page = text("src/pages/admin/SystemSettings.jsx");
-  assert.match(page, /\{ id: "consent", icon: FiCheckSquare \}/);
+  assert.match(page, /\{ id: "consent", icon: ConsentIcon \}/);
   assert.match(page, /\["runtimeLimits", "consent", "statusOptions", "history"\]\.includes\(activeTab\)/);
   assert.match(page, /activeTab === "consent" && <ConsentTab \/>/);
   assert.match(text("src/components/admin/settings/ConsentTab.jsx"), /useRuntimeSettings\(CONSENT_TAB_GROUPS\)/);

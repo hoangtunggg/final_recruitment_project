@@ -120,11 +120,24 @@
     "delete": "Delete notification: {{title}}",
     "empty": "No notifications yet",
     "new": "New",
-    "viewAll": "View all notifications",
     "justNow": "Just now",
     "minutesAgo": "{{n}}m ago",
     "hoursAgo": "{{n}}h ago",
-    "yesterday": "Yesterday"
+    "yesterday": "Yesterday",
+    "texts": {
+      "statusUpdated": {
+        "title": "Application updated",
+        "message": "Your application status: {{status}}."
+      },
+      "submitted": {
+        "title": "Application submitted",
+        "message": "Your application was submitted successfully."
+      },
+      "newApplication": {
+        "title": "New application received",
+        "message": "{{name}} applied for {{job}}."
+      }
+    }
   },
   "validation": {
     "required": "This field is required",

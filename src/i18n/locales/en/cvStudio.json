@@ -57,7 +57,15 @@
     "cancel": "Cancel",
     "imageNote": "The photo itself never leaves our server and is never sent to an AI. Only the text read from it, with personal details hidden, is used to fill the form; you will check every line.",
     "waitingOcr": "Reading the text in the image. This can take up to about a minute; keep this tab open.",
-    "waitedSeconds": "Waited {{seconds}} s"
+    "waitedSeconds": "Waited {{seconds}} s",
+    "whyParse": "CV Studio needs to split your CV into sections so you can edit it. Once you save it, you can open it next time without reading it again.",
+    "savedCopy": {
+      "title": "You already have an editable copy of this CV",
+      "more": "Other copies in the documents list below: {{total}}.",
+      "open": "Open the saved copy",
+      "openForJob": "Open and optimize",
+      "parseAgain": "Read the original file again"
+    }
   },
   "confirm": {
     "original": {
@@ -204,8 +212,8 @@
   },
   "conflict": {
     "title": "This CV was changed elsewhere",
-    "withRevision": "The latest version on the server is version {{revision}}.",
-    "withoutRevision": "The server has a newer version than the one you are editing.",
+    "withRevision": "The latest saved version is version {{revision}}.",
+    "withoutRevision": "A newer version than the one you are editing has been saved.",
     "loadLatest": "Load latest version",
     "loadLatestWarn": "Your unsaved changes will be lost. Copy them first if you need them.",
     "copyLocal": "Copy my content",

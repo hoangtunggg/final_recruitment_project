@@ -49,7 +49,7 @@ test("StatusOptionRow: a hidden row is unchecked; label problems show their own 
 
 test("SystemSettings has the tab (own footer, mounted); the tab uses the status group; the status choosers read the configured list", () => {
   const page = text("src/pages/admin/SystemSettings.jsx");
-  assert.match(page, /\{ id: "statusOptions", icon: FiList \}/);
+  assert.match(page, /\{ id: "statusOptions", icon: StepsIcon \}/);
   assert.match(page, /\["runtimeLimits", "consent", "statusOptions", "history"\]\.includes\(activeTab\)/);
   assert.match(page, /activeTab === "statusOptions" && <StatusOptionsTab \/>/);
   assert.match(text("src/components/admin/settings/StatusOptionsTab.jsx"), /useRuntimeSettings\(STATUS_TAB_GROUPS\)/);

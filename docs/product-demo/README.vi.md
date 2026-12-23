@@ -4,7 +4,7 @@ Hồ sơ này chạy giao diện React và backend thật, dữ liệu hư cấu
 
 ## Khởi động
 
-Tại thư mục repository, cần Docker Compose v2, Python 3 và bộ T0 đã có tại `ml-service/artifacts-e5/pretrained`. Kiểm tra RC1/model/tokenizer/calibration được chạy trước khi khởi động. Không tải model hoặc gọi AI API bên ngoài.
+Cần Docker Compose v2 và Python 3.10+. Script tự tải T0 từ [GitHub Releases](TEAM_SETUP.vi.md) khi thiếu, xác minh SHA-256 rồi nạp model offline trên CPU. Không gọi AI API bên ngoài.
 
 ```bash
 bash scripts/product-demo.sh start
@@ -43,7 +43,7 @@ Không dùng `down -v`, prune hoặc reset DB. Lệnh stop giữ dữ liệu. C�
 ## Kiểm thử / tái lập
 
 ```bash
-python3 scripts/verify-product-invariants.py
+python3 scripts/e5-demo.py --offline T0
 python3 scripts/test-product-api.py
 npm run build
 # Dùng Python environment có pytest, không cần model/GPU:

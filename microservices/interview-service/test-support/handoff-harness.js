@@ -36,7 +36,7 @@ function newState() {
 }
 
 // `pool` (an own test schema): the REAL session / handoff stores run on it instead of the in-memory twin (race tests, SQL only).
-async function startHandoffHarness({ handoff = true, studio = true, limit = 3, pool = null } = {}) {
+async function startHandoffHarness({ handoff = true, studio = true, limit = 3, pool = null, deps: extraDeps = {} } = {}) {
   await openIdentityFixture();
   const state = newState();
   const resume = http.createServer(async (req, res) => {
@@ -77,7 +77,10 @@ async function startHandoffHarness({ handoff = true, studio = true, limit = 3, p
   process.env.INTERVIEW_HANDOFF_ENABLED = handoff ? "true" : "false";
   require("../src/cv-studio/ai-json-client").resetCapabilitiesCache();
   const sessions = pool ? require("../src/session-store") : createFakeSessionStore({ limit });
-  const deps = pool ? { currentJobJd: async () => state.jobJd } : { sessions, handoffStore: sessions, currentJobJd: async () => state.jobJd };
+  const deps = {
+    ...(pool ? { currentJobJd: async () => state.jobJd } : { sessions, handoffStore: sessions, currentJobJd: async () => state.jobJd, previousResults: async () => null }),
+    ...extraDeps,
+  };
   const { router } = require("../src/server");
   const app = express();
   app.use(express.json());

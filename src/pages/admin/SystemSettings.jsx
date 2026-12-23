@@ -1,11 +1,6 @@
 import React, { useState, useEffect } from "react";
 import {
-  FiSettings,
-  FiMail,
-  FiLock,
-  FiCreditCard,
   FiStar,
-  FiBell,
   FiSave,
   FiEye,
   FiEyeOff,
@@ -13,11 +8,19 @@ import {
   FiAlertCircle,
   FiCheckCircle,
   FiShield,
-  FiSliders,
-  FiClock,
-  FiCheckSquare,
-  FiList,
 } from "react-icons/fi";
+import {
+  BellIcon,
+  ClockIcon,
+  ConsentIcon,
+  LockIcon,
+  MailIcon,
+  PlanIcon,
+  SettingsIcon,
+  SlidersIcon,
+  StarIcon,
+  StepsIcon,
+} from "../../components/ui/workspace-icons";
 import { useTranslation } from "react-i18next";
 import settingService from "../../services/settingService";
 import { Button, PageHeader } from "../../components/ui";
@@ -205,17 +208,17 @@ const SystemSettings = () => {
   };
 
   const tabs = [
-    { id: "general", icon: FiSettings },
-    { id: "email", icon: FiMail },
-    { id: "security", icon: FiLock },
-    { id: "subscriptions", icon: FiCreditCard },
-    { id: "notifications", icon: FiBell },
-    { id: "featured", icon: FiStar },
+    { id: "general", icon: SettingsIcon },
+    { id: "email", icon: MailIcon },
+    { id: "security", icon: LockIcon },
+    { id: "subscriptions", icon: PlanIcon },
+    { id: "notifications", icon: BellIcon },
+    { id: "featured", icon: StarIcon },
     // Runtime settings (spec 021): own load / save / reset, own footer; they do not touch the settings state above.
-    { id: "runtimeLimits", icon: FiSliders },
-    { id: "consent", icon: FiCheckSquare },
-    { id: "statusOptions", icon: FiList },
-    { id: "history", icon: FiClock },
+    { id: "runtimeLimits", icon: SlidersIcon },
+    { id: "consent", icon: ConsentIcon },
+    { id: "statusOptions", icon: StepsIcon },
+    { id: "history", icon: ClockIcon },
   ];
   const isRuntimeTab = ["runtimeLimits", "consent", "statusOptions", "history"].includes(activeTab);
 
@@ -282,22 +285,24 @@ const SystemSettings = () => {
       {/* Settings Card */}
       <div className="bg-surface rounded-card shadow-card border border-tint-line overflow-hidden">
         {/* Tab Navigation */}
-        <div className="border-b border-line overflow-x-auto">
-          <nav className="flex space-x-4 sm:space-x-8 px-4 sm:px-6 min-w-max" aria-label={t("settings.tabsLabel")}>
+        <div className="border-b border-line">
+          <nav className="flex flex-wrap gap-x-5 px-4 sm:px-6" aria-label={t("settings.tabsLabel")}>
             {tabs.map((tab) => {
               const Icon = tab.icon;
               const isActive = activeTab === tab.id;
               return (
                 <button
                   key={tab.id}
+                  type="button"
+                  aria-current={isActive ? "page" : undefined}
                   onClick={() => setActiveTab(tab.id)}
-                  className={`py-4 px-1 border-b-2 font-medium text-sm flex items-center transition-colors ${
+                  className={`-mb-px whitespace-nowrap border-b-2 px-1 py-3.5 text-sm font-medium flex items-center transition-colors ${
                     isActive
                       ? "border-primary-600 text-primary-text"
                       : "border-transparent text-muted hover:text-ink hover:border-line-strong"
                   }`}
                 >
-                  <Icon className="h-4 w-4 mr-2" />
+                  <Icon className="mr-2 h-5 w-5" />
                   {t(`settings.tabs.${tab.id}`)}
                 </button>
               );

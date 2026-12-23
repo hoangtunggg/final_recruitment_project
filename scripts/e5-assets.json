@@ -1,0 +1,52 @@
+{
+  "T0": {
+    "asset": "e5-T0.tar",
+    "sha256": "54a18c75bd2aaac59383dad706fca57e3b0f32c7374dd013167cadbf77a05960",
+    "files": {
+      "pretrained/config.json": "69137736cab8b8903a07fe8afaafdda25aac55415a12a55d1bffa9f581abf959",
+      "pretrained/tokenizer_config.json": "a1d6bc8734a6f635dc158508bef000f8e2e5a759c7d92f984b2c86e5ff53425b",
+      "pretrained/tokenizer.json": "0b44a9d7b51c3c62626640cda0e2c2f70fdacdc25bbbd68038369d14ebdf4c39",
+      "pretrained/model.safetensors": "1a55775f53449dac10a2bcbc312469fac40b96d53198c407081a831f81c98477",
+      "pretrained/README.md": "0038de97aee16258cecbad7ffda4b4febd6953e747a00e0ddbc8e6ed241e9c1c",
+      "pretrained/modules.json": "c6e29747481e8b5dd2b58401966aeac910de39092f90cda9a704b1545f902b04",
+      "pretrained/sentence_bert_config.json": "948201d8329907aae938fa62f9ceeed53f5694dacc2b87b9f3b78b37ee986529",
+      "pretrained/sentencepiece.bpe.model": "cfc8146abe2a0488e9e2a0c56de7952f7c11ab059eca145a0a727afce0db2865",
+      "pretrained/special_tokens_map.json": "d05497f1da52c5e09554c0cd874037a083e1dc1b9cfd48034d1c717f1afc07a7",
+      "final-candidate/calibration.json": "66236cc921251d6a9957aff7bdffb884ac7f53b365f17d9d867d593ee07e6f63",
+      "final-candidate/release-candidate-manifest.json": "7059a87bce5355847d15ff6802e9babcec4ac3c00077e4c2814d83d8157c4c9b"
+    }
+  },
+  "T2": {
+    "asset": "e5-T2.tar",
+    "sha256": "5b54bda553a0d0710d98098fa8072902206890ca7675a53bdca8e42809b4855c",
+    "files": {
+      "kaggle-results/run-002/checkpoints/T2/config.json": "8cf2f848ca376fab39cb9ea37c09a793f940e81abbde929cef1d8bd7013de83b",
+      "kaggle-results/run-002/checkpoints/T2/tokenizer_config.json": "073baeda1d4206d2884440810a167a690bfbf44c2ddc38185418fb7bb0e2dc79",
+      "kaggle-results/run-002/checkpoints/T2/tokenizer.json": "013ee4d5884a2e49945b7181b918285367b7e2ebcba843106ce22e2635bb4a8a",
+      "kaggle-results/run-002/checkpoints/T2/model.safetensors": "a989cc032875c5ae58537346bafd86eacd156d775f5d03da6eaf29abf9a137aa",
+      "kaggle-results/run-002/checkpoints/T2/artifact_manifest.json": "ef168758f3701d4f15d2d594302954f7ac4a46ffffb07b7ce4b3b6da68bc1773"
+    }
+  },
+  "T1": {
+    "asset": "e5-T1.tar",
+    "sha256": "886c7d10e318cc626991777b7a257b9217c068f2090ea7e527488225a84bf96e",
+    "files": {
+      "kaggle-results/run-002/checkpoints/T1/config.json": "8cf2f848ca376fab39cb9ea37c09a793f940e81abbde929cef1d8bd7013de83b",
+      "kaggle-results/run-002/checkpoints/T1/tokenizer_config.json": "073baeda1d4206d2884440810a167a690bfbf44c2ddc38185418fb7bb0e2dc79",
+      "kaggle-results/run-002/checkpoints/T1/tokenizer.json": "013ee4d5884a2e49945b7181b918285367b7e2ebcba843106ce22e2635bb4a8a",
+      "kaggle-results/run-002/checkpoints/T1/model.safetensors": "100265ae253d3cd5814df051d5342c72523cf5dc7b722da738118cc4809980b1",
+      "kaggle-results/run-002/checkpoints/T1/artifact_manifest.json": "c2b598869f9d412ad7f9fcf36f372c3d6521a5499a8d304a2e269c1df5eeb27d"
+    }
+  },
+  "T3": {
+    "asset": "e5-T3.tar",
+    "sha256": "5bac19300c25a4898976c4fe64696ffe3840efa4148235de0857ab2d50b2f754",
+    "files": {
+      "kaggle-results/run-002/checkpoints/T3/config.json": "8cf2f848ca376fab39cb9ea37c09a793f940e81abbde929cef1d8bd7013de83b",
+      "kaggle-results/run-002/checkpoints/T3/tokenizer_config.json": "073baeda1d4206d2884440810a167a690bfbf44c2ddc38185418fb7bb0e2dc79",
+      "kaggle-results/run-002/checkpoints/T3/tokenizer.json": "013ee4d5884a2e49945b7181b918285367b7e2ebcba843106ce22e2635bb4a8a",
+      "kaggle-results/run-002/checkpoints/T3/model.safetensors": "974dc306318d998fe7731f5579c15da5f5abbc6e44c28b16b1b1d623df0eb7bb",
+      "kaggle-results/run-002/checkpoints/T3/artifact_manifest.json": "23a21f97c7e028ab3b854909365b4f306c8f76d4cefdc7d69930aa9271ef771b"
+    }
+  }
+}

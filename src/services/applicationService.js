@@ -1,5 +1,6 @@
 import axios from "axios";
 import { API_URL as API_BASE_URL } from "../utils/apiConfig";
+import { resumeFileName } from "../utils/applicant-resume-file";
 
 const getAuthHeaders = () => {
   const token = localStorage.getItem("token");
@@ -85,25 +86,25 @@ export const applicationService = {
     }
   },
 
+  /** The CV of an application as { data: Blob, contentType }; used by both the preview and the download. */
+  getResumeFile: async (applicationId, signal) => {
+    const response = await axios.get(`${API_BASE_URL}/applications/${applicationId}/resume`, {
+      headers: getAuthHeaders(),
+      responseType: "blob",
+      signal,
+    });
+    return { data: response.data, contentType: response.headers["content-type"] || "application/pdf" };
+  },
+
   // Download application resume (Employer or Applicant or Admin)
   downloadResume: async (applicationId, applicantName = "Applicant") => {
     try {
-      const response = await axios.get(
-        `${API_BASE_URL}/applications/${applicationId}/resume`,
-        {
-          headers: getAuthHeaders(),
-          responseType: "blob",
-        }
-      );
-
-      const blob = new Blob([response.data], {
-        type: response.headers["content-type"] || "application/pdf",
-      });
+      const { data, contentType } = await applicationService.getResumeFile(applicationId);
+      const blob = new Blob([data], { type: contentType });
       const url = window.URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = url;
-      const safeName = `${applicantName.replace(/[^a-zA-Z0-9_-]/g, "_")}_Resume.pdf`;
-      link.setAttribute("download", safeName);
+      link.setAttribute("download", resumeFileName(applicantName, contentType));
       document.body.appendChild(link);
       link.click();
       link.remove();

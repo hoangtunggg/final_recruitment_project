@@ -23,7 +23,6 @@ const HistoryRow = ({ entry, lng }) => {
       <td className="px-6 py-4 text-sm text-ink">{who}</td>
       <td className="px-6 py-4 text-sm text-ink">
         {t(`settings.runtime.labels.${labelKey(entry.key)}`, { defaultValue: entry.key })}
-        <div className="text-xs text-muted"><code>{entry.key}</code></div>
       </td>
       <td className="px-6 py-4"><Badge size="sm" tone={entry.action === "reset" ? "warning" : "primary"}>{t(`settings.runtime.history.actions.${entry.action}`)}</Badge></td>
       <td className="px-6 py-4 text-sm text-ink max-w-md [overflow-wrap:anywhere]">

@@ -88,6 +88,7 @@
   ],
   "topics": [
     {
+      "catalog_ref": null,
       "comment": "Nêu được: da noi SECRET_ANSWER_9f3c1d 1. Đáp ứng đủ các ý chính.",
       "difficulty_path": [
         2
@@ -99,6 +100,7 @@
       "topic_id": "t1"
     },
     {
+      "catalog_ref": "java.spring.transaction",
       "comment": "Còn thiếu rollback rules",
       "difficulty_path": [
         2,
@@ -111,6 +113,7 @@
       "topic_id": "t2"
     },
     {
+      "catalog_ref": "java.core.collections-hashmap",
       "comment": "Nêu được: da noi SECRET_ANSWER_9f3c1d 5. Đáp ứng đủ các ý chính.",
       "difficulty_path": [
         3,

@@ -21,10 +21,7 @@ const ReadonlyFlags = ({ flags }) => {
     <Section title={t("settings.runtime.sections.readonly")} hint={t("settings.runtime.sections.readonlyHint")} testId="runtime-readonly">
       {flags.map((flag) => (
         <div key={flag.key} className="py-3 flex items-center justify-between gap-2">
-          <div>
-            <p className="text-sm text-ink">{t(`settings.runtime.labels.${labelKey(flag.key)}`)}</p>
-            <p className="text-xs text-muted"><code>{flag.key}</code></p>
-          </div>
+          <p className="text-sm text-ink">{t(`settings.runtime.labels.${labelKey(flag.key)}`)}</p>
           <span className="text-sm font-medium text-ink" data-testid={`runtime-readonly-${flag.key}`}>{text(flag.value)}</span>
         </div>
       ))}

@@ -63,18 +63,16 @@ test("FlagRow: a child under a parent that is off is disabled and says which swi
   assert.match(render({ item: child, raw: true, parentOff: true, onChange() {} }, "en"), /turn on “CV Studio” first/);
   const on = render({ item: child, raw: false, parentOff: false, onChange() {} });
   assert.doesNotMatch(on, /disabled=|cần bật/);
-  assert.match(on, /data-testid="runtime-source-cv_studio.hints.enabled" data-source="env"/, "the source badge says where the value comes from");
-  assert.match(on, /Mặc định: Tắt/);
+  assert.doesNotMatch(on, /runtime-changed|Mặc định|<code/, "an untouched setting shows no extra note and no technical key");
 });
 
-test("LimitRow: shows the range, the source and the fallbacks, and the reason next to a bad value", async () => {
+test("LimitRow: shows the range, that it was changed and the value a reset gives, and the reason next to a bad value", async () => {
   const render = await loadRenderer("RuntimeSettingRows.jsx", "LimitRow");
   const row = (raw, errors) => render({ item: items[2], raw, errors, onChange() {} });
   const fine = row("40", {});
-  assert.match(fine, /0–500/);
-  assert.match(fine, /data-source="ui"[^>]*>UI</);
-  assert.match(fine, /Mặc định: 30/);
-  assert.match(fine, /env: 35/);
+  assert.match(fine, /Từ 0 đến 500/);
+  assert.match(fine, /data-testid="runtime-changed-[^>]*>Đã chỉnh</);
+  assert.match(fine, /Mặc định: 35/, "the service value wins over the default in code");
   assert.doesNotMatch(fine, /role="alert"|aria-invalid/);
   const bad = row("-5", clientErrors(items[2], "-5"));
   assert.match(bad, /aria-invalid="true"/);

@@ -12,6 +12,7 @@ import JobEditorCoreSection from "./job-editor/JobEditorCoreSection";
 import JobEditorImageSection from "./job-editor/JobEditorImageSection";
 import JobEditorDetailsSection, { MAX_SKILLS } from "./job-editor/JobEditorDetailsSection";
 import JobEditorContactSection from "./job-editor/JobEditorContactSection";
+import { jobDisplayStatus } from "../../utils/job-visibility";
 
 const EMPTY_FORM = {
   title: "",
@@ -252,8 +253,9 @@ const JobEditorForm = ({ initialData = null, isEdit = false, jobId = null }) => 
         if (imageFile && savedJob.id) {
           await jobService.uploadJobImage(savedJob.id, imageFile);
         }
-        setSubmitSuccess(true);
-        setTimeout(() => navigate("/employer/jobs"), 1200);
+        const waiting = jobDisplayStatus(savedJob).value === "pending";
+        setSubmitSuccess(isEdit ? "updated" : waiting ? "createdPending" : "created");
+        setTimeout(() => navigate("/employer/jobs"), waiting ? 2500 : 1200); // time to read that it still needs approval
       } else {
         throw new Error(response?.error || "save_failed");
       }
@@ -289,7 +291,7 @@ const JobEditorForm = ({ initialData = null, isEdit = false, jobId = null }) => 
         >
           <FiCheckCircle className="h-5 w-5 shrink-0" aria-hidden="true" />
           <p className="text-sm font-semibold">
-            {isEdit ? t("employer:jobEditor.banner.updated") : t("employer:jobEditor.banner.created")}
+            {t(`employer:jobEditor.banner.${submitSuccess}`)}
           </p>
         </div>
       )}

@@ -65,7 +65,7 @@ const StatusOptionRow = ({ row, index, last, errors, onChange, onMove }) => {
         <MoveButton code={row.code} direction="up" disabled={index === 0} onClick={() => onMove(-1)} />
         <MoveButton code={row.code} direction="down" disabled={index === last} onClick={() => onMove(1)} />
       </div>
-      <p className="text-sm text-ink pt-1"><code>{row.code}</code></p>
+      <p className="pt-1 text-sm font-medium text-ink">{t(`common:enums.applicationStatus.${row.code}`, { defaultValue: row.code })}</p>
       <LabelField row={row} field="label_vi" errors={errors} onChange={onChange} />
       <LabelField row={row} field="label_en" errors={errors} onChange={onChange} />
       <div className="pt-5">

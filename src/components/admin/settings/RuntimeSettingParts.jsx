@@ -2,28 +2,16 @@ import { useTranslation } from "react-i18next";
 import { Badge } from "../../ui";
 import { useValueText } from "./runtime-settings-ui";
 
-const SOURCE_TONES = { ui: "primary", env: "info", default: "neutral" };
-
-/** Where the value in use comes from: saved on this screen (UI), the service's env, or the default in code. */
-export const SourceBadge = ({ source, testId }) => {
-  const { t } = useTranslation("adminOps");
-  return (
-    <Badge tone={SOURCE_TONES[source] || "neutral"} size="sm" data-testid={testId} data-source={source}>
-      {t(`settings.runtime.sources.${source}`, { defaultValue: source })}
-    </Badge>
-  );
-};
-
-/** Source badge + the two fallbacks the admin can go back to ("Mặc định: 30 · env: 35"); an object value only gets the badge. */
+/** For a value changed on this screen: a "changed" mark and the value a reset goes back to. An untouched setting shows nothing. */
 export const SettingMeta = ({ item }) => {
   const { t } = useTranslation("adminOps");
   const text = useValueText();
-  const scalar = typeof item.default !== "object";
+  if (item.source !== "ui") return null;
+  const original = item.env_value ?? item.default;
   return (
     <div className="flex flex-wrap items-center gap-2 text-xs text-muted">
-      <SourceBadge source={item.source} testId={`runtime-source-${item.key}`} />
-      {scalar && <span>{t("settings.runtime.defaultValue", { value: text(item.default) })}</span>}
-      {scalar && item.env_value !== null && item.env_value !== undefined && <span>{t("settings.runtime.envValue", { value: text(item.env_value) })}</span>}
+      <Badge tone="primary" size="sm" data-testid={`runtime-changed-${item.key}`}>{t("settings.runtime.changed")}</Badge>
+      {typeof original !== "object" && <span>{t("settings.runtime.defaultValue", { value: text(original) })}</span>}
     </div>
   );
 };

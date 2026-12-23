@@ -43,12 +43,12 @@ async (page) => {
   await page.getByRole('menuitem', {name: 'Đóng tin', exact: true}).click();
   check('employer_close_job_UI', (await closeResponse).ok());
   await page.goto(`http://localhost:5173/employer/jobs/${meta.jobId}/applicants`);
-  await page.getByRole('button', {name: 'Phân tích và xếp hạng', exact: true}).click();
   await page.getByTestId('ranked-applicant').first().waitFor({timeout: 180000});
   check('employer_ranking_UI', await page.getByTestId('ranked-applicant').count() >= 2);
-  await page.getByTestId('ranked-applicant').first().locator('summary').click();
+  await page.getByTestId('ranked-applicant').first().getByRole('button').first().click();
   await page.getByTestId('match-evidence').first().waitFor();
   await page.screenshot({path: 'output/playwright/product-employer-desktop.png', fullPage: true});
+  await page.getByTestId('applicants-view-list').click();
   const target = page.getByTestId('applicant-row').filter({hasText: meta.email});
   await target.waitFor();
   await target.getByRole('button').first().click();

@@ -8,15 +8,11 @@ import { Badge, Button, Card, PageHeader } from "../../components/ui";
 import { API_URL } from "../../utils/apiConfig";
 import auditService from "../../services/auditService";
 import { useEnumLabel, useLocale } from "../../i18n/helpers";
-import {
-  FiRefreshCw,
-  FiActivity,
-  FiUser,
-  FiAlertCircle,
-  FiCheckCircle,
-  FiArrowRight,
-  FiClock,
-} from "react-icons/fi";
+import useAuth from "../../hooks/useAuth";
+import useAuditText from "../../hooks/useAuditText";
+import { shortId } from "../../utils/audit-log-text";
+import { FiRefreshCw, FiAlertCircle, FiCheckCircle, FiArrowRight, FiClock } from "react-icons/fi";
+import { ActivityIcon, PersonIcon } from "../../components/ui/workspace-icons";
 
 const ROLE_TONES = { admin: "primary", employer: "warning", jobseeker: "info" };
 
@@ -26,7 +22,7 @@ const PanelHeader = ({ icon, title, to, linkLabel }) => {
   return (
     <div className="flex items-center justify-between gap-3 border-b border-line px-5 py-3">
       <div className="flex min-w-0 items-center space-x-2">
-        <Icon className="h-4 w-4 shrink-0 text-primary-text" aria-hidden="true" />
+        <Icon className="h-5 w-5 shrink-0 text-primary-text" aria-hidden="true" />
         <h2 className="truncate text-base font-extrabold text-ink">{title}</h2>
       </div>
       <Link
@@ -44,6 +40,8 @@ const AdminDashboard = () => {
   const { t } = useTranslation("adminOps");
   const enumLabel = useEnumLabel();
   const locale = useLocale();
+  const auditText = useAuditText();
+  const { user } = useAuth();
   const [stats, setStats] = useState({
     totalUsers: 0,
     totalJobs: 0,
@@ -100,7 +98,8 @@ const AdminDashboard = () => {
     fetchDashboardData();
   }, [fetchDashboardData]);
 
-  const userLabel = (id) => t("dashboard.audit.userId", { id });
+  // The log holds account ids only: name the signed-in admin, shorten the others
+  const userLabel = (id) => (id === user?.id && user?.name) || t("dashboard.audit.userId", { id: shortId(id) });
 
   return (
     <div className="space-y-5">
@@ -143,7 +142,7 @@ const AdminDashboard = () => {
         {/* Audit trail (2 cols) */}
         <Card padding="none" className="lg:col-span-2 overflow-hidden flex flex-col">
           <PanelHeader
-            icon={FiActivity}
+            icon={ActivityIcon}
             title={t("dashboard.audit.title")}
             to="/admin/reports"
             linkLabel={t("dashboard.audit.viewAll")}
@@ -170,13 +169,13 @@ const AdminDashboard = () => {
                 return (
                   <li
                     key={log.id}
-                    className="flex flex-col gap-2 px-5 py-2.5 transition-colors hover:bg-tint sm:flex-row sm:items-center sm:justify-between sm:gap-3"
+                    className="flex flex-col gap-2 px-5 py-3 transition-colors hover:bg-tint sm:flex-row sm:items-start sm:justify-between sm:gap-3"
                   >
                     <div className="flex min-w-0 items-start space-x-3">
-                      <AuditActionBadge action={log.action} className="mt-0.5" />
+                      <AuditActionBadge action={log.action} className="shrink-0 whitespace-nowrap" />
                       <div className="min-w-0">
-                        <p className="text-sm font-medium text-ink">
-                          {log.details || log.action?.replace(/_/g, " ")}
+                        <p className="break-words text-sm font-medium text-ink">
+                          {auditText(log) || log.action?.replace(/_/g, " ")}
                         </p>
                         <div className="mt-0.5 flex flex-wrap items-center gap-x-2 text-xs text-muted">
                           <span>
@@ -187,16 +186,11 @@ const AdminDashboard = () => {
                               • {t("dashboard.audit.target")}: <strong className="font-medium text-ink">{targetUser}</strong>
                             </span>
                           )}
-                          {log.ipAddress && (
-                            <span className="hidden md:inline">
-                              • {t("dashboard.audit.ip")}: {log.ipAddress}
-                            </span>
-                          )}
                         </div>
                       </div>
                     </div>
 
-                    <div className="flex shrink-0 items-center text-xs text-muted sm:text-right">
+                    <div className="flex shrink-0 items-center whitespace-nowrap pt-0.5 text-xs text-muted sm:text-right">
                       <FiClock className="mr-1 h-3 w-3" aria-hidden="true" />
                       {new Date(log.createdAt).toLocaleString(locale, {
                         month: "short",
@@ -221,7 +215,7 @@ const AdminDashboard = () => {
         {/* Recent registrations (1 col) */}
         <Card padding="none" className="overflow-hidden flex flex-col">
           <PanelHeader
-            icon={FiUser}
+            icon={PersonIcon}
             title={t("dashboard.recent.title")}
             to="/admin/users"
             linkLabel={t("dashboard.recent.all")}
@@ -279,7 +273,7 @@ const AdminDashboard = () => {
               })}
             </ul>
           ) : (
-            <CompactEmptyState icon={<FiUser />} title={t("dashboard.recent.empty")} />
+            <CompactEmptyState icon={<PersonIcon />} title={t("dashboard.recent.empty")} />
           )}
         </Card>
       </div>

@@ -1,6 +1,7 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { FiUsers, FiPlus, FiArrowRight } from "react-icons/fi";
+import { FiPlus, FiArrowRight } from "react-icons/fi";
+import { PeopleIcon } from "../../../components/ui/workspace-icons";
 import { useTranslation } from "react-i18next";
 import { Button, Card, StatusBadge } from "../../../components/ui";
 import CompactEmptyState from "../../../components/common/CompactEmptyState";
@@ -57,7 +58,7 @@ const RecentApplicantsPanel = ({ applicants, metrics, jobsCount, loading }) => {
         </div>
       ) : applicants.length === 0 ? (
         <CompactEmptyState
-          icon={<FiUsers />}
+          icon={<PeopleIcon />}
           title={t("dashboard.recent.emptyTitle")}
           description={jobsCount === 0 ? t("dashboard.recent.emptyNoJobs") : t("dashboard.recent.emptyWithJobs")}
           action={

@@ -23,14 +23,11 @@ export const FlagRow = ({ item, raw, parentOff, onChange }) => {
         />
         <div className="ml-2.5">
           <label htmlFor={id} className="text-sm text-ink">{t(`settings.runtime.labels.${labelKey(item.key)}`)}</label>
-          <p className="text-xs text-muted">
-            <code>{item.key}</code>
-            {parentOff && (
-              <span className="ml-2 font-medium text-warning" data-testid={`runtime-needs-parent-${item.key}`}>
-                {t("settings.runtime.needsParent", { parent: t(`settings.runtime.labels.${labelKey(item.parent)}`) })}
-              </span>
-            )}
-          </p>
+          {parentOff && (
+            <p className="text-xs font-medium text-warning" data-testid={`runtime-needs-parent-${item.key}`}>
+              {t("settings.runtime.needsParent", { parent: t(`settings.runtime.labels.${labelKey(item.parent)}`) })}
+            </p>
+          )}
         </div>
       </div>
       <SettingMeta item={item} />
@@ -47,7 +44,7 @@ export const LimitRow = ({ item, raw, errors, onChange }) => {
     <div className="py-3 grid grid-cols-1 md:grid-cols-[1fr_auto] gap-x-6 gap-y-2 items-start">
       <div>
         <label htmlFor={id} className="block text-sm font-medium text-ink">{t(`settings.runtime.labels.${labelKey(item.key)}`)}</label>
-        <p className="text-xs text-muted"><code>{item.key}</code> · {t("settings.runtime.range", { min: item.min, max: item.max })}</p>
+        <p className="text-xs text-muted">{t("settings.runtime.range", { min: item.min, max: item.max })}</p>
         <SettingMeta item={item} />
       </div>
       <div className="w-full md:w-40">
@@ -86,7 +83,6 @@ export const ConsentRow = ({ item, raw, errors, onChange }) => {
     <div className="py-3 grid grid-cols-1 md:grid-cols-[1fr_auto] gap-x-6 gap-y-2 items-start">
       <div>
         <label htmlFor={id} className="block text-sm font-medium text-ink">{t(`settings.runtime.labels.${labelKey(item.key)}`)}</label>
-        <p className="text-xs text-muted"><code>{item.key}</code></p>
         <SettingMeta item={item} />
         <p
           data-testid={`consent-effect-${item.key}`}

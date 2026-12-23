@@ -1,38 +1,123 @@
-import { useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { FiAlertCircle, FiInfo, FiRefreshCw, FiUsers } from "react-icons/fi";
 import { useTranslation } from "react-i18next";
 import axios from "axios";
 import { API_URL } from "../../utils/apiConfig";
-import { Button, Card } from "../ui";
-import MatchEvidence from "../candidate/MatchEvidence";
+import { Button, Card, EmptyState } from "../ui";
+import { buildRankingRows, lacksRequiredSkills, requestErrorKey } from "./applicant-ranking/applicant-ranking-model.js";
+import RankedApplicantRow from "./applicant-ranking/RankedApplicantRow";
 
-export default function ApplicantRanking({ jobId, onReview }) {
-  const { i18n } = useTranslation();
-  const vi = i18n.language.startsWith("vi");
-  const [rows, setRows] = useState(null);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
-  const [total, setTotal] = useState(null);
-  async function rank() {
-    setBusy(true); setError(""); setRows(null);
-    try {
-      const response = await axios.post(`${API_URL}/matches/jobs/${jobId}/ranking`, {}, {
-        headers: { Authorization: `Bearer ${localStorage.getItem("token")}` }, timeout: 180000,
-      });
-      setRows(response.data.data); setTotal(response.data.totalApplications);
-    } catch (err) {
-      setError(err.response?.data?.detail || (vi ? "Không thể xếp hạng. Vui lòng thử lại." : "Ranking unavailable. Please retry."));
-    } finally { setBusy(false); }
-  }
-  return <Card as="section" className="space-y-4" aria-label={vi ? "Xếp hạng phù hợp" : "Match ranking"}>
-    <h2 className="text-lg font-bold">{vi ? "Xếp hạng ứng viên theo CV–JD" : "CV–job candidate ranking"}</h2>
-    <p className="text-sm text-muted">{vi ? "Demo T0 với tối đa 20 hồ sơ mới nhất cho vị trí này. Nhà tuyển dụng quyết định trạng thái hồ sơ." : "T0 demo for the latest 20 applications to this job. Employers decide application status."}{total > 20 && ` (${total})`}</p>
-    <Button loading={busy} onClick={rank}>{busy ? (vi ? "Đang phân tích…" : "Analyzing…") : (vi ? "Phân tích và xếp hạng" : "Analyze and rank")}</Button>
-    {error && <p role="alert" className="text-danger">{error}</p>}
-    {rows?.length === 0 && <p role="status">{vi ? "Chưa có hồ sơ ứng tuyển." : "No applications yet."}</p>}
-    {rows?.map((row, index) => <details key={row.applicationId} className="rounded-control border border-line p-3" data-testid="ranked-applicant">
-      <summary className="cursor-pointer font-semibold">{index + 1}. {row.applicantName} — {row.data ? `${row.data.overallScore}/100` : (vi ? "Chưa đánh giá" : "Unavailable")}</summary>
-      <div className="mt-4">{row.data ? <MatchEvidence result={row.data} /> : <p role="status">{row.error}</p>}</div>
-      <Button variant="outline" className="mt-3" onClick={() => onReview(row.applicationId)}>{vi ? "Xem hồ sơ" : "View application"}</Button>
-    </details>)}
-  </Card>;
+const RANKING_TIMEOUT_MS = 180000; // CVs not scored before are analysed one after another
+
+const RankingSkeleton = ({ label }) => (
+  <div role="status">
+    <p className="px-5 pt-5 text-sm text-muted">{label}</p>
+    <div aria-hidden="true" className="divide-y divide-line">
+      {[1, 2, 3, 4].map((item) => (
+        <div key={item} className="flex animate-pulse items-center gap-4 px-5 py-5">
+          <div className="h-10 w-10 rounded-full bg-line" />
+          <div className="flex-1 space-y-2">
+            <div className="h-4 w-40 max-w-full rounded bg-line" />
+            <div className="h-3 w-24 rounded bg-line" />
+          </div>
+          <div className="h-6 w-20 rounded bg-line" />
+        </div>
+      ))}
+    </div>
+  </div>
+);
+
+/** Applicants of one job ordered by how well their CV matches it. Decision support only: it never changes a status by itself. */
+export default function ApplicantRanking({ jobId, applicants, onReview, onChangeStatus, onPreviewResume }) {
+  const { t } = useTranslation("employer");
+  const [response, setResponse] = useState(null);
+  const [errorKey, setErrorKey] = useState(null);
+  const [busy, setBusy] = useState(true);
+
+  const load = useCallback(
+    async (signal) => {
+      setBusy(true);
+      setErrorKey(null);
+      try {
+        const { data } = await axios.post(`${API_URL}/matches/jobs/${jobId}/ranking`, {}, {
+          headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
+          timeout: RANKING_TIMEOUT_MS,
+          signal,
+        });
+        setResponse(data);
+      } catch (error) {
+        if (axios.isCancel(error)) return;
+        setErrorKey(requestErrorKey(error));
+      }
+      setBusy(false);
+    },
+    [jobId]
+  );
+
+  useEffect(() => {
+    const controller = new AbortController();
+    // Deferred so React StrictMode's throw-away first mount never starts a second analysis on the server
+    const timer = setTimeout(() => load(controller.signal), 0);
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [load]);
+
+  const rows = useMemo(() => buildRankingRows(response?.data, applicants), [response, applicants]);
+  const total = response?.totalApplications ?? 0;
+  const limit = response?.limit ?? 20;
+
+  return (
+    <Card as="section" padding="none" className="overflow-hidden" aria-labelledby="ranking-title" aria-busy={busy}>
+      <header className="flex flex-col gap-4 border-b border-line p-5 sm:flex-row sm:items-start sm:justify-between">
+        <div className="max-w-2xl">
+          <h2 id="ranking-title" className="text-lg font-bold text-ink">{t("ranking.title")}</h2>
+          <p className="mt-1 text-sm text-muted">{t("ranking.subtitle")}</p>
+          {total > limit && <p className="mt-1 text-sm text-muted">{t("ranking.limited", { limit, total })}</p>}
+        </div>
+        <Button
+          size="sm"
+          variant="outline"
+          className="shrink-0 self-start"
+          loading={busy}
+          leftIcon={<FiRefreshCw />}
+          onClick={() => load()}
+        >
+          {busy ? t("ranking.analyzing") : t("ranking.refresh")}
+        </Button>
+      </header>
+
+      {errorKey && (
+        <p role="alert" className="flex items-center gap-2 border-b border-line bg-danger/10 px-5 py-3 text-sm font-medium text-danger">
+          <FiAlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+          {t(`ranking.error.${errorKey}`)}
+        </p>
+      )}
+      {lacksRequiredSkills(rows) && (
+        <p className="flex items-start gap-2 border-b border-line bg-tint px-5 py-3 text-sm text-ink">
+          <FiInfo className="mt-0.5 h-4 w-4 shrink-0 text-primary-text" aria-hidden="true" />
+          {t("ranking.noRequiredSkills")}
+        </p>
+      )}
+
+      {!response && busy && <RankingSkeleton label={t("ranking.analyzingHint")} />}
+      {response && rows.length === 0 && (
+        <EmptyState className="m-5" icon={<FiUsers />} title={t("applicants.empty.noneTitle")} description={t("ranking.emptyText")} />
+      )}
+      {rows.length > 0 && (
+        <ol className="divide-y divide-line">
+          {rows.map((row) => (
+            <RankedApplicantRow
+              key={row.id}
+              row={row}
+              onReview={onReview}
+              onChangeStatus={onChangeStatus}
+              onPreviewResume={onPreviewResume}
+            />
+          ))}
+        </ol>
+      )}
+    </Card>
+  );
 }

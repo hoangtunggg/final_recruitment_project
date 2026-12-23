@@ -1,15 +1,16 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { FiBriefcase, FiUsers, FiCalendar, FiActivity, FiBarChart2 } from "react-icons/fi";
+import { FiActivity } from "react-icons/fi";
+import { CalendarIcon, ChartIcon, JobsIcon, PeopleIcon } from "../../../components/ui/workspace-icons";
 import { useTranslation } from "react-i18next";
 import { Button, Card } from "../../../components/ui";
 
 // `key` maps to employer:dashboard.quick.<key>.title / .text (the text becomes the link tooltip)
 const ACTIONS = [
-  { key: "manageJobs", icon: FiBriefcase, href: "/employer/jobs" },
-  { key: "tracking", icon: FiUsers, href: "/employer/applicants" },
-  { key: "interviews", icon: FiCalendar, href: "/employer/interviews" },
-  { key: "analytics", icon: FiBarChart2, href: "/employer/analytics" },
+  { key: "manageJobs", icon: JobsIcon, href: "/employer/jobs" },
+  { key: "tracking", icon: PeopleIcon, href: "/employer/applicants" },
+  { key: "interviews", icon: CalendarIcon, href: "/employer/interviews" },
+  { key: "analytics", icon: ChartIcon, href: "/employer/analytics" },
 ];
 
 /** One compact strip of shortcuts to the main employer workflows plus the workflow-demo trigger (post-job lives in the top bar). */
