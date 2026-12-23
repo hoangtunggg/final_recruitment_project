@@ -132,6 +132,10 @@
       "submitted": {
         "title": "Đã nộp hồ sơ",
         "message": "Hồ sơ ứng tuyển của bạn đã được gửi thành công."
+      },
+      "newApplication": {
+        "title": "Có hồ sơ ứng tuyển mới",
+        "message": "{{name}} đã ứng tuyển vào {{job}}."
       }
     }
   },

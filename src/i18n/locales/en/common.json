@@ -132,6 +132,10 @@
       "submitted": {
         "title": "Application submitted",
         "message": "Your application was submitted successfully."
+      },
+      "newApplication": {
+        "title": "New application received",
+        "message": "{{name}} applied for {{job}}."
       }
     }
   },

@@ -2,6 +2,7 @@ import React from "react";
 import { Link } from "react-router-dom";
 import { FiArrowRight } from "react-icons/fi";
 import { useTranslation } from "react-i18next";
+import { jobDisplayStatus } from "../../../utils/job-visibility";
 import { Card, StatusBadge } from "../../../components/ui";
 import { useEnumLabel } from "../../../i18n/helpers";
 
@@ -43,7 +44,7 @@ export const JobApplicationsLeaderboard = ({ jobs, sampleCount, isTruncated }) =
                   <span>{job.location || t("analytics.leaderboard.remote")}</span>
                   <span aria-hidden="true">•</span>
                   <span>{label("jobType", job.type || "Full-time")}</span>
-                  <StatusBadge group="jobStatus" value={job.status || "active"} />
+                  <StatusBadge {...jobDisplayStatus(job)} />
                 </div>
               </div>
               <div className="flex shrink-0 items-center space-x-2">

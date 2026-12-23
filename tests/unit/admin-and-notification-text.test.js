@@ -18,6 +18,7 @@ test("notifications written by the system are recognised, with or without metada
   assert.deepEqual(knownNotification({ title, message: "Your application is now under_review." }), { kind: "statusUpdated", status: "under_review" });
   assert.deepEqual(knownNotification({ title, message: "x", metadata: { status: "hired" } }), { kind: "statusUpdated", status: "hired" });
   assert.deepEqual(knownNotification({ title: "Application submitted" }), { kind: "submitted" });
+  assert.deepEqual(knownNotification({ title: "New application received", metadata: { applicantName: "Lê An", jobTitle: "Backend" } }), { kind: "newApplication", name: "Lê An", job: "Backend" });
   assert.equal(knownNotification({ title, message: "free text" }), null);
   assert.equal(knownNotification({ title: "Bảo trì hệ thống" }), null);
 });
