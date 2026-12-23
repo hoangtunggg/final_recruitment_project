@@ -20,6 +20,7 @@ import { useTranslation } from "react-i18next";
 import notificationService from "../../services/notificationService";
 import { Badge, Button, PageHeader } from "../../components/ui";
 import { useLocale } from "../../i18n/helpers";
+import { formatDateTime } from "../../utils/format-date-time";
 import useNotificationText from "../../hooks/useNotificationText";
 
 const PRIORITY_TONES = { high: "danger", low: "success" };
@@ -199,9 +200,7 @@ const Notifications = () => {
     if (diffInMinutes < 60) return t("common:notifications.minutesAgo", { n: diffInMinutes });
     const diffInHours = Math.floor(diffInMinutes / 60);
     if (diffInHours < 24) return t("common:notifications.hoursAgo", { n: diffInHours });
-    const diffInDays = Math.floor(diffInHours / 24);
-    if (diffInDays < 7) return t("notifications.daysAgo", { n: diffInDays });
-    return date.toLocaleDateString(locale);
+    return formatDateTime(date, locale);
   };
 
   return (
