@@ -278,9 +278,7 @@
       "levelMissing": "No level could be recognised in your resume.",
       "educationMatched": "Found in your resume:",
       "educationMissing": "The job asks for: {{requirement}}. This could not be compared automatically, so please check your resume."
-    },
-    "recommendations": "Suggestions for your resume",
-    "addExample": "If you have used {{skill}}, add a specific example to your resume."
+    }
   },
   "sidebar": {
     "aria": "Job seeker navigation",

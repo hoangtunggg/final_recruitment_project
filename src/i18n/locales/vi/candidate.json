@@ -278,9 +278,7 @@
       "levelMissing": "Chưa nhận diện được cấp bậc trong CV.",
       "educationMatched": "Có trong CV:",
       "educationMissing": "Công việc yêu cầu: {{requirement}}. Chưa tự động đối chiếu được, bạn hãy kiểm tra lại trong CV."
-    },
-    "recommendations": "Gợi ý bổ sung CV",
-    "addExample": "Nếu bạn từng dùng {{skill}}, hãy thêm một ví dụ cụ thể vào CV."
+    }
   },
   "sidebar": {
     "aria": "Điều hướng dành cho ứng viên",
